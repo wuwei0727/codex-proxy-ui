@@ -1,0 +1,32 @@
+import { mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import Input from '../Input.vue'
+
+it('commits composed text once and keeps change separate from input', async () => {
+  const field = mount(Input, { props: { modelValue: '' } })
+  const input = field.get('input')
+  await input.trigger('compositionstart')
+  input.element.value = '文字'
+  await input.trigger('input')
+  expect(field.emitted('input')).toBeUndefined()
+  await input.trigger('compositionend')
+  await input.trigger('input')
+  expect(field.emitted('input')).toEqual([['文字']])
+  await input.trigger('change')
+  expect(field.emitted('change')).toEqual([['文字']])
+})
+
+it('toggles password visibility and clears the field with focus restored', async () => {
+  const field = mount(Input, { attachTo: document.body, props: { modelValue: 'draft', showPassword: true, clearable: true }, slots: { prefix: 'Prefix', suffix: 'Suffix' } })
+  const input = field.get('input')
+  expect(input.element.type).toBe('password')
+  await field.get('button[aria-label^="Show"]').trigger('click')
+  expect(input.element.type).toBe('text')
+  await field.get('button[aria-label^="Clear"]').trigger('click')
+  expect(field.emitted('clear')).toHaveLength(1)
+  expect(field.emitted('update:modelValue')).toEqual([['']])
+  expect(document.activeElement).toBe(input.element)
+  await field.setProps({ modelValue: 'saved', disabled: true })
+  expect(field.find('button[aria-label^="Clear"]').exists()).toBe(false)
+  expect(input.element.disabled).toBe(true)
+})

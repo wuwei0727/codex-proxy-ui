@@ -7,7 +7,6 @@ import { clamp } from 'es-toolkit'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useComponentSize } from '../../shared/size'
 import { useFormField } from '../form/composables/useFormField'
-import { inputSurfaceClass } from '../input/styles'
 
 export interface SegmentedOption {
   label: string
@@ -146,7 +145,7 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     ref="root"
     tabindex="-1"
     class="relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
-    :class="[rootClasses[componentSize], invalid && !disabled ? 'bg-z-error-container' : inputSurfaceClass]"
+    :class="[rootClasses[componentSize], invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)']"
     :style="gridStyle"
     role="radiogroup"
     :aria-label="ariaLabel"

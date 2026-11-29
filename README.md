@@ -29,7 +29,7 @@ Vue 3 · TypeScript · 按需导入 · 主题定制 · 国际化
 需要 Vue 3.5+、Node.js 24+
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.13.5/codex-proxy-ui-0.13.5.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.13.6/codex-proxy-ui-0.13.6.tgz
 ```
 
 包名为 `@codex-proxy/ui`，通过 [GitHub Releases](https://github.com/zyycn/codex-proxy-ui/releases) 分发，尚未发布到 npm registry。每个版本提供 `.tgz` 安装包与 `.sha256` 校验文件，提交应用锁文件以固定版本和完整性摘要
@@ -118,8 +118,12 @@ pnpm dev
 ```bash
 pnpm lint
 pnpm typecheck
+pnpm exec playwright install --only-shell chromium
+pnpm test
 pnpm build
 pnpm build:playground
 ```
 
 `pnpm pack` 自动构建 JavaScript、CSS 和类型声明，并生成可安装的归档。正式版本的[发布工作流](.github/workflows/release.yml)同步更新在线 Playground
+
+组件测试放在对应组件的 `__tests__` 下。`*.test.ts` 使用 Vue Test Utils 和 happy-dom 检查交互与事件；依赖实际排版、字重或颜色合成的断言放在 `*.browser.test.ts`，使用 Chromium 加载组件样式和主题

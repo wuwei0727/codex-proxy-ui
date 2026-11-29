@@ -1,7 +1,7 @@
 {
   "name": "@codex-proxy/ui",
   "type": "module",
-  "version": "0.13.5",
+  "version": "0.13.6",
   "packageManager": "pnpm@10.18.2",
   "description": "Vue 3 components, design tokens and theme utilities built with TypeScript",
   "license": "Apache-2.0",
@@ -69,9 +69,10 @@
     "preview": "vitepress preview playground --host 127.0.0.1 --port 5176",
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepack": "pnpm build",
-    "lint": "eslint src playground *.ts *.json .github",
+    "lint": "eslint src tests playground *.ts *.json .github",
     "lint:fix": "pnpm lint --fix",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json"
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json",
+    "test": "vitest run"
   },
   "publishConfig": {
     "access": "public"
@@ -109,15 +110,20 @@
     "@types/sortablejs": "^1.15.9",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-vue": "^6.0.9",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.12.0",
     "eslint-plugin-format": "^2.0.1",
     "eslint-plugin-vuejs-accessibility": "^2.6.2",
+    "happy-dom": "^21.0.4",
+    "playwright": "^1.65.1",
     "search-insights": "^2.17.3",
     "tailwindcss": "^4.3.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.4",
     "vitepress": "1.6.4",
+    "vitest": "^5.1.2",
     "vue": "^3.5.43",
     "vue-tsc": "^3.3.12"
   }

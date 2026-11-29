@@ -1,0 +1,123 @@
+import type { ThemeColorId, ThemeScheme } from '../../../theme'
+import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { applyTheme, createTheme, resolveThemeProfile, themeColorPresets } from '../../../theme'
+import { compositeOnBackground, contrastRatio } from '../../../theme/core/color'
+import Select from '../Select.vue'
+import '../../../styles/index.css'
+
+const options = [
+  { value: 'work', label: '工作账号', description: 'work@example.test' },
+  { value: 'personal', label: '个人账号', description: 'personal@example.test' },
+]
+let container: HTMLElement
+beforeEach(() => {
+  applyTheme(document.documentElement, createTheme())
+  container = document.createElement('section')
+  container.style.backgroundColor = 'var(--z-color-bg-container)'
+  document.body.append(container)
+})
+afterEach(() => container.remove())
+
+it('可搜索单选从字段起始位置显示强调标签，邮箱保留在菜单里', async () => {
+  const field = mount(Select, {
+    attachTo: container,
+    props: { filterable: true, options, modelValue: undefined, placeholder: '搜索账号' },
+    attrs: { style: 'width: 320px' },
+  })
+  const input = field.get('input').element
+  const hintWeight = getComputedStyle(input, '::placeholder').fontWeight
+  await field.setProps({ modelValue: 'work' })
+  expect(input.placeholder).toBe('工作账号')
+  expect(field.text()).not.toContain('work@example.test')
+  const labelWeight = getComputedStyle(input, '::placeholder').fontWeight
+  expect(labelWeight).toBe(getComputedStyle(input).fontWeight)
+  expect(Number(labelWeight)).toBeGreaterThan(Number(hintWeight))
+  expect(['start', 'left']).toContain(getComputedStyle(input).textAlign)
+  expect(input.getBoundingClientRect().width).toBeGreaterThan(field.element.clientWidth * 0.7)
+})
+
+it('远程等待时显示一行居中提示，结果到达后原位显示选项', async () => {
+  const field = mount(Select, {
+    attachTo: container,
+    props: { filterable: true, remote: true, options, modelValue: undefined, loading: true, loadingText: '正在查找账号' },
+  })
+  await page.getByRole('combobox').click()
+  const list = page.getByRole('listbox')
+  await expect.element(list).toHaveAttribute('aria-busy', 'true')
+  const status = list.getByRole('status')
+  await expect.element(status).toHaveTextContent('正在查找账号')
+  expect(getComputedStyle(status.element()).textAlign).toBe('center')
+  const loadingHeight = list.element().getBoundingClientRect().height
+  expect(list.element().querySelector('svg')).toBeNull()
+  await field.setProps({ loading: false })
+  const option = page.getByRole('option').first()
+  await expect.element(option).toBeVisible()
+  expect(loadingHeight).toBeLessThan(option.element().getBoundingClientRect().height * 1.5)
+  await expect.element(list).not.toHaveAttribute('aria-busy')
+})
+
+const schemes: ThemeScheme[] = ['light', 'dark']
+const presets = ['default', 'soft'] as const
+const colors: ThemeColorId[] = [...themeColorPresets.map(preset => preset.id), 'custom']
+it.each(colors.flatMap(color => schemes.flatMap(scheme => presets.map(preset => ({ color, scheme, preset })))))(
+  '$color / $scheme / $preset 的多选标签在普通与嵌套表单中底色可辨、文字清晰',
+  ({ color, scheme, preset }) => {
+    const theme = createTheme({
+      colorId: color,
+      scheme,
+      ...(color === 'custom' ? { primaryColor: '#996633' } : resolveThemeProfile(color)),
+      preset,
+    })
+    applyTheme(document.documentElement, theme)
+    const field = mount(Select<true>, {
+      attachTo: container,
+      props: { multiple: true, options, modelValue: ['work', 'personal'] },
+      attrs: { style: 'width: 320px' },
+    })
+    const remove = page.getByRole('button', { name: 'Remove 工作账号' })
+    const tag = remove.element().parentElement!
+    const control = page.getByRole('combobox').element().parentElement!
+    const cardBg = getComputedStyle(container).backgroundColor
+    for (const background of ['transparent', 'var(--z-color-fill-quaternary)']) {
+      field.element.style.backgroundColor = background
+      const panelBg = compositeOnBackground(getComputedStyle(field.element).backgroundColor, cardBg)
+      const controlBg = compositeOnBackground(getComputedStyle(control).backgroundColor, panelBg)
+      const tagBg = compositeOnBackground(getComputedStyle(tag).backgroundColor, controlBg)
+      const surfaceContrast = contrastRatio(tagBg, controlBg)
+      expect(surfaceContrast).toBeGreaterThanOrEqual(1.1)
+      expect(surfaceContrast).toBeLessThanOrEqual(1.25)
+      const labelColor = compositeOnBackground(getComputedStyle(tag).color, tagBg)
+      expect(contrastRatio(labelColor, tagBg)).toBeGreaterThanOrEqual(4.5)
+    }
+  },
+)
+
+it('折叠的选项可以单独移除，操作不会打开主菜单', async () => {
+  const field = mount(Select<true>, {
+    attachTo: container,
+    props: { multiple: true, collapseTags: true, collapseTagsTooltip: true, maxCollapseTags: 1, options, modelValue: ['work', 'personal'] },
+    attrs: { style: 'width: 340px' },
+  })
+  await page.getByRole('button', { name: 'Show 1 more selected option' }).click()
+  const overflow = page.getByRole('dialog', { name: 'More selected options' })
+  await overflow.getByRole('button', { name: 'Remove 个人账号' }).click()
+  expect(field.emitted('removeTag')).toEqual([['personal']])
+  expect(field.emitted('change')).toEqual([[['work']]])
+  await expect.element(page.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false')
+})
+
+it('长列表滚动到底部时上报实际滚动位置和方向', async () => {
+  const field = mount(Select, {
+    attachTo: container,
+    props: { options: Array.from({ length: 80 }, (_, value) => ({ value, label: String(value) })), modelValue: undefined },
+  })
+  await page.getByRole('combobox').click()
+  const list = page.getByRole('listbox').element()
+  const viewport = list.closest<HTMLElement>('[tabindex="0"]')!
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
+  viewport.scrollTop = viewport.scrollHeight
+  await expect.poll(() => field.emitted('endReached')).toContainEqual(['bottom'])
+  expect(field.emitted('popupScroll')?.at(-1)).toEqual([{ scrollLeft: 0, scrollTop: viewport.scrollTop }])
+})

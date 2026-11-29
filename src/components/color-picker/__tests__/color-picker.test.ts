@@ -1,0 +1,45 @@
+import { mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import ColorPicker from '../ColorPicker.vue'
+
+it.each([false, true])('validates a draft and confirms hex input with alpha mode %s', async (allowAlpha) => {
+  const field = mount(ColorPicker, {
+    props: { modelValue: '#102030', allowAlpha, presets: ['#AABBCC'] },
+    global: { stubs: { teleport: true } },
+  })
+  await nextTick()
+  await field.get('button').trigger('click')
+  const input = field.get('input')
+  await input.setValue('invalid')
+  expect(field.findAll('button').at(-1)!.element.disabled).toBe(true)
+  expect(field.emitted('change')).toBeUndefined()
+  await field.get('button[aria-label="#AABBCC"]').trigger('click')
+  expect(field.emitted('change')).toBeUndefined()
+  const hex = allowAlpha ? '#AABBCC80' : '#AABBCC'
+  await input.setValue(allowAlpha ? 'rgba(170, 187, 204, 0.5)' : hex)
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toEqual([[hex]])
+})
+
+it('keeps a disabled picker closed', async () => {
+  const field = mount(ColorPicker, { props: { modelValue: '#123456', disabled: true } })
+  await field.get('button').trigger('click')
+  expect(field.find('input').exists()).toBe(false)
+})
+
+it('edits saturation, hue and opacity by keyboard before committing', async () => {
+  const field = mount(ColorPicker, { props: { modelValue: '#FF0000FF', allowAlpha: true }, global: { stubs: { teleport: true } } })
+  await nextTick()
+  await field.get('button').trigger('click')
+  const [saturation, hue, opacity] = field.findAll('[role=slider]')
+  await saturation!.trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
+  await hue!.trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+  await opacity!.trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
+  expect(saturation!.attributes('aria-valuenow')).toBe('95')
+  expect(hue!.attributes('aria-valuenow')).toBe('10')
+  expect(opacity!.attributes('aria-valuenow')).toBe('90')
+  expect(field.emitted('change')).toBeUndefined()
+  await field.get('input').trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toEqual([['#FF350DE6']])
+})

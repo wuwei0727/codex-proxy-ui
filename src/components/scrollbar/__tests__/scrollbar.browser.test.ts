@@ -1,0 +1,33 @@
+import { mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import Scrollbar from '../Scrollbar.vue'
+import '../../../styles/index.css'
+
+it('scrolls real content in both directions, reports edges, and exposes top and bottom shortcuts', async () => {
+  const bar = mount(Scrollbar, { attachTo: document.body, props: { height: '80px', alwaysVisible: true, horizontal: true }, attrs: { style: 'width: 100px' }, slots: { default: '<div style="height:400px;width:400px">Content</div>' } })
+  await nextTick()
+  const wrap = bar.vm.wrapRef!
+  expect(wrap.scrollHeight).toBeGreaterThan(wrap.clientHeight)
+  await bar.vm.scrollToBottom()
+  wrap.dispatchEvent(new Event('scroll'))
+  await expect.poll(() => bar.emitted('endReached')).toContainEqual(['bottom'])
+  wrap.scrollLeft = wrap.scrollWidth
+  wrap.dispatchEvent(new Event('scroll'))
+  await expect.poll(() => bar.emitted('endReached')).toContainEqual(['right'])
+  await bar.vm.scrollToTop()
+  wrap.dispatchEvent(new Event('scroll'))
+  await expect.poll(() => bar.emitted('scroll')?.at(-1)).toEqual([{ scrollTop: 0, scrollLeft: 0 }])
+  await expect.poll(() => bar.emitted('endReached')).toContainEqual(['top'])
+})
+
+it('binds an external target and restores its original scrollbar class on detach', async () => {
+  const target = document.createElement('div')
+  const bar = mount(Scrollbar, { props: { target } })
+  await nextTick()
+  expect(bar.vm.wrapRef).toBe(target)
+  expect(target.classList.contains('z-scrollbar-hidden')).toBe(true)
+  await bar.setProps({ target: 'document' })
+  expect(target.classList.contains('z-scrollbar-hidden')).toBe(false)
+  expect(bar.vm.wrapRef).toBe(document.scrollingElement)
+})

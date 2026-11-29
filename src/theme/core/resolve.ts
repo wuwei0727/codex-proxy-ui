@@ -126,10 +126,13 @@ function deriveThemeMap(
   const baseSurfaces = deriveThemeSurfaceMap(name, background, seedTokens.colorTextBase)
   const primary = deriveThemePrimaryMap(seed, name, baseSurfaces.colorBgContainer)
   // 沿用容器上原有的色阶与混合比例，换到斑马纹或面板时由实际底色参与合成。
-  const controlFills = fills ?? {
-    controlBg: withAlpha(baseSurfaces.colorFillSecondary, 0.375),
-    controlHoverBg: withAlpha(baseSurfaces.colorFillSecondary, 0.69),
-    controlActiveBg: withAlpha(baseSurfaces.colorFillSecondary, 0.90),
+  const controlFills = {
+    ...(fills ?? {
+      controlBg: withAlpha(baseSurfaces.colorFillSecondary, 0.375),
+      controlHoverBg: withAlpha(baseSurfaces.colorFillSecondary, 0.69),
+      controlActiveBg: withAlpha(baseSurfaces.colorFillSecondary, 0.90),
+    }),
+    controlItemBg: withAlpha(seedTokens.colorTextBase, 0.06),
   }
   const textBackgrounds = deriveThemeTextBackgrounds(baseSurfaces, fills, primary, controlFills)
   const surfaces = ensureThemeSurfaceContrast(baseSurfaces, textBackgrounds)

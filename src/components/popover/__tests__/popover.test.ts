@@ -1,0 +1,29 @@
+import { mount } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import { h, nextTick } from 'vue'
+import Popover from '../Popover.vue'
+
+const slots = { reference: () => h('button', 'Details'), default: () => 'Panel body' }
+
+it('toggles from its reference and honors disabled', async () => {
+  const popover = mount(Popover, { attachTo: document.body, props: { teleported: false, role: 'dialog' }, slots })
+  await nextTick()
+  await popover.get('button').trigger('click')
+  expect(popover.get('[role=dialog]').text()).toBe('Panel body')
+  expect(popover.emitted('open')).toHaveLength(1)
+  await popover.get('button').trigger('click')
+  await nextTick()
+  expect(popover.emitted('close')).toHaveLength(1)
+  await popover.setProps({ disabled: true })
+  await popover.get('button').trigger('click')
+  expect(popover.emitted('open')).toHaveLength(1)
+})
+
+it('exposes programmatic open and close with the same model contract', async () => {
+  const popover = mount(Popover, { props: { teleported: false }, slots })
+  popover.vm.open()
+  await nextTick()
+  popover.vm.close()
+  await nextTick()
+  expect(popover.emitted('update:modelValue')).toEqual([[true], [false]])
+})
