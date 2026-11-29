@@ -156,7 +156,7 @@ provide(formFieldKey, {
       </p>
       <slot />
       <Transition name="z-zoom-in-top">
-        <p v-if="showError" :id="errorId" :title="validateMessage" class="mt-1.5 mb-0 text-xs leading-normal font-normal text-z-error-text" aria-live="polite">
+        <p v-if="showError" :id="errorId" :title="validateMessage" class="mt-1.5 mb-0 text-xs leading-normal wrap-anywhere font-normal text-z-error-text" aria-live="polite">
           {{ validateMessage }}
         </p>
       </Transition>
