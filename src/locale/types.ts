@@ -36,6 +36,12 @@ export interface UiLocale {
     more: (count: number) => string
     remaining: string
   }
+  iconPicker: {
+    label: string
+    placeholder: string
+    search: string
+    clear: string
+  }
   inputNumber: {
     decrease: (label: string) => string
     increase: (label: string) => string

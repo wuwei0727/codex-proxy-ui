@@ -2,8 +2,58 @@ import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
+import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import Dialog from '../Dialog.vue'
 import '../../../styles/index.css'
+
+it.each([[960, 720], [375, 320]])('keeps custom scroll content inside the dialog at %s × %s', async (width, height) => {
+  await page.viewport(width, height)
+  const column = { display: 'flex', flexDirection: 'column', minHeight: 0 }
+  const dialog = mount(Dialog, {
+    attachTo: document.body,
+    props: { title: 'Configuration', modelValue: true, bodyScrollable: false },
+    slots: {
+      default: () => h('div', { style: column }, [
+        h('button', { style: { flexShrink: 0 } }, 'WS'),
+        h('section', { style: column }, [
+          h('header', { style: { flexShrink: 0 } }, [h('code', '~/.codex/config.toml'), h('button', 'Copy')]),
+          h(Scrollbar, { 'maxHeight': '34rem', 'style': column, 'role': 'region', 'aria-label': 'Code' }, {
+            default: () => Array.from({ length: 100 }, (_, index) => h('div', `Line ${index + 1}`)),
+          }),
+        ]),
+      ]),
+      footer: () => h('button', 'Done'),
+    },
+  })
+  try {
+    const panel = page.getByRole('dialog', { name: 'Configuration' })
+    const code = page.getByRole('region', { name: 'Code' })
+    await expect.element(code).toBeVisible()
+    const scrollables = [...panel.element().querySelectorAll<HTMLElement>('*')]
+      .filter(element => ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight + 1)
+    expect(scrollables).toHaveLength(1)
+    expect(code.element().contains(scrollables[0]!)).toBe(true)
+
+    const controls = ['WS', 'Copy', 'Done'].map(name => page.getByRole('button', { name, exact: true }))
+    const positions = controls.map(control => control.element().getBoundingClientRect().y)
+    await code.wheel({ delta: { y: 10000 } })
+    await expect.poll(() => scrollables[0]!.scrollTop).toBeGreaterThan(0)
+    const lastLine = page.getByText('Line 100', { exact: true }).element().getBoundingClientRect()
+    const viewport = code.element().getBoundingClientRect()
+    expect(lastLine.bottom).toBeLessThanOrEqual(viewport.bottom + 1)
+    expect(lastLine.top).toBeGreaterThanOrEqual(viewport.top)
+    controls.forEach((control, index) => {
+      const bounds = control.element().getBoundingClientRect()
+      expect(bounds.y).toBe(positions[index])
+      expect(bounds.top).toBeGreaterThanOrEqual(0)
+      expect(bounds.bottom).toBeLessThanOrEqual(height)
+    })
+  }
+  finally {
+    dialog.unmount()
+    await page.viewport(1280, 720)
+  }
+})
 
 it('keeps the page locked when the first dialog is unmounted before the second', async () => {
   const originalOverflow = document.body.style.overflow

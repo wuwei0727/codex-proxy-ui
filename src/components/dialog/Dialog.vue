@@ -16,6 +16,7 @@ const props = withDefaults(
     description?: string
     width?: string | number
     fullscreen?: boolean
+    bodyScrollable?: boolean
     destroyOnClose?: boolean
     type?: DialogType
     showClose?: boolean
@@ -28,6 +29,7 @@ const props = withDefaults(
   {
     description: undefined,
     width: '36rem',
+    bodyScrollable: true,
     type: 'default',
     showClose: true,
     closeOnClickModal: true,
@@ -276,14 +278,18 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
               <X :size="16" />
             </IconButton>
           </header>
-          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25">
+          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25" :class="!bodyScrollable && 'flex flex-col'">
             <Scrollbar
+              v-if="bodyScrollable"
               class="h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3"
             >
               <div class="p-0.75">
                 <slot />
               </div>
             </Scrollbar>
+            <div v-else class="flex min-h-0 flex-col p-0.75">
+              <slot />
+            </div>
           </div>
           <footer
             v-if="$slots.footer"

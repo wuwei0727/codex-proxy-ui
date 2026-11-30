@@ -42,6 +42,12 @@ const locale: UiLocale = {
     previous: '上一頁',
     next: '下一頁',
   },
+  iconPicker: {
+    label: '圖示',
+    placeholder: '選擇圖示',
+    search: '搜尋圖示',
+    clear: '清空圖示',
+  },
   select: {
     placeholder: '請選擇',
     empty: '暫無選項',

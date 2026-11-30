@@ -10,6 +10,8 @@ import PopoverDemo from '../examples/PopoverDemo.vue'
 
 将触发元素放入 `reference` 插槽，通过 `trigger` 设置点击或悬停打开。
 
+`role="tooltip"` 的名称提示在触发器所在容器滚动时关闭，同时取消待显示的提示
+
 <DemoExample>
 
 <ClientOnly>
@@ -34,6 +36,7 @@ import PopoverDemo from '../examples/PopoverDemo.vue'
 | `placement`                  | 首选位置，空间不足时自动调整                   | `'top' \| 'top-start' \| 'top-end' \| 'right' \| 'bottom' \| 'bottom-start' \| 'bottom-end' \| 'left'` | `'bottom-end'` |
 | `trigger`                    | 触发方式                                       | `'click' \| 'hover' \| 'hover-click'`                                                                  | `'click'`      |
 | `offset`                     | 与锚点的距离，单位 px                          | `number`                                                                                               | `6`            |
+| `show-arrow`                 | 显示浮层箭头                                   | `boolean`                                                                                              | `true`         |
 | `hoverDelay`                 | 悬停打开延迟，单位 ms                          | `number`                                                                                               | `400`          |
 | `show-after`                 | 悬停打开延迟，单位 ms，优先于 `hoverDelay`     | `number`                                                                                               | 无             |
 | `hide-after`                 | 悬停关闭延迟，单位 ms                          | `number`                                                                                               | `200`          |

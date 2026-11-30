@@ -6,6 +6,7 @@ import { computed, nextTick, provide, shallowRef, useAttrs, useTemplateRef } fro
 import { localeKey } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
 import { clearButtonClass } from '../../shared/utils/clear-button'
+import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
 import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
@@ -107,7 +108,7 @@ function onBlur(event: FocusEvent) {
 }
 
 async function keydown(event: KeyboardEvent) {
-  if (event.isComposing)
+  if (isComposingKey(event))
     return
   if (event.key === 'ArrowDown') {
     event.preventDefault()

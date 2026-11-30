@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Popover from '../Popover.vue'
 
@@ -26,4 +26,22 @@ it('exposes programmatic open and close with the same model contract', async () 
   popover.vm.close()
   await nextTick()
   expect(popover.emitted('update:modelValue')).toEqual([[true], [false]])
+})
+
+it('滚动取消尚未显示的悬停提示', async () => {
+  vi.useFakeTimers()
+  try {
+    const host = mount({
+      render: () => h('section', [h(Popover, { role: 'tooltip', trigger: 'hover', showAfter: 100, teleported: false }, slots)]),
+    }, { attachTo: document.body })
+    await nextTick()
+    await host.get('.z-popover').trigger('mouseenter')
+    await vi.advanceTimersByTimeAsync(20)
+    await host.trigger('scroll')
+    await vi.advanceTimersByTimeAsync(100)
+    expect(host.find('[role=tooltip]').exists()).toBe(false)
+  }
+  finally {
+    vi.useRealTimers()
+  }
 })

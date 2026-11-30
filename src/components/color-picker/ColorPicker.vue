@@ -7,6 +7,7 @@ import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
 
 import { normalizeHexColor } from '../../shared/utils/color'
+import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
 import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
@@ -40,6 +41,7 @@ const locale = useLocale()
 const attrs = useAttrs()
 const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.colorPicker.label)
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
+const inputErrorId = computed(() => `${controlId.value}-input-error`)
 provide(formFieldKey, null)
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
 defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.value?.blur() })
@@ -267,6 +269,13 @@ function presetCheckClass(value: string) {
   return brightness > 160 ? 'text-[#0f172a]' : 'text-white'
 }
 
+function onInputEnter(event: KeyboardEvent) {
+  if (isComposingKey(event))
+    return
+  event.preventDefault()
+  confirm()
+}
+
 function confirm() {
   updateFromInput()
   const normalized = normalizedInputColor()
@@ -418,13 +427,13 @@ function normalizedInputColor() {
             autocomplete="off"
             :disabled="props.disabled"
             :aria-invalid="Boolean(inputError) || undefined"
-            aria-describedby="color-input-error"
+            :aria-describedby="inputError ? inputErrorId : undefined"
             @change="updateFromInput"
-            @keydown.enter="confirm"
+            @keydown.enter="onInputEnter"
           />
           <p
             v-if="inputError"
-            id="color-input-error"
+            :id="inputErrorId"
             class="mt-1.5 mb-0 text-xs font-emphasis text-z-error-text"
             aria-live="polite"
           >

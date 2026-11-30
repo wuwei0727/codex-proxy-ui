@@ -28,19 +28,22 @@ import DialogDemo from '../examples/DialogDemo.vue'
 
 ### 属性
 
-| 属性                                                        | 说明                               | 类型                                                        | 默认值      |
-| ----------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------- | ----------- |
-| `v-model`                                                   | 打开状态                           | `boolean`                                                   | `false`     |
-| `title`                                                     | 对话框标题                         | `string`                                                    | 必填        |
-| `description`                                               | 标题说明                           | `string`                                                    | —           |
-| `width`                                                     | 数字为 px；受视口宽度限制          | `number \| string`                                          | `'36rem'`   |
-| `destroy-on-close`                                          | 退场后卸载插槽内容                 | `boolean`                                                   | `false`     |
-| `fullscreen`                                                | 全屏显示                           | `boolean`                                                   | `false`     |
-| `type`                                                      | 标题图标语义                       | `'default' \| 'info' \| 'warning' \| 'danger' \| 'success'` | `'default'` |
-| `show-close / close-on-click-modal / close-on-press-escape` | 关闭按钮、遮罩、Escape 的独立策略  | `boolean`                                                   | `true`      |
-| `before-close`                                              | 用户关闭前等待回调；false 阻止关闭 | `() => boolean \| void \| Promise<boolean \| void>`         | —           |
-| `draggable`                                                 | 拖动标题，全屏时关闭拖动           | `boolean`                                                   | `true`      |
-| `role`                                                      | 无障碍角色                         | `'dialog' \| 'alertdialog'`                                 | `'dialog'`  |
+| 属性                                                        | 说明                                       | 类型                                                        | 默认值      |
+| ----------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- | ----------- |
+| `v-model`                                                   | 打开状态                                   | `boolean`                                                   | `false`     |
+| `title`                                                     | 对话框标题                                 | `string`                                                    | 必填        |
+| `description`                                               | 标题说明                                   | `string`                                                    | —           |
+| `width`                                                     | 数字为 px；受视口宽度限制                  | `number \| string`                                          | `'36rem'`   |
+| `destroy-on-close`                                          | 退场后卸载插槽内容                         | `boolean`                                                   | `false`     |
+| `fullscreen`                                                | 全屏显示                                   | `boolean`                                                   | `false`     |
+| `body-scrollable`                                           | 正文整体滚动；关闭后由插槽内容管理滚动区域 | `boolean`                                                   | `true`      |
+| `type`                                                      | 标题图标语义                               | `'default' \| 'info' \| 'warning' \| 'danger' \| 'success'` | `'default'` |
+| `show-close / close-on-click-modal / close-on-press-escape` | 关闭按钮、遮罩、Escape 的独立策略          | `boolean`                                                   | `true`      |
+| `before-close`                                              | 用户关闭前等待回调；false 阻止关闭         | `() => boolean \| void \| Promise<boolean \| void>`         | —           |
+| `draggable`                                                 | 拖动标题，全屏时关闭拖动                   | `boolean`                                                   | `true`      |
+| `role`                                                      | 无障碍角色                                 | `'dialog' \| 'alertdialog'`                                 | `'dialog'`  |
+
+需要局部滚动时设置 `:body-scrollable="false"`，插槽根节点使用 `min-height: 0` 的纵向 Flex 布局，由内部 `ZScrollbar` 管理滚动
 
 关闭按钮、遮罩、Escape 以及实例、header 或 footer 插槽的 `close()` 都经过 `before-close`，等待期间阻止重复关闭。调用方直接修改模型不经过回调
 

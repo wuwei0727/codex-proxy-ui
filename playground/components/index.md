@@ -34,6 +34,7 @@
 | [ZInputNumber](./input-number.md) | 数值输入与步进操作       |
 | [ZTextarea](./textarea.md)        | 多行文本输入             |
 | [ZSelect](./select.md)            | 选项列表与选择           |
+| [ZIconPicker](./icon-picker.md)   | 可搜索图标网格与单项选择 |
 | [ZDatePicker](./date-picker.md)   | 日期、时间与范围选择     |
 | [ZCheckbox](./checkbox.md)        | 独立开关与多项选择       |
 | [ZRadio](./radio.md)              | 同组互斥选项             |

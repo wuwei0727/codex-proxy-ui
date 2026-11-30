@@ -18,6 +18,9 @@ it.each([false, true])('validates a draft and confirms hex input with alpha mode
   expect(field.emitted('change')).toBeUndefined()
   const hex = allowAlpha ? '#AABBCC80' : '#AABBCC'
   await input.setValue(allowAlpha ? 'rgba(170, 187, 204, 0.5)' : hex)
+  await input.trigger('keydown', { key: 'Enter', isComposing: true })
+  await input.trigger('keydown', { key: 'Enter', keyCode: 229 })
+  expect(field.emitted('change')).toBeUndefined()
   await input.trigger('keydown', { key: 'Enter' })
   expect(field.emitted('change')).toEqual([[hex]])
 })

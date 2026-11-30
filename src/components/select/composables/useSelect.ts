@@ -6,6 +6,7 @@ import { onClickOutside } from '@vueuse/core'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { useComponentSize } from '../../../shared/size'
+import { isComposingKey } from '../../../shared/utils/keyboard'
 import { useSelectPosition } from './useSelectPosition'
 
 interface SelectElements extends SelectPositionElements {
@@ -184,7 +185,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function handleTriggerKeydown(event: KeyboardEvent) {
-    if (props.disabled || event.isComposing || event.keyCode === 229)
+    if (props.disabled || isComposingKey(event))
       return
 
     if (event.key === 'ArrowDown') {

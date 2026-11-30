@@ -32,3 +32,20 @@ it('opens on hover and closes on leaving the trigger', async () => {
   await button.unhover()
   await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
 })
+
+it('滚动触发器所在容器时关闭提示，不跟随已被裁剪的触发器', async () => {
+  const host = mount({
+    render: () => h('section', { style: 'height: 100px; overflow: auto;' }, [
+      h('div', { style: 'height: 600px; padding-top: 40px;' }, [
+        h(Popover, { role: 'tooltip', trigger: 'hover', showAfter: 20 }, {
+          reference: () => h('button', 'Help'),
+          default: () => 'Instructions',
+        }),
+      ]),
+    ]),
+  }, { attachTo: document.body })
+  await page.getByRole('button', { name: 'Help' }).hover()
+  await expect.element(page.getByRole('tooltip')).toBeVisible()
+  host.element.scrollTop = 200
+  await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
+})

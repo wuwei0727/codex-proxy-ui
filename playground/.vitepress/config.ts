@@ -47,6 +47,7 @@ export default defineConfig({
           { text: 'InputNumber 数字输入', link: '/components/input-number' },
           { text: 'Textarea 文本域', link: '/components/textarea' },
           { text: 'Select 选择器', link: '/components/select' },
+          { text: 'IconPicker 图标选择器', link: '/components/icon-picker' },
           { text: 'DatePicker 日期选择器', link: '/components/date-picker' },
           { text: 'Checkbox 复选框', link: '/components/checkbox' },
           { text: 'Radio 单选框', link: '/components/radio' },

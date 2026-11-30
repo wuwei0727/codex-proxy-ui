@@ -14,6 +14,7 @@ const props = withDefaults(
     trigger?: PopoverTrigger
     offset?: number
     disabled?: boolean
+    showArrow?: boolean
     /** 包含 hover 的触发方式打开弹窗的延迟（毫秒）；click 触发不生效。 */
     hoverDelay?: number
     showAfter?: number
@@ -32,6 +33,7 @@ const props = withDefaults(
     trigger: 'click',
     offset: 6,
     disabled: false,
+    showArrow: true,
     hoverDelay: 400,
     hideAfter: 200,
     enterable: true,
@@ -56,6 +58,7 @@ const hoverCloseTimer = shallowRef<number>()
 const hoverOpenTimer = shallowRef<number>()
 const leavingStyle = new WeakMap<HTMLElement, string>()
 const viewportTarget = computed(() => (open.value && typeof window !== 'undefined' ? window : null))
+const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.value || hoverOpenTimer.value !== undefined) && typeof window !== 'undefined' ? window : null)
 
 const popoverClasses = computed(() => [
   'fixed z-50 overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
@@ -176,6 +179,12 @@ useEventListener(rootRef, 'focusin', (event) => {
     handleHoverEnter()
 })
 useEventListener(rootRef, ['mouseleave', 'focusout'], handleHoverLeave)
+useEventListener(tooltipScrollTarget, 'scroll', (event) => {
+  const reference = props.referenceElement ?? rootRef.value
+  // 滚动会让名称提示对应的图标离开裁剪区域，同时取消尚未显示的悬停提示
+  if (reference && event.target instanceof Node && event.target.contains(reference))
+    closePopover()
+}, { capture: true, passive: true })
 useEventListener(popoverRef, ['mouseenter', 'focusin'], (event) => {
   if (props.enterable || event.type === 'focusin')
     handleHoverEnter()
@@ -265,6 +274,7 @@ onBeforeUnmount(() => {
           :style="popoverStyle"
         >
           <span
+            v-if="showArrow"
             class="pointer-events-none absolute size-2 rotate-45"
             :class="[
               popoverArrowSurfaceClass,

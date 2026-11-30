@@ -42,6 +42,12 @@ const locale: UiLocale = {
     previous: 'Previous page',
     next: 'Next page',
   },
+  iconPicker: {
+    label: 'Icon',
+    placeholder: 'Select an icon',
+    search: 'Search icons',
+    clear: 'Clear icon',
+  },
   select: {
     placeholder: 'Select',
     empty: 'No options',

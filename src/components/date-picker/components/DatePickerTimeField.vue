@@ -4,6 +4,7 @@ import { Clock } from '@lucide/vue'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
+import { isComposingKey } from '../../../shared/utils/keyboard'
 import Button from '../../button/Button.vue'
 import { getInputClasses, inputFieldClass } from '../../input/styles'
 import { calendarLocales, parseDate } from '../utils/date'
@@ -67,6 +68,19 @@ function cancel() {
   input.value?.focus({ preventScroll: true })
 }
 
+function onInputKeydown(event: KeyboardEvent) {
+  if (isComposingKey(event))
+    return
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    confirm()
+  }
+  else if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    void focusWheel()
+  }
+}
+
 useEventListener(root, 'keydown', (event) => {
   if (open.value && event.key === 'Escape') {
     event.stopPropagation()
@@ -87,7 +101,7 @@ onClickOutside(root, apply)
     <input
       ref="input" v-model="text" class="tabular-nums" :class="inputFieldClass" :aria-label="label" :aria-expanded="open" :aria-controls="open ? id : undefined"
       aria-haspopup="dialog" :placeholder="label" :disabled="disabled" :readonly="locked || !editable" autocomplete="off" maxlength="8"
-      @click="openField" @focus="openField" @keydown.down.prevent="focusWheel" @keydown.enter.prevent="confirm"
+      @click="openField" @focus="openField" @keydown="onInputKeydown"
     >
     <button
       type="button" :disabled="disabled || locked" :aria-label="label" :aria-expanded="open" :aria-controls="open ? id : undefined" aria-haspopup="dialog"
