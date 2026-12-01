@@ -54,7 +54,8 @@ defineExpose({ focus: () => buttonRef.value?.focus(), blur: () => buttonRef.valu
 const classes = computed(() => [
   'inline-grid shrink-0 touch-manipulation place-items-center rounded-z border-0 leading-none outline-none transition-[background-color,box-shadow,color,opacity,transform] duration-150 motion-safe:active:scale-[0.96] motion-reduce:transition-none',
   'focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-  'disabled:cursor-not-allowed disabled:transform-none disabled:bg-z-bg-container-disabled disabled:text-z-text-disabled disabled:shadow-none',
+  'disabled:cursor-not-allowed disabled:transform-none disabled:text-z-text-disabled disabled:shadow-none',
+  props.variant === 'link' ? 'disabled:bg-transparent' : 'disabled:bg-z-bg-container-disabled',
   sizeClasses[componentSize.value],
   buttonSurface(props.type, props.variant, true),
   props.pressed ? 'bg-z-bg-text-active text-z-text' : undefined,
