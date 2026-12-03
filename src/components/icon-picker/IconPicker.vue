@@ -13,6 +13,7 @@ import { formFieldKey } from '../form/context'
 import Input from '../input/Input.vue'
 import { getInputClasses } from '../input/styles'
 import Popover from '../popover/Popover.vue'
+import IconPickerGlyph from './components/IconPickerGlyph.vue'
 import IconPickerGrid from './components/IconPickerGrid.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -146,7 +147,7 @@ defineExpose({ focus, blur: () => trigger.value?.blur(), open: () => show(), clo
         >
           <span class="sr-only">{{ label }}</span>
         </button>
-        <component :is="selected?.icon ?? Shapes" class="pointer-events-none size-5 shrink-0" :class="disabled ? 'text-z-text-disabled' : 'text-z-text-secondary'" aria-hidden="true" />
+        <IconPickerGlyph :icon="selected?.icon ?? Shapes" :class="disabled ? 'text-z-text-disabled' : 'text-z-text-secondary'" />
         <span class="pointer-events-none min-w-0 flex-1 truncate text-left" :class="[selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
         <span class="pointer-events-none relative inline-grid size-(--field-row) shrink-0 place-items-center">
           <ChevronDown class="size-4 text-(--field-affix) transition-transform motion-reduce:transition-none" :class="[open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
