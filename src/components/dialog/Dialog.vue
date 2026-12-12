@@ -202,7 +202,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
         v-if="rendered"
         v-show="visible"
         :inert="!visible"
-        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 sm:p-6"
+        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         role="presentation"
         :class="fullscreen ? 'p-0!' : undefined"
         @keydown="handleKeydown"
@@ -212,7 +212,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
           tabindex="-1"
           :aria-label="locale.dialog.close"
           :disabled="!closeOnClickModal || closing"
-          class="z-modal-mask absolute inset-0 cursor-default border-0 bg-transparent p-0 backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+          class="absolute inset-0 cursor-default border-0 bg-transparent p-0"
           @click="closeDialog"
         />
         <section
@@ -305,42 +305,25 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 </template>
 
 <style scoped>
-/* 外层只过渡底色，避免外层透明度阻断遮罩对页面的背景采样 */
+/* 遮罩在外层采样页面，与面板整体淡入淡出，避免分层过渡时底色透过面板闪动 */
 .z-modal-enter-active,
 .z-modal-leave-active {
-  transition-property: background-color;
-  transition-duration: var(--z-motion-base);
-  transition-timing-function: var(--z-ease-enter);
+  transition: opacity var(--z-motion-base) var(--z-ease-enter);
 }
 
 .z-modal-leave-active {
   transition-timing-function: var(--z-ease-leave);
 }
 
-/* 固定模糊半径，淡入淡出时避免逐帧改变整页的模糊程度 */
-.z-modal-enter-active .z-modal-mask,
-.z-modal-leave-active .z-modal-mask,
 .z-modal-enter-active .z-modal-panel,
 .z-modal-leave-active .z-modal-panel {
-  transition-property: opacity;
+  transition-property: transform;
   transition-duration: inherit;
   transition-timing-function: inherit;
 }
 
-.z-modal-enter-active .z-modal-panel,
-.z-modal-leave-active .z-modal-panel {
-  transition-property: opacity, transform;
-}
-
 .z-modal-enter-from,
 .z-modal-leave-to {
-  background-color: transparent;
-}
-
-.z-modal-enter-from .z-modal-mask,
-.z-modal-leave-to .z-modal-mask,
-.z-modal-enter-from .z-modal-panel,
-.z-modal-leave-to .z-modal-panel {
   opacity: 0;
 }
 

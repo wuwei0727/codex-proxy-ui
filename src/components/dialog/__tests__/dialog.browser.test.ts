@@ -10,8 +10,8 @@ import Select from '../../select/Select.vue'
 import Dialog from '../Dialog.vue'
 import '../../../styles/index.css'
 
-it('柔光遮罩保持模糊半径不变，与弹窗面板同步淡入淡出', async () => {
-  applyTheme(document.documentElement, createTheme({ preset: 'soft' }))
+it.each(['default', 'soft'] as const)('%s 弹窗的遮罩和面板整体淡入淡出，底色和模糊保持不变', async (preset) => {
+  applyTheme(document.documentElement, createTheme({ preset }))
   const dialog = mount(Dialog, {
     attachTo: document.body,
     props: { title: 'Settings', modelValue: true },
@@ -20,9 +20,10 @@ it('柔光遮罩保持模糊半径不变，与弹窗面板同步淡入淡出', a
   await dialog.vm.$nextTick()
   const panel = page.getByRole('dialog').element()
   const overlay = panel.parentElement!
-  const mask = overlay.querySelector('button')!
+  const background = getComputedStyle(overlay).backgroundColor
   const blur = getComputedStyle(overlay).getPropertyValue('--z-modal-mask-filter').trim()
-  expect(blur).toMatch(/^blur\(/)
+  if (preset === 'soft')
+    expect(blur).toMatch(/^blur\(/)
   for (const event of ['opened', 'closed']) {
     if (event === 'closed')
       await dialog.setProps({ modelValue: false })
@@ -32,13 +33,14 @@ it('柔光遮罩保持模糊半径不变，与弹窗面板同步淡入淡出', a
         if (e.target !== overlay)
           return
         overlay.removeEventListener('transitionrun', onRun)
-        resolve([overlay, mask, panel].flatMap(element => element.getAnimations()).filter(animation => animation instanceof CSSTransition))
+        resolve([overlay, ...overlay.children].flatMap(element => element.getAnimations()).filter(animation => animation instanceof CSSTransition))
       }
       overlay.addEventListener('transitionrun', onRun)
     })
     await Promise.all(transitions.map(animation => animation.ready))
-    expect(getComputedStyle(mask).backdropFilter).toBe(blur)
-    expect(transitions.map(animation => animation.transitionProperty).sort()).toEqual(['background-color', 'opacity', 'opacity', 'transform'])
+    expect(getComputedStyle(overlay).backgroundColor).toBe(background)
+    expect(getComputedStyle(overlay).backdropFilter).toBe(blur)
+    expect(transitions.map(animation => animation.transitionProperty)).toEqual(['opacity', 'transform'])
     const [first] = transitions
     for (const animation of transitions) {
       expect(animation.startTime).toBe(first!.startTime)
