@@ -10,7 +10,7 @@ import Select from '../../select/Select.vue'
 import Dialog from '../Dialog.vue'
 import '../../../styles/index.css'
 
-it('柔光遮罩的底色和模糊与弹窗面板同步进出', async () => {
+it('柔光遮罩保持模糊半径不变，与弹窗面板同步淡入淡出', async () => {
   applyTheme(document.documentElement, createTheme({ preset: 'soft' }))
   const dialog = mount(Dialog, {
     attachTo: document.body,
@@ -20,6 +20,9 @@ it('柔光遮罩的底色和模糊与弹窗面板同步进出', async () => {
   await dialog.vm.$nextTick()
   const panel = page.getByRole('dialog').element()
   const overlay = panel.parentElement!
+  const mask = overlay.querySelector('button')!
+  const blur = getComputedStyle(overlay).getPropertyValue('--z-modal-mask-filter').trim()
+  expect(blur).toMatch(/^blur\(/)
   for (const event of ['opened', 'closed']) {
     if (event === 'closed')
       await dialog.setProps({ modelValue: false })
@@ -29,12 +32,13 @@ it('柔光遮罩的底色和模糊与弹窗面板同步进出', async () => {
         if (e.target !== overlay)
           return
         overlay.removeEventListener('transitionrun', onRun)
-        resolve([...overlay.getAnimations(), ...panel.getAnimations()].filter(animation => animation instanceof CSSTransition))
+        resolve([overlay, mask, panel].flatMap(element => element.getAnimations()).filter(animation => animation instanceof CSSTransition))
       }
       overlay.addEventListener('transitionrun', onRun)
     })
     await Promise.all(transitions.map(animation => animation.ready))
-    expect(transitions.map(animation => animation.transitionProperty).sort()).toEqual(['backdrop-filter', 'background-color', 'opacity', 'transform'])
+    expect(getComputedStyle(mask).backdropFilter).toBe(blur)
+    expect(transitions.map(animation => animation.transitionProperty).sort()).toEqual(['background-color', 'opacity', 'opacity', 'transform'])
     const [first] = transitions
     for (const animation of transitions) {
       expect(animation.startTime).toBe(first!.startTime)

@@ -202,7 +202,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
         v-if="rendered"
         v-show="visible"
         :inert="!visible"
-        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 sm:p-6"
         role="presentation"
         :class="fullscreen ? 'p-0!' : undefined"
         @keydown="handleKeydown"
@@ -212,7 +212,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
           tabindex="-1"
           :aria-label="locale.dialog.close"
           :disabled="!closeOnClickModal || closing"
-          class="absolute inset-0 cursor-default border-0 bg-transparent p-0"
+          class="z-modal-mask absolute inset-0 cursor-default border-0 bg-transparent p-0 backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
           @click="closeDialog"
         />
         <section
@@ -305,10 +305,10 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 </template>
 
 <style scoped>
-/* 外层透明度会阻断子元素对页面的背景采样，遮罩直接过渡底色和模糊 */
+/* 外层只过渡底色，避免外层透明度阻断遮罩对页面的背景采样 */
 .z-modal-enter-active,
 .z-modal-leave-active {
-  transition-property: background-color, backdrop-filter;
+  transition-property: background-color;
   transition-duration: var(--z-motion-base);
   transition-timing-function: var(--z-ease-enter);
 }
@@ -317,26 +317,38 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
   transition-timing-function: var(--z-ease-leave);
 }
 
+/* 固定模糊半径，淡入淡出时避免逐帧改变整页的模糊程度 */
+.z-modal-enter-active .z-modal-mask,
+.z-modal-leave-active .z-modal-mask,
+.z-modal-enter-active .z-modal-panel,
+.z-modal-leave-active .z-modal-panel {
+  transition-property: opacity;
+  transition-duration: inherit;
+  transition-timing-function: inherit;
+}
+
 .z-modal-enter-active .z-modal-panel,
 .z-modal-leave-active .z-modal-panel {
   transition-property: opacity, transform;
-  transition-duration: inherit;
-  transition-timing-function: inherit;
 }
 
 .z-modal-enter-from,
 .z-modal-leave-to {
   background-color: transparent;
-  backdrop-filter: none;
+}
+
+.z-modal-enter-from .z-modal-mask,
+.z-modal-leave-to .z-modal-mask,
+.z-modal-enter-from .z-modal-panel,
+.z-modal-leave-to .z-modal-panel {
+  opacity: 0;
 }
 
 .z-modal-enter-from .z-modal-panel {
-  opacity: 0;
   transform: translate3d(0, 8px, 0) scale(0.985);
 }
 
 .z-modal-leave-to .z-modal-panel {
-  opacity: 0;
   transform: translate3d(0, 4px, 0) scale(0.99);
 }
 
