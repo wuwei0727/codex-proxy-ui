@@ -16,7 +16,7 @@ interface PopoverPosition {
 }
 
 export function usePopoverPosition(
-  props: Readonly<{ placement: PopoverPlacement, offset: number, referenceElement: HTMLElement | null }>,
+  props: Readonly<{ placement: PopoverPlacement, offset: number, showArrow: boolean, referenceElement: HTMLElement | null }>,
   open: Ref<boolean>,
   rootRef: Ref<HTMLElement | null>,
   popoverRef: Ref<HTMLElement | null>,
@@ -59,6 +59,7 @@ export function usePopoverPosition(
       panelWidth,
       panelHeight,
       offset: props.offset,
+      showArrow: props.showArrow,
       viewportPadding,
     })
     popoverPlacement.value = position.placement
@@ -79,7 +80,7 @@ export function usePopoverPosition(
     updatePopoverPosition()
   })
   watch(
-    [() => props.placement, () => props.offset, referenceElement],
+    [() => props.placement, () => props.offset, () => props.showArrow, referenceElement],
     async () => {
       if (!open.value)
         return
@@ -111,6 +112,7 @@ function choosePopoverPosition(options: {
   panelWidth: number
   panelHeight: number
   offset: number
+  showArrow: boolean
   viewportPadding: number
 }): PopoverPosition {
   const placements = placementCandidates(options.placement)
@@ -164,6 +166,7 @@ function popoverPoint(
     panelWidth: number
     panelHeight: number
     offset: number
+    showArrow: boolean
   },
 ): PopoverPoint {
   const { triggerRect, panelWidth, panelHeight, offset } = options
@@ -184,7 +187,13 @@ function popoverPoint(
     'left': { left: triggerRect.left - panelWidth - offset, top: centerTop },
   }
 
-  return points[placement]
+  const point = points[placement]
+  if (options.showArrow && placement.includes('-')) {
+    // 起止边对齐时，先平移面板给圆角留出空间，再判断这个位置是否放得下。
+    const triggerCenter = triggerRect.left + triggerRect.width / 2
+    point.left = triggerCenter - fitArrowCenter(triggerCenter - point.left, panelWidth)
+  }
+  return point
 }
 
 function isPointInViewport(
@@ -205,6 +214,13 @@ function isPointInViewport(
   )
 }
 
+const arrowHalf = 4
+
+function fitArrowCenter(center: number, edgeLength: number) {
+  const inset = Math.min(12 + arrowHalf, edgeLength / 2)
+  return clamp(center, inset, edgeLength - inset)
+}
+
 function popoverArrowPosition(options: {
   placement: PopoverPlacement
   triggerRect: DOMRect
@@ -213,16 +229,13 @@ function popoverArrowPosition(options: {
   left: number
   top: number
 }): CSSProperties {
-  const arrowSize = 8
-  const arrowHalf = arrowSize / 2
-  const arrowPadding = 12
   const { placement, triggerRect, panelWidth, panelHeight, left, top } = options
   const side = placement.split('-')[0]
   const centerX = triggerRect.left + triggerRect.width / 2 - left
   const centerY = triggerRect.top + triggerRect.height / 2 - top
 
   if (side === 'top' || side === 'bottom') {
-    const arrowLeft = clamp(centerX - arrowHalf, arrowPadding, panelWidth - arrowPadding)
+    const arrowLeft = fitArrowCenter(centerX, panelWidth) - arrowHalf
 
     return {
       left: `${arrowLeft}px`,
@@ -230,7 +243,7 @@ function popoverArrowPosition(options: {
     }
   }
 
-  const arrowTop = clamp(centerY - arrowHalf, arrowPadding, panelHeight - arrowPadding)
+  const arrowTop = fitArrowCenter(centerY, panelHeight) - arrowHalf
 
   return {
     left: side === 'right' ? `${-arrowHalf}px` : `${panelWidth - arrowHalf}px`,
