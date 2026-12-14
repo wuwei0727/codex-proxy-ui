@@ -1,7 +1,33 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { applyTheme, createTheme } from '../../../theme'
 import Table from '../Table.vue'
 import '../../../styles/index.css'
+
+it('普通行和选中行的固定列与滚动列同步过渡背景', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const table = mount(Table, {
+    attachTo: document.body,
+    props: {
+      columns: [{ key: 'id', fixed: 'left' }, { key: 'name' }],
+      data: [{ id: 1, name: 'First' }, { id: 2, name: 'Second' }],
+      selectedRowKeys: [2],
+    },
+  })
+  for (const row of table.findAll('tbody tr')) {
+    const cells = row.findAll('td').map(cell => cell.element)
+    const transitions = new Set<EventTarget>()
+    row.element.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.propertyName === 'background-color' && event.target)
+        transitions.add(event.target)
+    })
+    await userEvent.hover(cells[1]!)
+    await expect.poll(() => cells.every(cell => transitions.has(cell))).toBe(true)
+    for (const cell of cells)
+      expect(getComputedStyle(cell).transitionDuration).toBe('0.15s')
+  }
+})
 
 it('keeps fixed cells at the viewport edges while regular cells scroll', async () => {
   const table = mount(Table, {

@@ -1,12 +1,20 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { h, nextTick } from 'vue'
+import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import { useTableColumns } from '../composables/useTableColumns'
 import Table from '../Table.vue'
 import TableColumnSettings from '../TableColumnSettings.vue'
 
 const columns = [{ key: 'name', label: 'Name', sortable: true }, { key: 'count', label: 'Count', formatter: (n: unknown) => `${String(n)} calls` }]
 const data = [{ id: 'a', name: 'Zoe', count: 3 }, { id: 'b', name: 'Ada', count: 2 }]
+
+it('updates scrollbar visibility when scrollbarAlwaysOn changes', async () => {
+  const table = mount(Table, { props: { columns, data, scrollbarAlwaysOn: true } })
+  expect(table.getComponent(Scrollbar).props('always')).toBe(true)
+  await table.setProps({ scrollbarAlwaysOn: false })
+  expect(table.getComponent(Scrollbar).props('always')).toBe(false)
+})
 
 it('renders formatted cells, selected rows, scoped headers, slots and expanded content', () => {
   const table = mount(Table, {

@@ -64,7 +64,7 @@ const classes = computed(() => [
       :disabled="disabled"
       :aria-label="closeLabel"
       :aria-labelledby="closeLabel ? undefined : `${closeId} ${contentId}`"
-      class="inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-150 hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-z-control-outline active:bg-current/20 disabled:cursor-not-allowed disabled:hover:bg-transparent motion-reduce:transition-none"
+      class="inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-z-control-outline active:bg-current/20 disabled:cursor-not-allowed disabled:hover:bg-transparent"
       @click.stop="$emit('close', $event)"
     >
       <span :id="closeId" class="sr-only">{{ locale.common.remove }}</span>

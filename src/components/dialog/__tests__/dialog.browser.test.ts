@@ -2,9 +2,53 @@ import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
+import { applyTheme, createTheme } from '../../../theme'
+import Button from '../../button/Button.vue'
+import Popover from '../../popover/Popover.vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
+import Select from '../../select/Select.vue'
 import Dialog from '../Dialog.vue'
 import '../../../styles/index.css'
+
+it.each(['default', 'soft'] as const)('%s 弹窗的遮罩和面板整体淡入淡出，底色和模糊保持不变', async (preset) => {
+  applyTheme(document.documentElement, createTheme({ preset }))
+  const dialog = mount(Dialog, {
+    attachTo: document.body,
+    props: { title: 'Settings', modelValue: true },
+    global: { stubs: { transition: false } },
+  })
+  await dialog.vm.$nextTick()
+  const panel = page.getByRole('dialog').element()
+  const overlay = panel.parentElement!
+  const background = getComputedStyle(overlay).backgroundColor
+  const blur = getComputedStyle(overlay).getPropertyValue('--z-modal-mask-filter').trim()
+  if (preset === 'soft')
+    expect(blur).toMatch(/^blur\(/)
+  for (const event of ['opened', 'closed']) {
+    if (event === 'closed')
+      await dialog.setProps({ modelValue: false })
+
+    const transitions = await new Promise<CSSTransition[]>((resolve) => {
+      function onRun(e: TransitionEvent) {
+        if (e.target !== overlay)
+          return
+        overlay.removeEventListener('transitionrun', onRun)
+        resolve([overlay, ...overlay.children].flatMap(element => element.getAnimations()).filter(animation => animation instanceof CSSTransition))
+      }
+      overlay.addEventListener('transitionrun', onRun)
+    })
+    await Promise.all(transitions.map(animation => animation.ready))
+    expect(getComputedStyle(overlay).backgroundColor).toBe(background)
+    expect(getComputedStyle(overlay).backdropFilter).toBe(blur)
+    expect(transitions.map(animation => animation.transitionProperty)).toEqual(['opacity', 'transform'])
+    const [first] = transitions
+    for (const animation of transitions) {
+      expect(animation.startTime).toBe(first!.startTime)
+      expect(animation.effect?.getTiming()).toMatchObject({ duration: 200, delay: 0, easing: first!.effect?.getTiming().easing })
+    }
+    await expect.poll(() => dialog.emitted(event)?.length).toBe(1)
+  }
+})
 
 it.each([[960, 720], [375, 320]])('keeps custom scroll content inside the dialog at %s × %s', async (width, height) => {
   await page.viewport(width, height)
@@ -97,6 +141,74 @@ it('traps keyboard focus while open and returns focus to the opener after Escape
   await userEvent.keyboard('{Escape}')
   await expect.element(opener).toHaveFocus()
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('按 Esc 先关闭帮助或下拉菜单，保留弹窗草稿并遵守弹窗关闭配置', async () => {
+  const dialog = mount(Dialog, {
+    attachTo: document.body,
+    props: { title: 'Edit', modelValue: true, destroyOnClose: true },
+    slots: {
+      default: () => [
+        h('input', { 'aria-label': 'Draft' }),
+        h(Popover, { trigger: 'hover-click' }, {
+          reference: () => h('button', 'Help'),
+          default: () => h('button', 'Details'),
+        }),
+        h(Select, { modelValue: 'one', options: [{ label: 'One', value: 'one' }] }),
+      ],
+    },
+    global: { stubs: { transition: false } },
+  })
+  const draft = page.getByRole('textbox', { name: 'Draft' })
+  const help = page.getByRole('button', { name: 'Help' })
+  const details = page.getByRole('button', { name: 'Details' })
+  await draft.fill('unsaved')
+  await help.click()
+  await expect.element(details).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(details).not.toBeInTheDocument()
+  await expect.element(draft).toHaveValue('unsaved')
+  await expect.element(help).toHaveFocus()
+
+  const select = page.getByRole('combobox')
+  await select.click()
+  await expect.element(select).toHaveAttribute('aria-expanded', 'true')
+  await userEvent.keyboard('{Escape}')
+  await expect.element(select).toHaveAttribute('aria-expanded', 'false')
+  await dialog.setProps({ closeOnPressEscape: false })
+  await userEvent.keyboard('{Escape}')
+  await expect.element(draft).toHaveValue('unsaved')
+  await dialog.setProps({ closeOnPressEscape: true })
+  await userEvent.keyboard('{Escape}')
+  await expect.element(draft).not.toBeInTheDocument()
+})
+
+it.each(['loading', 'removed'])('保存按钮失焦后键盘仍在弹窗内操作 (%s)', async (state) => {
+  const busy = ref(false)
+  mount(Dialog, {
+    attachTo: document.body,
+    props: { title: 'Edit', modelValue: true, showClose: false, bodyScrollable: false },
+    slots: {
+      default: () => h('input', { 'aria-label': 'Draft', 'disabled': busy.value }),
+      footer: () => busy.value && state === 'removed'
+        ? null
+        : h(Button, { loading: busy.value, onClick: () => { busy.value = true } }, () => 'Save'),
+    },
+  })
+  const draft = page.getByRole('textbox', { name: 'Draft' })
+  const save = page.getByRole('button', { name: 'Save' })
+  await draft.fill('unsaved')
+  await userEvent.keyboard('{Tab}')
+  await expect.element(save).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('dialog')).toHaveFocus()
+  busy.value = false
+  await expect.element(draft).toBeEnabled()
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  await expect.element(save).toHaveFocus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(draft).toHaveFocus()
+  await expect.element(draft).toHaveValue('unsaved')
 })
 
 it('drags by the heading, clamps to the viewport and ignores drag in fullscreen mode', async () => {

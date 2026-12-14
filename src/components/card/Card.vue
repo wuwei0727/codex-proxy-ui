@@ -6,19 +6,20 @@ const props = withDefaults(
   defineProps<{
     as?: keyof HTMLElementTagNameMap
     padding?: CardPadding
-    title?: string
+    header?: string
+    footer?: string
     description?: string
   }>(),
   {
     as: 'section',
     padding: 'default',
-    title: undefined,
     description: undefined,
   },
 )
 
 const slots = defineSlots<{
   header?: () => unknown
+  footer?: () => unknown
   title?: () => unknown
   description?: () => unknown
   actions?: () => unknown
@@ -33,7 +34,7 @@ const paddingClasses: Record<CardPadding, string | undefined> = {
 }
 
 const hasManagedHeader = computed(
-  () => Boolean(props.title || props.description || slots.actions || slots.title || slots.description),
+  () => Boolean(props.header || props.description || slots.actions || slots.title || slots.description),
 )
 const hasHeader = computed(() => Boolean(slots.header || hasManagedHeader.value))
 const contentClasses = computed(() => [
@@ -48,17 +49,17 @@ const contentClasses = computed(() => [
     class="overflow-hidden rounded-z-card bg-(--z-card-bg) bg-(image:--z-card-bg-image) shadow-z-card"
     :class="[paddingClasses[padding], hasHeader ? 'flex min-h-0 flex-col' : undefined]"
   >
-    <template v-if="$slots.header || hasManagedHeader || $slots.body">
-      <header v-if="$slots.header || hasManagedHeader" class="shrink-0">
+    <template v-if="hasHeader || $slots.body">
+      <header v-if="hasHeader" class="shrink-0">
         <slot name="header">
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <div class="min-w-0 pt-0.5">
               <h2
-                v-if="props.title || $slots.title"
+                v-if="props.header || $slots.title"
                 class="m-0 text-xl leading-[1.15] font-heavy text-z-text text-balance"
               >
                 <slot name="title">
-                  {{ props.title }}
+                  {{ props.header }}
                 </slot>
               </h2>
               <p
@@ -85,5 +86,10 @@ const contentClasses = computed(() => [
     </template>
 
     <slot v-else />
+    <footer v-if="$slots.footer || footer" class="mt-4 shrink-0">
+      <slot name="footer">
+        {{ footer }}
+      </slot>
+    </footer>
   </component>
 </template>

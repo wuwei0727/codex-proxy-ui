@@ -27,7 +27,7 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 ## 透明度
 
-开启 `allow-alpha` 可调整颜色的不透明度。
+默认编辑六位 HEX 颜色。设置 `show-alpha` 可调整透明度。
 
 <DemoExample>
 
@@ -53,8 +53,8 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 | `validate-event` | 随控件事件触发表单校验                  | `boolean`           | `true`       |
 | `v-model`        | HEX 颜色值，允许透明度时可含 Alpha 通道 | `string`            | 必填         |
 | `aria-label`     | 触发按钮名称                            | `string`            | `'选择颜色'` |
-| `presets`        | 预设颜色                                | `readonly string[]` | `[]`         |
-| `allow-alpha`    | 启用透明度编辑                          | `boolean`           | `true`       |
+| `predefine`      | 预设颜色                                | `readonly string[]` | `[]`         |
+| `show-alpha`     | 启用透明度编辑                          | `boolean`           | `false`      |
 | `disabled`       | 禁用选择器                              | `boolean`           | `false`      |
 
 ### 事件

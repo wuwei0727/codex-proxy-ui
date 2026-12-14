@@ -138,9 +138,11 @@ function close(index: string) {
 }
 
 function select(index: string) {
+  if (preferredMotion.value !== 'reduce' && index !== activeIndex.value) {
+    feedbackMuted.value = true
+    restoreFeedback()
+  }
   activeIndex.value = index
-  feedbackMuted.value = true
-  restoreFeedback()
   emit('select', index, indexPath(index))
 }
 
@@ -169,7 +171,7 @@ defineExpose({ open, close, updateActiveIndex })
       <nav ref="navigation" class="relative grid gap-3" :class="collapse ? 'mx-auto w-11.5' : 'w-full'" :aria-label="navigationLabel">
         <span
           v-if="indicatorStyle"
-          class="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected transition-[transform,width,height] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          class="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected transition-[transform,width,height] duration-z-slow ease-z-enter"
           :style="indicatorStyle"
           aria-hidden="true"
         >
@@ -189,7 +191,7 @@ defineExpose({ open, close, updateActiveIndex })
           <div
             v-if="item.children?.length"
             :id="`${submenuId}-${index}`"
-            class="grid transition-[grid-template-rows] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            class="grid transition-[grid-template-rows] duration-z-slow ease-z-enter"
             :class="isExpanded(item) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
             :inert="!isExpanded(item)"
             :aria-hidden="!isExpanded(item) || undefined"
@@ -221,7 +223,7 @@ defineExpose({ open, close, updateActiveIndex })
 <style scoped>
 .sidebar-signal {
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--z-color-info) 9%, transparent), transparent);
-  animation: sidebar-signal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sidebar-signal var(--z-motion-slow) var(--z-ease-enter) both;
 }
 
 @keyframes sidebar-signal {

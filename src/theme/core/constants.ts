@@ -79,6 +79,9 @@ export const DEFAULT_SEED_DIMENSIONS = {
 export const DEFAULT_COMPONENT_DIMENSIONS = {
   tableRowHeight: 60,
   cardBorderRadius: 18,
+  modalBorderRadius: 18,
+  notificationBorderRadius: 18,
+  layoutSiderBorderRadius: 18,
 } satisfies Required<ThemeComponentOverrides>
 
 export const themeColorPresets: readonly ThemeColorPreset[] = [
@@ -110,21 +113,21 @@ export const themeProfiles: Readonly<Record<ThemeColorPresetId, { preset: ThemeP
     preset: 'default',
     customization: {
       seed: { controlHeight: 36, borderRadius: 4, shadowStrength: 55 },
-      component: { cardBorderRadius: 6, tableRowHeight: 60 },
+      component: { cardBorderRadius: 6, modalBorderRadius: 6, notificationBorderRadius: 6, tableRowHeight: 60 },
     },
   },
   'signal-violet': {
     preset: 'default',
     customization: {
       seed: { fontSize: 14, controlHeight: 42, borderRadius: 5 },
-      component: { cardBorderRadius: 8, tableRowHeight: 68 },
+      component: { cardBorderRadius: 8, modalBorderRadius: 8, notificationBorderRadius: 8, tableRowHeight: 68 },
     },
   },
   'graphite': {
     preset: 'soft',
     customization: {
       seed: { controlHeight: 38, borderRadius: 6, shadowStrength: 80 },
-      component: { cardBorderRadius: 12, tableRowHeight: 54 },
+      component: { cardBorderRadius: 12, modalBorderRadius: 12, notificationBorderRadius: 12, layoutSiderBorderRadius: 12, tableRowHeight: 54 },
     },
   },
 }
@@ -153,7 +156,17 @@ export const DARK_SURFACE_ANCHORS = {
 export const LIGHT_SHADOW_BASE = LIGHT_TEXT_BASE
 
 export const EDITABLE_COLOR_TOKEN_NAMES = new Set<ThemeTokenName>([
+  'brand-mark-bg',
+  'switch-unchecked-bg',
+  'input-tag-bg',
+  'input-error-active-bg',
+  'menu-item-hover-bg',
   'menu-item-selected-bg',
+  'option-card-bg',
+  'option-card-hover-bg',
+  'option-card-selected-bg',
+  'segmented-track-bg',
+  'segmented-selected-bg',
   'input-bg',
   'input-hover-bg',
   'input-active-bg',
@@ -177,21 +190,33 @@ export const EDITABLE_COLOR_TOKEN_NAMES = new Set<ThemeTokenName>([
   'table-row-selected-bg',
   'table-row-selected-hover-bg',
   'progress-remaining-color',
+  'pagination-active-bg',
+  'pagination-active-color',
   'layout-sider-bg',
   'scrollbar-thumb-bg',
   'scrollbar-thumb-hover-bg',
 ])
 
 export const EDITABLE_SHADOW_TOKEN_NAMES = new Set<ThemeTokenName>([
+  'button-shadow',
+  'button-active-shadow',
+  'menu-item-selected-shadow',
+  'segmented-selected-shadow',
+  'modal-shadow',
+  'popover-shadow',
   'input-shadow',
   'input-hover-shadow',
   'input-active-shadow',
+  'input-error-active-shadow',
   'card-shadow',
   'layout-sider-shadow',
 ])
 
 /** 只有控件填充允许透出宿主背景；容器与固定表格单元格保持实色。 */
 export const ALPHA_COLOR_TOKEN_NAMES = new Set<string>([
+  'input-tag-bg',
+  'menu-item-hover-bg',
+  'segmented-track-bg',
   'input-bg',
   'input-hover-bg',
   'input-active-bg',

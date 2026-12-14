@@ -1,19 +1,10 @@
 import type { AppContext, Component, MaybeRefOrGetter, VNode } from 'vue'
 import type { UiLocale } from '../../locale/types'
+import type { ProgressProps } from '../progress/types'
 
 export type NotificationType = '' | 'primary' | 'success' | 'error' | 'warning' | 'info'
 export type NotificationPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
-export interface NotificationProgress {
-  color?: string | { color: string, percentage: number }[] | ((percentage: number) => string)
-  strokeWidth?: number
-  strokeLinecap?: 'butt' | 'round' | 'square' | 'inherit'
-  status?: '' | 'success' | 'warning' | 'exception'
-  striped?: boolean
-  stripedFlow?: boolean
-  showText?: boolean
-  textInside?: boolean
-  format?: (percentage: number) => string
-}
+export type NotificationProgress = Omit<ProgressProps, 'percentage'>
 
 export interface NotificationOptions {
   message?: string | VNode | (() => VNode)

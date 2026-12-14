@@ -5,11 +5,11 @@ import FormDemo from '../examples/FormDemo.vue'
 
 # Form 表单
 
-收集和校验表单数据。
+收集、校验和提交表单数据
 
 ## 基础用法
 
-将字段放在 `ZFormItem` 中，使用 `v-model` 绑定表单数据。
+将表单数据传给 `ZForm` 的 `model` 属性，在 `ZFormItem` 中使用 `v-model` 将输入控件绑定到对应字段
 
 <DemoExample wide>
 
@@ -27,7 +27,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ## 尺寸与提交校验 {#sizes}
 
-切换尺寸可以同时调整输入框、下拉框和按钮。表单项也可单独设置尺寸；控件显式指定 `size="default"` 时会保持默认大小
+在表单上设置 `size`，可以同时调整输入框、选择器和按钮的尺寸。要让某个控件保持默认大小，为它设置 `size="default"`
 
 以下示例使用 `:validate-event="false"` 关闭控件的事件校验，提交时调用 `validate()`。配合 `:show-message="false"`，无效字段只显示错误态
 
@@ -72,7 +72,7 @@ import FormDemo from '../examples/FormDemo.vue'
 | `scroll-into-view-options` | 滚动选项                         | `boolean \| ScrollIntoViewOptions` | `{ block: 'nearest' }` |
 | `focus-on-error`           | 提交校验失败时聚焦首个错误字段   | `boolean`                          | `false`                |
 
-原生 form 属性透传，submit 阻止浏览器默认提交。使用组件校验时设置 `novalidate`，避免原生校验先拦截提交；保存操作由调用方执行
+`ZForm` 支持原生 `<form>` 属性，并阻止浏览器默认提交。要使用组件的校验规则，请添加 `novalidate`，再在 `submit` 事件中校验和保存数据
 
 ### 事件
 
@@ -103,7 +103,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 `props` 支持字段名、字段名列表或嵌套路径列表，如 `['name', 'user.email']`、`[['user', 'email']]`；省略或空数组表示全部字段
 
-初值在字段首次挂载时记录，临时卸载后继续保留。异步加载模型后可调用 `setInitialValues(model)` 更新基准；重置直接修改传入模型，模型需可写
+重置时，表单会将字段恢复到首次挂载时的值。异步加载数据后，调用 `setInitialValues(model)` 可更新这些初始值。请确保传入的 `model` 可写
 
 `clearValidate` 不修改调用方提供的 `error / validate-status`
 

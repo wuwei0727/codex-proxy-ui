@@ -24,6 +24,8 @@ export interface UiLocale {
     label: string
     previous: string
     next: string
+    previousPages: (count: number) => string
+    nextPages: (count: number) => string
   }
   select: {
     placeholder: string

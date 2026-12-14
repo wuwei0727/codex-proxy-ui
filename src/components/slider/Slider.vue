@@ -112,8 +112,8 @@ function updateModel(event: Event) {
   border-radius: 999px;
   background: var(--slider-accent, var(--z-color-primary));
   transition:
-    box-shadow 150ms ease,
-    transform 150ms ease;
+    box-shadow var(--z-motion-fast) var(--z-ease-standard),
+    transform var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .z-slider::-moz-range-track {
@@ -135,16 +135,18 @@ function updateModel(event: Event) {
   border-radius: 999px;
   background: var(--slider-accent, var(--z-color-primary));
   transition:
-    box-shadow 150ms ease,
-    transform 150ms ease;
+    box-shadow var(--z-motion-fast) var(--z-ease-standard),
+    transform var(--z-motion-fast) var(--z-ease-standard);
 }
 
-.z-slider:hover::-webkit-slider-thumb {
-  transform: scale(1.08);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .z-slider:enabled:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
 
-.z-slider:hover::-moz-range-thumb {
-  transform: scale(1.08);
+  .z-slider:enabled:hover::-moz-range-thumb {
+    transform: scale(1.08);
+  }
 }
 
 .z-slider:focus-visible::-webkit-slider-thumb {
@@ -158,15 +160,5 @@ function updateModel(event: Event) {
 .z-slider:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .z-slider::-webkit-slider-thumb {
-    transition: none;
-  }
-
-  .z-slider::-moz-range-thumb {
-    transition: none;
-  }
 }
 </style>

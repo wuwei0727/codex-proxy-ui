@@ -79,6 +79,9 @@ function normalizeThemeComponentOverrides(value: unknown): ThemeComponentOverrid
   const result: ThemeComponentOverrides = {}
   assignBoundedNumber(result, source, 'tableRowHeight', 44, 84)
   assignBoundedNumber(result, source, 'cardBorderRadius', 0, 32)
+  assignBoundedNumber(result, source, 'modalBorderRadius', 0, 32)
+  assignBoundedNumber(result, source, 'notificationBorderRadius', 0, 32)
+  assignBoundedNumber(result, source, 'layoutSiderBorderRadius', 0, 32)
   return result
 }
 

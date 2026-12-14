@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { PaginationProps } from './types'
 import type { PagerItem } from './utils/pagination'
-import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Ellipsis } from '@lucide/vue'
 import { useRafFn, useResizeObserver } from '@vueuse/core'
-import { computed, shallowRef, useTemplateRef } from 'vue'
+import { clamp } from 'es-toolkit'
+import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 
 import { useComponentSize } from '../../shared/size'
@@ -14,20 +15,27 @@ import {
   getPagerItems,
   getPageSizeOptions,
   getTotalPages,
+  PAGE_JUMP,
 } from './utils/pagination'
 
 const props = defineProps<PaginationProps>()
-const emit = defineEmits<{ currentChange: [page: number], sizeChange: [pageSize: number] }>()
+const emit = defineEmits<{
+  'update:currentPage': [page: number]
+  'update:pageSize': [pageSize: number]
+  'currentChange': [page: number]
+  'sizeChange': [pageSize: number]
+}>()
 
 const componentSize = useComponentSize(() => props.size, 'small')
 
 const locale = useLocale()
 
-const page = defineModel<number>('currentPage', { default: 1 })
-const pageSize = defineModel<number>('pageSize', { default: 20 })
+// 传入值时由父组件决定是否接受变更，即使只监听 current-change 或 size-change
+const localPage = shallowRef(1)
+const localPageSize = shallowRef(20)
 const pagination = computed(() => ({
-  currentPage: page.value,
-  pageSize: pageSize.value,
+  currentPage: props.currentPage ?? localPage.value,
+  pageSize: props.pageSize ?? localPageSize.value,
   total: Number.isFinite(props.total) ? Math.max(0, Math.trunc(props.total)) : 0,
   pageSizes: props.pageSizes,
 }))
@@ -46,10 +54,10 @@ const compactPagerItems = computed<PagerItem[]>(() => {
   if (total <= 5)
     return Array.from({ length: total }, (_, index) => index + 1)
   if (current <= 3)
-    return [1, 2, 3, 'ellipsis', total]
+    return [1, 2, 3, 'next', total]
   if (current >= total - 2)
-    return [1, 'ellipsis', total - 2, total - 1, total]
-  return [1, 'ellipsis', current, 'ellipsis', total]
+    return [1, 'prev', total - 2, total - 1, total]
+  return [1, 'prev', current, 'next', total]
 })
 
 const controlsRef = useTemplateRef<HTMLElement>('controls')
@@ -87,19 +95,30 @@ const { pause: pauseLayout, resume: scheduleLayout } = useRafFn(() => {
 useResizeObserver(() => [controlsRef.value, sizeControlRef.value, pagerRef.value, ...(pagerGroupRefs.value ?? [])], scheduleLayout)
 
 function changePageSize(value: number | undefined) {
-  if (props.disabled || value === undefined || value === pageSize.value)
+  if (props.disabled || value === undefined || value === pagination.value.pageSize)
     return
-  pageSize.value = value
+  if (props.pageSize === undefined)
+    localPageSize.value = value
+  emit('update:pageSize', value)
   emit('sizeChange', value)
 }
 
-function goToPage(target: number) {
-  if (props.disabled || target < 1 || target > totalPages.value || target === currentPage.value) {
-    return
-  }
-
-  page.value = target
+function setCurrentPage(target: number) {
+  if (props.currentPage === undefined)
+    localPage.value = target
+  emit('update:currentPage', target)
   emit('currentChange', target)
+}
+
+watch(totalPages, (count) => {
+  if (pagination.value.currentPage > count)
+    setCurrentPage(count)
+})
+
+function goToPage(target: number) {
+  const next = clamp(target, 1, totalPages.value)
+  if (!props.disabled && next !== currentPage.value)
+    setCurrentPage(next)
 }
 
 const pageSizeClasses = {
@@ -111,9 +130,9 @@ const pageSizeClasses = {
 function paginationPageClass(page: number) {
   return [
     pageSizeClasses[componentSize.value],
-    'inline-flex shrink-0 items-center justify-center rounded-z border-0 px-2 font-bold leading-none whitespace-nowrap transition-colors duration-150 outline-none',
+    'inline-flex shrink-0 items-center justify-center rounded-z border-0 px-2 font-bold leading-none whitespace-nowrap transition-colors duration-z-fast ease-z-standard outline-none',
     page === currentPage.value
-      ? 'cursor-default bg-(--z-button-primary-bg) text-(--z-button-primary-color)'
+      ? 'cursor-default bg-(--z-pagination-active-bg) text-(--z-pagination-active-color)'
       : 'cursor-pointer bg-z-fill-quaternary text-z-text hover:bg-z-bg-text-hover focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
   ]
 }
@@ -135,13 +154,13 @@ function paginationPageClass(page: number) {
       <div ref="sizeControl" class="w-28 shrink-0" :class="showPageSize ? undefined : 'pointer-events-none invisible fixed'">
         <Select
           v-if="showPageSize"
-          :model-value="pageSize"
+          :model-value="pagination.pageSize"
           :aria-label="locale.pagination.sizeLabel"
           :options="pageSizeOptions"
           :disabled="disabled"
           :size="componentSize"
           class="w-full"
-          @change="changePageSize"
+          @update:model-value="changePageSize"
         />
       </div>
 
@@ -169,14 +188,18 @@ function paginationPageClass(page: number) {
         >
           <!-- 隐藏方案保留实际尺寸供测量，外层隔离溢出与交互 -->
           <div ref="pagerGroup" class="flex w-max items-center gap-2">
-            <template v-for="(item, index) in items" :key="`${item}-${index}`">
-              <span
-                v-if="item === 'ellipsis'"
-                :class="pageSizeClasses[componentSize]"
-                class="inline-flex items-center justify-center font-bold text-z-text-quaternary"
+            <template v-for="item in items" :key="item">
+              <IconButton
+                v-if="typeof item !== 'number'"
+                :size="componentSize"
+                :disabled="disabled"
+                :class="disabled ? undefined : 'group/jump'"
+                :aria-label="item === 'prev' ? locale.pagination.previousPages(PAGE_JUMP) : locale.pagination.nextPages(PAGE_JUMP)"
+                @click="goToPage(currentPage + (item === 'prev' ? -PAGE_JUMP : PAGE_JUMP))"
               >
-                …
-              </span>
+                <Ellipsis aria-hidden="true" class="group-hover/jump:hidden group-focus-visible/jump:hidden" />
+                <component :is="item === 'prev' ? ChevronsLeft : ChevronsRight" aria-hidden="true" class="hidden group-hover/jump:block group-focus-visible/jump:block" />
+              </IconButton>
               <button
                 v-else
                 type="button"

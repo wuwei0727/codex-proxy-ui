@@ -2,6 +2,7 @@
 import type { PopoverArrowSurfaceClass, PopoverPlacement, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
+import { useEscapeLayer } from '../../shared/utils/keyboard'
 import { usePopoverPosition } from './composables/usePopoverPosition'
 
 defineOptions({
@@ -63,7 +64,7 @@ const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.val
 const popoverClasses = computed(() => [
   'fixed z-50 overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
   props.animatePosition
-    ? 'transition-[left,top] duration-150 ease-out motion-reduce:transition-none'
+    ? 'transition-[left,top] duration-z-base ease-z-enter'
     : undefined,
 ])
 const popoverArrowSurfaceClass = computed(() => {
@@ -192,15 +193,8 @@ useEventListener(popoverRef, ['mouseenter', 'focusin'], (event) => {
     handleHoverLeave()
 })
 useEventListener(popoverRef, ['mouseleave', 'focusout'], handleHoverLeave)
-useEventListener(viewportTarget, 'keydown', (event) => {
-  if (event instanceof KeyboardEvent && event.key === 'Escape') {
-    if (open.value) {
-      event.preventDefault()
-      event.stopPropagation()
-      closePopover()
-    }
-  }
-})
+const handleEscape = useEscapeLayer(() => open.value, closePopover)
+useEventListener(viewportTarget, 'keydown', handleEscape)
 watch(open, (visible, previous) => {
   if (visible) {
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -279,7 +273,7 @@ onBeforeUnmount(() => {
             :class="[
               popoverArrowSurfaceClass,
               props.animatePosition
-                ? 'transition-[left,top] duration-150 ease-out motion-reduce:transition-none'
+                ? 'transition-[left,top] duration-z-base ease-z-enter'
                 : undefined,
             ]"
             :style="popoverArrowStyle"

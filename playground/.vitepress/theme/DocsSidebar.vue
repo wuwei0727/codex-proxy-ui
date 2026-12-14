@@ -37,13 +37,13 @@ const { hasSidebar } = useSidebar()
   visibility: hidden;
   opacity: 0;
   transform: translateX(-100%);
-  transition:
-    visibility 0.25s,
-    opacity 0.25s,
-    transform 0.25s ease;
+  transition-property: visibility, opacity, transform;
+  transition-duration: var(--z-motion-slow);
+  transition-timing-function: var(--z-ease-leave);
 }
 
 .docs-sidebar-scrollbar.open {
+  transition-timing-function: var(--z-ease-enter);
   visibility: visible;
   opacity: 1;
   transform: translateX(0);
@@ -73,12 +73,6 @@ const { hasSidebar } = useSidebar()
     visibility: visible;
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .docs-sidebar-scrollbar {
-    transition: none;
   }
 }
 </style>

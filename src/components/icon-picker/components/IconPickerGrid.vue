@@ -143,7 +143,7 @@ defineExpose({ focus })
               <button
                 type="button" :aria-label="option.label" :data-value="option.value" :disabled="option.disabled"
                 :tabindex="active === option.value ? 0 : -1"
-                class="relative flex size-10 w-full items-center justify-center rounded-z-sm border-0 outline-none transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+                class="relative flex size-10 w-full items-center justify-center rounded-z-sm border-0 outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
                 :class="option.disabled ? 'cursor-not-allowed bg-transparent text-z-text-disabled' : value === option.value ? 'cursor-pointer bg-z-control-item-bg-active text-z-primary-text' : 'cursor-pointer bg-transparent text-z-text hover:bg-z-bg-text-hover'"
                 @focus="active = option.value" @click="emit('select', option.value)"
               >

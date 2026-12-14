@@ -47,16 +47,18 @@ import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
 
 ### 属性
 
-| 属性             | 说明                             | 类型                                                | 默认值       |
-| ---------------- | -------------------------------- | --------------------------------------------------- | ------------ |
-| `validate-event` | 随控件事件触发表单校验           | `boolean`                                           | `true`       |
-| `v-model`        | 字符串值                         | `string`                                            | `''`         |
-| `placeholder`    | 占位文字                         | `string`                                            | `''`         |
-| `size`           | 组件尺寸                         | `'small' \| 'default' \| 'large'`                   | `'default'`  |
-| `rows`           | 初始行数和 autosize 默认最小行数 | `number`                                            | `5`          |
-| `autosize`       | 随内容与宽度调整高度             | `boolean \| { minRows?: number, maxRows?: number }` | `false`      |
-| `resize`         | 拖动方向，autosize 时关闭拖动    | `'none' \| 'both' \| 'horizontal' \| 'vertical'`    | `'vertical'` |
-| `disabled`       | 禁用输入                         | `boolean`                                           | `false`      |
+| 属性              | 说明                             | 类型                                                | 默认值       |
+| ----------------- | -------------------------------- | --------------------------------------------------- | ------------ |
+| `validate-event`  | 随控件事件触发表单校验           | `boolean`                                           | `true`       |
+| `v-model`         | 字符串值                         | `string`                                            | `''`         |
+| `maxlength`       | 原生输入长度上限                 | `number \| string`                                  | —            |
+| `show-word-limit` | 配合 maxlength 显示已用长度      | `boolean`                                           | `false`      |
+| `placeholder`     | 占位文字                         | `string`                                            | `''`         |
+| `size`            | 组件尺寸                         | `'small' \| 'default' \| 'large'`                   | `'default'`  |
+| `rows`            | 初始行数和 autosize 默认最小行数 | `number`                                            | `5`          |
+| `autosize`        | 随内容与宽度调整高度             | `boolean \| { minRows?: number, maxRows?: number }` | `false`      |
+| `resize`          | 拖动方向，autosize 时关闭拖动    | `'none' \| 'both' \| 'horizontal' \| 'vertical'`    | `'vertical'` |
+| `disabled`        | 禁用输入                         | `boolean`                                           | `false`      |
 
 原生属性与 ARIA 属性传给 textarea，外层接收 class、style。自动填充默认关闭，可用 `autocomplete` 显式开启。输入法组合完成后更新模型
 

@@ -43,7 +43,7 @@ defineExpose({
 
 <template>
   <aside
-    class="relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-e-(--z-layout-sider-border-radius) bg-(--z-layout-sider-bg) bg-(image:--z-layout-sider-bg-image) shadow-z-layout-sider transition-[width,flex-basis] duration-340 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+    class="relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-e-(--z-layout-sider-border-radius) bg-(--z-layout-sider-bg) bg-(image:--z-layout-sider-bg-image) shadow-z-layout-sider transition-[width,flex-basis] duration-z-slow ease-z-enter"
     :style="{ width: collapse ? collapseWidth : width, flexBasis: collapse ? collapseWidth : width }"
   >
     <div
@@ -58,7 +58,7 @@ defineExpose({
       <slot name="brand-icon" :collapse="collapse" />
       <span
         v-if="$slots.brand"
-        class="grid min-w-0 content-center overflow-hidden whitespace-nowrap transition-[opacity,translate] duration-200 motion-reduce:transition-none"
+        class="grid min-w-0 content-center overflow-hidden whitespace-nowrap transition-[opacity,translate] duration-z-base ease-z-enter motion-reduce:transition-none"
         :class="collapse ? 'pointer-events-none -translate-x-1.5 opacity-0' : 'translate-x-0 opacity-100'"
         :inert="collapse"
         :aria-hidden="collapse || undefined"

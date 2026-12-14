@@ -14,6 +14,8 @@ const props = withDefaults(
     disabled?: boolean
     size?: ComponentSize
     validateEvent?: boolean
+    maxlength?: number | string
+    showWordLimit?: boolean
     rows?: number
     autosize?: boolean | { minRows?: number, maxRows?: number }
     resize?: 'none' | 'both' | 'horizontal' | 'vertical'
@@ -101,6 +103,7 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       :id="controlId"
       ref="textarea"
       autocomplete="off"
+      :maxlength="maxlength"
       v-bind="controlAttrs"
       :value="model"
       class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal placeholder:text-z-text-quaternary"
@@ -120,5 +123,8 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event); validate('blur')"
     />
+    <span v-if="showWordLimit && maxlength != null" class="mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary">
+      {{ model.length }} / {{ maxlength }}
+    </span>
   </div>
 </template>

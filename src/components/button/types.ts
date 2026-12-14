@@ -1,3 +1,4 @@
+import type { Component } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 
 import type Button from './Button.vue'
@@ -10,6 +11,9 @@ export interface ButtonProps {
   type?: ButtonType
   variant?: ButtonVariant
   size?: ComponentSize
+  icon?: Component
+  loadingIcon?: Component
+  round?: boolean
   loading?: boolean
   disabled?: boolean
   nativeType?: ButtonNativeType

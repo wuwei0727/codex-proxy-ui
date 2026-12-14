@@ -26,12 +26,13 @@ defineProps<{ wide?: boolean }>()
 <style scoped>
 .docs-example {
   margin: 20px 0 28px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: var(--z-card-border-radius);
+  background: var(--vp-c-bg);
+  box-shadow: var(--z-box-shadow-tertiary);
 }
 
 .docs-example-source {
-  border-top: 1px solid var(--vp-c-divider);
+  padding: 0 16px 14px;
 }
 
 .docs-example-source summary {
@@ -40,14 +41,17 @@ defineProps<{ wide?: boolean }>()
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  margin: 0;
-  padding: 8px 24px;
+  width: fit-content;
+  margin-left: auto;
+  padding: 7px 12px;
+  border-radius: var(--z-border-radius);
+  background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
   font-size: 13px;
   line-height: 20px;
   list-style: none;
   cursor: pointer;
-  transition: color 150ms;
+  transition: color var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .docs-example-source summary::-webkit-details-marker {
@@ -74,20 +78,9 @@ defineProps<{ wide?: boolean }>()
 }
 
 .docs-example-code {
-  padding: 1px 16px;
-  border-top: 1px solid var(--vp-c-divider);
-  border-radius: 0 0 6px 6px;
-  background: var(--vp-code-block-bg);
-}
-
-.docs-example-code :deep(div[class*='language-']) {
-  margin: 0 -16px;
-  border-radius: inherit;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .docs-example-source summary {
-    transition: none;
-  }
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: var(--z-border-radius);
+  --vp-code-block-bg: var(--vp-c-bg-soft);
 }
 </style>

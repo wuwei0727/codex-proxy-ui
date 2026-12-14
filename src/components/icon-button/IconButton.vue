@@ -21,7 +21,7 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 defineSlots<{
   loading?: () => unknown
-  default: () => unknown
+  default?: () => unknown
 }>()
 
 const componentSize = useComponentSize(() => props.size)
@@ -52,10 +52,11 @@ defineExpose({ focus: () => buttonRef.value?.focus(), blur: () => buttonRef.valu
 } })
 
 const classes = computed(() => [
-  'inline-grid shrink-0 touch-manipulation place-items-center rounded-z border-0 leading-none outline-none transition-[background-color,box-shadow,color,opacity,transform] duration-150 motion-safe:active:scale-[0.96] motion-reduce:transition-none',
+  'inline-grid shrink-0 touch-manipulation place-items-center border-0 leading-none outline-none transition-[background-color,box-shadow,color,opacity,scale] duration-z-fast ease-z-standard motion-safe:enabled:active:scale-[0.96]',
   'focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-  'disabled:cursor-not-allowed disabled:transform-none disabled:text-z-text-disabled disabled:shadow-none',
+  'disabled:cursor-not-allowed disabled:text-z-text-disabled disabled:shadow-none',
   props.variant === 'link' ? 'disabled:bg-transparent' : 'disabled:bg-z-bg-container-disabled',
+  props.round ? 'rounded-full' : 'rounded-z',
   sizeClasses[componentSize.value],
   buttonSurface(props.type, props.variant, true),
   props.pressed ? 'bg-z-bg-text-active text-z-text' : undefined,
@@ -78,11 +79,13 @@ const classes = computed(() => [
       class="inline-grid place-items-center [&>svg]:block [&>svg]:origin-center [&>svg]:transform-view [&>svg]:will-change-transform"
     >
       <slot name="loading">
-        <LoaderCircle class="animate-spin motion-reduce:animate-none" />
+        <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
       </slot>
     </span>
     <span v-else class="inline-grid place-items-center">
-      <slot />
+      <slot>
+        <component :is="icon" v-if="icon" aria-hidden="true" />
+      </slot>
     </span>
   </button>
 </template>

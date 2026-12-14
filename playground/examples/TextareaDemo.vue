@@ -7,6 +7,6 @@ const description = ref('')
 
 <template>
   <ZFormItem label="配置说明">
-    <ZTextarea v-model="description" :rows="3" placeholder="补充说明" />
+    <ZTextarea v-model="description" :rows="3" :maxlength="120" show-word-limit placeholder="补充说明" />
   </ZFormItem>
 </template>

@@ -6,5 +6,5 @@ const color = ref('rgba(37, 99, 235, 0.5)')
 </script>
 
 <template>
-  <ZColorPicker v-model="color" aria-label="透明度" allow-alpha />
+  <ZColorPicker v-model="color" aria-label="透明度" show-alpha />
 </template>

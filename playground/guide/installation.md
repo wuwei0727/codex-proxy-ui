@@ -1,36 +1,64 @@
-# 安装与按需使用
+# 快速开始
 
-从 GitHub Release 安装固定版本，包名与导入路径保持 `@codex-proxy/ui`
+在 Vue 3 项目中安装 Codex Proxy UI，并添加一个按钮
+
+## 安装
+
+环境要求为 Node.js 24+ 和 Vue 3.5+。组件库通过 [GitHub Releases](https://github.com/zyycn/codex-proxy-ui/releases) 分发，安装时使用对应版本的压缩包地址
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.14.0/codex-proxy-ui-0.14.0.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.15.0/codex-proxy-ui-0.15.0.tgz
 ```
 
-提交消费方锁文件以固定下载地址和完整性摘要，Release 提供独立的 `.sha256` 校验文件
-当前不通过 npm registry 分发，已发布包的 API 以对应标签的文档为准。本地开发可使用 `pnpm pack` 或[源码联调](./development.md)
+提交项目的锁文件以固定版本。每个版本都提供 `.sha256` 文件，方便校验安装包
 
-## 组件入口
+## 引入样式和主题
 
-根入口支持静态具名导入和 tree-shaking，也提供独立组件入口
+在 `main.ts` 中引入一次组件样式，并在挂载应用前初始化[主题](./theme.md)
 
 ```ts
-import { ZButton } from '@codex-proxy/ui'
-// 或只加载指定组件入口
-import { ZButton as Button } from '@codex-proxy/ui/button'
+import { applyTheme, createTheme } from '@codex-proxy/ui/theme'
 import '@codex-proxy/ui/styles.css'
+
+applyTheme(document.documentElement, createTheme())
 ```
 
-Vue 作为 peer dependency，不打进 UI 包
+使用服务端渲染时，请在客户端调用 `applyTheme`
 
-在应用客户端入口按[主题指南](./theme.md)初始化主题变量，SSR 应在客户端生命周期内调用，不要在服务端访问 `document`
+## 使用组件 {#组件入口}
 
-## 样式边界
+在 `App.vue` 中导入 `ZButton`。点击按钮即可更新计数
 
-JavaScript 入口不自动加载全库样式，纯主题或工具导入不会带入组件 CSS
+```vue
+<script setup lang="ts">
+import { ZButton } from '@codex-proxy/ui'
+import { ref } from 'vue'
 
-`styles.css` 是共享基线与完整 utility 样式，需要显式导入一次；它不是随 JavaScript 自动裁剪的逐组件 CSS
+const count = ref(0)
+</script>
 
-使用 Tailwind CSS 4 编写页面时，在消费方 CSS 中加入主题映射
+<template>
+  <ZButton type="primary" @click="count++">
+    已点击 {{ count }} 次
+  </ZButton>
+</template>
+```
+
+更多示例见[组件总览](../components/index.md)
+
+## 按需导入
+
+打包工具可以通过 tree-shaking 移除未使用的组件。你也可以直接从组件路径导入
+
+```ts
+import { ZButton } from '@codex-proxy/ui/button'
+```
+
+两种方式都提供 TypeScript 类型声明。Vue 由项目提供，`styles.css` 包含完整的组件样式，不随 JavaScript 一起裁剪
+
+## 使用 Tailwind CSS {#样式边界}
+
+如果项目使用 Tailwind CSS 4，在样式入口中引入主题映射，即可使用组件库提供的工具类
 
 ```css
 @import 'tailwindcss/theme.css' layer(theme);
@@ -40,13 +68,13 @@ JavaScript 入口不自动加载全库样式，纯主题或工具导入不会带
 
 ## 公共过渡动画
 
-导入 `@codex-proxy/ui/styles.css` 后，在 Vue `Transition` 的 `name` 中使用公共名称，无需逐个声明进出场类
+在 Vue 的 `<Transition>` 上设置 `name`，即可使用 `styles.css` 中的过渡效果
 
-| 名称            | 效果与用途                                         |
-| --------------- | -------------------------------------------------- |
-| `z-fade`        | 淡入淡出，用于 Popover 浮层、提示和状态切换        |
-| `z-slide-fade`  | 轻微向下滑入、淡出，用于 Select 和 DatePicker 浮层 |
-| `z-zoom-in-top` | 从顶部纵向展开、收起，用于表单错误提示             |
+| 名称            | 效果与用途                                     |
+| --------------- | ---------------------------------------------- |
+| `z-fade`        | 淡入淡出，用于 Popover 浮层、提示和状态切换    |
+| `z-slide-fade`  | 轻微滑入、淡出，用于 Select 和 DatePicker 浮层 |
+| `z-zoom-in-top` | 从顶部纵向展开、收起，用于表单错误提示         |
 
 ```vue
 <Transition name="z-fade">
@@ -54,8 +82,12 @@ JavaScript 入口不自动加载全库样式，纯主题或工具导入不会带
 </Transition>
 ```
 
-三种过渡时长均为 150ms，只改变透明度和变换，不改变布局高度；系统启用 `prefers-reduced-motion: reduce` 时关闭过渡
+三种公共过渡均为 200ms，只改变透明度和变换，布局高度保持不变。系统启用 `prefers-reduced-motion: reduce` 时关闭过渡
 
-## 类型
+| 场景           | 时长  | 示例                               |
+| -------------- | ----- | ---------------------------------- |
+| 操作反馈       | 150ms | 悬停、按压、表格行底色             |
+| 状态切换与浮层 | 200ms | 开关、分段选择、行展开、弹窗、通知 |
+| 导航布局       | 300ms | 侧栏折叠、选中块移动、子菜单展开   |
 
-所有公开入口提供类型声明，组件采用 Vue SFC 与 `<script setup lang="ts">`
+悬停和按压使用常规缓动，进入与移动时减速，退出时加速。加载、进度和品牌图标保留各自的节奏

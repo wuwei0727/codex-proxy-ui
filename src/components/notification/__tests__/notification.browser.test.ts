@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
+import { nextTick } from 'vue'
 import { createNotification } from '../service'
 import '../../../styles/index.css'
 
@@ -41,16 +42,20 @@ it('auto-dismisses timed notices and leaves persistent notices mounted', async (
 })
 
 it('pauses the dismissal timer on hover and continues after the pointer leaves', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'] })
   try {
     const onClose = vi.fn()
-    notify.info({ message: 'Review', duration: 1000, onClose })
+    // 避开右上角关闭按钮留下的指针。直接派发事件，避免浏览器定位等待推进模拟时钟。
+    notify.info({ message: 'Review', position: 'bottom-left', duration: 1000, progress: { showText: true, format: value => `Left ${value}` }, onClose })
     const notice = page.getByRole('alert').element()
     await vi.advanceTimersByTimeAsync(300)
     notice.dispatchEvent(new MouseEvent('mouseenter'))
+    await nextTick()
     await vi.advanceTimersByTimeAsync(1500)
+    expect(notice.textContent).toContain('Left 70')
     expect(onClose).not.toHaveBeenCalled()
     notice.dispatchEvent(new MouseEvent('mouseleave'))
+    await nextTick()
     await vi.advanceTimersByTimeAsync(699)
     expect(onClose).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)

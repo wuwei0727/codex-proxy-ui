@@ -6,7 +6,9 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
 import { useElementHover, useEventListener, useFocusWithin, useIntervalFn, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, provide, ref, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
+import { getThemeVarName } from '../../../theme/namespace'
 import IconButton from '../../icon-button/IconButton.vue'
+import ProgressBar from '../../progress/Progress.vue'
 
 const props = defineProps<{
   id: string
@@ -46,20 +48,15 @@ const duration = props.options.duration ?? 4500
 const progress = typeof props.options.progress === 'object' ? props.options.progress : {}
 const showProgress = duration > 0 && !!props.options.progress
 const percentage = ref(100)
-const progressText = computed(() => progress.format?.(Math.ceil(percentage.value)) ?? `${Math.ceil(percentage.value)}%`)
 const progressColor = computed(() => {
-  const color = progress.color
-  if (typeof color === 'function')
-    return color(percentage.value)
-  if (Array.isArray(color)) {
-    const stops = [...color].sort((a, b) => a.percentage - b.percentage)
-    return (stops.find(stop => percentage.value <= stop.percentage) ?? stops.at(-1))?.color
-  }
-  if (color)
-    return color
-  const status = progress.status === 'exception' ? 'error' : progress.status || type.value
-  return `var(--z-color-${status || 'primary'})`
+  if (progress.color || progress.status)
+    return progress.color
+  return `var(${getThemeVarName(`color-${type.value || 'primary'}`)})`
 })
+function formatRemaining(value: number) {
+  const rounded = Math.ceil(value)
+  return progress.format?.(rounded) ?? `${rounded}%`
+}
 
 let remaining = duration
 let startedAt = 0
@@ -134,7 +131,7 @@ onBeforeUnmount(pauseTimer)
       ref="root"
       role="alert"
       aria-atomic="true"
-      class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-z-card bg-z-bg-elevated px-3.5 py-3 shadow-z"
+      class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z"
       :class="[position.endsWith('left') ? 'z-notice-left left-4' : 'right-4', options.customClass]"
       :style="style"
     >
@@ -160,16 +157,15 @@ onBeforeUnmount(pauseTimer)
       <IconButton v-if="options.showClose !== false" size="small" :aria-label="locale.notification.close(title)" @click.stop="emit('dismiss')">
         <component :is="options.closeIcon ?? X" :size="16" class="text-z-text-quaternary" />
       </IconButton>
-      <div v-if="showProgress" aria-hidden="true" class="absolute inset-x-0 bottom-0 flex items-center overflow-hidden rounded-b-[inherit]">
-        <div class="relative flex-1 overflow-hidden" :style="{ height: `${progress.strokeWidth ?? 2}px` }">
-          <div
-            class="z-notice-progress h-full" :class="{ 'rounded-full': progress.strokeLinecap !== 'butt' && progress.strokeLinecap !== 'square', 'z-notice-striped': progress.striped, 'z-notice-flow': progress.striped && progress.stripedFlow }"
-            :style="{ width: `${percentage}%`, backgroundColor: progressColor }"
-          >
-            <span v-if="progress.showText && progress.textInside" class="block text-right text-z-xs">{{ progressText }}</span>
-          </div>
-        </div>
-        <span v-if="progress.showText && !progress.textInside" class="px-1 text-z-xs">{{ progressText }}</span>
+      <div v-if="showProgress" aria-hidden="true" class="absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[inherit] [--z-progress-remaining-color:transparent]">
+        <ProgressBar
+          v-bind="progress"
+          :percentage="percentage"
+          :color="progressColor"
+          :format="formatRemaining"
+          :stroke-width="progress.strokeWidth ?? 2"
+          :show-text="progress.showText ?? false"
+        />
       </div>
     </article>
   </Transition>
@@ -177,11 +173,13 @@ onBeforeUnmount(pauseTimer)
 
 <style scoped>
 .z-notice {
-  transition:
-    top 0.4s,
-    bottom 0.3s,
-    transform 0.3s,
-    opacity 0.3s;
+  transition-property: top, bottom, transform, opacity;
+  transition-duration: var(--z-motion-base);
+  transition-timing-function: var(--z-ease-enter);
+}
+
+.z-notification-leave-active {
+  transition-timing-function: var(--z-ease-leave);
 }
 
 .z-notification-enter-from {
@@ -194,35 +192,5 @@ onBeforeUnmount(pauseTimer)
 
 .z-notification-leave-to {
   opacity: 0;
-}
-
-.z-notice-progress {
-  transition: width 0.1s linear;
-}
-
-.z-notice-striped {
-  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgb(255 255 255 / 25%) 4px 8px);
-  background-size: 24px 24px;
-}
-
-.z-notice-flow {
-  animation: z-notice-stripes 1s linear infinite;
-}
-
-@keyframes z-notice-stripes {
-  to {
-    background-position: 24px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .z-notice,
-  .z-notice-progress {
-    transition: none;
-  }
-
-  .z-notice-flow {
-    animation: none;
-  }
 }
 </style>

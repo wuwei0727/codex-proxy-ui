@@ -9,6 +9,14 @@ export default defineConfig({
   description: '为插件与管理工具构建一致的界面',
   lang: 'zh-CN',
   cleanUrls: true,
+  markdown: {
+    codeCopyButtonTitle: '复制代码',
+    config(md) {
+      // 保留 VitePress 的复制行为，用无障碍名称代替浏览器原生提示。
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (...args) => fence(...args).replace('<button title="复制代码"', '<button aria-label="复制代码"')
+    },
+  },
   // 图标与导航复用同一 SVG，内联后不受部署子路径和 404 页面地址影响。
   head: [['link', {
     rel: 'icon',
@@ -16,13 +24,15 @@ export default defineConfig({
     href: `data:image/svg+xml;base64,${readFileSync(new URL('../public/logo.svg', import.meta.url), 'base64')}`,
   }]],
   themeConfig: {
-    siteTitle: false,
+    siteTitle: 'Codex Proxy',
     logo: { src: '/logo.svg', alt: '' },
     socialLinks: [{ icon: 'github', link: 'https://github.com/zyycn/codex-proxy-ui', ariaLabel: 'UI 源码仓库' }],
     nav: [
-      { text: '指南', link: '/guide/installation', activeMatch: '/guide/' },
+      { text: '首页', link: '/' },
+      { text: '指南', link: '/guide/installation', activeMatch: '/guide/(?!theme)' },
       { text: '组件', link: '/components/', activeMatch: '/components/' },
-      { text: '主仓库', link: 'https://github.com/zyycn/codex-proxy-rs' },
+      { text: '主题', link: '/guide/theme' },
+      { text: '主仓库', link: 'https://github.com/zyycn/codex-proxy-rs', noIcon: true },
     ],
     sidebar: {
       '/components/': [
@@ -56,6 +66,9 @@ export default defineConfig({
           { text: 'Slider 滑块', link: '/components/slider' },
         ] },
         { text: '数据展示', collapsed: false, items: [
+          { text: 'Avatar 头像', link: '/components/avatar' },
+          { text: 'Badge 徽标', link: '/components/badge' },
+          { text: 'Progress 进度条', link: '/components/progress' },
           { text: 'Table 表格', link: '/components/table', items: [
 
             { text: '列设置', link: '/components/table#columns' },
@@ -64,6 +77,7 @@ export default defineConfig({
           { text: 'Markdown 内容', link: '/components/markdown' },
         ] },
         { text: '反馈与浮层', collapsed: false, items: [
+          { text: 'Alert 提示', link: '/components/alert' },
           { text: 'Dialog 弹窗', link: '/components/dialog' },
           { text: 'ConfirmDialog 确认弹窗', link: '/components/confirm-dialog' },
           { text: 'Popover 气泡', link: '/components/popover' },
@@ -73,23 +87,40 @@ export default defineConfig({
           { text: 'Skeleton 骨架屏', link: '/components/skeleton' },
         ] },
       ],
-      '/': [{ text: '开始使用', items: [
-        { text: '概览', link: '/' },
-        { text: '安装与按需使用', link: '/guide/installation' },
-        { text: '公开 API', link: '/guide/api' },
-        { text: '源码联调与热更新', link: '/guide/development' },
-        { text: '组件架构与目录', link: '/guide/architecture' },
-        { text: '国际化', link: '/guide/i18n' },
-        { text: '主题', link: '/guide/theme' },
-        { text: '组件总览', link: '/components/' },
-      ] }],
+      '/guide/': [
+        { text: '基础', items: [
+          { text: '快速开始', link: '/guide/installation' },
+          { text: '主题定制', link: '/guide/theme' },
+          { text: '国际化', link: '/guide/i18n' },
+        ] },
+        { text: '开发', items: [
+          { text: 'API 参考', link: '/guide/api' },
+          { text: '源码联调', link: '/guide/development' },
+        ] },
+      ],
     },
     outline: { label: '本页内容', level: [2, 3] },
     docFooter: { prev: '上一页', next: '下一页' },
-    sidebarMenuLabel: '组件目录',
+    sidebarMenuLabel: '目录',
     returnToTopLabel: '返回顶部',
     darkModeSwitchLabel: '主题',
-    search: { provider: 'local' },
+    lightModeSwitchTitle: '切换到浅色',
+    darkModeSwitchTitle: '切换到深色',
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+          modal: {
+            displayDetails: '显示详细内容',
+            resetButtonTitle: '清空搜索',
+            backButtonTitle: '返回',
+            noResultsText: '没有找到相关内容',
+            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
+          },
+        },
+      },
+    },
   },
   vite: {
     resolve: {

@@ -41,6 +41,9 @@ export type ThemeSeedOverrides = Partial<ThemeSeedColors & ThemeSeedDimensions>
 export interface ThemeComponentOverrides {
   tableRowHeight?: number
   cardBorderRadius?: number
+  modalBorderRadius?: number
+  notificationBorderRadius?: number
+  layoutSiderBorderRadius?: number
 }
 
 export interface ThemeCustomization {
@@ -191,6 +194,7 @@ export interface ThemeControlFills extends Pick<ThemeFillMap, 'controlBg' | 'con
 }
 
 export interface ThemeComponentMap {
+  menuItemHoverBg: string
   menuItemSelectedBg: string
   menuItemSelectedBgImage: string
   menuItemSelectedShadow: string
@@ -201,6 +205,13 @@ export interface ThemeComponentMap {
   inputActiveBg: string
   inputErrorActiveBg: string
   segmentedTrackBg: string
+  segmentedSelectedBg: string
+  segmentedSelectedShadow: string
+  optionCardBg: string
+  optionCardHoverBg: string
+  optionCardSelectedBg: string
+  buttonShadow: string
+  buttonActiveShadow: string
   buttonPrimaryColor: string
   buttonPrimaryBg: string
   buttonPrimaryHoverBg: string
@@ -212,9 +223,12 @@ export interface ThemeComponentMap {
   iconButtonSecondaryHoverBg: string
   iconButtonSecondaryActiveBg: string
   brandMarkBg: string
+  brandMarkColor: string
   cardBg: string
   cardBgImage: string
   modalBg: string
+  modalMaskFilter: string
+  modalShadow: string
   popoverHeaderBg: string
   tableHeaderBg: string
   tableRowBg: string
@@ -223,7 +237,11 @@ export interface ThemeComponentMap {
   tableRowSelectedBg: string
   tableRowSelectedHoverBg: string
   progressRemainingColor: string
+  paginationActiveBg: string
+  paginationActiveColor: string
   layoutSiderBg: string
+  layoutSiderMaskBg: string
+  layoutSiderMaskFilter: string
   layoutSiderBgImage: string
   cardShadow: string
   popoverShadow: string
@@ -308,6 +326,8 @@ export interface ThemeDimensionMap {
   borderRadius: string
   borderRadiusLg: string
   cardBorderRadius: string
+  modalBorderRadius: string
+  notificationBorderRadius: string
   layoutSiderBorderRadius: string
 }
 

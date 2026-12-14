@@ -41,6 +41,8 @@ const locale: UiLocale = {
     label: '分頁',
     previous: '上一頁',
     next: '下一頁',
+    previousPages: count => `向前跳 ${count} 頁`,
+    nextPages: count => `向後跳 ${count} 頁`,
   },
   iconPicker: {
     label: '圖示',

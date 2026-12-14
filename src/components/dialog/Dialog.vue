@@ -202,7 +202,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
         v-if="rendered"
         v-show="visible"
         :inert="!visible"
-        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden p-3 sm:p-6"
+        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         role="presentation"
         :class="fullscreen ? 'p-0!' : undefined"
         @keydown="handleKeydown"
@@ -212,12 +212,12 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
           tabindex="-1"
           :aria-label="locale.dialog.close"
           :disabled="!closeOnClickModal || closing"
-          class="absolute inset-0 cursor-default border-0 bg-z-bg-mask p-0"
+          class="absolute inset-0 cursor-default border-0 bg-transparent p-0"
           @click="closeDialog"
         />
         <section
           ref="panel"
-          class="z-modal-panel relative grid max-h-[calc(100dvh-1.5rem)] w-full min-w-0 overflow-hidden rounded-z-card bg-z-modal-bg shadow-z sm:max-h-[calc(100dvh-3rem)]"
+          class="z-modal-panel relative grid max-h-[calc(100dvh-1.5rem)] w-full min-w-0 overflow-hidden rounded-z-modal bg-z-modal-bg shadow-z-modal sm:max-h-[calc(100dvh-3rem)]"
           :class="[
             fullscreen ? 'h-full max-h-none! rounded-none!' : undefined,
             $slots.default ? 'grid-rows-[auto_minmax(0,1fr)_auto]' : 'grid-rows-[auto_auto]',
@@ -305,16 +305,21 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 </template>
 
 <style scoped>
+/* 遮罩在外层采样页面，与面板整体淡入淡出，避免分层过渡时底色透过面板闪动 */
 .z-modal-enter-active,
 .z-modal-leave-active {
-  transition: opacity 180ms ease;
+  transition: opacity var(--z-motion-base) var(--z-ease-enter);
+}
+
+.z-modal-leave-active {
+  transition-timing-function: var(--z-ease-leave);
 }
 
 .z-modal-enter-active .z-modal-panel,
 .z-modal-leave-active .z-modal-panel {
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+  transition-property: transform;
+  transition-duration: inherit;
+  transition-timing-function: inherit;
 }
 
 .z-modal-enter-from,
@@ -323,12 +328,10 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 }
 
 .z-modal-enter-from .z-modal-panel {
-  opacity: 0;
   transform: translate3d(0, 8px, 0) scale(0.985);
 }
 
 .z-modal-leave-to .z-modal-panel {
-  opacity: 0;
   transform: translate3d(0, 4px, 0) scale(0.99);
 }
 
@@ -340,14 +343,5 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 
 .z-modal-panel--dragging .z-modal-header {
   cursor: grabbing;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .z-modal-enter-active,
-  .z-modal-leave-active,
-  .z-modal-enter-active .z-modal-panel,
-  .z-modal-leave-active .z-modal-panel {
-    transition: none;
-  }
 }
 </style>

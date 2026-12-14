@@ -1,17 +1,21 @@
-# 源码联调与热更新
+# 源码联调
 
-## 文档与组件
+修改组件后，可以直接在 Playground 或自己的项目中查看效果
+
+## 启动 Playground
+
+在组件库根目录执行以下命令
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-文档使用 VitePress，通过共用适配器引用源码，HMR 由 Vite 和官方 Vue 插件处理。
+打开 [本地 Playground](http://127.0.0.1:5176/)。修改组件或文档后，页面会自动更新
 
 ## 在其他应用中联调
 
-应用保留已安装的 UI 依赖，通过 Vite 适配器指定本地 UI 仓库，不需要修改依赖或锁文件：
+保留项目中已安装的组件库，在项目的 `vite.config.ts` 中指定本地源码路径。下面的示例假设两个仓库位于同一目录
 
 ```ts
 import CodexProxyUI from '@codex-proxy/ui/vite'
@@ -32,16 +36,20 @@ export default defineConfig(({ mode }) => ({
 }))
 ```
 
-本地 UI 仓库也需安装自身依赖。运行 `vite --mode source` 后，适配器读取该仓库 `package.json` 的 `codex-proxy-source` 导出条件，映射组件、主题和样式入口；Vue 与图标依赖统一使用应用中的实例，UI 源码排除预构建，文件访问范围保留应用配置并加入 UI 仓库。
+先在组件库中安装依赖，再在应用中运行 `vite --mode source`。此时 Vite 从本地仓库加载组件、主题和样式，Vue 与图标库沿用应用中的实例
 
-源码模式使用 Tailwind 4 编译基础样式和页面 utility，应用应导入[样式集成入口](./installation.md#样式边界)。普通模式的 `styles.css` 使用完整编译产物，使用者无需 Tailwind
+源码模式需要 Tailwind CSS 4，请按[样式说明](./installation.md#样式边界)配置。使用已安装的组件库时，直接引入 `styles.css` 即可
 
-Vite 适配器负责运行时解析。需要检查未发布源码的类型时，在独立的源码 tsconfig 中将 UI 公开入口映射到本地源码，并通过 `paths: { "vue": ["./node_modules/vue"] }` 统一 Vue 类型；日常类型检查继续使用已安装包的声明。
+## 检查源码类型
+
+默认使用已安装版本的类型声明。要检查本地源码，请单独配置 `tsconfig`，在 `paths` 中将组件库的导入路径指向本地源码，并将 `vue` 指向应用的 `./node_modules/vue`
 
 ## 生产构建
+
+在组件库根目录运行构建命令，生成 ESM 文件与 TypeScript 类型声明
 
 ```bash
 pnpm build
 ```
 
-普通开发和生产构建都使用保留模块边界的 ESM 和 `.d.ts`，不会自动选择源码入口。`vite build --mode source` 可验证本地源码的生产构建；应用应为联调产物设置单独输出目录。
+应用默认使用已安装的版本。如果需要验证本地源码，请在应用中运行 `vite build --mode source`，并为构建结果指定单独的输出目录

@@ -8,7 +8,7 @@ import SegmentedDemo from '../examples/SegmentedDemo.vue'
 
 ## 基础用法
 
-通过 `options` 提供选项，使用 `v-model` 绑定选中值。
+通过 `options` 提供选项，使用 `v-model` 绑定选中值。宽度不足时可横向滚动，切换选项或调整容器宽度后，控件会将选中项滚入可视区
 
 <DemoExample wide>
 

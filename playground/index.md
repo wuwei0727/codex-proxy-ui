@@ -1,24 +1,49 @@
-# Codex Proxy UI
+---
+layout: page
+pageClass: playground-landing
+sidebar: false
+outline: false
+title: Codex Proxy UI
+description: 面向管理端与插件的 Vue 3 组件库，在线体验主题、表单与交互组件
+---
 
-面向 Vue 3 的基础组件、设计变量与主题工具
+<script setup lang="ts">
+import HomeLab from './.vitepress/theme/HomeLab.vue'
+import HomePage from './.vitepress/theme/HomePage.vue'
+</script>
 
-以轻量表面、清晰层级和紧凑控件呈现配置、状态与操作
+<HomePage>
+<HomeLab>
 
-## 从这里开始
+<template #input-tag>
 
-- [安装与按需使用](./guide/installation.md) — 包入口、样式与 tree-shaking
-- [组件总览](./components/index.md) — 组件、指令与服务的交互、状态与可复制源码
-- [源码联调](./guide/development.md) — 本地链接与 Vite 热更新
-- [主题](./guide/theme.md) — 配色、明暗与密度
+<<< @/examples/InputTagDragDemo.vue
 
-## 组件分类
+</template>
 
-| 分类       | 内容                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
-| 基础       | 按钮、图标按钮、标签、动效图标                                                         |
-| 布局与导航 | 卡片、页头、分段选择、菜单项、滚动容器                                                 |
-| 表单       | 表单与字段、输入、数字输入、多行文本、选择、日期时间、复选、单选、开关、颜色选择、滑块 |
-| 数据       | 表格、分页、列设置、Markdown                                                           |
-| 反馈       | 空状态、骨架屏、加载蒙层、提示、弹窗、确认弹窗、气泡                                   |
+<template #segmented>
 
-每个组件示例都使用库中的实际实现，顶部主题切换会同步作用于示例
+<<< @/examples/SegmentedDemo.vue
+
+</template>
+
+<template #color-picker>
+
+<<< @/examples/ColorPickerDemo.vue
+
+</template>
+
+<template #switch>
+
+<<< @/examples/SwitchTextDemo.vue
+
+</template>
+
+<template #slider>
+
+<<< @/examples/SliderDemo.vue
+
+</template>
+
+</HomeLab>
+</HomePage>

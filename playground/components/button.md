@@ -8,11 +8,11 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 # Button 按钮
 
-执行操作或提交表单。
+用于执行操作或提交表单
 
 ## 基础用法
 
-使用 `type` 指定语义颜色，使用 `variant` 选择实体、轻表面、文本或链接样式
+通过 `type` 设置按钮类型，通过 `variant` 选择实心、浅色、文字或链接样式
 
 <DemoExample>
 
@@ -30,7 +30,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 图标按钮 {#icon-button}
 
-图标配文字使用 `ZButton` 的 `icon` 插槽。只有图标时使用 [ZIconButton](#icon-button-api)，用 `aria-label` 命名操作
+用 `icon` 传入图标组件，同名插槽优先。只显示图标时，使用 [ZIconButton](#icon-button-api)，并通过 `aria-label` 说明按钮的作用
 
 <DemoExample>
 
@@ -48,7 +48,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 禁用状态
 
-设置 `disabled` 禁用按钮，禁用时不触发点击事件
+设置 `disabled` 后，按钮将无法点击
 
 <DemoExample>
 
@@ -66,7 +66,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 加载状态
 
-操作执行期间设置 `loading`，显示加载图标并阻止重复点击
+设置 `loading` 可以显示加载图标，避免重复提交
 
 <DemoExample>
 
@@ -84,7 +84,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 按钮尺寸
 
-使用 `size` 选择小、默认或大尺寸
+按钮有三种尺寸，通过 `size` 设置为 `small`、`default` 或 `large`
 
 <DemoExample>
 
@@ -104,13 +104,15 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ### 属性
 
-| 属性                 | 说明                 | 类型                                                                     | 默认值      |
-| -------------------- | -------------------- | ------------------------------------------------------------------------ | ----------- |
-| `type`               | 语义类型             | `'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'default'` |
-| `variant`            | 外观                 | `'solid' \| 'plain' \| 'text' \| 'link'`                                 | `'solid'`   |
-| `size`               | 组件尺寸             | `'small' \| 'default' \| 'large'`                                        | `'default'` |
-| `native-type`        | 原生按钮行为         | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  |
-| `loading / disabled` | 加载与禁用均阻止点击 | `boolean`                                                                | `false`     |
+| 属性                  | 说明                     | 类型                                                                     | 默认值      |
+| --------------------- | ------------------------ | ------------------------------------------------------------------------ | ----------- |
+| `type`                | 语义类型                 | `'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'default'` |
+| `variant`             | 外观                     | `'solid' \| 'plain' \| 'text' \| 'link'`                                 | `'solid'`   |
+| `size`                | 组件尺寸                 | `'small' \| 'default' \| 'large'`                                        | `'default'` |
+| `icon / loading-icon` | 常态和加载图标，插槽优先 | `Component`                                                              | —           |
+| `round`               | 使用全圆角               | `boolean`                                                                | `false`     |
+| `native-type`         | 原生按钮行为             | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  |
+| `loading / disabled`  | 加载与禁用均阻止点击     | `boolean`                                                                | `false`     |
 
 ### 事件
 
@@ -126,7 +128,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## IconButton API {#icon-button-api}
 
-尺寸、语义类型、原生按钮行为、加载与禁用、点击事件及实例方法与 [Button](#api) 相同。图标放在默认插槽，加载图标可用 `loading` 插槽替换
+尺寸、语义类型、原生按钮行为、加载与禁用、点击事件及实例方法与 [Button](#api) 相同。也支持 `round`、`icon` 和 `loading-icon`。默认插槽和 `loading` 插槽分别优先于对应图标属性
 
 | 属性         | 说明                             | 默认值   |
 | ------------ | -------------------------------- | -------- |

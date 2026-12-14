@@ -4,7 +4,11 @@ import IconPickerDemo from '../examples/IconPickerDemo.vue'
 
 # IconPicker 图标选择器
 
-在可搜索网格中选择图标，图标集合由调用方提供
+按名称或标识搜索并选择图标
+
+## 基础用法
+
+通过 `options` 提供图标列表，使用 `v-model` 绑定所选图标的标识
 
 <DemoExample>
 <ClientOnly><IconPickerDemo /></ClientOnly>
@@ -15,15 +19,15 @@ import IconPickerDemo from '../examples/IconPickerDemo.vue'
 </template>
 </DemoExample>
 
-## 交互
+## 键盘操作 {#交互}
 
-点击字段后搜索名称或标识，方向键进入并浏览网格，Enter 选择；Escape 关闭并返回字段，Tab 或 Shift+Tab 关闭并继续切换字段
+使用方向键浏览图标，按 Enter 选中。按 Esc 关闭面板并返回输入框，按 Tab 或 Shift + Tab 切换到其他控件
 
-面板与字段等宽，并受视口边界约束。每行按可用宽度自动排列图标，可用高度不足时仅滚动图标列表
+已选图标会排在最前面。将鼠标悬停在图标上或使用键盘聚焦，即可查看名称
 
-悬停或键盘聚焦图标时显示名称。已选项置顶，图标随滚动按批渲染，支持异步 Vue 图标组件。选项集合、业务默认值及保存由应用管理
+面板宽度会随输入框和可用空间调整。图标随滚动分批加载，也可以传入异步 Vue 组件
 
-## API
+## IconPicker API {#api}
 
 | 属性             | 说明                                                                      | 默认值    |
 | ---------------- | ------------------------------------------------------------------------- | --------- |
@@ -36,8 +40,12 @@ import IconPickerDemo from '../examples/IconPickerDemo.vue'
 | `clear-label`    | 清除按钮的可访问名称                                                      | 语言包    |
 | `validate-event` | 选择、清空及离开字段时触发表单校验                                        | `true`    |
 
-通过 FormItem 或 `aria-label` 为字段命名，字段的错误、必填及辅助信息沿用 Form 合同
+使用 `ZFormItem` 或 `aria-label` 设置字段名称。必填状态、帮助文字和校验信息见[表单](./form.md)
 
-事件：`change(value)`、`clear()`、`visible-change(open)`、`focus(event)`、`blur(event)`。外部更新值不触发用户事件
+### 事件
 
-实例：`focus()`、`blur()`、`open()`、`close()`、`clear()`
+`change(value)`、`clear()`、`visible-change(open)`、`focus(event)`、`blur(event)`。外部更新值不触发用户事件
+
+### 实例
+
+`focus()`、`blur()`、`open()`、`close()`、`clear()`

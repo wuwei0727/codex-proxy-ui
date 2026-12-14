@@ -17,8 +17,8 @@ interface RgbaColor {
   a: number
 }
 
-export function normalizePickerHexColor(value: string, allowAlpha: boolean) {
-  if (allowAlpha) {
+export function normalizePickerHexColor(value: string, showAlpha: boolean) {
+  if (showAlpha) {
     const rgba = normalizeRgbaHexColor(value)
     if (rgba)
       return rgba
@@ -63,7 +63,7 @@ export function hexToHsva(value: string): HsvaColor | null {
   }
 }
 
-export function hsvaToHex(color: HsvaColor, allowAlpha: boolean) {
+export function hsvaToHex(color: HsvaColor, showAlpha: boolean) {
   const hue = ((color.h % 360) + 360) % 360
   const saturation = clamp(color.s, 0, 100) / 100
   const brightness = clamp(color.v, 0, 100) / 100
@@ -86,7 +86,7 @@ export function hsvaToHex(color: HsvaColor, allowAlpha: boolean) {
   const rgb = [red, green, blue]
     .map(channel => Math.round((channel + offset) * 255).toString(16).padStart(2, '0'))
     .join('')
-  const alpha = allowAlpha
+  const alpha = showAlpha
     ? Math.round(clamp(color.a, 0, 1) * 255).toString(16).padStart(2, '0')
     : ''
   return `#${rgb}${alpha}`.toUpperCase()

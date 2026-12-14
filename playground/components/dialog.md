@@ -45,7 +45,9 @@ import DialogDemo from '../examples/DialogDemo.vue'
 
 需要局部滚动时设置 `:body-scrollable="false"`，插槽根节点使用 `min-height: 0` 的纵向 Flex 布局，由内部 `ZScrollbar` 管理滚动
 
-关闭按钮、遮罩、Escape 以及实例、header 或 footer 插槽的 `close()` 都经过 `before-close`，等待期间阻止重复关闭。调用方直接修改模型不经过回调
+点击关闭按钮或遮罩、按 Esc，或调用实例和插槽提供的 `close()` 时，都会触发 `before-close`。等待回调期间无法重复关闭。直接修改 `v-model` 绑定的值会跳过此回调
+
+弹窗内打开 Popover 或 Select 下拉菜单时，第一次按 Esc 只收起浮层。再次按 Esc 才按弹窗的 `close-on-press-escape` 设置处理
 
 ### 事件
 
@@ -53,7 +55,7 @@ import DialogDemo from '../examples/DialogDemo.vue'
 - `open / close`：打开 / 关闭开始
 - `opened / closed` 对应入场和退场完成。退场被重新打开打断时跳过 `closed`
 
-初始模型为 `true` 时也执行入场过渡。内容在首次打开时挂载，默认保留到组件卸载。需要在每次退出后释放表单或图表时，启用 `destroy-on-close`
+初始值为 `true` 时也会播放打开动画。内容在首次打开时挂载，默认保留到组件卸载。需要在每次退出后释放表单或图表时，启用 `destroy-on-close`
 
 ### 插槽
 
@@ -72,4 +74,6 @@ import DialogDemo from '../examples/DialogDemo.vue'
 
 `useModalFocus(panelRef, { isOpen, onEscape })` 提供焦点管理，可用于移动导航等自定义模态面板。打开前调用 `rememberFocus()`，挂载后调用 `focusInitial()`，将外层 `keydown` 交给 `handleKeydown`，退场完成后调用 `restoreFocus()`
 
-面板设置 `role="dialog"`、`aria-modal="true"`、可访问名称和 `tabindex="-1"`；调用方负责遮罩、背景 `inert` 与滚动锁。`onEscape` 返回 `false` 可阻止本层处理；Tab 在可聚焦控件之间循环，退场和卸载恢复来源焦点，并避免抢走后续弹窗的焦点
+面板设置 `role="dialog"`、`aria-modal="true"`、可访问名称和 `tabindex="-1"`。请自行添加遮罩、为背景设置 `inert` 并锁定滚动。`onEscape` 返回 `false` 可阻止当前面板处理 Esc。Tab 在可聚焦控件之间循环，退场和卸载恢复来源焦点，并避免抢走后续弹窗的焦点
+
+当前控件被禁用或移除后，若焦点落到 `body` 且面板仍打开，焦点会回到面板。已移入其他控件或浮层的焦点保持不变

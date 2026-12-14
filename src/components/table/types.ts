@@ -78,7 +78,7 @@ export interface TableProps<Row extends TableRow> {
   loading?: boolean
   emptyText?: string
   showHeaderWhenEmpty?: boolean
-  scrollbarAlwaysVisible?: boolean
+  scrollbarAlwaysOn?: boolean
   sort?: TableSort
   tableId?: string
   resizable?: boolean

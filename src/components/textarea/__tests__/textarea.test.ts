@@ -26,3 +26,12 @@ it('forwards rows and native constraints, and clears through its public API', as
   await field.setProps({ disabled: true })
   expect(input.element.disabled).toBe(true)
 })
+
+it('shows a live count only when a native length limit is set', async () => {
+  const field = mount(Textarea, { props: { modelValue: '备注', showWordLimit: true } })
+  expect(field.find('span').exists()).toBe(false)
+  await field.setProps({ maxlength: 20 })
+  expect(field.get('span').text()).toBe('2 / 20')
+  await field.setProps({ modelValue: '' })
+  expect(field.get('span').text()).toBe('0 / 20')
+})

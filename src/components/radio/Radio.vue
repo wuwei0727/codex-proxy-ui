@@ -35,14 +35,14 @@ defineExpose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?
 const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 const checked = computed(() => model.value === props.value)
 const indicatorClasses = computed(() => [
-  'relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-150 motion-reduce:transition-none',
+  'relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-z-fast ease-z-standard',
   { small: 'size-3.5', default: 'size-4', large: 'size-5' }[componentSize.value],
   props.disabled
     ? 'bg-z-bg-container-disabled text-z-text-disabled'
     : invalid.value
       ? checked.value ? 'bg-z-error text-z-white' : 'bg-z-error-container text-transparent shadow-[inset_0_0_0_1px_var(--z-color-error)]'
       : checked.value
-        ? 'bg-z-primary text-(--z-button-primary-color)'
+        ? 'bg-z-primary text-z-text-light-solid'
         : 'bg-z-fill-secondary text-transparent',
 ])
 </script>

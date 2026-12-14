@@ -1,5 +1,7 @@
 import type { Ref } from 'vue'
-import { onBeforeUnmount } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { nextTick, onBeforeUnmount } from 'vue'
+import { useEscapeLayer } from '../../../shared/utils/keyboard'
 import { getModalFocusTarget, rememberModalFocus } from '../utils/dialogFocus'
 
 const focusableSelector = 'a[href],button,input,select,textarea,[tabindex]'
@@ -23,6 +25,7 @@ export function useModalFocus(panel: Readonly<Ref<HTMLElement | null>>, options:
   isOpen: () => boolean
   onEscape: () => void | false
 }) {
+  const handleEscape = useEscapeLayer(options.isOpen, options.onEscape)
   let previouslyFocused: HTMLElement | null = null
 
   function rememberFocus() {
@@ -37,16 +40,20 @@ export function useModalFocus(panel: Readonly<Ref<HTMLElement | null>>, options:
     ;(first ?? panel.value).focus()
   }
 
+  useEventListener(panel, 'focusout', async (event) => {
+    if (event.relatedTarget || !options.isOpen())
+      return
+    // 禁用或卸载当前控件会让焦点落到 body，等渲染完成再恢复，避免抢走新浮层的焦点。
+    await nextTick()
+    if (options.isOpen() && document.activeElement === document.body)
+      panel.value?.focus({ preventScroll: true })
+  })
+
   function handleKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || !options.isOpen())
       return
-    if (event.key === 'Escape') {
-      if (options.onEscape() !== false) {
-        event.preventDefault()
-        event.stopPropagation()
-      }
-      return
-    }
+    if (event.key === 'Escape')
+      return handleEscape(event)
     if (event.key !== 'Tab' || !panel.value)
       return
     const focusable = focusableElements(panel.value)

@@ -56,6 +56,7 @@ import SwitchTextDemo from '../examples/SwitchTextDemo.vue'
 | `active-text / inactive-text` | 开启与关闭文字                    | `string`           | `''`        |
 | `inline-prompt`               | 在开关内部显示状态文字            | `boolean`          | `false`     |
 | `width`                       | 轨道宽度，数字按 px 处理          | `string \| number` | `''`        |
+| `loading`                     | 显示加载图标并暂停切换            | `boolean`          | `false`     |
 | `disabled`                    | 禁止修改                          | `boolean`          | `false`     |
 
 ### 事件

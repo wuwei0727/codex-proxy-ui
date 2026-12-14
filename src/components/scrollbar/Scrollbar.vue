@@ -10,7 +10,7 @@ const props = withDefaults(
     height?: string | number
     horizontal?: boolean
     vertical?: boolean
-    alwaysVisible?: boolean
+    always?: boolean
     target?: HTMLElement | 'document'
   }>(),
   {
@@ -18,7 +18,7 @@ const props = withDefaults(
     height: undefined,
     horizontal: false,
     vertical: true,
-    alwaysVisible: false,
+    always: false,
     target: undefined,
   },
 )
@@ -78,11 +78,12 @@ const { start: startHideTimer, stop: stopHideTimer } = useTimeoutFn(hideScrollba
 
 const canScrollY = computed(() => thumbHeight.value > 0)
 const canScrollX = computed(() => horizontalThumbWidth.value > 0)
+const showTracks = computed(() => props.always || visible.value)
 const verticalScrollbarVisible = computed(
-  () => props.alwaysVisible || dragging.value || verticalTrackHovering.value || visible.value,
+  () => showTracks.value || dragging.value || verticalTrackHovering.value,
 )
 const horizontalScrollbarVisible = computed(
-  () => props.alwaysVisible || horizontalDragging.value || horizontalTrackHovering.value || visible.value,
+  () => showTracks.value || horizontalDragging.value || horizontalTrackHovering.value,
 )
 const thumbStyle = computed(() => ({
   height: `${thumbHeight.value}px`,
@@ -530,11 +531,11 @@ defineExpose({
     <div
       v-show="canScrollY"
       ref="verticalTrack"
-      class="absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-200"
+      class="absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-z-base ease-z-standard"
       :class="[verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="w-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-200 hover:bg-(--z-scrollbar-thumb-hover-bg)"
+        class="w-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
         :class="dragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
         :style="thumbStyle"
         @pointerdown="handleThumbPointerDown"
@@ -544,11 +545,11 @@ defineExpose({
     <div
       v-show="canScrollX"
       ref="horizontalTrack"
-      class="absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-200"
+      class="absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-z-base ease-z-standard"
       :class="[horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="h-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-200 hover:bg-(--z-scrollbar-thumb-hover-bg)"
+        class="h-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
         :class="horizontalDragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
         :style="horizontalThumbStyle"
         @pointerdown="handleHorizontalThumbPointerDown"

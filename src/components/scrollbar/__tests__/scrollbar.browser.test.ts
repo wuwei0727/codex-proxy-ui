@@ -5,7 +5,7 @@ import Scrollbar from '../Scrollbar.vue'
 import '../../../styles/index.css'
 
 it('scrolls real content in both directions, reports edges, and exposes top and bottom shortcuts', async () => {
-  const bar = mount(Scrollbar, { attachTo: document.body, props: { height: '80px', alwaysVisible: true, horizontal: true }, attrs: { style: 'width: 100px' }, slots: { default: '<div style="height:400px;width:400px">Content</div>' } })
+  const bar = mount(Scrollbar, { attachTo: document.body, props: { height: '80px', always: true, horizontal: true }, attrs: { style: 'width: 100px' }, slots: { default: '<div style="height:400px;width:400px">Content</div>' } })
   await nextTick()
   const wrap = bar.vm.wrapRef!
   expect(wrap.scrollHeight).toBeGreaterThan(wrap.clientHeight)
@@ -19,6 +19,16 @@ it('scrolls real content in both directions, reports edges, and exposes top and 
   wrap.dispatchEvent(new Event('scroll'))
   await expect.poll(() => bar.emitted('scroll')?.at(-1)).toEqual([{ scrollTop: 0, scrollLeft: 0 }])
   await expect.poll(() => bar.emitted('endReached')).toContainEqual(['top'])
+})
+
+it('honors explicit visibility on both axes for overflowing content', async () => {
+  const bar = mount(Scrollbar, { attachTo: document.body, props: { height: 80, horizontal: true, always: true }, attrs: { style: 'width:100px' }, slots: { default: '<div style="height:400px;width:400px">Both</div>' } })
+  const tracks = () => bar.findAll(':scope > div').slice(1).map(track => getComputedStyle(track.element).opacity)
+  await expect.poll(tracks).toEqual(['1', '1'])
+  await bar.setProps({ always: false })
+  await expect.poll(tracks).toEqual(['0', '0'])
+  await bar.setProps({ always: true })
+  await expect.poll(tracks).toEqual(['1', '1'])
 })
 
 it('binds an external target and restores its original scrollbar class on detach', async () => {

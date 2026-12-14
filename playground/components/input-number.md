@@ -60,12 +60,14 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 | `size`                | 组件尺寸                           | `'small' \| 'default' \| 'large'` | `'default'` |
 | `aria-label`          | 可访问名称                         | `string`                          | `'数值'`    |
 
-输入草稿在原生 change 或 blur 时提交，空草稿恢复原值。提交先按 precision 舍入，再限制到 min/max；程序赋值由调用方保证符合合同
+输入框失去焦点或触发原生 `change` 时提交数值。留空会恢复原值。提交时先按 `precision` 四舍五入，再将结果限制在 `min` 和 `max` 之间
+
+如果直接修改绑定值，请自行检查精度和取值范围
 
 ### 事件
 
 - `update:modelValue / change(value: number)`：提交或步进产生的数值变化
-- `input(value: string)`：编辑中的原生草稿，可能为空
+- `input(value: string)`：输入的文本，可能为空
 - `focus / blur(event: FocusEvent)`：焦点变化
 
 ### 实例

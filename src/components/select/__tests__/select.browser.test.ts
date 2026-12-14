@@ -2,7 +2,7 @@ import type { ThemeColorId, ThemeScheme } from '../../../theme'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { applyTheme, createTheme, resolveThemeProfile, themeColorPresets } from '../../../theme'
+import { applyTheme, createTheme, resolveThemeProfile, themeColorPresets, themePresets } from '../../../theme'
 import { compositeOnBackground, contrastRatio } from '../../../theme/core/color'
 import Select from '../Select.vue'
 import '../../../styles/index.css'
@@ -59,7 +59,7 @@ it('远程等待时显示一行居中提示，结果到达后原位显示选项'
 })
 
 const schemes: ThemeScheme[] = ['light', 'dark']
-const presets = ['default', 'soft'] as const
+const presets = themePresets.map(item => item.id)
 const colors: ThemeColorId[] = [...themeColorPresets.map(preset => preset.id), 'custom']
 it.each(colors.flatMap(color => schemes.flatMap(scheme => presets.map(preset => ({ color, scheme, preset })))))(
   '$color / $scheme / $preset 的多选标签在普通与嵌套表单中底色可辨、文字清晰',

@@ -12,6 +12,8 @@ export interface PaginationProps {
   size?: ComponentSize
   hideOnSinglePage?: boolean
   total: number
+  currentPage?: number
+  pageSize?: number
   pageSizes?: number[]
   disabled?: boolean
 }

@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<TableProps<Row>>(), {
   expandedRowKeys: () => [],
   loading: false,
   showHeaderWhenEmpty: false,
-  scrollbarAlwaysVisible: false,
+  scrollbarAlwaysOn: false,
   sort: undefined,
   resizable: true,
   headerAlign: 'center',
@@ -425,7 +425,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
         v-if="hasRows || showHeaderWhenEmpty"
         ref="scrollbar"
         class="min-h-0 flex-1 [--z-scrollbar-track-inset-block-start:calc(var(--table-header-height)+0.25rem)]"
-        :always-visible="scrollbarAlwaysVisible"
+        :always="scrollbarAlwaysOn"
         :inert="loading || undefined"
         height="auto"
         horizontal
@@ -467,7 +467,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                   <button
                     v-if="column.sortable"
                     type="button"
-                    class="inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit outline-none transition-colors hover:text-z-text focus-visible:text-z-primary-text motion-reduce:transition-none"
+                    class="inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text"
                     :aria-label="sortButtonLabel(column)"
                     @click="toggleColumnSort(column)"
                   >
@@ -526,7 +526,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 <td
                   v-for="(column, columnIndex) in computedColumns"
                   :key="column.key"
-                  class="min-w-0"
+                  class="min-w-0 transition-[background-color] duration-z-fast ease-z-standard"
                   :class="[
                     column.paddingClass ?? cellPaddingClass,
                     bodyTextClass,

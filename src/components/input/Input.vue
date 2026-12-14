@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { Eye, EyeOff, X } from '@lucide/vue'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
@@ -17,6 +18,10 @@ const props = withDefaults(
     disabled?: boolean
     clearable?: boolean
     showPassword?: boolean
+    maxlength?: number | string
+    showWordLimit?: boolean
+    prefixIcon?: Component
+    suffixIcon?: Component
     size?: ComponentSize
     validateEvent?: boolean
   }>(),
@@ -98,13 +103,16 @@ function syncAutofill(event: AnimationEvent) {
 <template>
   <div v-bind="rootAttrs" class="z-input min-w-0">
     <span class="group/input relative inline-flex w-full items-center gap-2" :class="containerClasses">
-      <span v-if="$slots.prefix" class="inline-flex shrink-0 text-(--field-affix)">
-        <slot name="prefix" />
+      <span v-if="$slots.prefix || prefixIcon" class="inline-flex shrink-0 text-(--field-affix)">
+        <slot name="prefix">
+          <component :is="prefixIcon" :size="16" aria-hidden="true" />
+        </slot>
       </span>
       <input
         :id="controlId"
         ref="input"
         autocomplete="off"
+        :maxlength="maxlength"
         v-bind="controlAttrs"
         :value="model"
         class="z-input__field"
@@ -124,8 +132,13 @@ function syncAutofill(event: AnimationEvent) {
         @focus="emit('focus', $event)"
         @blur="emit('blur', $event); validate('blur')"
       >
-      <span v-if="$slots.suffix" class="inline-flex shrink-0 text-(--field-affix)">
-        <slot name="suffix" />
+      <span v-if="showWordLimit && maxlength != null && type === 'text' && !showPassword" class="shrink-0 text-z-xs tabular-nums text-z-text-secondary">
+        {{ model.length }} / {{ maxlength }}
+      </span>
+      <span v-if="$slots.suffix || suffixIcon" class="inline-flex shrink-0 text-(--field-affix)">
+        <slot name="suffix">
+          <component :is="suffixIcon" :size="16" aria-hidden="true" />
+        </slot>
       </span>
       <button
         v-if="showClear"

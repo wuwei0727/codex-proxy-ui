@@ -199,7 +199,7 @@ watch(() => props.view, value => mode.value = value)
             :disabled="cell.disabled"
             :aria-label="cell.dayjs.format(mode === 'date' ? 'YYYY-MM-DD' : mode === 'month' ? 'YYYY-MM' : mode === 'year' ? 'YYYY' : 'YYYY-[Q]Q')"
             :aria-current="cell.type === 'today' ? 'date' : undefined"
-            class="relative inline-flex items-center justify-center rounded-z-sm border-0 bg-transparent p-0 text-z-xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled"
+            class="relative inline-flex items-center justify-center rounded-z-sm border-0 bg-transparent p-0 text-z-xs tabular-nums outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled"
             :class="[
               mode === 'date' ? 'size-8' : 'h-10 w-full',
               cell.isSelected || cell.start || cell.end ? 'bg-z-primary! font-emphasis text-white' : cell.type === 'today' ? 'font-emphasis text-z-primary' : cell.type === 'prev-month' || cell.type === 'next-month' ? 'text-z-text-quaternary' : 'text-z-text',

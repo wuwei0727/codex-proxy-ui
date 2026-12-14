@@ -30,3 +30,13 @@ it('toggles password visibility and clears the field with focus restored', async
   expect(field.find('button[aria-label^="Clear"]').exists()).toBe(false)
   expect(input.element.disabled).toBe(true)
 })
+
+it('counts native maxlength units and keeps icon slots and password privacy', async () => {
+  const field = mount(Input, { props: { modelValue: 'A😀', showWordLimit: true, maxlength: '5', prefixIcon: () => 'icon', suffixIcon: () => 'end' }, slots: { prefix: 'start' } })
+  expect(field.get('input').element.maxLength).toBe(5)
+  expect(field.text()).toBe('start3 / 5end')
+  await field.setProps({ modelValue: '你', maxlength: 4 })
+  expect(field.text()).toContain('1 / 4')
+  await field.setProps({ showPassword: true })
+  expect(field.text()).not.toContain('1 / 4')
+})

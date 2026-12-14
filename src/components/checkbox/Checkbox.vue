@@ -38,14 +38,14 @@ watchEffect(() => {
 })
 
 const boxClasses = computed(() => [
-  'relative inline-flex shrink-0 items-center justify-center rounded-z-sm border-0 transition-[background-color,box-shadow,color] duration-150 motion-reduce:transition-none',
+  'relative inline-flex shrink-0 items-center justify-center rounded-z-sm border-0 transition-[background-color,box-shadow,color] duration-z-fast ease-z-standard',
   { small: 'size-3.5', default: 'size-4', large: 'size-5' }[componentSize.value],
   props.disabled
     ? 'bg-z-bg-container-disabled text-z-text-disabled'
     : invalid.value
       ? checked.value ? 'bg-z-error text-z-white' : 'bg-z-error-container text-transparent shadow-[inset_0_0_0_1px_var(--z-color-error)]'
       : checked.value
-        ? 'bg-z-primary text-(--z-button-primary-color)'
+        ? 'bg-z-primary text-z-text-light-solid'
         : 'bg-z-bg-container text-transparent shadow-[inset_0_0_0_1px_var(--z-color-border)]',
 ])
 </script>
@@ -80,11 +80,11 @@ const boxClasses = computed(() => [
       class="peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container"
     >
       <Minus
-        class="absolute size-3/4 transition-opacity duration-150 motion-reduce:transition-none"
+        class="absolute size-3/4 transition-opacity duration-z-fast ease-z-standard"
         :class="indeterminate ? 'opacity-100' : 'opacity-0'"
       />
       <Check
-        class="absolute size-3/4 transition-opacity duration-150 motion-reduce:transition-none"
+        class="absolute size-3/4 transition-opacity duration-z-fast ease-z-standard"
         :class="!indeterminate && model ? 'opacity-100' : 'opacity-0'"
       />
     </span>

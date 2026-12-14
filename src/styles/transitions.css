@@ -1,26 +1,42 @@
-/* Vue Transition 的公共名称，供组件与消费方复用 */
+:root {
+  --z-motion-fast: 150ms;
+  --z-motion-base: 200ms;
+  --z-motion-slow: 300ms;
+  --z-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --z-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --z-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --z-motion-fast: 0ms;
+    --z-motion-base: 0ms;
+    --z-motion-slow: 0ms;
+  }
+}
+
+/* Vue Transition 的公共名称，供组件与消费方复用。 */
 .z-fade-enter-active,
-.z-fade-leave-active {
-  transition: opacity 150ms ease;
+.z-zoom-in-top-enter-active,
+.z-slide-fade-enter-to {
+  transition: opacity var(--z-motion-base) var(--z-ease-enter);
+}
+
+.z-fade-leave-active,
+.z-zoom-in-top-leave-active,
+.z-slide-fade-leave-active {
+  transition: opacity var(--z-motion-base) var(--z-ease-leave);
 }
 
 /* 定位翻转可能在初始帧更新，进入目标帧时再启动位移。 */
 .z-slide-fade-enter-to {
-  transition:
-    opacity 150ms ease-out,
-    translate 150ms ease-out;
-}
-
-.z-slide-fade-leave-active {
-  transition: opacity 150ms ease-in;
+  transition-property: opacity, translate;
 }
 
 .z-zoom-in-top-enter-active,
 .z-zoom-in-top-leave-active {
   transform-origin: center top;
-  transition:
-    opacity 150ms ease,
-    scale 150ms ease;
+  transition-property: opacity, scale;
 }
 
 .z-fade-enter-from,
@@ -52,15 +68,4 @@
 .z-zoom-in-top-enter-from,
 .z-zoom-in-top-leave-to {
   scale: 1 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .z-fade-enter-active,
-  .z-fade-leave-active,
-  .z-slide-fade-enter-to,
-  .z-slide-fade-leave-active,
-  .z-zoom-in-top-enter-active,
-  .z-zoom-in-top-leave-active {
-    transition: none;
-  }
 }

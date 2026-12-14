@@ -36,8 +36,8 @@ const emit = defineEmits<{
           nested ? 'h-10 gap-2 px-3 text-left text-z-sm' : 'h-11.5 text-sm leading-[1.15]',
           collapsed ? 'justify-center' : nested ? '' : 'gap-3 px-4',
           active ? 'font-bold text-z-text' : 'font-semibold text-z-text-secondary',
-          feedbackMuted ? 'transition-none' : 'transition-colors duration-200',
-          !active && !feedbackMuted && !item.disabled && !disabled ? 'hover:bg-z-fill-quaternary hover:text-z-text' : undefined,
+          feedbackMuted ? 'transition-none' : 'transition-colors duration-z-fast ease-z-standard',
+          !active && !feedbackMuted && !item.disabled && !disabled ? 'hover:bg-z-menu-item-hover-bg hover:text-z-text' : undefined,
         ]"
         :disabled="disabled || item.disabled"
         :aria-label="collapsed ? item.label : undefined"
@@ -46,13 +46,18 @@ const emit = defineEmits<{
         :aria-controls="expandable && !collapsed ? controls : undefined"
         @click="close(); emit('activate')"
       >
-        <component :is="item.icon" v-if="item.icon" class="shrink-0" :size="nested ? 16 : 20" />
+        <component
+          :is="item.icon"
+          v-if="item.icon"
+          class="shrink-0"
+          :size="nested ? 16 : 20"
+          :stroke-width="active ? 2.5 : undefined"
+        />
         <span
-          data-sidebar-label
-          class="min-w-0 overflow-hidden whitespace-nowrap text-left motion-reduce:transition-none"
+          class="min-w-0 overflow-hidden whitespace-nowrap text-left"
           :class="[
-            collapsed ? 'pointer-events-none w-0' : 'flex-1 truncate',
-            nested ? undefined : 'transition-[opacity,transform] duration-200',
+            collapsed ? 'pointer-events-none w-0 -translate-x-1.5 opacity-0' : 'flex-1 truncate translate-x-0 opacity-100',
+            nested ? undefined : 'transition-[opacity,translate] duration-z-base ease-z-enter',
           ]"
           :aria-hidden="collapsed || undefined"
         >
@@ -60,7 +65,7 @@ const emit = defineEmits<{
         </span>
         <ChevronDown
           v-if="expandable && !collapsed"
-          class="size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none"
+          class="size-4 shrink-0 transition-transform duration-z-base ease-z-enter"
           :class="expanded ? undefined : '-rotate-90'"
         />
       </button>

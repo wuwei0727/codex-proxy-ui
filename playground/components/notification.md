@@ -28,9 +28,11 @@ import NotificationDemo from '../examples/NotificationDemo.vue'
 
 ### 服务
 
-传入选项、字符串或 VNode，返回的 `close()` 关闭当前通知。快捷方法支持 `primary`、`success`、`warning`、`error` 和 `info`。第二个参数可传入 Vue 应用上下文，供正文组件使用
+`ZNotification` 接受字符串、VNode 或配置对象。调用返回值的 `close()` 方法可以关闭这条通知。要在通知内容中使用应用上下文，请将它作为第二个参数传入
 
-通知从所在一侧滑入，关闭时原地淡出。同一个角落按内容高度自动排列，内容换行或尺寸变化时重新计算位置。`ZNotification.closeAll()` 关闭当前服务的全部通知，`updateOffsets(position?)` 手动更新指定角落的位置
+快捷方法包括 `primary`、`success`、`warning`、`error` 和 `info`
+
+同一角落的通知会根据内容高度自动排列。调用 `ZNotification.closeAll()` 可关闭当前服务的所有通知。需要手动更新位置时，调用 `updateOffsets(position?)`
 
 | 选项                       | 类型                               | 默认值            | 说明                                                   |
 | -------------------------- | ---------------------------------- | ----------------- | ------------------------------------------------------ |
@@ -41,7 +43,7 @@ import NotificationDemo from '../examples/NotificationDemo.vue'
 | `offset`                   | `number`                           | `0`               | 垂直方向额外偏移量（px），基础间距为 16px              |
 | `duration`                 | `number`                           | `4500`            | 毫秒，0 表示手动关闭                                   |
 | `pauseOnHover`             | `boolean`                          | `true`            | 悬停暂停倒计时，移开后继续剩余时间                     |
-| `progress`                 | `boolean \| NotificationProgress`  | `false`           | 显示倒计时条，可设置颜色、线宽、文字与条纹             |
+| `progress`                 | `boolean \| NotificationProgress`  | `false`           | 显示倒计时条，默认线宽 2px，隐藏文字                   |
 | `showClose`                | `boolean`                          | `true`            | 显示关闭按钮                                           |
 | `icon / closeIcon`         | `string \| Component`              | 按类型 / 关闭图标 | 自定义通知图标或关闭图标                               |
 | `appendTo`                 | `HTMLElement \| string`            | `document.body`   | 挂载元素或选择器                                       |
@@ -49,5 +51,7 @@ import NotificationDemo from '../examples/NotificationDemo.vue'
 | `onClick / onClose`        | 回调                               | —                 | 分别在点击通知和开始关闭时触发，关闭回调接收通知 VNode |
 | `dangerouslyUseHTMLString` | `boolean`                          | `false`           | 将字符串正文作为 HTML 渲染，仅用于可信内容             |
 | `deduplicate`              | `boolean`                          | `false`           | 在同一容器和角落复用类型、标题和正文相同的通知         |
+
+`progress` 可设置[进度条](./progress.md#api)的颜色、线宽、文字和条纹，百分比由剩余时间决定。
 
 Esc 关闭通知。Delete 和 Backspace 暂停倒计时，其他按键恢复倒计时。启用减少动态效果时直接显示和关闭

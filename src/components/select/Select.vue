@@ -132,7 +132,7 @@ const sizeConfig: Record<SelectSize, { option: string, icon: number }> = {
 
 function optionClasses(option: SelectOption<Value>, index: number) {
   return [
-    'flex w-full shrink-0 touch-manipulation items-center gap-2 rounded-z-sm border-0 px-3 py-1 text-left font-emphasis leading-snug outline-none transition-colors motion-reduce:transition-none',
+    'flex w-full shrink-0 touch-manipulation items-center gap-2 rounded-z-sm border-0 px-3 py-1 text-left font-emphasis leading-snug outline-none transition-colors duration-z-fast ease-z-standard',
     sizeConfig[componentSize.value].option,
     isOptionDisabled(option)
       ? 'cursor-not-allowed bg-transparent text-z-text-disabled'
@@ -229,7 +229,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
       >
         <ChevronDown
           aria-hidden="true"
-          class="pointer-events-none transition-transform motion-reduce:transition-none"
+          class="pointer-events-none transition-transform duration-z-base ease-z-enter"
           :class="[open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/select:opacity-0 group-hover/select:opacity-0']"
           :size="sizeConfig[componentSize].icon"
         />
@@ -274,7 +274,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
                   <p v-if="loading" role="status" class="m-0 px-3 py-2 text-center text-z text-z-text-secondary">
                     {{ loadingText ?? locale.common.loading }}
                   </p>
-                  <Empty v-else :title="search ? noMatchText ?? locale.select.noMatches : (emptyText ?? locale.select.empty)" size="small" surface="none" role="status" />
+                  <Empty v-else :title="search ? noMatchText ?? locale.select.noMatches : noDataText ?? locale.select.empty" size="small" surface="none" role="status" />
                 </slot>
               </div>
 

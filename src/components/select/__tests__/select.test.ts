@@ -95,7 +95,7 @@ it('navigates past disabled options by keyboard and enforces the multiple limit'
 
 it('distinguishes empty options from no matches and clears a single selection', async () => {
   const field = mount(Select, {
-    props: { modelValue: 'a', filterable: true, clearable: true, options, noMatchText: 'No matches', emptyText: 'No options' },
+    props: { modelValue: 'a', filterable: true, clearable: true, options, noMatchText: 'No matches', noDataText: 'No options' },
     global: { stubs: { teleport: true } },
   })
   await field.get('button[aria-label^="Clear"]').trigger('click')
@@ -106,6 +106,8 @@ it('distinguishes empty options from no matches and clears a single selection', 
   await field.setProps({ options: [] })
   await field.get('input').setValue('')
   expect(field.get('[role=listbox]').text()).toContain('No options')
+  await field.setProps({ noDataText: 'Add an option' })
+  expect(field.get('[role=listbox]').text()).toContain('Add an option')
 })
 
 it.each(['disabled', 'unmounted'] as const)('cancels a scheduled remote search when %s', async (state) => {

@@ -41,6 +41,8 @@ const locale: UiLocale = {
     label: 'Pagination',
     previous: 'Previous page',
     next: 'Next page',
+    previousPages: count => `Jump back ${count} pages`,
+    nextPages: count => `Jump forward ${count} pages`,
   },
   iconPicker: {
     label: 'Icon',

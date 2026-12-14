@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { h } from 'vue'
 import Popover from '../Popover.vue'
 import '../../../styles/index.css'
@@ -67,6 +67,31 @@ it('keeps the teleported panel open during interaction and dismisses on outside 
   await expect.element(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Outside' }).click()
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('嵌套浮层每次 Esc 只关闭一层并归还焦点', async () => {
+  mount(Popover, {
+    attachTo: document.body,
+    slots: {
+      reference: () => h('button', 'Open'),
+      default: () => h(Popover, {}, {
+        reference: () => h('button', 'More'),
+        default: () => h('button', 'Action'),
+      }),
+    },
+  })
+  const open = page.getByRole('button', { name: 'Open' })
+  const more = page.getByRole('button', { name: 'More' })
+  const action = page.getByRole('button', { name: 'Action' })
+  await open.click()
+  await more.click()
+  await expect.element(action).toBeVisible()
+  action.element().focus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(action).not.toBeInTheDocument()
+  await expect.element(more).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(open).toHaveFocus()
 })
 
 it('opens on hover and closes on leaving the trigger', async () => {

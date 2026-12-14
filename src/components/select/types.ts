@@ -20,7 +20,7 @@ export interface SelectProps<Multiple extends boolean = false, Value extends Sel
   loadingText?: string
   noMatchText?: string
   multipleLimit?: number
-  emptyText?: string
+  noDataText?: string
   multiple?: Multiple & boolean
   filterable?: boolean
   clearable?: boolean

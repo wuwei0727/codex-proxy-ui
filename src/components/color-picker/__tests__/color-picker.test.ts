@@ -3,9 +3,9 @@ import { expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 
-it.each([false, true])('validates a draft and confirms hex input with alpha mode %s', async (allowAlpha) => {
+it.each([false, true])('validates a draft and confirms hex input with alpha mode %s', async (showAlpha) => {
   const field = mount(ColorPicker, {
-    props: { modelValue: '#102030', allowAlpha, presets: ['#AABBCC'] },
+    props: { modelValue: '#102030', showAlpha, predefine: ['#AABBCC'] },
     global: { stubs: { teleport: true } },
   })
   await nextTick()
@@ -16,8 +16,8 @@ it.each([false, true])('validates a draft and confirms hex input with alpha mode
   expect(field.emitted('change')).toBeUndefined()
   await field.get('button[aria-label="#AABBCC"]').trigger('click')
   expect(field.emitted('change')).toBeUndefined()
-  const hex = allowAlpha ? '#AABBCC80' : '#AABBCC'
-  await input.setValue(allowAlpha ? 'rgba(170, 187, 204, 0.5)' : hex)
+  const hex = showAlpha ? '#AABBCC80' : '#AABBCC'
+  await input.setValue(showAlpha ? 'rgba(170, 187, 204, 0.5)' : hex)
   await input.trigger('keydown', { key: 'Enter', isComposing: true })
   await input.trigger('keydown', { key: 'Enter', keyCode: 229 })
   expect(field.emitted('change')).toBeUndefined()
@@ -32,7 +32,7 @@ it('keeps a disabled picker closed', async () => {
 })
 
 it('edits saturation, hue and opacity by keyboard before committing', async () => {
-  const field = mount(ColorPicker, { props: { modelValue: '#FF0000FF', allowAlpha: true }, global: { stubs: { teleport: true } } })
+  const field = mount(ColorPicker, { props: { modelValue: '#FF0000FF', showAlpha: true }, global: { stubs: { teleport: true } } })
   await nextTick()
   await field.get('button').trigger('click')
   const [saturation, hue, opacity] = field.findAll('[role=slider]')
@@ -45,4 +45,20 @@ it('edits saturation, hue and opacity by keyboard before committing', async () =
   expect(field.emitted('change')).toBeUndefined()
   await field.get('input').trigger('keydown', { key: 'Enter' })
   expect(field.emitted('change')).toEqual([['#FF350DE6']])
+})
+
+it('starts in HEX mode and updates alpha and predefined colors without committing', async () => {
+  const field = mount(ColorPicker, {
+    props: { modelValue: '#102030' },
+    global: { stubs: { teleport: true } },
+  })
+  await nextTick()
+  await field.get('button').trigger('click')
+  expect(field.findAll('[role=slider]')).toHaveLength(2)
+  expect(field.find('[role=radiogroup]').exists()).toBe(false)
+  await field.setProps({ showAlpha: true, predefine: ['#112233'] })
+  expect(field.findAll('[role=slider]')).toHaveLength(3)
+  expect(field.get('input').element.value).toContain('rgba')
+  expect(field.get('[role=radio]').attributes('aria-label')).toBe('#112233')
+  expect(field.emitted('change')).toBeUndefined()
 })

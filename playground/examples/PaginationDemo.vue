@@ -7,5 +7,5 @@ const size = ref(20)
 </script>
 
 <template>
-  <ZPagination v-model:current-page="page" v-model:page-size="size" :total="123" />
+  <ZPagination v-model:current-page="page" v-model:page-size="size" :total="200" />
 </template>

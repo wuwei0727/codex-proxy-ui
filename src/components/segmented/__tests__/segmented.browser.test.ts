@@ -4,6 +4,51 @@ import { applyTheme, createTheme } from '../../../theme'
 import Segmented from '../Segmented.vue'
 import '../../../styles/index.css'
 
+it('初次渲染、受控切换和容器变窄时保持选中项可见', async () => {
+  const group = mount(Segmented, {
+    attachTo: document.body,
+    attrs: { style: 'width: 160px' },
+    props: {
+      modelValue: 'Last',
+      options: ['First', 'Long label', 'Another option', 'Last'].map(label => ({ label, value: label })),
+    },
+  })
+  const track = group.element
+  async function expectVisible() {
+    await expect.poll(() => {
+      const selected = group.get('[aria-checked=true]').element.getBoundingClientRect()
+      const bounds = track.getBoundingClientRect()
+      const inset = Number.parseFloat(getComputedStyle(track).paddingLeft)
+      return selected.left >= bounds.left + inset - 1 && selected.right <= bounds.right - inset + 1
+    }).toBe(true)
+  }
+  await expectVisible()
+  await group.setProps({ modelValue: 'First' })
+  await expectVisible()
+  await group.setProps({ modelValue: 'Last' })
+  await expectVisible()
+  track.style.width = '600px'
+  await expect.poll(() => track.scrollLeft).toBe(0)
+  track.style.width = '160px'
+  await expectVisible()
+})
+
+it('选项字号跟随主题基础字号和控件尺寸', async () => {
+  const group = mount(Segmented, {
+    attachTo: document.body,
+    props: { modelValue: 'a', options: [{ value: 'a', label: 'Alpha' }] },
+  })
+  for (const fontSize of [11, 16, 17]) {
+    applyTheme(document.documentElement, createTheme({ customization: { seed: { fontSize } } }))
+    const sizes = []
+    for (const size of ['small', 'default', 'large'] as const) {
+      await group.setProps({ size })
+      sizes.push(Number.parseFloat(getComputedStyle(group.get('button').element).fontSize))
+    }
+    expect(sizes).toEqual([fontSize - 2, fontSize - 1, fontSize])
+  }
+})
+
 it.each(['light', 'dark'] as const)('keeps the selected background distinct and aligned in %s mode', async (scheme) => {
   applyTheme(document.documentElement, createTheme({ scheme }))
   const group = mount(Segmented, {

@@ -21,15 +21,15 @@ const props = withDefaults(
   defineProps<{
     size?: ComponentSize
     validateEvent?: boolean
-    presets?: readonly string[]
+    predefine?: readonly string[]
+    showAlpha?: boolean
     disabled?: boolean
-    allowAlpha?: boolean
   }>(),
   {
     validateEvent: true,
-    presets: () => [],
+    predefine: () => [],
+    showAlpha: false,
     disabled: false,
-    allowAlpha: true,
   },
 )
 const emit = defineEmits<{ change: [value: string], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
@@ -58,10 +58,10 @@ const hueSlider = useTemplateRef<HTMLElement>('hueSlider')
 const alphaSlider = useTemplateRef<HTMLElement>('alphaSlider')
 
 const normalizedModel = computed(
-  () => normalizePickerHexColor(model.value, props.allowAlpha) ?? (props.allowAlpha ? '#60A5FA80' : '#2563EB'),
+  () => normalizePickerHexColor(model.value, props.showAlpha) ?? (props.showAlpha ? '#60A5FA80' : '#2563EB'),
 )
 const triggerSwatchStyle = computed(() =>
-  props.allowAlpha
+  props.showAlpha
     ? {
         backgroundImage: `linear-gradient(${normalizedModel.value}, ${normalizedModel.value}), conic-gradient(#d8dee8 25%, #fff 0 50%, #d8dee8 0 75%, #fff 0)`,
         backgroundSize: '100% 100%, 8px 8px',
@@ -76,7 +76,7 @@ const draftColor = computed(() =>
       v: brightness.value,
       a: alpha.value,
     },
-    props.allowAlpha,
+    props.showAlpha,
   ),
 )
 const hueColor = computed(() => `hsl(${hue.value} 100% 50%)`)
@@ -97,11 +97,11 @@ const alphaTrackStyle = computed(() => {
   }
 })
 const inputValid = computed(() =>
-  props.allowAlpha ? Boolean(parseRgbaColor(customInput.value)) : Boolean(normalizeHexColor(customInput.value)),
+  props.showAlpha ? Boolean(parseRgbaColor(customInput.value)) : Boolean(normalizeHexColor(customInput.value)),
 )
 const inputError = computed(() =>
   customInput.value && !inputValid.value
-    ? props.allowAlpha
+    ? props.showAlpha
       ? locale.value.colorPicker.rgbaError
       : locale.value.colorPicker.hexError
     : undefined,
@@ -112,27 +112,28 @@ watch(open, (isOpen) => {
     resetDraft(normalizedModel.value)
 })
 
+watch(() => props.showAlpha, () => resetDraft(normalizedModel.value))
 watch(model, (value) => {
   if (!open.value)
     resetDraft(value)
 })
 
 function resetDraft(value: string) {
-  const color = hexToHsva(normalizePickerHexColor(value, props.allowAlpha) ?? '') ?? {
+  const color = hexToHsva(normalizePickerHexColor(value, props.showAlpha) ?? '') ?? {
     h: 213,
     s: 62,
     v: 98,
-    a: props.allowAlpha ? 0.5 : 1,
+    a: props.showAlpha ? 0.5 : 1,
   }
   hue.value = color.h
   saturation.value = color.s
   brightness.value = color.v
-  alpha.value = props.allowAlpha ? color.a : 1
+  alpha.value = props.showAlpha ? color.a : 1
   syncInput()
 }
 
 function syncInput() {
-  customInput.value = props.allowAlpha
+  customInput.value = props.showAlpha
     ? (formatRgbaColor(draftColor.value) ?? '')
     : (normalizeHexColor(draftColor.value) ?? '')
 }
@@ -241,23 +242,23 @@ function updateFromInput() {
   hue.value = color.h
   saturation.value = color.s
   brightness.value = color.v
-  alpha.value = props.allowAlpha ? color.a : 1
+  alpha.value = props.showAlpha ? color.a : 1
   syncInput()
 }
 
 function choosePreset(value: string) {
-  const normalized = normalizePickerHexColor(value, props.allowAlpha)
+  const normalized = normalizePickerHexColor(value, props.showAlpha)
   if (normalized)
     resetDraft(normalized)
 }
 
 function isPresetSelected(value: string) {
-  const normalized = normalizePickerHexColor(value, props.allowAlpha)
+  const normalized = normalizePickerHexColor(value, props.showAlpha)
   return normalized?.slice(0, 7) === draftColor.value.slice(0, 7)
 }
 
 function presetCheckClass(value: string) {
-  const normalized = normalizePickerHexColor(value, props.allowAlpha)
+  const normalized = normalizePickerHexColor(value, props.showAlpha)
   if (!normalized)
     return 'text-white'
 
@@ -289,7 +290,7 @@ function confirm() {
 }
 
 function normalizedInputColor() {
-  if (!props.allowAlpha)
+  if (!props.showAlpha)
     return normalizeHexColor(customInput.value)
 
   const rgba = parseRgbaColor(customInput.value)
@@ -306,7 +307,7 @@ function normalizedInputColor() {
         ref="trigger"
         type="button"
         :class="[{ small: 'size-7', default: 'size-8', large: 'size-10' }[componentSize], invalid && !disabled && 'ring-2 ring-z-error ring-offset-1']"
-        class="group inline-flex items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:opacity-60"
+        class="group inline-flex items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-opacity duration-z-fast ease-z-standard hover:opacity-90 focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:opacity-60"
         :disabled="props.disabled"
         :aria-label="controlLabel"
         :aria-describedby="describedBy"
@@ -370,7 +371,7 @@ function normalizedInputColor() {
         </div>
       </div>
 
-      <div v-if="props.allowAlpha" class="grid grid-cols-[1fr_36px] items-center gap-2">
+      <div v-if="showAlpha" class="grid grid-cols-[1fr_36px] items-center gap-2">
         <div
           ref="alphaSlider"
           class="base-color-picker__alpha relative h-3 touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
@@ -397,12 +398,12 @@ function normalizedInputColor() {
         </span>
       </div>
 
-      <div v-if="props.presets.length > 0" class="flex flex-wrap gap-2" role="radiogroup" :aria-label="locale.colorPicker.presets">
+      <div v-if="predefine.length > 0" class="flex flex-wrap gap-2" role="radiogroup" :aria-label="locale.colorPicker.presets">
         <button
-          v-for="color in props.presets"
+          v-for="color in predefine"
           :key="color"
           type="button"
-          class="relative flex size-6.5 items-center justify-center rounded-sm border-0 outline-none transition-transform duration-150 hover:scale-105 focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container"
+          class="relative flex size-6.5 items-center justify-center rounded-sm border-0 outline-none transition-[scale] duration-z-fast ease-z-standard motion-safe:hover:scale-105 focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container"
           :style="{ backgroundColor: color }"
           role="radio"
           :aria-label="color"
@@ -422,8 +423,8 @@ function normalizedInputColor() {
           <Input
             v-model="customInput"
             class="rounded-z bg-z-fill-tertiary!"
-            :aria-label="props.allowAlpha ? locale.colorPicker.rgba : locale.colorPicker.hex"
-            :placeholder="props.allowAlpha ? 'rgba(96, 165, 250, 1)' : '#2563EB'"
+            :aria-label="showAlpha ? locale.colorPicker.rgba : locale.colorPicker.hex"
+            :placeholder="showAlpha ? 'rgba(96, 165, 250, 1)' : '#2563EB'"
             autocomplete="off"
             :disabled="props.disabled"
             :aria-invalid="Boolean(inputError) || undefined"

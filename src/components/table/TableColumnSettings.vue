@@ -10,6 +10,7 @@ import Checkbox from '../checkbox/Checkbox.vue'
 import IconButton from '../icon-button/IconButton.vue'
 import Popover from '../popover/Popover.vue'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
+import { tableMotion } from './utils/motion'
 
 const props = defineProps<{
   options: TableColumnOption[]
@@ -33,7 +34,7 @@ const dragging = shallowRef(false)
 const hoveredColumnKey = shallowRef<string>()
 const announcement = shallowRef('')
 const preferredMotion = usePreferredReducedMotion()
-const reorderAnimation = computed(() => preferredMotion.value === 'reduce' ? 0 : 200)
+const reorderAnimation = computed(() => preferredMotion.value === 'reduce' ? 0 : tableMotion.duration)
 const sortableOptions = computed({
   get: () => props.options,
   set: options => emit('reorder', options.map(option => option.key)),
@@ -42,7 +43,7 @@ const sortableOptions = computed({
 const { option: setSortableOption } = useSortable(listRef, sortableOptions, {
   watchElement: true,
   animation: reorderAnimation.value,
-  easing: 'cubic-bezier(0.2, 0, 0, 1)',
+  easing: tableMotion.easing,
   handle: '[data-column-handle]',
   draggable: '[data-reorderable="true"]',
   ghostClass: 'opacity-40',

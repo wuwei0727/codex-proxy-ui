@@ -25,3 +25,12 @@ it('replaces the icon while loading and blocks activation until enabled', async 
   expect(button.emitted('click')).toBeUndefined()
   expect(button.text()).toContain('plus')
 })
+
+it('accepts icon components as defaults for both slots', async () => {
+  const button = mount(Button, { props: { icon: () => 'icon', loadingIcon: () => 'pending', round: true }, slots: { default: 'Save' } })
+  expect(button.text()).toBe('iconSave')
+  await button.setProps({ loading: true })
+  expect(button.text()).toBe('pendingSave')
+  const custom = mount(Button, { props: { icon: () => 'icon' }, slots: { icon: 'custom', default: 'Save' } })
+  expect(custom.text()).toBe('customSave')
+})

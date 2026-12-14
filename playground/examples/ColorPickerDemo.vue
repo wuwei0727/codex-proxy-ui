@@ -8,5 +8,5 @@ const presets = themeColorPresets.map(preset => preset.seed)
 </script>
 
 <template>
-  <ZColorPicker v-model="color" aria-label="主题色" :presets="presets" :allow-alpha="false" />
+  <ZColorPicker v-model="color" aria-label="主题色" :predefine="presets" />
 </template>

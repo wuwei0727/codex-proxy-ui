@@ -150,7 +150,7 @@ defineExpose({ focus, blur: () => trigger.value?.blur(), open: () => show(), clo
         <IconPickerGlyph :icon="selected?.icon ?? Shapes" :class="disabled ? 'text-z-text-disabled' : 'text-z-text-secondary'" />
         <span class="pointer-events-none min-w-0 flex-1 truncate text-left" :class="[selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
         <span class="pointer-events-none relative inline-grid size-(--field-row) shrink-0 place-items-center">
-          <ChevronDown class="size-4 text-(--field-affix) transition-transform motion-reduce:transition-none" :class="[open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
+          <ChevronDown class="size-4 text-(--field-affix) transition-transform duration-z-base ease-z-enter" :class="[open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
           <button v-if="canClear && !open" type="button" :aria-label="clearLabel ?? locale.iconPicker.clear" :class="clearButtonClass" class="pointer-events-none absolute inset-0 opacity-0 group-hover/icon-picker:pointer-events-auto group-hover/icon-picker:opacity-100 group-focus-within/icon-picker:pointer-events-auto group-focus-within/icon-picker:opacity-100" @mousedown.prevent @click.stop="clear">
             <X :size="14" aria-hidden="true" />
           </button>

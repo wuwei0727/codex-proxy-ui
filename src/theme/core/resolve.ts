@@ -16,6 +16,7 @@ import { pick } from 'es-toolkit'
 import { normalizeHexColor } from '../../shared/utils/color'
 import {
   deriveLightThemeFillMap,
+  deriveSoftBackground,
   deriveThemeAliasMap,
   deriveThemeDataMap,
   deriveThemeLinkMap,
@@ -121,10 +122,12 @@ function deriveThemeMap(
   customization: ThemeCustomization,
 ): ThemeMap {
   // 预设底色只参与表面派生，显式设置的背景优先，编辑器与持久化的 Seed 保持不变
-  const background = customization.seed?.colorBgBase ?? PRESET_SURFACE_BACKGROUNDS[colorId]?.[name] ?? seedTokens.colorBgBase
+  const background = customization.seed?.colorBgBase
+    ?? PRESET_SURFACE_BACKGROUNDS[colorId]?.[name]
+    ?? (preset === 'soft' ? deriveSoftBackground(name, seed) : seedTokens.colorBgBase)
   const fills = name === 'light' ? deriveLightThemeFillMap(background, seedTokens.colorTextBase) : null
-  const baseSurfaces = deriveThemeSurfaceMap(name, background, seedTokens.colorTextBase)
-  const primary = deriveThemePrimaryMap(seed, name, baseSurfaces.colorBgContainer)
+  const baseSurfaces = deriveThemeSurfaceMap(name, background, seedTokens.colorTextBase, preset)
+  const primary = deriveThemePrimaryMap(seed, name, baseSurfaces, preset)
   // 沿用容器上原有的色阶与混合比例，换到斑马纹或面板时由实际底色参与合成。
   const controlFills = {
     ...(fills ?? {
@@ -134,12 +137,13 @@ function deriveThemeMap(
     }),
     controlItemBg: withAlpha(seedTokens.colorTextBase, 0.06),
   }
-  const textBackgrounds = deriveThemeTextBackgrounds(baseSurfaces, fills, primary, controlFills)
+  const textBackgrounds = deriveThemeTextBackgrounds(baseSurfaces, fills, primary, controlFills, preset)
   const surfaces = ensureThemeSurfaceContrast(baseSurfaces, textBackgrounds)
   const aliases = deriveThemeAliasMap(surfaces)
   const link = deriveThemeLinkMap(seedTokens.colorLink, name, surfaces.colorBgContainer)
   const semantics = deriveThemeSemanticMap(name, surfaces, seedTokens, textBackgrounds)
 
+  const shadows = deriveThemeShadowMap(name, seedTokens.shadowStrength, preset, background)
   return {
     surfaces,
     aliases,
@@ -148,7 +152,7 @@ function deriveThemeMap(
     semantics,
     presetColors: deriveThemePresetColorMap(name, surfaces.colorBgContainer, seedTokens),
     data: deriveThemeDataMap(aliases, semantics),
-    shadows: deriveThemeShadowMap(name, seedTokens.shadowStrength),
+    shadows,
     components: deriveThemeComponentMap(
       surfaces,
       fills,
@@ -157,8 +161,9 @@ function deriveThemeMap(
       seedTokens.shadowStrength,
       preset,
       controlFills,
-      customization.tokenOverrides?.['input-bg'],
+      shadows,
+      customization.tokenOverrides,
     ),
-    dimensions: deriveThemeDimensionMap(seedTokens, customization.component),
+    dimensions: deriveThemeDimensionMap(seedTokens, customization.component, preset),
   }
 }

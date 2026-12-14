@@ -24,7 +24,7 @@ defineSlots<{
 
 const select = inject(dropdownSelectKey, undefined)
 const classes = computed(() => [
-  'flex min-h-9 w-full touch-manipulation items-center gap-2 rounded-z-sm border-0 bg-transparent px-3 text-left text-z leading-none font-emphasis outline-none transition-[background-color,color] duration-150 motion-reduce:transition-none',
+  'flex min-h-9 w-full touch-manipulation items-center gap-2 rounded-z-sm border-0 bg-transparent px-3 text-left text-z leading-none font-emphasis outline-none transition-[background-color,color] duration-z-fast ease-z-standard',
   'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline',
   'disabled:cursor-not-allowed disabled:text-z-text-disabled',
   props.type === 'danger'

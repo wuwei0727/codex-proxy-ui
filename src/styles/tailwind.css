@@ -32,6 +32,14 @@
   );
   --font-weight-emphasis: 650;
   --font-weight-heavy: 760;
+
+  /* 动效 */
+  --transition-duration-z-fast: var(--z-motion-fast);
+  --transition-duration-z-base: var(--z-motion-base);
+  --transition-duration-z-slow: var(--z-motion-slow);
+  --ease-z-standard: var(--z-ease-standard);
+  --ease-z-enter: var(--z-ease-enter);
+  --ease-z-leave: var(--z-ease-leave);
   --animate-z-skeleton: z-skeleton-breathe 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 
   /* 排版 */
@@ -190,7 +198,12 @@
   --color-z-control-item-bg-active: var(--z-control-item-bg-active);
   --color-z-control-item-bg-active-hover: var(--z-control-item-bg-active-hover);
   --color-z-control-outline: var(--z-control-outline);
+  --color-z-menu-item-hover-bg: var(--z-menu-item-hover-bg);
   --color-z-menu-item-selected-bg: var(--z-menu-item-selected-bg);
+  --color-z-option-card: var(--z-option-card-bg);
+  --color-z-option-card-hover: var(--z-option-card-hover-bg);
+  --color-z-option-card-selected: var(--z-option-card-selected-bg);
+  --color-z-segmented-selected: var(--z-segmented-selected-bg);
   --color-z-modal-bg: var(--z-modal-bg);
   --color-z-popover-header-bg: var(--z-popover-header-bg);
   --color-z-progress-remaining: var(--z-progress-remaining-color);
@@ -200,6 +213,8 @@
   --radius-z: var(--z-border-radius);
   --radius-z-lg: var(--z-border-radius-lg);
   --radius-z-card: var(--z-card-border-radius);
+  --radius-z-modal: var(--z-modal-border-radius);
+  --radius-z-notification: var(--z-notification-border-radius);
 
   /* 阴影 */
   --shadow-z: var(--z-box-shadow);
@@ -207,11 +222,15 @@
   --shadow-z-tertiary: var(--z-box-shadow-tertiary);
   --shadow-z-card: var(--z-card-shadow);
   --shadow-z-menu-item-selected: var(--z-menu-item-selected-shadow);
+  --shadow-z-segmented-selected: var(--z-segmented-selected-shadow);
+  --shadow-z-modal: var(--z-modal-shadow);
   --shadow-z-popover: var(--z-popover-shadow);
   --shadow-z-input: var(--z-input-shadow);
   --shadow-z-input-hover: var(--z-input-hover-shadow);
   --shadow-z-input-active: var(--z-input-active-shadow);
   --shadow-z-input-error-active: var(--z-input-error-active-shadow);
+  --shadow-z-button: var(--z-button-shadow);
+  --shadow-z-button-active: var(--z-button-active-shadow);
   --shadow-z-layout-sider: var(--z-layout-sider-shadow);
 
   /* 间距与尺寸 */

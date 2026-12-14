@@ -57,14 +57,23 @@ const indicatorStyle = shallowRef<{ width: string, transform: string, transition
 let interactionTarget: string | undefined
 
 function updateIndicator(animate = false) {
-  const option = rootRef.value?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[activeIndex.value]
-  if (!option?.offsetWidth) {
+  const track = rootRef.value
+  const option = track?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[activeIndex.value]
+  if (!track || !option?.offsetWidth) {
     indicatorStyle.value = undefined
     return
   }
 
+  const left = option.offsetLeft
+  // 容器变窄时指示器坐标可能不变。只滚动轨道，给选中项保留两侧内边距。
+  if (track.scrollWidth > track.clientWidth) {
+    const inset = Number.parseFloat(getComputedStyle(track).paddingLeft)
+    const right = left + option.offsetWidth
+    track.scrollLeft = clamp(track.scrollLeft, right + inset - track.clientWidth, left - inset)
+  }
+
   const width = `${option.offsetWidth}px`
-  const transform = `translateX(${option.offsetLeft}px)`
+  const transform = `translateX(${left}px)`
   const previous = indicatorStyle.value
   // 重复的尺寸通知不应打断正在进行的切换动画。
   if (previous?.width === width && previous.transform === transform)
@@ -91,7 +100,7 @@ const rootClasses: Record<ComponentSize, string> = {
 }
 const optionClasses: Record<ComponentSize, string> = {
   small: 'px-2 text-z-xs',
-  default: 'px-3 text-xs',
+  default: 'px-3 text-z-sm',
   large: 'px-4 text-z',
 }
 
@@ -157,14 +166,14 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
   >
     <span
       v-if="indicatorStyle && activeIndex >= 0"
-      class="pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-bg-container shadow-z-tertiary transition-[transform,width] duration-200 ease-out motion-reduce:transition-none"
+      class="pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-segmented-selected shadow-z-segmented-selected transition-[transform,width] duration-z-base ease-z-enter"
       :style="indicatorStyle"
     />
     <button
       v-for="(option, index) in options"
       :key="option.value"
       ref="option"
-      class="relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-z-control-outline motion-reduce:transition-none"
+      class="relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
       :class="[
         optionClasses[componentSize],
         model === option.value ? 'text-z-text' : 'text-z-text-secondary hover:text-z-text',

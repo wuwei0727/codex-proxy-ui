@@ -37,13 +37,13 @@ src/
 playground/
 ├── components/                    # 按实体组织的 API 文档
 ├── examples/                      # 对应交互示例
-├── guide/                         # 接入、架构、主题与联调
+├── guide/                         # 接入、主题与联调
 └── .vitepress/                    # 文档站点配置和主题
 ```
 
 `index.ts` 只组织公开导出。关联组件由同一实体入口提供，例如 FormItem 属于 form，TableColumnSettings 属于 table。分页有自己的入口
 
-浏览器入口不依赖 `build/` 或 Node API，Vite 适配器由独立的 `/vite` 入口提供。公开组件、主题与语言包入口及命名见[公开 API](./api.md)
+浏览器入口不依赖 `build/` 或 Node API，Vite 适配器由独立的 `/vite` 入口提供。组件、主题与语言包的导入路径见[API 参考](../playground/guide/api.md)
 
 ```ts
 // button/index.ts

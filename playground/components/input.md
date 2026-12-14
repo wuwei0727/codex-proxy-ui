@@ -98,12 +98,17 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 | -------------------------------------- | ---------------------------- | --------------------------------- | ----------- |
 | `validate-event`                       | 随控件事件触发表单校验       | `boolean`                         | `true`      |
 | `v-model`                              | 字符串值                     | `string`                          | `''`        |
+| `prefix-icon / suffix-icon`            | 前后图标，同名位置的插槽优先 | `Component`                       | —           |
 | `type`                                 | 原生输入类型                 | `string`                          | `'text'`    |
+| `maxlength`                            | 原生输入长度上限             | `number \| string`                | —           |
+| `show-word-limit`                      | 配合 maxlength 显示已用长度  | `boolean`                         | `false`     |
 | `placeholder`                          | 占位文字                     | `string`                          | `''`        |
 | `size`                                 | 组件尺寸                     | `'small' \| 'default' \| 'large'` | `'default'` |
 | `disabled / clearable / show-password` | 禁用、清空按钮、密码显隐按钮 | `boolean`                         | `false`     |
 
 `id`、`name`、`required`、`readonly`、`autocomplete`、ARIA 属性传给实际 input；`class`、`style` 作用于外层。自动填充默认关闭，可用 `autocomplete` 显式开启。输入法组合期间保留草稿，组合完成后更新模型
+
+字数统计仅用于普通文本框，长度与原生 `maxlength` 一致。密码框不显示长度。
 
 ### 事件
 
