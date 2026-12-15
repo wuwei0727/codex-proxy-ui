@@ -45,6 +45,8 @@ import DialogDemo from '../examples/DialogDemo.vue'
 
 需要局部滚动时设置 `:body-scrollable="false"`，插槽根节点使用 `min-height: 0` 的纵向 Flex 布局，由内部 `ZScrollbar` 管理滚动
 
+窗口顶部有固定标题栏时，在 `:root` 或 `body` 上将 `--z-modal-inset-top` 设为需要预留的高度，默认值为 `0px`。Dialog 和 ConfirmDialog 的遮罩、面板和拖动范围都会避开这段区域，全屏模式也会保留这段空间
+
 点击关闭按钮或遮罩、按 Esc，或调用实例和插槽提供的 `close()` 时，都会触发 `before-close`。等待回调期间无法重复关闭。直接修改 `v-model` 绑定的值会跳过此回调
 
 弹窗内打开 Popover 或 Select 下拉菜单时，第一次按 Esc 只收起浮层。再次按 Esc 才按弹窗的 `close-on-press-escape` 设置处理

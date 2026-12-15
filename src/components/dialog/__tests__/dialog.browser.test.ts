@@ -50,8 +50,10 @@ it.each(['default', 'soft'] as const)('%s 弹窗的遮罩和面板整体淡入�
   }
 })
 
-it.each([[960, 720], [375, 320]])('keeps custom scroll content inside the dialog at %s × %s', async (width, height) => {
+it.each([[960, 720, 0], [375, 320, 0], [960, 720, 52]])('keeps custom scroll content inside the dialog at %s × %s with a %spx top inset', async (width, height, inset) => {
   await page.viewport(width, height)
+  if (inset)
+    document.body.style.setProperty('--z-modal-inset-top', `${inset}px`)
   const column = { display: 'flex', flexDirection: 'column', minHeight: 0 }
   const dialog = mount(Dialog, {
     attachTo: document.body,
@@ -73,6 +75,9 @@ it.each([[960, 720], [375, 320]])('keeps custom scroll content inside the dialog
     const panel = page.getByRole('dialog', { name: 'Configuration' })
     const code = page.getByRole('region', { name: 'Code' })
     await expect.element(code).toBeVisible()
+    const bounds = panel.element().getBoundingClientRect()
+    expect(bounds.top).toBeGreaterThan(inset)
+    expect(bounds.top - inset).toBeCloseTo(height - bounds.bottom)
     const scrollables = [...panel.element().querySelectorAll<HTMLElement>('*')]
       .filter(element => ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight + 1)
     expect(scrollables).toHaveLength(1)
@@ -94,6 +99,7 @@ it.each([[960, 720], [375, 320]])('keeps custom scroll content inside the dialog
     })
   }
   finally {
+    document.body.style.removeProperty('--z-modal-inset-top')
     dialog.unmount()
     await page.viewport(1280, 720)
   }
@@ -211,7 +217,7 @@ it.each(['loading', 'removed'])('保存按钮失焦后键盘仍在弹窗内操�
   await expect.element(draft).toHaveValue('unsaved')
 })
 
-it('drags by the heading, clamps to the viewport and ignores drag in fullscreen mode', async () => {
+it('keeps dragging and fullscreen inside the available area when the top inset changes', async () => {
   const dialog = mount(Dialog, { attachTo: document.body, props: { title: 'Move', width: 180, modelValue: true, draggable: true } })
   const panel = page.getByRole('dialog')
   const heading = page.getByRole('heading', { name: 'Move' })
@@ -224,6 +230,8 @@ it('drags by the heading, clamps to the viewport and ignores drag in fullscreen 
     document.dispatchEvent(new PointerEvent('pointermove', end))
     document.dispatchEvent(new PointerEvent('pointerup', end))
   }
+  const overlay = panel.element().parentElement!
+  overlay.style.setProperty('--z-modal-inset-top', '48px')
   const initial = panel.element().getBoundingClientRect()
   dragBy(20, 12)
   const moved = panel.element().getBoundingClientRect()
@@ -233,10 +241,17 @@ it('drags by the heading, clamps to the viewport and ignores drag in fullscreen 
   const limit = panel.element().getBoundingClientRect()
   expect(limit.right).toBeLessThanOrEqual(window.innerWidth)
   expect(limit.bottom).toBeLessThanOrEqual(window.innerHeight)
+  dragBy(-window.innerWidth * 2, -window.innerHeight * 2)
+  expect(panel.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(48)
+  overlay.style.setProperty('--z-modal-inset-top', '96px')
+  await expect.poll(() => panel.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(96)
   await dialog.setProps({ fullscreen: true })
+  await expect.poll(() => panel.element().getBoundingClientRect().top).toBe(96)
   const fullscreen = panel.element().getBoundingClientRect()
+  expect(fullscreen.bottom).toBe(window.innerHeight)
   dragBy(-50, -50)
   expect(panel.element().getBoundingClientRect().x).toBe(fullscreen.x)
+  expect(panel.element().getBoundingClientRect().y).toBe(fullscreen.y)
 })
 
 it('keeps scrolling locked until the last dialog closes and restores the body style', async () => {
