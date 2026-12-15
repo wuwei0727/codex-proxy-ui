@@ -4,7 +4,7 @@ import type { PagerItem } from './utils/pagination'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Ellipsis } from '@lucide/vue'
 import { useRafFn, useResizeObserver } from '@vueuse/core'
 import { clamp } from 'es-toolkit'
-import { computed, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, shallowRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 
 import { useComponentSize } from '../../shared/size'
@@ -188,29 +188,36 @@ function paginationPageClass(page: number) {
         >
           <!-- 隐藏方案保留实际尺寸供测量，外层隔离溢出与交互 -->
           <div ref="pagerGroup" class="flex w-max items-center gap-2">
-            <template v-for="item in items" :key="item">
-              <IconButton
-                v-if="typeof item !== 'number'"
-                :size="componentSize"
-                :disabled="disabled"
-                :class="disabled ? undefined : 'group/jump'"
-                :aria-label="item === 'prev' ? locale.pagination.previousPages(PAGE_JUMP) : locale.pagination.nextPages(PAGE_JUMP)"
-                @click="goToPage(currentPage + (item === 'prev' ? -PAGE_JUMP : PAGE_JUMP))"
-              >
-                <Ellipsis aria-hidden="true" class="group-hover/jump:hidden group-focus-visible/jump:hidden" />
-                <component :is="item === 'prev' ? ChevronsLeft : ChevronsRight" aria-hidden="true" class="hidden group-hover/jump:block group-focus-visible/jump:block" />
-              </IconButton>
-              <button
-                v-else
-                type="button"
-                :class="paginationPageClass(item)"
-                :disabled="disabled || item === currentPage"
-                :aria-current="item === currentPage ? 'page' : undefined"
-                @click="goToPage(item)"
-              >
-                {{ item }}
-              </button>
-            </template>
+            <!-- 只有可见布局参与动画，避免从隐藏的测量位置滑入 -->
+            <component
+              :is="variant === activePagerVariant ? TransitionGroup : 'div'"
+              v-bind="variant === activePagerVariant ? { name: 'z-pagination', leaveActiveClass: 'hidden' } : { class: 'contents' }"
+            >
+              <!-- 位移和变色分层，避免移动时打断按钮的颜色过渡 -->
+              <span v-for="item in items" :key="item" class="flex">
+                <IconButton
+                  v-if="typeof item !== 'number'"
+                  :size="componentSize"
+                  :disabled="disabled"
+                  :class="disabled ? undefined : 'group/jump'"
+                  :aria-label="item === 'prev' ? locale.pagination.previousPages(PAGE_JUMP) : locale.pagination.nextPages(PAGE_JUMP)"
+                  @click="goToPage(currentPage + (item === 'prev' ? -PAGE_JUMP : PAGE_JUMP))"
+                >
+                  <Ellipsis aria-hidden="true" class="group-hover/jump:hidden group-focus-visible/jump:hidden" />
+                  <component :is="item === 'prev' ? ChevronsLeft : ChevronsRight" aria-hidden="true" class="hidden group-hover/jump:block group-focus-visible/jump:block" />
+                </IconButton>
+                <button
+                  v-else
+                  type="button"
+                  :class="paginationPageClass(item)"
+                  :disabled="disabled || item === currentPage"
+                  :aria-current="item === currentPage ? 'page' : undefined"
+                  @click="goToPage(item)"
+                >
+                  {{ item }}
+                </button>
+              </span>
+            </component>
           </div>
         </div>
 
@@ -227,3 +234,24 @@ function paginationPageClass(page: number) {
     </div>
   </footer>
 </template>
+
+<style scoped>
+.z-pagination-move {
+  transition: transform var(--z-motion-fast) var(--z-ease-standard);
+}
+
+/* 首页跟随上一页按钮一起定位，避免省略号收起时两者重叠 */
+.z-pagination-move:first-child {
+  transition-duration: 0s;
+}
+
+.z-pagination-enter-active {
+  transition: opacity var(--z-motion-fast) var(--z-ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .z-pagination-enter-from {
+    opacity: 0;
+  }
+}
+</style>
