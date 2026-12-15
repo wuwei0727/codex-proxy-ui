@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { SidebarItem } from '../types'
-import { usePreferredReducedMotion, useTimeoutFn } from '@vueuse/core'
 import { computed, shallowRef, useId, watch } from 'vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import SidebarEntry from './SidebarEntry.vue'
@@ -20,11 +19,6 @@ const emit = defineEmits<{
 const activeIndex = shallowRef(props.defaultActive)
 const openedMenus = shallowRef([...props.defaultOpeneds])
 const submenuId = useId()
-const preferredMotion = usePreferredReducedMotion()
-const feedbackMuted = shallowRef(false)
-const { start: restoreFeedback } = useTimeoutFn(() => {
-  feedbackMuted.value = false
-}, 300, { immediate: false })
 
 function isExpanded(item: SidebarItem) {
   return !props.collapse && openedMenus.value.includes(item.index)
@@ -89,10 +83,6 @@ function close(index: string) {
 }
 
 function select(index: string) {
-  if (preferredMotion.value !== 'reduce' && index !== activeIndex.value) {
-    feedbackMuted.value = true
-    restoreFeedback()
-  }
   activeIndex.value = index
   emit('select', index, indexPath(index))
 }
@@ -136,7 +126,6 @@ defineExpose({ open, close, updateActiveIndex })
             :expandable="Boolean(item.children?.length)"
             :expanded="isExpanded(item)"
             :controls="`${submenuId}-${index}`"
-            :feedback-muted="feedbackMuted"
             @activate="activate(item)"
           />
           <div
@@ -159,7 +148,6 @@ defineExpose({ open, close, updateActiveIndex })
                   :active="child.index === activeIndex"
                   :collapsed="false"
                   nested
-                  :feedback-muted="feedbackMuted"
                   @activate="select(child.index)"
                 />
               </div>
