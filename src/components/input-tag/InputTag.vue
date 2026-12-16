@@ -7,8 +7,9 @@ import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
 import { clearButtonClass } from '../../shared/utils/clear-button'
 import { isComposingKey } from '../../shared/utils/keyboard'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses, inputTagClass } from '../input/styles'
+import { getInputClasses, inputPlaceholderClass, inputTagClass } from '../input/styles'
 import TagOverflow from '../tag/components/TagOverflow.vue'
 import Tag from '../tag/Tag.vue'
 import { useTagFit } from './composables/useTagFit'
@@ -29,7 +30,7 @@ const props = withDefaults(defineProps<{
   draggable?: boolean
   trigger?: 'Enter' | 'Space'
   saveOnBlur?: boolean
-}>(), { validateEvent: true, saveOnBlur: true, trigger: 'Enter' })
+}>(), { validateEvent: true, disabled: undefined, saveOnBlur: true, trigger: 'Enter' })
 const emit = defineEmits<{
   change: [tags: string[]]
   addTag: [tag: string]
@@ -43,13 +44,14 @@ const emit = defineEmits<{
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const model = defineModel<string[]>({ default: () => [] })
 const locale = useLocale()
 const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(useAttrs(), () => props.validateEvent)
 const input = useTemplateRef<HTMLInputElement>('input')
 const draft = shallowRef('')
-const editable = computed(() => !props.disabled && !props.readonly)
+const editable = computed(() => !disabled.value && !props.readonly)
 const full = computed(() => props.max !== undefined && model.value.length >= props.max)
 
 const tagSize = computed(() => componentSize.value === 'small' ? 'small' : 'default')
@@ -199,7 +201,8 @@ defineExpose({ focus, commit, clear })
         ref="input"
         v-model="draft"
         type="text"
-        class="h-(--field-row) min-w-0 flex-[1_1_5ch] border-0 bg-transparent p-0 text-inherit outline-none placeholder:text-z-text-quaternary disabled:cursor-not-allowed"
+        class="h-(--field-row) min-w-0 flex-[1_1_5ch] border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
+        :class="inputPlaceholderClass"
         :disabled="disabled"
         :readonly="readonly || full"
         :required="required && !model.length"

@@ -2,6 +2,7 @@
 import type { ComponentSize } from '../../shared/types'
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { choiceLabelClasses, useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 
 defineOptions({ inheritAttrs: false })
@@ -17,7 +18,7 @@ const props = withDefaults(
   }>(),
   {
     validateEvent: true,
-    disabled: false,
+    disabled: undefined,
   },
 )
 const emit = defineEmits<{ change: [value: string | number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
@@ -27,6 +28,7 @@ defineSlots<{
 }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const model = defineModel<string | number>({ required: true })
 const attrs = useAttrs()
@@ -37,7 +39,7 @@ const checked = computed(() => model.value === props.value)
 const indicatorClasses = computed(() => [
   'relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-z-fast ease-z-standard',
   { small: 'size-3.5', default: 'size-4', large: 'size-5' }[componentSize.value],
-  props.disabled
+  disabled.value
     ? 'bg-z-bg-container-disabled text-z-text-disabled'
     : invalid.value
       ? checked.value ? 'bg-z-error text-z-white' : 'bg-z-error-container text-transparent shadow-[inset_0_0_0_1px_var(--z-color-error)]'

@@ -3,6 +3,7 @@ import type { ComponentSize } from '../../shared/types'
 import { LoaderCircle } from '@lucide/vue'
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { choiceLabelClasses, useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 
 defineOptions({ inheritAttrs: false })
@@ -21,7 +22,7 @@ const props = withDefaults(
   }>(),
   {
     validateEvent: true,
-    disabled: false,
+    disabled: undefined,
     activeText: '',
     inactiveText: '',
     inlinePrompt: false,
@@ -31,6 +32,7 @@ const props = withDefaults(
 const emit = defineEmits<{ change: [value: boolean], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const model = defineModel<boolean>({ default: false })
 const attrs = useAttrs()
@@ -49,8 +51,8 @@ const trackStyle = computed(() => props.width === ''
 
 const trackClasses = computed(() => [
   { small: 'h-5 min-w-9 [--thumb:1rem]', default: 'h-6 min-w-11 [--thumb:1.25rem]', large: 'h-7 min-w-13 [--thumb:1.5rem]' }[componentSize.value],
-  'relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-[background-color,box-shadow] duration-z-base ease-z-enter',
-  props.disabled
+  '@container relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-[background-color,box-shadow] duration-z-base ease-z-enter',
+  disabled.value
     ? 'bg-z-bg-container-disabled shadow-none'
     : invalid.value
       ? model.value ? 'bg-z-error' : 'bg-z-error-container shadow-[inset_0_0_0_1px_var(--z-color-error)]'
@@ -58,13 +60,14 @@ const trackClasses = computed(() => [
         ? 'bg-z-primary shadow-z-tertiary'
         : 'bg-(--z-switch-unchecked-bg) shadow-z-tertiary',
 ])
+// 按轨道内容宽度平移，避免非整数缩放时滑块在收尾帧跳动。
 const thumbClasses = computed(() => [
-  'absolute top-0.5 z-10 size-(--thumb) rounded-full bg-z-white shadow-z-tertiary transition-[left] duration-z-base ease-z-enter',
-  model.value ? 'left-[calc(100%-var(--thumb)-0.125rem)]' : 'left-0.5',
+  'absolute top-0.5 left-0.5 z-10 size-(--thumb) rounded-full bg-z-white shadow-z-tertiary transition-transform duration-z-base ease-z-enter will-change-[translate]',
+  model.value ? 'translate-x-[calc(100cqi-var(--thumb))]' : 'translate-x-0',
 ])
 const inlineTextClasses = computed(() => [
   'pointer-events-none absolute inset-0 flex min-w-0 select-none items-center justify-center overflow-hidden text-[10px] leading-none font-heavy transition-[padding,color] duration-z-base ease-z-enter',
-  model.value ? 'text-z-white' : props.disabled ? 'text-z-text-secondary' : 'text-(--z-switch-unchecked-color)',
+  model.value ? 'text-z-white' : disabled.value ? 'text-z-text-secondary' : 'text-(--z-switch-unchecked-color)',
   model.value ? 'pr-[calc(var(--thumb)+0.25rem)] pl-1' : 'pr-1 pl-[calc(var(--thumb)+0.25rem)]',
 ])
 const inactiveTextClasses = computed(() => [

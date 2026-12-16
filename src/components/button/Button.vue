@@ -4,6 +4,7 @@ import type { ButtonProps } from './types'
 import { LoaderCircle } from '@lucide/vue'
 import { computed, useTemplateRef } from 'vue'
 import { useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { buttonSurface } from './utils/surface'
 
 const props = withDefaults(
@@ -11,7 +12,7 @@ const props = withDefaults(
   {
     variant: 'solid',
     loading: false,
-    disabled: false,
+    disabled: undefined,
     type: 'default',
     nativeType: 'button',
   },
@@ -25,6 +26,7 @@ defineSlots<{
 }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const sizeClasses: Record<ComponentSize, string> = {
   small: 'h-z-control-sm gap-1.5 px-3 text-xs',

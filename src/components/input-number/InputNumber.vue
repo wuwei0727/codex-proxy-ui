@@ -5,6 +5,7 @@ import { computed, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
 
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 import IconButton from '../icon-button/IconButton.vue'
 import { getInputClasses } from '../input/styles'
@@ -30,13 +31,14 @@ const props = withDefaults(
     max: undefined,
     step: 1,
     unit: undefined,
-    disabled: false,
+    disabled: undefined,
     controls: true,
   },
 )
 const emit = defineEmits<{ input: [value: string], change: [value: number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const locale = useLocale()
 
@@ -46,8 +48,8 @@ const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, cont
 const inputRef = useTemplateRef<HTMLInputElement>('input')
 const draft = shallowRef(String(model.value))
 const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.common.value)
-const canDecrease = computed(() => !props.disabled && !props.readonly && (props.min === undefined || model.value > props.min))
-const canIncrease = computed(() => !props.disabled && !props.readonly && (props.max === undefined || model.value < props.max))
+const canDecrease = computed(() => !disabled.value && !props.readonly && (props.min === undefined || model.value > props.min))
+const canIncrease = computed(() => !disabled.value && !props.readonly && (props.max === undefined || model.value < props.max))
 watch(model, (value) => {
   draft.value = String(value)
 })

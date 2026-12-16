@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRatio } from '../core/color'
+import { compositeOnBackground, contrastRatio } from '../core/color'
 import { createTheme, themeColorPresets, themePresets } from '../index'
 
 describe.each(themePresets)('$id 材质', ({ id: preset }) => {
@@ -49,10 +49,20 @@ describe.each(themePresets)('$id 材质', ({ id: preset }) => {
     expect(theme.tokens['input-hover-shadow']).toBe(theme.tokens['input-active-shadow'])
   })
 
-  it.each(['light', 'dark'] as const)('%s 模式下正文与按钮文字清晰，表格各状态保持实色', (scheme) => {
+  it.each(['light', 'dark'] as const)('%s 模式下文字清晰，禁用输入框与常态可区分，表格各状态保持实色', (scheme) => {
     for (const { id: colorId } of themeColorPresets) {
       const { tokens } = createTheme({ scheme, preset, colorId })
       expect(contrastRatio(tokens['color-text'], tokens['card-bg'])).toBeGreaterThanOrEqual(4.5)
+      const disabledBg = tokens['color-bg-container-disabled']
+      for (const host of ['card-bg', 'modal-bg'] as const) {
+        const inputBg = compositeOnBackground(tokens['input-bg'], tokens[host])
+        const fillContrast = contrastRatio(disabledBg, inputBg)
+        expect(fillContrast).toBeGreaterThanOrEqual(scheme === 'light' ? 1.03 : 1.1)
+        expect(fillContrast).toBeLessThan(scheme === 'light' ? 1.08 : 1.25)
+      }
+      const disabledContrast = contrastRatio(tokens['color-text-disabled'], disabledBg)
+      expect(disabledContrast).toBeGreaterThanOrEqual(4.5)
+      expect(disabledContrast).toBeLessThan(contrastRatio(tokens['color-text-quaternary'], disabledBg))
       expect(contrastRatio(tokens['button-primary-color'], tokens['button-primary-bg'])).toBeGreaterThanOrEqual(4.5)
       for (const name of ['table-header-bg', 'table-row-bg', 'table-row-stripe-bg', 'table-row-hover-bg', 'table-row-selected-bg', 'table-row-selected-hover-bg'] as const)
         expect(tokens[name]).toMatch(/^#[\dA-F]{6}$/i)

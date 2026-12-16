@@ -5,6 +5,7 @@ import { reactive, ref, useTemplateRef } from 'vue'
 
 const sizes = [{ value: 'small', label: '小' }, { value: 'default', label: '默认' }, { value: 'large', label: '大' }]
 const size = ref<ComponentSize>('default')
+const disabled = ref(false)
 const form = useTemplateRef<FormInstance>('form')
 const fields = reactive({ name: '', channel: undefined as string | undefined, notify: false })
 const channels = [{ value: 'email', label: '邮件' }, { value: 'webhook', label: 'Webhook' }]
@@ -14,7 +15,8 @@ const channels = [{ value: 'email', label: '邮件' }, { value: 'webhook', label
   <div class="demo-stack w-full">
     <ZSegmented v-model="size" :options="sizes" aria-label="表单尺寸" />
     <ZConfigProvider :size="size">
-      <ZForm ref="form" :model="fields" novalidate :show-message="false" @submit="form?.validate().catch(() => false)">
+      <ZForm ref="form" :model="fields" :disabled="disabled" novalidate :show-message="false" @submit="form?.validate().catch(() => false)">
+        <ZSwitch v-model="disabled" label="禁用表单" :disabled="false" />
         <ZFormItem label="订阅名称" prop="name" required>
           <ZInput v-model="fields.name" placeholder="填写名称" :validate-event="false" clearable />
         </ZFormItem>

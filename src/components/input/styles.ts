@@ -34,4 +34,6 @@ export function getInputClasses(size: ComponentSize, disabled: boolean, invalid:
 
 export const inputTagClass = 'bg-(--z-input-tag-bg)!'
 
-export const inputFieldClass = 'h-(--field-row) min-w-0 flex-1 border-0 bg-transparent font-emphasis leading-[1.15] text-z-text outline-0 placeholder:font-normal placeholder:text-z-text-quaternary disabled:cursor-not-allowed disabled:text-z-text-disabled [&[type=number]]:appearance-[textfield] [&[type=number]::-webkit-inner-spin-button]:m-0 [&[type=number]::-webkit-inner-spin-button]:appearance-none [&[type=number]::-webkit-outer-spin-button]:m-0 [&[type=number]::-webkit-outer-spin-button]:appearance-none'
+export const inputPlaceholderClass = 'placeholder:text-z-text-quaternary disabled:placeholder:text-z-text-disabled'
+
+export const inputFieldClass = `h-(--field-row) min-w-0 flex-1 border-0 bg-transparent font-emphasis leading-[1.15] text-z-text outline-0 placeholder:font-normal ${inputPlaceholderClass} disabled:cursor-not-allowed disabled:text-z-text-disabled [&[type=number]]:appearance-[textfield] [&[type=number]::-webkit-inner-spin-button]:m-0 [&[type=number]::-webkit-inner-spin-button]:appearance-none [&[type=number]::-webkit-outer-spin-button]:m-0 [&[type=number]::-webkit-outer-spin-button]:appearance-none`

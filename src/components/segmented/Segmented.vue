@@ -6,6 +6,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { clamp } from 'es-toolkit'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 
 export interface SegmentedOption {
@@ -26,13 +27,14 @@ const props = withDefaults(
   }>(),
   {
     validateEvent: true,
-    disabled: false,
+    disabled: undefined,
     display: 'label',
   },
 )
 const emit = defineEmits<{ change: [value: string] }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const attrs = useAttrs()
 const rootRef = useTemplateRef<HTMLElement>('root')
@@ -43,7 +45,7 @@ const model = defineModel<string>({ required: true })
 
 const activeIndex = computed(() => props.options.findIndex(option => option.value === model.value))
 const tabStop = computed(() => {
-  if (props.disabled)
+  if (disabled.value)
     return -1
   if (activeIndex.value >= 0 && !props.options[activeIndex.value]?.disabled)
     return activeIndex.value
@@ -110,7 +112,7 @@ function enabledIndexes() {
 
 function selectOption(index: number) {
   const option = props.options[index]
-  if (props.disabled || !option || option.disabled || option.value === model.value)
+  if (disabled.value || !option || option.disabled || option.value === model.value)
     return
   // 路由等受控场景会稍后回写选中值，等目标生效时才播放动画。
   interactionTarget = option.value
