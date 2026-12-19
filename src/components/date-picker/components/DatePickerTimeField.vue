@@ -122,10 +122,10 @@ onClickOutside(root, apply)
         />
       </div>
       <div class="mt-1 flex justify-end gap-1">
-        <Button variant="text" size="small" @click="cancel">
+        <Button variant="text" size="small" :disabled="disabled || locked" @click="cancel">
           {{ locale.common.cancel }}
         </Button>
-        <Button variant="text" type="primary" size="small" @click="confirm">
+        <Button variant="text" type="primary" size="small" :disabled="disabled || locked" @click="confirm">
           {{ locale.common.confirm }}
         </Button>
       </div>

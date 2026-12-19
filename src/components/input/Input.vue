@@ -6,6 +6,7 @@ import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
 import { clearButtonClass } from '../../shared/utils/clear-button'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 import { getInputClasses, inputFieldClass } from './styles'
 
@@ -29,7 +30,7 @@ const props = withDefaults(
     validateEvent: true,
     placeholder: '',
     type: 'text',
-    disabled: false,
+    disabled: undefined,
   },
 )
 const emit = defineEmits<{
@@ -43,6 +44,7 @@ const emit = defineEmits<{
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const locale = useLocale()
 
@@ -68,8 +70,8 @@ function clear() {
 }
 defineExpose({ focus, blur: () => inputRef.value?.blur(), select: () => inputRef.value?.select(), clear })
 
-const showClear = computed(() => Boolean(props.clearable && model.value && !props.disabled && (attrs.readonly === undefined || attrs.readonly === false)))
-const containerClasses = computed(() => getInputClasses(componentSize.value, props.disabled, invalid.value, { trailing: Boolean(showClear.value || props.showPassword) }))
+const showClear = computed(() => Boolean(props.clearable && model.value && !disabled.value && (attrs.readonly === undefined || attrs.readonly === false)))
+const containerClasses = computed(() => getInputClasses(componentSize.value, disabled.value, invalid.value, { trailing: Boolean(showClear.value || props.showPassword) }))
 
 function updateModel(event: Event) {
   if (composing.value)

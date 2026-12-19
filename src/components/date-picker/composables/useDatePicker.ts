@@ -3,11 +3,13 @@ import type { Ref } from 'vue'
 import type { DatePickerEmits, DatePickerProps, DatePickerShortcut, DatePickerValue, DatePickerView } from '../types'
 import { computed, shallowRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
+import { useFormDisabled } from '../../form/composables/useFormDisabled'
 import { availableDate, calendarLocales, dayjs, formatValue, parseDate, parseValue, pickerFormat, pickerView, sameValue, withTime } from '../utils/date'
 
 type PickerEmit = <Event extends keyof DatePickerEmits>(event: Event, ...args: DatePickerEmits[Event]) => void
 
 export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DatePickerValue>, emit: PickerEmit, validate: () => void) {
+  const disabled = useFormDisabled(props)
   const type = computed(() => props.type ?? 'date')
   const locale = useLocale(() => props.locale)
   const calendarLocale = computed(() => calendarLocales[locale.value.name])
@@ -24,7 +26,7 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   const inputDirty = shallowRef(false)
   const anchors = shallowRef<Dayjs[]>([])
   const selected = computed(() => parseValue(model.value, props.valueFormat, calendarLocale.value))
-  const blocked = computed(() => props.disabled || props.readonly)
+  const blocked = computed(() => disabled.value || props.readonly)
   const panelStep = computed(() => view.value === 'date' ? 'month' : 'year')
   const panelAmount = computed(() => view.value === 'year' ? 10 : 1)
   const needsConfirm = computed(() => time.value || multiple.value)
@@ -274,6 +276,7 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   resetPanels()
 
   return {
+    disabled,
     locale,
     type,
     range,

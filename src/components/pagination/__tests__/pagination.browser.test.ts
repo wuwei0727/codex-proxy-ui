@@ -10,6 +10,7 @@ it('首尾保留连续页码，省略号支持鼠标和键盘跳转并限制在�
   await page.viewport(800, 480)
   const pager = mount(Pagination, {
     attachTo: document.body,
+    global: { stubs: { 'transition-group': false } },
     props: { total: 100, pageSize: 10 },
   })
   const nav = page.getByRole('navigation', { name: 'Pagination' })
@@ -36,4 +37,31 @@ it('首尾保留连续页码，省略号支持鼠标和键盘跳转并限制在�
   await pager.setProps({ disabled: true })
   await expect.element(forward).toBeDisabled()
   await expect.element(back).toBeDisabled()
+})
+
+it('跨过省略号边界或在中间连续翻页时，新旧选中页从原位开始变色', async () => {
+  applyTheme(document.documentElement, createTheme())
+  await page.viewport(800, 480)
+  const pager = mount(Pagination, {
+    attachTo: document.body,
+    global: { stubs: { 'transition-group': false } },
+    props: { total: 2760, pageSize: 10, currentPage: 4 },
+  })
+  const nav = page.getByRole('navigation', { name: 'Pagination' })
+  const button = (n: number) => nav.getByRole('button', { name: String(n), exact: true })
+  await expect.element(button(5)).toBeVisible()
+
+  for (const target of [5, 6, 5, 4]) {
+    const pages = [button(pager.props('currentPage')!).element(), button(target).element()]
+    const positions = () => pages.map(el => el.getBoundingClientRect().left)
+    const before = positions()
+    await pager.setProps({ currentPage: target })
+
+    expect(positions()).toEqual(before)
+    for (const el of pages)
+      expect(el.getAnimations().some(a => a instanceof CSSTransition && a.transitionProperty === 'background-color')).toBe(true)
+
+    await expect.poll(() => nav.element().getAnimations({ subtree: true })).toHaveLength(0)
+    expect(positions()[1]).toBe(before[0])
+  }
 })

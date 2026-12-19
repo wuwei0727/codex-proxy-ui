@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SidebarItem } from '../types'
-import { usePreferredReducedMotion, useResizeObserver, useTimeoutFn } from '@vueuse/core'
+import { usePreferredReducedMotion, useResizeObserver } from '@vueuse/core'
 import { gsap } from 'gsap'
 import { onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
@@ -25,10 +25,6 @@ const submenuId = useId()
 const navigation = useTemplateRef<HTMLElement>('navigation')
 const preferredMotion = usePreferredReducedMotion()
 let labelMotion: gsap.core.Tween | undefined
-const feedbackMuted = shallowRef(false)
-const { start: restoreFeedback } = useTimeoutFn(() => {
-  feedbackMuted.value = false
-}, 300, { immediate: false })
 
 function animateLabels(collapsed: boolean) {
   labelMotion?.kill()
@@ -138,10 +134,6 @@ function close(index: string) {
 }
 
 function select(index: string) {
-  if (preferredMotion.value !== 'reduce' && index !== activeIndex.value) {
-    feedbackMuted.value = true
-    restoreFeedback()
-  }
   activeIndex.value = index
   emit('select', index, indexPath(index))
 }
@@ -185,7 +177,6 @@ defineExpose({ open, close, updateActiveIndex })
             :expandable="Boolean(item.children?.length)"
             :expanded="isExpanded(item)"
             :controls="`${submenuId}-${index}`"
-            :feedback-muted="feedbackMuted"
             @activate="activate(item)"
           />
           <div
@@ -208,7 +199,6 @@ defineExpose({ open, close, updateActiveIndex })
                   :active="child.index === activeIndex"
                   :collapsed="false"
                   nested
-                  :feedback-muted="feedbackMuted"
                   @activate="select(child.index)"
                 />
               </div>

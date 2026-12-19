@@ -19,6 +19,7 @@ import { useDatePicker } from './composables/useDatePicker'
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<DatePickerProps>(), {
   type: 'date',
+  disabled: undefined,
   editable: true,
   clearable: true,
   rangeSeparator: '-',
@@ -38,6 +39,7 @@ const attrs = useAttrs()
 const { controlId, invalid, describedBy, ariaRequired, required, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 provide(formFieldKey, null)
 const {
+  disabled,
   locale,
   type,
   range,
@@ -69,7 +71,7 @@ const inputs = useTemplateRef<HTMLInputElement[]>('inputs')
 const calendars = useTemplateRef<InstanceType<typeof DatePickerCalendar>[]>('calendars')
 const panel = useTemplateRef<HTMLElement>('panel')
 const inputRoot = useTemplateRef<HTMLElement>('inputRoot')
-const inputClasses = computed(() => getInputClasses(componentSize.value, props.disabled, invalid.value, { open: open.value, trailing: Boolean(props.clearable && hasValue.value && !blocked.value) }))
+const inputClasses = computed(() => getInputClasses(componentSize.value, disabled.value, invalid.value, { open: open.value, trailing: Boolean(props.clearable && hasValue.value && !blocked.value) }))
 const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.datePicker.label)
 const panelDates = computed(() => range.value && !props.singlePanel ? anchors.value : anchors.value.slice(0, 1))
 const fields = computed(() => range.value ? [props.startPlaceholder ?? locale.value.datePicker.startPlaceholder, props.endPlaceholder ?? locale.value.datePicker.endPlaceholder] : [props.placeholder ?? locale.value.datePicker.placeholder])
@@ -182,7 +184,7 @@ async function keydown(event: KeyboardEvent) {
     <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" class="relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto" :class="popperClass" :style="popperStyle">
       <div class="flex flex-wrap">
         <div v-if="shortcuts.length" class="flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3">
-          <Button v-for="(item, index) in shortcuts" :key="index" variant="text" size="small" class="justify-start! sm:h-7!" @click="shortcut(item)">
+          <Button v-for="(item, index) in shortcuts" :key="index" variant="text" size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
             {{ item.text }}
           </Button>
         </div>
@@ -227,13 +229,13 @@ async function keydown(event: KeyboardEvent) {
         <DatePickerTimeField
           v-for="(_, index) in fields" :key="index"
           :value="(draft[index] ?? (selecting ? draft[0] : undefined))?.format('HH:mm:ss') ?? ''"
-          :disabled="range && selecting" :locked="index === 1 && !draft[0]" :editable="editable"
+          :disabled="disabled || (range && selecting)" :locked="index === 1 && !draft[0]" :editable="editable"
           :label="range ? index === 0 ? locale.datePicker.startTime : locale.datePicker.endTime : locale.datePicker.time"
           :align-end="index === 1" @change="updateTime($event, index)"
         />
       </div>
       <div v-if="needsConfirm && showFooter" class="flex justify-end p-2">
-        <Button v-if="showConfirm" size="small" :disabled="!canConfirm" @click="confirm">
+        <Button v-if="showConfirm" size="small" :disabled="disabled || !canConfirm" @click="confirm">
           {{ locale.common.confirm }}
         </Button>
       </div>

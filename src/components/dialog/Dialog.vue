@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 
@@ -53,7 +52,7 @@ const rendered = shallowRef(false)
 const panel = useTemplateRef<HTMLElement>('panel')
 const titleId = useId()
 const descriptionId = useId()
-const { cancelDrag, constrainPosition, handlePointerDown, isDragging, resetPosition } = useDialogDrag(
+const { cancelDrag, handlePointerDown, isDragging, resetPosition } = useDialogDrag(
   panel,
   () => props.draggable && !props.fullscreen,
 )
@@ -67,12 +66,6 @@ const { rememberFocus, focusInitial, handleKeydown, restoreFocus } = useModalFoc
 })
 let ownsScrollLock = false
 let entered = false
-
-// 内容分段可能在弹窗打开期间改变面板高度；拖拽偏移必须随尺寸重新约束到视口内。
-useResizeObserver(panel, () => {
-  if (visible.value)
-    constrainPosition()
-})
 
 const panelStyle = computed(() => ({ width: props.fullscreen ? '100%' : typeof props.width === 'number' ? `${props.width}px` : props.width, maxWidth: '100%' }))
 const closing = shallowRef(false)
@@ -202,7 +195,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
         v-if="rendered"
         v-show="visible"
         :inert="!visible"
-        class="fixed inset-0 z-50 grid grid-cols-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+        class="fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 z-50 grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         role="presentation"
         :class="fullscreen ? 'p-0!' : undefined"
         @keydown="handleKeydown"
@@ -217,9 +210,9 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
         />
         <section
           ref="panel"
-          class="z-modal-panel relative grid max-h-[calc(100dvh-1.5rem)] w-full min-w-0 overflow-hidden rounded-z-modal bg-z-modal-bg shadow-z-modal sm:max-h-[calc(100dvh-3rem)]"
+          class="z-modal-panel relative grid max-h-full w-full min-w-0 overflow-hidden rounded-z-modal bg-z-modal-bg shadow-z-modal"
           :class="[
-            fullscreen ? 'h-full max-h-none! rounded-none!' : undefined,
+            fullscreen ? 'h-full rounded-none!' : undefined,
             $slots.default ? 'grid-rows-[auto_minmax(0,1fr)_auto]' : 'grid-rows-[auto_auto]',
             isDragging ? 'z-modal-panel--dragging' : undefined,
           ]"

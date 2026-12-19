@@ -12,7 +12,6 @@ withDefaults(defineProps<{
   expanded?: boolean
   controls?: string
   disabled?: boolean
-  feedbackMuted: boolean
 }>(), {
   nested: false,
   expandable: false,
@@ -28,16 +27,15 @@ const emit = defineEmits<{
 <template>
   <Popover trigger="hover" placement="right" role="tooltip" :show-after="800" :disabled="!collapsed" :enterable="false" class="relative z-10 w-full">
     <template #reference="{ close }">
+      <!-- 选中背景滑到目标后，再淡出悬停底色 -->
       <button
         type="button"
         :data-sidebar-index="item.index"
-        class="relative inline-flex w-full cursor-pointer items-center rounded-z border-0 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled motion-reduce:transition-none"
+        class="relative inline-flex w-full cursor-pointer items-center rounded-z border-0 bg-transparent transition-colors duration-z-fast ease-z-standard outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled motion-reduce:transition-none"
         :class="[
           nested ? 'h-10 gap-2 px-3 text-left text-z-sm' : 'h-11.5 text-sm leading-[1.15]',
           collapsed ? 'justify-center' : nested ? '' : 'gap-3 px-4',
-          active ? 'font-bold text-z-text' : 'font-semibold text-z-text-secondary',
-          feedbackMuted ? 'transition-none' : 'transition-colors duration-z-fast ease-z-standard',
-          !active && !feedbackMuted && !item.disabled && !disabled ? 'hover:bg-z-menu-item-hover-bg hover:text-z-text' : undefined,
+          active ? 'font-bold text-z-text hover:delay-(--z-motion-slow)' : 'font-semibold text-z-text-secondary enabled:hover:bg-z-menu-item-hover-bg enabled:hover:text-z-text',
         ]"
         :disabled="disabled || item.disabled"
         :aria-label="collapsed ? item.label : undefined"

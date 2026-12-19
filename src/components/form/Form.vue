@@ -11,6 +11,7 @@ import { formKey } from './context'
 
 const props = withDefaults(defineProps<{
   size?: ComponentSize
+  disabled?: boolean
   model?: object
   rules?: FormRules
   labelPosition?: FormLabelPosition
@@ -113,6 +114,7 @@ const instance = { validate, validateField, resetFields, clearValidate, scrollTo
 
 provide(formKey, {
   ...instance,
+  disabled: computed(() => props.disabled),
   model: computed(() => props.model),
   rules: computed(() => props.rules ?? {}),
   labelPosition: computed(() => props.labelPosition),

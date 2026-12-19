@@ -4,6 +4,7 @@ import type { ComponentSize } from '../../shared/types'
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
 
 const props = withDefaults(
@@ -22,12 +23,13 @@ const props = withDefaults(
     max: 100,
     step: 1,
     unit: undefined,
-    disabled: false,
+    disabled: undefined,
   },
 )
 const emit = defineEmits<{ input: [value: number], change: [value: number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const locale = useLocale()
 

@@ -3,8 +3,9 @@ import type { ComponentSize } from '../../shared/types'
 import { useResizeObserver } from '@vueuse/core'
 import { nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useComponentSize } from '../../shared/size'
+import { useFormDisabled } from '../form/composables/useFormDisabled'
 import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses } from '../input/styles'
+import { getInputClasses, inputPlaceholderClass } from '../input/styles'
 
 defineOptions({ inheritAttrs: false })
 
@@ -23,7 +24,7 @@ const props = withDefaults(
   {
     validateEvent: true,
     placeholder: '',
-    disabled: false,
+    disabled: undefined,
     rows: 5,
     resize: 'vertical',
   },
@@ -31,6 +32,7 @@ const props = withDefaults(
 const emit = defineEmits<{ input: [value: string], change: [value: string], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 
 const componentSize = useComponentSize(() => props.size)
+const disabled = useFormDisabled(props)
 
 const model = defineModel<string>({ default: '' })
 const attrs = useAttrs()
@@ -106,8 +108,8 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       :maxlength="maxlength"
       v-bind="controlAttrs"
       :value="model"
-      class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal placeholder:text-z-text-quaternary"
-      :class="getInputClasses(componentSize, disabled, invalid)"
+      class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal"
+      :class="[getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
       :style="{ resize: disabled || autosize ? 'none' : resize }"
       :rows="rows"
       :placeholder="placeholder"

@@ -45,6 +45,10 @@ import FormDemo from '../examples/FormDemo.vue'
 
 </DemoExample>
 
+## 统一禁用
+
+在 `ZForm` 上设置 `disabled`，表单内的输入、选择、开关和按钮都会跟随表单切换。控件显式设置的 `disabled` 优先。例如，给取消按钮设置 `:disabled="false"` 可以在表单禁用时保留取消操作。加载中、只读和选项自身的限制仍然生效。
+
 ## 标签对齐
 
 设置 `label-position` 调整标签位置。水平布局使用 `label-width="auto"` 可按最长标签对齐。多个控件共用一个标签时，需分别提供可访问名称。
@@ -62,6 +66,7 @@ import FormDemo from '../examples/FormDemo.vue'
 | 属性                       | 说明                             | 类型                               | 默认值                 |
 | -------------------------- | -------------------------------- | ---------------------------------- | ---------------------- |
 | `size`                     | 组件尺寸，未指定时继承           | `ComponentSize`                    | 继承                   |
+| `disabled`                 | 统一禁用，控件显式设置优先       | `boolean`                          | `false`                |
 | `model`                    | 校验与重置操作的业务模型         | `object`                           | —                      |
 | `rules`                    | 按字段路径配置的规则             | `FormRules<T>`                     | —                      |
 | `label-position`           | 标签位置                         | `'left' \| 'right' \| 'top'`       | `'top'`                |

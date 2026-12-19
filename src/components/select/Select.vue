@@ -21,7 +21,7 @@ const props = withDefaults(
   defineProps<SelectProps<Multiple, Value>>(),
   {
     validateEvent: true,
-    disabled: false,
+    disabled: undefined,
     debounce: 300,
     maxCollapseTags: 1,
   },
@@ -43,6 +43,7 @@ const listboxRef = useTemplateRef<HTMLElement>('listboxRef')
 const scrollbarRef = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbarRef')
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 const {
+  disabled,
   selectId,
   componentSize,
   isOptionDisabled,
@@ -78,10 +79,10 @@ const {
 // 下拉面板和标签操作属于内部辅助控件，不继承选择字段的身份与校验状态
 provide(formFieldKey, null)
 const hasTags = computed(() => props.multiple && selectedOptions.value.length > 0)
-const canClear = computed(() => props.clearable && selectedValues.value.length > 0 && !props.disabled)
+const canClear = computed(() => props.clearable && selectedValues.value.length > 0 && !disabled.value)
 const fieldAttrs = computed(() => ({
   ...controlAttrs.value,
-  'disabled': props.disabled,
+  'disabled': disabled.value,
   'role': 'combobox',
   'aria-expanded': open.value,
   'aria-controls': open.value ? `${selectId}-listbox` : undefined,
@@ -95,7 +96,7 @@ const { start: scheduleSearch, stop: cancelSearch } = useTimeoutFn(
   () => props.debounce,
   { immediate: false },
 )
-watch(() => open.value && props.filterable && props.remote && !props.disabled, (searchable) => {
+watch(() => open.value && props.filterable && props.remote && !disabled.value, (searchable) => {
   if (!searchable)
     cancelSearch()
 }, { flush: 'sync' })
@@ -117,7 +118,7 @@ const query = computed({
   },
 })
 useEventListener(controlRef, 'click', (event) => {
-  if (!props.filterable || props.disabled || !(event.target instanceof Element) || event.target.closest('button, .z-popover'))
+  if (!props.filterable || disabled.value || !(event.target instanceof Element) || event.target.closest('button, .z-popover'))
     return
   triggerRef.value?.focus()
   if (event.target.closest('[data-select-indicator]'))
@@ -201,7 +202,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           aria-autocomplete="list"
           :placeholder="hasTags ? undefined : selectedOption?.label ?? placeholder ?? locale.select.placeholder"
           class="pointer-events-auto w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0"
-          :class="[inputFieldClass, selectedOption && 'placeholder:font-emphasis!', selectedOption && !open && !disabled && 'placeholder:text-z-text!', disabled && 'placeholder:text-z-text-disabled!']"
+          :class="[inputFieldClass, selectedOption && 'placeholder:font-emphasis!', selectedOption && !open && !disabled && 'placeholder:text-z-text!']"
           @focus="emit('focus', $event)"
           @blur="emit('blur', $event); validate('blur')"
           @keydown="handleTriggerKeydown"
