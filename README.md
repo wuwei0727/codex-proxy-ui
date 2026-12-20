@@ -97,6 +97,8 @@ import { ZButton } from '@codex-proxy/ui/button'
 | [主题编辑器](https://zyycn.github.io/codex-proxy-ui/theme-editor/) | 实时预览页面和组件，复制或下载主题代码 |
 | [国际化](playground/guide/i18n.md) | 配置语言包、通知与自定义文案 |
 | [API 参考](playground/guide/api.md) | 导入路径、可复用方法与组件尺寸 |
+| [API 对齐清单](playground/guide/api-alignment.md) | 逐项查看 Element Plus 的对应接口、项目扩展与差异 |
+| [组件开发规范](playground/guide/conventions.md) | 交互、样式、文档与测试约定 |
 | [源码联调](playground/guide/development.md) | 在应用中使用组件源码与热更新 |
 
 ## 本地开发
@@ -121,10 +123,12 @@ pnpm typecheck
 pnpm exec playwright install --only-shell chromium
 pnpm test
 pnpm build
+pnpm exec tsc -p tests/consumer
+node tests/consumer/check-package.mjs
 pnpm build:playground
 ```
 
-组件测试放在对应组件的 `__tests__` 下。`*.test.ts` 使用 Vue Test Utils 和 happy-dom 检查交互与事件，`*.browser.test.ts` 使用 Chromium 验证实际排版、字重与颜色合成
+组件测试放在对应组件的 `__tests__` 下。`*.test.ts` 使用 Vue Test Utils 和 happy-dom 检查交互与事件，`*.browser.test.ts` 使用 Chromium 验证实际排版、字重与颜色合成。跨组件用例验证主题、窄屏、键盘和无障碍名称。库构建后从消费方检查公开类型、导入路径和组件按需打包范围
 
 `pnpm pack` 自动构建 JavaScript、CSS 和类型声明，并生成可安装的归档。正式版本的[发布工作流](.github/workflows/release.yml)同步更新在线 Playground
 
