@@ -36,7 +36,11 @@ watch(() => [...props.defaultOpeneds], (indexes, previous) => {
   if (indexes.length !== previous.length || indexes.some((index, position) => index !== previous[position]))
     openedMenus.value = indexes
 })
-watch([() => props.items, activeIndex, () => props.collapse], () => {
+watch([
+  () => props.items,
+  activeIndex,
+  () => props.collapse,
+], () => {
   if (props.collapse)
     return
   const parent = props.items.find(item => item.children?.some(child => child.index === activeIndex.value))
@@ -54,8 +58,12 @@ const indicatorStyle = computed(() => {
   const nested = isExpanded(item) && childIndex >= 0
   // 按菜单布局的 spacing 单位定位，随主题密度同步缩放
   const expandedHeight = props.items.slice(0, index).reduce((height, entry) =>
-    height + (isExpanded(entry) ? (entry.children?.length ?? 0) * 11 : 0), 0)
-  const top = index * 14.5 + expandedHeight + (nested ? 12.5 + childIndex * 11 : 0)
+    height + (isExpanded(entry)
+      ? (entry.children?.length ?? 0) * 11
+      : 0), 0)
+  const top = index * 14.5 + expandedHeight + (nested
+    ? 12.5 + childIndex * 11
+    : 0)
   return {
     transform: `translate3d(${nested ? 'calc(var(--spacing) * 6)' : '0px'}, calc(var(--spacing) * ${top}), 0)`,
     width: nested ? 'calc(100% - var(--spacing) * 6)' : '100%',
@@ -65,7 +73,9 @@ const indicatorStyle = computed(() => {
 
 function indexPath(index: string) {
   const parent = props.items.find(item => item.children?.some(child => child.index === index))
-  return parent ? [parent.index, index] : [index]
+  return parent
+    ? [parent.index, index]
+    : [index]
 }
 
 function open(index: string) {

@@ -14,7 +14,15 @@ it.each(['light', 'dark'] as const)('%s 禁用时占位符与字段值同色，�
     mount(Input, { attachTo: document.body, props }),
     mount(Textarea, { attachTo: document.body, props }),
     mount(InputTag, { attachTo: document.body, props }),
-    mount(Select, { attachTo: document.body, props: { ...props, modelValue: undefined, filterable: true, options: [] } }),
+    mount(Select, {
+      attachTo: document.body,
+      props: {
+        ...props,
+        modelValue: undefined,
+        filterable: true,
+        options: [],
+      },
+    }),
   ]
   const inputs = fields.map(field => field.get('input, textarea').element)
   const hint = (input: Element) => getComputedStyle(input, '::placeholder').color

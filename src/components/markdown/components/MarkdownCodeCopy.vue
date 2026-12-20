@@ -44,7 +44,9 @@ async function copy() {
       state.value = 'copied'
     }
     else {
-      state.value = legacyCopy(props.text) ? 'copied' : 'copyFailed'
+      state.value = legacyCopy(props.text)
+        ? 'copied'
+        : 'copyFailed'
     }
   }
   catch {

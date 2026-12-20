@@ -8,8 +8,11 @@ import { watchEffect } from 'vue'
 
 const { isDark } = useData()
 watchEffect(() => {
-  if (inBrowser)
-    applyTheme(document.documentElement, createTheme({ scheme: isDark.value ? 'dark' : 'light' }))
+  if (inBrowser) {
+    applyTheme(document.documentElement, createTheme({
+      scheme: isDark.value ? 'dark' : 'light',
+    }))
+  }
 })
 </script>
 

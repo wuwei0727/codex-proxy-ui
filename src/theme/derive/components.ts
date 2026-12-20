@@ -50,7 +50,9 @@ export function deriveThemeDimensionMap(
   const controlHeightStep = Math.max(2, Math.round(seedTokens.sizeStep * 1.5))
   const dimensions = {
     ...DEFAULT_COMPONENT_DIMENSIONS,
-    layoutSiderBorderRadius: preset === 'soft' ? DEFAULT_COMPONENT_DIMENSIONS.layoutSiderBorderRadius : 0,
+    layoutSiderBorderRadius: preset === 'soft'
+      ? DEFAULT_COMPONENT_DIMENSIONS.layoutSiderBorderRadius
+      : 0,
     ...componentOverrides,
   }
   const { tableRowHeight } = dimensions
@@ -175,7 +177,9 @@ export function deriveThemeComponentMap(
     iconButtonSecondaryActiveBg: controlFills.controlActiveBg,
     inputBg,
     // 暗色控件在卡片上边缘与填充同色，放在相同色阶的嵌套面板上仍有轮廓。
-    inputEdgeColor: fills ? 'transparent' : compositeOnBackground(inputBg, surfaces.colorBgContainer),
+    inputEdgeColor: fills
+      ? 'transparent'
+      : compositeOnBackground(inputBg, surfaces.colorBgContainer),
     inputHoverBg: inputInteractionBg,
     inputActiveBg: inputInteractionBg,
     inputTagBg: controlFills.controlItemBg,
@@ -197,7 +201,9 @@ export function deriveThemeComponentMap(
     buttonPrimaryActiveBg: mix(solidPrimary, BLACK, 0.16),
     buttonShadow: shadows.boxShadowTertiary,
     buttonActiveShadow: shadows.boxShadowTertiary,
-    ...(preset === 'soft' ? deriveSoftSurfaceMap(surfaces, primary, shadows, shadowStrength, fills === null, cardBg) : {}),
+    ...(preset === 'soft'
+      ? deriveSoftSurfaceMap(surfaces, primary, shadows, shadowStrength, fills === null, cardBg)
+      : {}),
   }
 }
 

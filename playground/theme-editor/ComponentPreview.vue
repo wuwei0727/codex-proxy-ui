@@ -13,11 +13,32 @@ const colors = [
   { name: '错误', key: 'color-error', tone: 'bg-z-error-container text-z-error-on-container' },
 ] as const
 const rows = [
-  { name: '代码助手', icon: CodeXml, state: '运行中', type: 'success' as const, usage: 72 },
-  { name: '文档问答', icon: BookOpen, state: '待审核', type: 'warning' as const, usage: 45 },
-  { name: '代码审查', icon: GitPullRequest, state: '已暂停', type: 'danger' as const, usage: 26 },
+  {
+    name: '代码助手',
+    icon: CodeXml,
+    state: '运行中',
+    type: 'success' as const,
+    usage: 72,
+  },
+  {
+    name: '文档问答',
+    icon: BookOpen,
+    state: '待审核',
+    type: 'warning' as const,
+    usage: 45,
+  },
+  {
+    name: '代码审查',
+    icon: GitPullRequest,
+    state: '已暂停',
+    type: 'danger' as const,
+    usage: 26,
+  },
 ]
-const options = [{ label: '全部状态', value: 'all' }, ...rows.map(({ state }) => ({ label: state, value: state }))]
+const options = [
+  { label: '全部状态', value: 'all' },
+  ...rows.map(({ state }) => ({ label: state, value: state })),
+]
 const columns = defineTableColumns<typeof rows[number]>([
   { key: 'name', label: '项目' },
   { key: 'usage', label: '额度使用率' },

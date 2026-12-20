@@ -10,7 +10,9 @@ it('首尾保留连续页码，省略号支持鼠标和键盘跳转并限制在�
   await page.viewport(800, 480)
   const pager = mount(Pagination, {
     attachTo: document.body,
-    global: { stubs: { 'transition-group': false } },
+    global: {
+      stubs: { 'transition-group': false },
+    },
     props: { total: 100, pageSize: 10 },
   })
   const nav = page.getByRole('navigation', { name: 'Pagination' })
@@ -28,7 +30,13 @@ it('首尾保留连续页码，省略号支持鼠标和键盘跳转并限制在�
   back.element().focus()
   await userEvent.keyboard('{Enter}')
   await back.click()
-  expect(pager.emitted('currentChange')).toEqual([[4], [5], [10], [5], [1]])
+  expect(pager.emitted('currentChange')).toEqual([
+    [4],
+    [5],
+    [10],
+    [5],
+    [1],
+  ])
 
   await page.viewport(440, 480)
   await expect.poll(numbers).toEqual(['1', '2', '3', '10'])
@@ -44,15 +52,23 @@ it('跨过省略号边界或在中间连续翻页时，新旧选中页从原位�
   await page.viewport(800, 480)
   const pager = mount(Pagination, {
     attachTo: document.body,
-    global: { stubs: { 'transition-group': false } },
+    global: {
+      stubs: { 'transition-group': false },
+    },
     props: { total: 2760, pageSize: 10, currentPage: 4 },
   })
   const nav = page.getByRole('navigation', { name: 'Pagination' })
-  const button = (n: number) => nav.getByRole('button', { name: String(n), exact: true })
+  const button = (n: number) => nav.getByRole('button', {
+    name: String(n),
+    exact: true,
+  })
   await expect.element(button(5)).toBeVisible()
 
   for (const target of [5, 6, 5, 4]) {
-    const pages = [button(pager.props('currentPage')!).element(), button(target).element()]
+    const pages = [
+      button(pager.props('currentPage')!).element(),
+      button(target).element(),
+    ]
     const positions = () => pages.map(el => el.getBoundingClientRect().left)
     const before = positions()
     await pager.setProps({ currentPage: target })

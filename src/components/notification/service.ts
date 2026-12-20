@@ -16,7 +16,9 @@ interface Entry {
 }
 
 function normalize(input: NotificationParams): NotificationOptions {
-  return typeof input === 'string' || isVNode(input) ? { message: input } : input
+  return typeof input === 'string' || isVNode(input)
+    ? { message: input }
+    : input
 }
 
 export function createNotification(config: NotificationConfig = {}): NotificationService {
@@ -35,12 +37,17 @@ export function createNotification(config: NotificationConfig = {}): Notificatio
   }
 
   function showNotification(input: NotificationParams = {}, context?: AppContext | null) {
-    if (typeof document === 'undefined')
-      return { close() {} }
+    if (typeof document === 'undefined') {
+      return {
+        close() {},
+      }
+    }
 
     const options = normalize(input)
     const position = options.position ?? 'top-right'
-    const target = (typeof options.appendTo === 'string' ? document.querySelector<HTMLElement>(options.appendTo) : options.appendTo) ?? document.body
+    const target = (typeof options.appendTo === 'string'
+      ? document.querySelector<HTMLElement>(options.appendTo)
+      : options.appendTo) ?? document.body
     if (options.deduplicate) {
       for (const entry of entries) {
         if (entry.position === position && entry.target === target && (entry.options.type ?? 'info') === (options.type ?? 'info')
@@ -90,7 +97,10 @@ export function createNotification(config: NotificationConfig = {}): Notificatio
   }
 
   function typed(type: NotificationType) {
-    return (input: NotificationParams = {}, context?: AppContext | null) => showNotification({ ...normalize(input), type }, context)
+    return (input: NotificationParams = {}, context?: AppContext | null) => showNotification({
+      ...normalize(input),
+      type,
+    }, context)
   }
 
   return Object.assign(showNotification, {

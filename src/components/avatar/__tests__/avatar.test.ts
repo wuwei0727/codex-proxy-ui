@@ -3,7 +3,10 @@ import { expect, it } from 'vitest'
 import Avatar from '../Avatar.vue'
 
 it('falls back to the name on error and retries when the image changes', async () => {
-  const avatar = mount(Avatar, { props: { src: 'a.jpg', alt: 'Ada', size: 48 }, slots: { default: 'A' } })
+  const avatar = mount(Avatar, {
+    props: { src: 'a.jpg', alt: 'Ada', size: 48 },
+    slots: { default: 'A' },
+  })
   expect(avatar.get('img').attributes('alt')).toBe('Ada')
   await avatar.get('img').trigger('error')
   expect(avatar.emitted('error')).toHaveLength(1)

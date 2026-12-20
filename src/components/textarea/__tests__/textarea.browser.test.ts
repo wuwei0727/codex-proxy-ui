@@ -6,7 +6,13 @@ import '../../../styles/index.css'
 
 it('grows with content, caps at maxRows and shrinks back to minRows', async () => {
   applyTheme(document.documentElement, createTheme())
-  const field = mount(Textarea, { attachTo: document.body, props: { modelValue: '', autosize: { minRows: 2, maxRows: 3 } } })
+  const field = mount(Textarea, {
+    attachTo: document.body,
+    props: {
+      modelValue: '',
+      autosize: { minRows: 2, maxRows: 3 },
+    },
+  })
   const input = field.get('textarea').element
   const height = () => input.clientHeight
   await expect.poll(() => input.style.height).toMatch(/px$/)
@@ -28,7 +34,11 @@ it('recalculates the height when the same text wraps at a different width', asyn
   applyTheme(document.documentElement, createTheme())
   const field = mount(Textarea, {
     attachTo: document.body,
-    props: { modelValue: 'Text that wraps as the container changes size. '.repeat(4), rows: 1, autosize: true },
+    props: {
+      modelValue: 'Text that wraps as the container changes size. '.repeat(4),
+      rows: 1,
+      autosize: true,
+    },
     attrs: { style: 'width: 400px' },
   })
   const input = field.get('textarea').element

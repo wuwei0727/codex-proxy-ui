@@ -3,7 +3,10 @@ import { defineTableColumns, ZButton, ZCard, ZInput, ZProgress, ZSegmented, ZTab
 import { ArrowUpRight, CalendarDays, ChevronDown, Download, Search } from '@lucide/vue'
 import { apps, chartPath, days, dayTotals } from '../examples/useSampleUsage'
 
-const periods = [{ label: '按日', value: 'day' }, { label: '按周', value: 'week' }]
+const periods = [
+  { label: '按日', value: 'day' },
+  { label: '按周', value: 'week' },
+]
 const monday = new Date()
 monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7)
 const dates = days.map((_, index) => {
@@ -39,7 +42,13 @@ const columns = defineTableColumns<typeof rows[number]>([
   { key: 'name', label: '应用' },
   { key: 'points', label: '七日趋势' },
   { key: 'share', label: '用量占比' },
-  { key: 'tokens', label: 'Token 用量', kind: 'numeric', sortable: true, formatter: value => Number(value).toLocaleString('zh-CN') },
+  {
+    key: 'tokens',
+    label: 'Token 用量',
+    kind: 'numeric',
+    sortable: true,
+    formatter: value => Number(value).toLocaleString('zh-CN'),
+  },
   { key: 'change', label: '较上周', align: 'right' },
 ])
 </script>

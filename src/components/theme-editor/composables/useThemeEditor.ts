@@ -207,7 +207,10 @@ export function useThemeEditor(draft: Ref<ThemeEditorDraft>, saved: Readonly<Ref
   }
 
   function resetDraft() {
-    draft.value = { ...saved.value, customization: normalizeThemeCustomization(saved.value.customization) }
+    draft.value = {
+      ...saved.value,
+      customization: normalizeThemeCustomization(saved.value.customization),
+    }
   }
 
   function restoreDefaults() {

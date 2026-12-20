@@ -3,10 +3,15 @@ import { expect, it } from 'vitest'
 import PageHeader from '../PageHeader.vue'
 
 it('exposes a single page heading and optional contextual actions', () => {
-  const plain = mount(PageHeader, { props: { title: 'Accounts' } })
+  const plain = mount(PageHeader, {
+    props: { title: 'Accounts' },
+  })
   expect(plain.get('h1').text()).toBe('Accounts')
   expect(plain.find('p').exists()).toBe(false)
-  const rich = mount(PageHeader, { props: { title: 'Accounts', description: 'Fallback' }, slots: { description: 'Active only', actions: '<button>Add</button>' } })
+  const rich = mount(PageHeader, {
+    props: { title: 'Accounts', description: 'Fallback' },
+    slots: { description: 'Active only', actions: '<button>Add</button>' },
+  })
   expect(rich.get('p').text()).toBe('Active only')
   expect(rich.get('button').text()).toBe('Add')
 })

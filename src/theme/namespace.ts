@@ -12,5 +12,8 @@ export function getThemeVarName(name: string): `--${string}` {
 }
 
 export function createThemeVars(tokens: Readonly<Record<string, string>>): Record<`--${string}`, string> {
-  return Object.fromEntries(Object.entries(tokens).map(([name, value]) => [getThemeVarName(name), value]))
+  return Object.fromEntries(Object.entries(tokens).map(([name, value]) => [
+    getThemeVarName(name),
+    value,
+  ]))
 }

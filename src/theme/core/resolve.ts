@@ -77,7 +77,14 @@ function resolveThemeInputs({
     ...DEFAULT_SEED_DIMENSIONS,
     ...normalizedCustomization.seed,
   }
-  return { scheme, seed, seedTokens, preset: selectedPreset.id, colorId: resolvedColorId, customization: normalizedCustomization }
+  return {
+    scheme,
+    seed,
+    seedTokens,
+    preset: selectedPreset.id,
+    colorId: resolvedColorId,
+    customization: normalizedCustomization,
+  }
 }
 
 /** 保留预设未指定的颜色；未编辑的默认值继续跟随明暗模式 */
@@ -124,8 +131,12 @@ function deriveThemeMap(
   // 预设底色只参与表面派生，显式设置的背景优先，编辑器与持久化的 Seed 保持不变
   const background = customization.seed?.colorBgBase
     ?? PRESET_SURFACE_BACKGROUNDS[colorId]?.[name]
-    ?? (preset === 'soft' ? deriveSoftBackground(name, seed) : seedTokens.colorBgBase)
-  const fills = name === 'light' ? deriveLightThemeFillMap(background, seedTokens.colorTextBase) : null
+    ?? (preset === 'soft'
+      ? deriveSoftBackground(name, seed)
+      : seedTokens.colorBgBase)
+  const fills = name === 'light'
+    ? deriveLightThemeFillMap(background, seedTokens.colorTextBase)
+    : null
   const baseSurfaces = deriveThemeSurfaceMap(name, background, seedTokens.colorTextBase, preset)
   const primary = deriveThemePrimaryMap(seed, name, baseSurfaces, preset)
   // 沿用容器上原有的色阶与混合比例，换到斑马纹或面板时由实际底色参与合成。

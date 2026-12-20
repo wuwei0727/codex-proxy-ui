@@ -6,7 +6,10 @@ it('renders the fallback state and supports a contextual title, icon and action'
   const plain = mount(Empty)
   expect(plain.get('p').text()).not.toBe('')
   expect(plain.find('svg').exists()).toBe(true)
-  const custom = mount(Empty, { props: { title: 'No results', description: 'Try another query' }, slots: { icon: '<i>search</i>', action: '<button>Reset</button>' } })
+  const custom = mount(Empty, {
+    props: { title: 'No results', description: 'Try another query' },
+    slots: { icon: '<i>search</i>', action: '<button>Reset</button>' },
+  })
   expect(custom.text()).toContain('No results')
   expect(custom.text()).toContain('Try another query')
   expect(custom.find('svg').exists()).toBe(false)

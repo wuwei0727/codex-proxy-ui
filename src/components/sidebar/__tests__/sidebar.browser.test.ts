@@ -11,7 +11,10 @@ it('折叠菜单等待导航确认和选中背景滑入时保留悬停底色', a
     attachTo: document.body,
     props: {
       collapse: true,
-      items: [{ index: 'accounts', label: 'Accounts' }, { index: 'groups', label: 'Groups' }],
+      items: [
+        { index: 'accounts', label: 'Accounts' },
+        { index: 'groups', label: 'Groups' },
+      ],
       defaultActive: 'accounts',
       onSelect: () => sidebar.vm.updateActiveIndex('accounts'),
     },

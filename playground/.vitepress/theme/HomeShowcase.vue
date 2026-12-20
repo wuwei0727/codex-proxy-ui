@@ -18,7 +18,9 @@ const materials = [
   { label: '柔光', value: 'soft', icon: Sparkles },
 ]
 const preview = computed(() => createTheme({
-  scheme: mounted.value && isDark.value ? 'dark' : 'light',
+  scheme: mounted.value && isDark.value
+    ? 'dark'
+    : 'light',
   colorId: color.value,
   customization: resolveThemeProfile(color.value).customization,
   preset: preset.value,

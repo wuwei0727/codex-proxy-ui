@@ -7,7 +7,9 @@ import { loading } from '../directive'
 it('updates a single overlay and restores the preexisting busy and overflow states', async () => {
   const value = shallowRef<LoadingBinding>(false)
   const host = mount(defineComponent({
-    setup: () => () => withDirectives(h('section', { 'aria-busy': 'false', 'class': 'overflow-hidden' }, 'Content'), [[loading, value.value]]),
+    setup: () => () => withDirectives(h('section', { 'aria-busy': 'false', 'class': 'overflow-hidden' }, 'Content'), [
+      [loading, value.value],
+    ]),
   }))
   value.value = true
   await nextTick()

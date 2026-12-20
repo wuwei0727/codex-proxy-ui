@@ -25,17 +25,25 @@ export default function CodexProxyUI({ source, themePrefix = defaultThemePrefix 
       const dedupe = ['vue', '@lucide/vue']
       const customPrefix = themePrefix !== defaultThemePrefix
       const shared = {
-        define: { __CODEX_PROXY_UI_THEME_PREFIX__: JSON.stringify(themePrefix) },
+        define: {
+          __CODEX_PROXY_UI_THEME_PREFIX__: JSON.stringify(themePrefix),
+        },
         ...(customPrefix
           ? {
               css: { postcss: await themePrefixStyles(themePrefix, resolve(config.root ?? process.cwd()), config.css?.postcss) } as Pick<CSSOptions, 'postcss'>,
               // 预构建不能固化库内默认前缀，源码和编译产物都由当前项目替换构建常量
-              optimizeDeps: { exclude: ['@codex-proxy/ui'] },
+              optimizeDeps: {
+                exclude: ['@codex-proxy/ui'],
+              },
             }
           : {}),
       }
-      if (!source)
-        return { ...shared, resolve: { dedupe } }
+      if (!source) {
+        return {
+          ...shared,
+          resolve: { dedupe },
+        }
+      }
 
       const root = fileURLToPath(source)
       const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
@@ -49,29 +57,51 @@ export default function CodexProxyUI({ source, themePrefix = defaultThemePrefix 
       const alias = Object.entries(manifest.exports)
         .sort(([a], [b]) => Number(a.includes('*')) - Number(b.includes('*')))
         .flatMap(([key, entry]) => {
-          const target = typeof entry === 'object' ? entry['codex-proxy-source'] : undefined
+          const target = typeof entry === 'object'
+            ? entry['codex-proxy-source']
+            : undefined
           if (!target)
             return []
-          const id = key === '.' ? manifest.name : `${manifest.name}${key.slice(1)}`
+          const id = key === '.'
+            ? manifest.name
+            : `${manifest.name}${key.slice(1)}`
           const pattern = id.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+)')
-          return [{ find: new RegExp(`^${pattern}$`), replacement: resolve(root, target.replace('*', '$1')) }]
+          return [
+            {
+              find: new RegExp(`^${pattern}$`),
+              replacement: resolve(root, target.replace('*', '$1')),
+            },
+          ]
         })
 
       return {
         ...shared,
         resolve: { dedupe, alias },
         // Vue 源组件不能与内联共享状态的预构建入口混用。
-        optimizeDeps: { exclude: [manifest.name] },
+        optimizeDeps: {
+          exclude: [manifest.name],
+        },
         server: {
           fs: {
             // Vite 会合并调用方已有的 allow；未设置时保留默认工作区范围。
-            allow: config.server?.fs?.allow ? [root] : [searchForWorkspaceRoot(config.root ?? process.cwd()), root],
+            allow: config.server?.fs?.allow
+              ? [root]
+              : [
+                  searchForWorkspaceRoot(config.root ?? process.cwd()),
+                  root,
+                ],
           },
         },
       }
     },
     transformIndexHtml() {
-      return [{ tag: 'meta', attrs: { name: 'codex-proxy-ui-theme-prefix', content: themePrefix }, injectTo: 'head' }]
+      return [
+        {
+          tag: 'meta',
+          attrs: { name: 'codex-proxy-ui-theme-prefix', content: themePrefix },
+          injectTo: 'head',
+        },
+      ]
     },
   } satisfies Plugin
 }

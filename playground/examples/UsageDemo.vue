@@ -11,7 +11,14 @@ const { alerts, threshold, period, periods, days, usage, selectedDay, search, so
 const columns = defineTableColumns<typeof rows.value[number]>([
   { key: 'name', label: '应用', minWidth: 92 },
   { key: 'share', label: '占比', minWidth: 68 },
-  { key: 'tokens', label: 'Token', kind: 'numeric', minWidth: 102, sortable: true, formatter: value => Number(value).toLocaleString('zh-CN') },
+  {
+    key: 'tokens',
+    label: 'Token',
+    kind: 'numeric',
+    minWidth: 102,
+    sortable: true,
+    formatter: value => Number(value).toLocaleString('zh-CN'),
+  },
 ])
 
 const curve = computed(() => chartPath(usage.value))
@@ -24,7 +31,9 @@ function previewNotice() {
   notify({
     type: hits.value.length ? 'warning' : 'success',
     title: '用量提醒示例',
-    message: hits.value.length ? `${hits.value.join('、')}的用量达到 ${threshold.value}% 提醒阈值` : `每日用量均低于 ${threshold.value}%`,
+    message: hits.value.length
+      ? `${hits.value.join('、')}的用量达到 ${threshold.value}% 提醒阈值`
+      : `每日用量均低于 ${threshold.value}%`,
     deduplicate: true,
     appendTo: notifications.value ?? undefined,
   })

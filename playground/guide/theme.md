@@ -128,7 +128,9 @@ import CodexProxyUI from '@codex-proxy/ui/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [CodexProxyUI({ themePrefix: 'acme' })],
+  plugins: [
+    CodexProxyUI({ themePrefix: 'acme' })
+  ],
 })
 ```
 

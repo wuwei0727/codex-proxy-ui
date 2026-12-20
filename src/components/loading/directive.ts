@@ -51,7 +51,9 @@ function createLoading(element: HTMLElement): LoadingState {
   const state = {
     overlay,
     label,
-    previousPosition: getComputedStyle(element).position === 'static' ? element.style.position : null,
+    previousPosition: getComputedStyle(element).position === 'static'
+      ? element.style.position
+      : null,
     previousBusy: element.getAttribute('aria-busy'),
     hadOverflowHidden: element.classList.contains('overflow-hidden'),
   }
@@ -60,7 +62,9 @@ function createLoading(element: HTMLElement): LoadingState {
 }
 
 function syncLoading(element: HTMLElement, { value }: DirectiveBinding<LoadingBinding>) {
-  const options = typeof value === 'object' && value !== null ? value : { loading: value }
+  const options = typeof value === 'object' && value !== null
+    ? value
+    : { loading: value }
   if (!options.loading) {
     hideLoading(element)
     return
@@ -72,7 +76,9 @@ function syncLoading(element: HTMLElement, { value }: DirectiveBinding<LoadingBi
   element.classList.add('overflow-hidden')
   element.setAttribute('aria-busy', 'true')
   state.label.textContent = options.text ?? en.common.loading
-  state.overlay.className = options.preserveContent ? OVERLAY_CLASS : `${OVERLAY_CLASS} ${MASK_CLASS}`
+  state.overlay.className = options.preserveContent
+    ? OVERLAY_CLASS
+    : `${OVERLAY_CLASS} ${MASK_CLASS}`
   // Vue 更新纯文本子节点时会移除蒙层，复用原节点补回容器。
   if (state.overlay.parentElement !== element)
     element.append(state.overlay)

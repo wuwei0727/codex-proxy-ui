@@ -113,21 +113,37 @@ export const themeProfiles: Readonly<Record<ThemeColorPresetId, { preset: ThemeP
     preset: 'default',
     customization: {
       seed: { controlHeight: 36, borderRadius: 4, shadowStrength: 55 },
-      component: { cardBorderRadius: 6, modalBorderRadius: 6, notificationBorderRadius: 6, tableRowHeight: 60 },
+      component: {
+        cardBorderRadius: 6,
+        modalBorderRadius: 6,
+        notificationBorderRadius: 6,
+        tableRowHeight: 60,
+      },
     },
   },
   'signal-violet': {
     preset: 'default',
     customization: {
       seed: { fontSize: 14, controlHeight: 42, borderRadius: 5 },
-      component: { cardBorderRadius: 8, modalBorderRadius: 8, notificationBorderRadius: 8, tableRowHeight: 68 },
+      component: {
+        cardBorderRadius: 8,
+        modalBorderRadius: 8,
+        notificationBorderRadius: 8,
+        tableRowHeight: 68,
+      },
     },
   },
   'graphite': {
     preset: 'soft',
     customization: {
       seed: { controlHeight: 38, borderRadius: 6, shadowStrength: 80 },
-      component: { cardBorderRadius: 12, modalBorderRadius: 12, notificationBorderRadius: 12, layoutSiderBorderRadius: 12, tableRowHeight: 54 },
+      component: {
+        cardBorderRadius: 12,
+        modalBorderRadius: 12,
+        notificationBorderRadius: 12,
+        layoutSiderBorderRadius: 12,
+        tableRowHeight: 54,
+      },
     },
   },
 }

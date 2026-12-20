@@ -31,14 +31,19 @@ const emit = defineEmits<{
 const overflowTolerance = 1
 
 function cssLength(value?: string | number) {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 const rootRef = useTemplateRef<HTMLDivElement>('root')
 const internalWrapRef = useTemplateRef<HTMLDivElement>('wrap')
 const wrapRef = computed(() => {
-  if (props.target === 'document')
-    return typeof document === 'undefined' ? null : document.scrollingElement as HTMLElement | null
+  if (props.target === 'document') {
+    return typeof document === 'undefined'
+      ? null
+      : document.scrollingElement as HTMLElement | null
+  }
   return props.target ?? internalWrapRef.value
 })
 const viewRef = useTemplateRef<HTMLElement>('view')
@@ -53,7 +58,9 @@ const verticalTrackHovering = shallowRef(false)
 const horizontalTrackHovering = shallowRef(false)
 const dragging = shallowRef(false)
 const horizontalDragging = shallowRef(false)
-const dragDocument = computed(() => (dragging.value || horizontalDragging.value ? document : null))
+const dragDocument = computed(() => (dragging.value || horizontalDragging.value
+  ? document
+  : null))
 
 interface AxisMetrics {
   scrollRange: number
@@ -95,14 +102,22 @@ const horizontalThumbStyle = computed(() => ({
 }))
 const rootClasses = computed(() => [
   'relative min-h-0 overflow-hidden',
-  props.maxHeight != null || props.height != null ? undefined : 'h-full',
+  props.maxHeight != null || props.height != null
+    ? undefined
+    : 'h-full',
 ])
 const wrapClasses = computed(() => [
   'min-h-0 max-h-[inherit] overflow-auto outline-none z-scrollbar-hidden',
-  props.maxHeight != null ? undefined : 'h-full',
+  props.maxHeight != null
+    ? undefined
+    : 'h-full',
 ])
-const verticalTrackClass = computed(() => (props.horizontal && canScrollX.value ? 'bottom-1.5' : 'bottom-0'))
-const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value ? 'right-1.5' : 'right-0'))
+const verticalTrackClass = computed(() => (props.horizontal && canScrollX.value
+  ? 'bottom-1.5'
+  : 'bottom-0'))
+const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value
+  ? 'right-1.5'
+  : 'right-0'))
 
 function showScrollbar() {
   visible.value = true
@@ -236,20 +251,32 @@ function trackLength(
   const style = getComputedStyle(track)
   const start = Number.parseFloat(style[startProperty])
   const end = Number.parseFloat(style[endProperty])
-  const inset = (Number.isFinite(start) ? start : 4) + (Number.isFinite(end) ? end : 4)
+  const inset = (Number.isFinite(start)
+    ? start
+    : 4) + (Number.isFinite(end)
+    ? end
+    : 4)
   const root = rootRef.value
-  const containerLength = root ? (startProperty === 'top' ? root.clientHeight : root.clientWidth) : viewportLength
+  const containerLength = root
+    ? (startProperty === 'top'
+        ? root.clientHeight
+        : root.clientWidth)
+    : viewportLength
   return clamp(containerLength - inset, 0, Number.POSITIVE_INFINITY)
 }
 
 function updateVerticalThumbPosition(scrollTop: number) {
   const { scrollRange, thumbRange } = verticalMetrics
-  thumbTop.value = scrollRange > 0 ? (clamp(scrollTop, 0, scrollRange) / scrollRange) * thumbRange : 0
+  thumbTop.value = scrollRange > 0
+    ? (clamp(scrollTop, 0, scrollRange) / scrollRange) * thumbRange
+    : 0
 }
 
 function updateHorizontalThumbPosition(scrollLeft: number) {
   const { scrollRange, thumbRange } = horizontalMetrics
-  horizontalThumbLeft.value = scrollRange > 0 ? (clamp(scrollLeft, 0, scrollRange) / scrollRange) * thumbRange : 0
+  horizontalThumbLeft.value = scrollRange > 0
+    ? (clamp(scrollLeft, 0, scrollRange) / scrollRange) * thumbRange
+    : 0
 }
 
 function syncScrollbarPosition(wrap: HTMLElement, force = false) {
@@ -341,7 +368,9 @@ function handleTrackPointerDown(event: PointerEvent) {
   activateScrollbar()
   const nextThumbTop = event.clientY - rect.top - thumbHeight.value / 2
   const { scrollRange, thumbRange } = verticalMetrics
-  wrap.scrollTop = thumbRange > 0 ? (clamp(nextThumbTop, 0, thumbRange) / thumbRange) * scrollRange : 0
+  wrap.scrollTop = thumbRange > 0
+    ? (clamp(nextThumbTop, 0, thumbRange) / thumbRange) * scrollRange
+    : 0
 }
 
 function handleHorizontalTrackPointerDown(event: PointerEvent) {
@@ -359,7 +388,9 @@ function handleHorizontalTrackPointerDown(event: PointerEvent) {
   activateScrollbar()
   const nextThumbLeft = event.clientX - rect.left - horizontalThumbWidth.value / 2
   const { scrollRange, thumbRange } = horizontalMetrics
-  wrap.scrollLeft = thumbRange > 0 ? (clamp(nextThumbLeft, 0, thumbRange) / thumbRange) * scrollRange : 0
+  wrap.scrollLeft = thumbRange > 0
+    ? (clamp(nextThumbLeft, 0, thumbRange) / thumbRange) * scrollRange
+    : 0
 }
 
 function handleThumbPointerDown(event: PointerEvent) {
@@ -470,13 +501,19 @@ onBeforeUnmount(() => {
 useResizeObserver(
   computed(() => [
     wrapRef.value,
-    props.target === 'document' && typeof document !== 'undefined' ? document.body : viewRef.value,
+    props.target === 'document' && typeof document !== 'undefined'
+      ? document.body
+      : viewRef.value,
   ]),
   update,
 )
 // 文档滚动监听 window，避免用嵌套容器破坏锚点、目录高亮和浏览器位置恢复。
 useEventListener(
-  () => props.target === 'document' ? (typeof window === 'undefined' ? null : window) : wrapRef.value,
+  () => props.target === 'document'
+    ? (typeof window === 'undefined'
+        ? null
+        : window)
+    : wrapRef.value,
   'scroll',
   handleScroll,
   { passive: true },

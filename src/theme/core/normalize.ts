@@ -31,9 +31,15 @@ export function normalizeThemeCustomization(value: unknown): ThemeCustomization 
   const component = normalizeThemeComponentOverrides(source.component)
   const tokenOverrides = normalizeThemeTokenOverrides(source.tokenOverrides)
   return {
-    ...(Object.keys(seed).length > 0 ? { seed } : {}),
-    ...(Object.keys(component).length > 0 ? { component } : {}),
-    ...(Object.keys(tokenOverrides).length > 0 ? { tokenOverrides } : {}),
+    ...(Object.keys(seed).length > 0
+      ? { seed }
+      : {}),
+    ...(Object.keys(component).length > 0
+      ? { component }
+      : {}),
+    ...(Object.keys(tokenOverrides).length > 0
+      ? { tokenOverrides }
+      : {}),
   }
 }
 
@@ -109,7 +115,9 @@ function normalizeThemeTokenOverrides(value: unknown): Partial<ThemeTokens> {
 
     if (EDITABLE_COLOR_TOKEN_NAMES.has(name)) {
       const normalized = normalizeHexColor(rawValue)
-        ?? (supportsThemeTokenAlpha(name) ? normalizeRgbaHexColor(rawValue) : null)
+        ?? (supportsThemeTokenAlpha(name)
+          ? normalizeRgbaHexColor(rawValue)
+          : null)
       if (normalized)
         result[name] = normalized
       continue

@@ -36,7 +36,12 @@ export function pickerFormat(type: DatePickerType, weekFormat: string) {
     return 'YYYY-MM-DD HH:mm:ss'
   if (type === 'week')
     return weekFormat
-  return { date: 'YYYY-MM-DD', month: 'YYYY-MM', year: 'YYYY', quarter: 'YYYY-[Q]Q' }[pickerView(type)]
+  return {
+    date: 'YYYY-MM-DD',
+    month: 'YYYY-MM',
+    year: 'YYYY',
+    quarter: 'YYYY-[Q]Q',
+  }[pickerView(type)]
 }
 
 export function parseDate(value: DatePickerDate, format: string | undefined, locale: string): Dayjs | undefined {
@@ -49,7 +54,9 @@ export function parseDate(value: DatePickerDate, format: string | undefined, loc
     : format && typeof value === 'string'
       ? dayjs(value, format, locale, true)
       : dayjs(value)
-  return parsed.isValid() ? parsed.locale(locale) : undefined
+  return parsed.isValid()
+    ? parsed.locale(locale)
+    : undefined
 }
 
 function parseWeek(value: string, format: string, locale: string): Dayjs | undefined {
@@ -58,7 +65,11 @@ function parseWeek(value: string, format: string, locale: string): Dayjs | undef
   const pattern = tokens.map((token) => {
     if (['gggg', 'YYYY', 'ww', 'w'].includes(token)) {
       parts.push(token)
-      return token.length === 4 ? '(\\d{4})' : token === 'ww' ? '(\\d{2})' : '(\\d{1,2})'
+      return token.length === 4
+        ? '(\\d{4})'
+        : token === 'ww'
+          ? '(\\d{2})'
+          : '(\\d{1,2})'
     }
     return token.replace(/^\[|\]$/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   }).join('')
@@ -67,7 +78,9 @@ function parseWeek(value: string, format: string, locale: string): Dayjs | undef
     return undefined
   const yearIndex = parts.findIndex(part => part === 'gggg' || part === 'YYYY')
   const weekIndex = parts.findIndex(part => part === 'ww' || part === 'w')
-  const year = yearIndex < 0 ? dayjs().locale(locale).weekYear() : Number(match[yearIndex + 1])
+  const year = yearIndex < 0
+    ? dayjs().locale(locale).weekYear()
+    : Number(match[yearIndex + 1])
   const week = Number(match[weekIndex + 1])
   if (week < 1 || week > 53)
     return undefined
@@ -87,23 +100,35 @@ function parseWeek(value: string, format: string, locale: string): Dayjs | undef
 export function parseValue(value: DatePickerValue, format: string | undefined, locale: string): Dayjs[] {
   if (value === null || value === undefined || value === '')
     return []
-  const values = Array.isArray(value) ? value : [value]
+  const values = Array.isArray(value)
+    ? value
+    : [value]
   const dates = values.map(item => parseDate(item, format, locale))
-  return dates.every((date): date is Dayjs => Boolean(date)) ? dates : []
+  return dates.every((date): date is Dayjs => Boolean(date))
+    ? dates
+    : []
 }
 
 export function formatValue(date: Dayjs, format?: string): DatePickerDate {
-  return format === 'x' ? date.valueOf() : format ? date.format(format) : date.toDate()
+  return format === 'x'
+    ? date.valueOf()
+    : format
+      ? date.format(format)
+      : date.toDate()
 }
 
 export function sameValue(left: DatePickerValue, right: DatePickerValue): boolean {
   if (Array.isArray(left) && Array.isArray(right))
     return left.length === right.length && left.every((value, index) => sameValue(value, right[index]))
-  return left instanceof Date && right instanceof Date ? left.getTime() === right.getTime() : left === right
+  return left instanceof Date && right instanceof Date
+    ? left.getTime() === right.getTime()
+    : left === right
 }
 
 export function startOfView(date: Dayjs, view: DatePickerView) {
-  return date.startOf(view === 'date' ? 'day' : view)
+  return date.startOf(view === 'date'
+    ? 'day'
+    : view)
 }
 
 // 月、季、年单元格只在整个周期均不可选时禁用，选取周期内首个可用日期
@@ -111,7 +136,9 @@ export function availableDate(date: Dayjs, view: DatePickerView, disabledDate?: 
   const start = startOfView(date, view)
   if (!disabledDate)
     return start
-  const end = start.endOf(view === 'date' ? 'day' : view)
+  const end = start.endOf(view === 'date'
+    ? 'day'
+    : view)
   for (let current = start; !current.isAfter(end); current = current.add(1, 'day')) {
     if (!disabledDate(current.toDate()))
       return current
@@ -120,6 +147,10 @@ export function availableDate(date: Dayjs, view: DatePickerView, disabledDate?: 
 }
 
 export function withTime(date: Dayjs, time?: Date | Dayjs) {
-  const source = time ? dayjs(time) : undefined
-  return source?.isValid() ? date.hour(source.hour()).minute(source.minute()).second(source.second()).millisecond(0) : date.startOf('day')
+  const source = time
+    ? dayjs(time)
+    : undefined
+  return source?.isValid()
+    ? date.hour(source.hour()).minute(source.minute()).second(source.second()).millisecond(0)
+    : date.startOf('day')
 }

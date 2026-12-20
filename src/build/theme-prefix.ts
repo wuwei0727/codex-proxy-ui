@@ -29,17 +29,30 @@ export async function themePrefixStyles(
   }
 
   // Vite 会合并内联插件数组；外部配置由同一配置加载器读取，避免覆盖消费方插件
-  if (typeof existing === 'object')
-    return { plugins: [plugin] }
+  if (typeof existing === 'object') {
+    return {
+      plugins: [plugin],
+    }
+  }
 
-  const searchPath = typeof existing === 'string' ? resolve(root, existing) : root
+  const searchPath = typeof existing === 'string'
+    ? resolve(root, existing)
+    : root
   try {
-    const loaded = await loadPostcssConfig({}, searchPath, { stopDir: searchForWorkspaceRoot(root) })
-    return { ...loaded.options, plugins: [...loaded.plugins, plugin] }
+    const loaded = await loadPostcssConfig({}, searchPath, {
+      stopDir: searchForWorkspaceRoot(root),
+    })
+    return {
+      ...loaded.options,
+      plugins: [...loaded.plugins, plugin],
+    }
   }
   catch (error) {
-    if (error instanceof Error && error.message.startsWith('No PostCSS Config found in:'))
-      return { plugins: [plugin] }
+    if (error instanceof Error && error.message.startsWith('No PostCSS Config found in:')) {
+      return {
+        plugins: [plugin],
+      }
+    }
     throw error
   }
 }

@@ -39,7 +39,10 @@ it('applies preset dimensions while preserving manual edits, material, and mode'
   expect(draft.value).toMatchObject({
     mode: 'light',
     preset: 'soft',
-    customization: { seed: { controlHeight: 49, fontSize: 14 }, component: { cardBorderRadius: 19, tableRowHeight: 68 } },
+    customization: {
+      seed: { controlHeight: 49, fontSize: 14 },
+      component: { cardBorderRadius: 19, tableRowHeight: 68 },
+    },
   })
   editor.resetSeed('controlHeight')
   editor.resetComponentNumber('cardBorderRadius')

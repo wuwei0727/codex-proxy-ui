@@ -10,7 +10,10 @@ const preset = shallowRef<ThemePresetId>('soft')
 const query = shallowRef('')
 const labels = { default: '默认', soft: '柔光' }
 const options = themePresets.map(({ id }) => ({ value: id, label: labels[id] }))
-const theme = computed(() => createTheme({ preset: preset.value, scheme: isDark.value ? 'dark' : 'light' }))
+const theme = computed(() => createTheme({
+  preset: preset.value,
+  scheme: isDark.value ? 'dark' : 'light',
+}))
 
 function selectMaterial(value: string) {
   if (isThemePresetId(value))

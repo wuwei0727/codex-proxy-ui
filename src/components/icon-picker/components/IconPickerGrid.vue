@@ -17,7 +17,9 @@ const pageSize = computed(() => columns.value * 7)
 const limit = shallowRef(pageSize.value)
 const active = shallowRef<string>()
 const rows = computed(() => Array.from(
-  { length: Math.ceil(Math.min(limit.value, props.options.length) / columns.value) },
+  {
+    length: Math.ceil(Math.min(limit.value, props.options.length) / columns.value),
+  },
   (_, index) => props.options.slice(index * columns.value, Math.min((index + 1) * columns.value, limit.value)),
 ))
 watch(() => props.options, () => {
@@ -40,7 +42,9 @@ async function syncColumns() {
   if (count === columns.value)
     return
   const focused = document.activeElement
-  const value = focused instanceof HTMLButtonElement && element.contains(focused) ? focused.dataset.value : undefined
+  const value = focused instanceof HTMLButtonElement && element.contains(focused)
+    ? focused.dataset.value
+    : undefined
   columns.value = count
   limit.value = Math.max(limit.value, pageSize.value)
   if (value !== undefined) {
@@ -70,7 +74,9 @@ function focusButton(button?: HTMLButtonElement) {
 
 async function focus(edge: 'first' | 'last' = 'first') {
   const enabled = props.options.filter(option => !option.disabled)
-  const option = enabled.find(option => option.value === props.value) ?? enabled.at(edge === 'last' ? -1 : 0)
+  const option = enabled.find(option => option.value === props.value) ?? enabled.at(edge === 'last'
+    ? -1
+    : 0)
   if (!option)
     return
   limit.value = Math.max(limit.value, props.options.indexOf(option) + 1)
@@ -100,13 +106,25 @@ async function keydown(event: KeyboardEvent) {
     await nextTick()
   }
   const rect = origin.getBoundingClientRect()
-  const candidates = buttons().map(button => ({ button, rect: button.getBoundingClientRect() }))
+  const candidates = buttons().map(button => ({
+    button,
+    rect: button.getBoundingClientRect(),
+  }))
   let target: HTMLButtonElement | undefined
   if (event.key === 'Home' || event.key === 'End') {
-    const row = event.ctrlKey ? candidates : candidates.filter(item => Math.abs(item.rect.top - rect.top) < 1)
-    target = row.at(event.key === 'Home' ? 0 : -1)?.button
+    const row = event.ctrlKey
+      ? candidates
+      : candidates.filter(item => Math.abs(item.rect.top - rect.top) < 1)
+    target = row.at(event.key === 'Home'
+      ? 0
+      : -1)?.button
   }
-  else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+  else if ([
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+  ].includes(event.key)) {
     const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
     const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
     const start = horizontal ? 'left' : 'top'
@@ -116,7 +134,9 @@ async function keydown(event: KeyboardEvent) {
     target = candidates.filter(item => item.button !== origin)
       .map(item => ({
         ...item,
-        gap: forward ? item.rect[start] - rect[end] : rect[start] - item.rect[end],
+        gap: forward
+          ? item.rect[start] - rect[end]
+          : rect[start] - item.rect[end],
         overlap: item.rect[crossStart] < rect[crossEnd] && item.rect[crossEnd] > rect[crossStart],
         offset: Math.abs(item.rect[crossStart] + item.rect[crossEnd] - rect[crossStart] - rect[crossEnd]) / 2,
       }))
