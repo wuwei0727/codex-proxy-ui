@@ -1,26 +1,23 @@
-# v0.17.0
+# v0.18.0
 
-## 表格与表单
+## 组件导入与样式
 
-- [表格](https://zyycn.github.io/codex-proxy-ui/components/table#selection)内置多选、全选和禁选行。为选择列设置 `reserveSelection: true`，配合唯一的 `row-key` 即可跨页保留选择
-- 表格支持拖动或用键盘调整列宽、合并单元格、显示合计行。可用 `show-overflow-tooltip` 查看被截断的内容
-- 新增复选框组、单选框组、时间选择器和树形选择器。下拉选择支持选项分组和创建新选项，数字输入支持清空、严格步进和格式化
-
-## 新组件与交互
-
-- 新增标签页、折叠面板、抽屉、步骤条和时间线。用[漫游引导](https://zyycn.github.io/codex-proxy-ui/components/tour)逐步介绍页面操作，用水印标记文档或图片
-- [上传](https://zyycn.github.io/codex-proxy-ui/components/upload)支持拖放、手动提交和图片卡片。进度条新增圆环和仪表盘，通知可沿图标外缘显示倒计时
-- 新增文字提示、气泡确认和轻量消息。浮层根据实际弹出位置调整动效，侧栏改用浏览器原生动画，移除 GSAP 和 `@vueuse/integrations` 依赖
+- 组件同时导出原名和带 `Z` 的别名，例如 `Button` 和 `ZButton`。使用 [UIResolver](https://zyycn.github.io/codex-proxy-ui/guide/installation#component-prefix) 可统一设置模板前缀并按需导入
+- 组件文档列出了根节点、内部元素和状态的 [CSS 类名](https://zyycn.github.io/codex-proxy-ui/guide/installation#component-styles)。例如用 `.z-button__text` 单独调整按钮文字，切换模板前缀后选择器保持不变
+- 下拉菜单、选择器、树形选择器和气泡支持 `popper-class`，可单独设置挂载到页面主体的浮层样式
+- 消息改用中性背景，通过图标颜色区分类型。关闭按钮悬停时保持透明
 
 ## 升级须知
 
-- 自定义 `UiLocale` 需补齐 `image`、`tabs`、`tour`、`steps`、`upload`，以及 `table` 下的 `selectAll`、`selectRow`、`resize` 和 `sum`。内置语言包已更新
-- `ZSegmented` 默认按内容确定宽度。需要铺满容器时，设置 `width: 100%` 或添加 `class="w-full"`
+- `ZIconButton` 默认与 `ZButton` 一样显示实心背景。需要透明背景时使用 `text`，悬停时也要保持透明则使用 `link`
+- 按钮用 `plain`、`text` 或 `link` 属性指定外观，例如将 `variant="text"` 或 `type="text"` 改为 `text`。实心按钮可直接移除 `variant="solid"`
+- `ZPopover` 的 `trigger="hover-click"` 改为 `:trigger="['hover', 'click']"`，`hover-delay` 改为 `show-after`
+- 调用 `ZMessage` 时移除 `plain` 和 `zIndex`，消息层级由浮层服务统一分配
 
 ## 安装
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.17.0/codex-proxy-ui-0.17.0.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.18.0/codex-proxy-ui-0.18.0.tgz
 ```
 
 需要 Node.js 24+、Vue 3.5+，包名为 `@codex-proxy/ui`
