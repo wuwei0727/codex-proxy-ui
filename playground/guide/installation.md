@@ -7,7 +7,7 @@
 环境要求为 Node.js 24+ 和 Vue 3.5+。组件库通过 [GitHub Releases](https://github.com/zyycn/codex-proxy-ui/releases) 分发，安装时使用对应版本的压缩包地址
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.15.0/codex-proxy-ui-0.15.0.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.16.0/codex-proxy-ui-0.16.0.tgz
 ```
 
 提交项目的锁文件以固定版本。每个版本都提供 `.sha256` 文件，方便校验安装包
