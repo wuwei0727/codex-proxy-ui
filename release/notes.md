@@ -1,27 +1,26 @@
-# v0.16.0
+# v0.17.0
 
-## 主题编辑器
+## 表格与表单
 
-- 在 [Playground 主题编辑器](https://zyycn.github.io/codex-proxy-ui/theme-editor/) 中调整配色、尺寸、圆角和阴影，切换页面与组件预览，复制或下载 `theme.ts`
-- 从 `@codex-proxy/ui/theme-editor` 按需引入 `ZThemeEditor`。通过插槽接入自己的预览页面和保存操作，支持搜索主题变量、撤销修改和恢复默认值
-- 拖动画板任意位置即可平移，滚轮围绕指针缩放。画板内的控件仅展示样式，不接收点击或键盘焦点
+- [表格](https://zyycn.github.io/codex-proxy-ui/components/table#selection)内置多选、全选和禁选行。为选择列设置 `reserveSelection: true`，配合唯一的 `row-key` 即可跨页保留选择
+- 表格支持拖动或用键盘调整列宽、合并单元格、显示合计行。可用 `show-overflow-tooltip` 查看被截断的内容
+- 新增复选框组、单选框组、时间选择器和树形选择器。下拉选择支持选项分组和创建新选项，数字输入支持清空、严格步进和格式化
 
-## 组件更新
+## 新组件与交互
 
-- `ZForm` 支持通过 `disabled` 统一禁用控件。单个控件显式设置的 `disabled` 优先
-- 分页省略号支持前后跳转五页，跨过省略号时页码平滑移动。总页数减少时，分页会通知父组件修正越界页码
-- 修复弹窗开关时遮罩闪烁和拖动越界的问题。宿主可通过 `--z-modal-inset-top` 为窗口标题栏预留空间
-- 修复侧栏切换时悬停反馈提前消失和部分缩放比例下开关滑块跳动的问题，收窄浅色柔光卡片的阴影
+- 新增标签页、折叠面板、抽屉、步骤条和时间线。用[漫游引导](https://zyycn.github.io/codex-proxy-ui/components/tour)逐步介绍页面操作，用水印标记文档或图片
+- [上传](https://zyycn.github.io/codex-proxy-ui/components/upload)支持拖放、手动提交和图片卡片。进度条新增圆环和仪表盘，通知可沿图标外缘显示倒计时
+- 新增文字提示、气泡确认和轻量消息。浮层根据实际弹出位置调整动效，侧栏改用浏览器原生动画，移除 GSAP 和 `@vueuse/integrations` 依赖
 
 ## 升级须知
 
-- 自定义 `UiLocale` 语言包需要在 `pagination` 中补充 `previousPages(count)` 和 `nextPages(count)`。内置语言包已更新
-- 传入 `current-page` 或 `page-size` 时，分页以父组件的值为准。需要双向同步时使用 `v-model:current-page` 和 `v-model:page-size`
+- 自定义 `UiLocale` 需补齐 `image`、`tabs`、`tour`、`steps`、`upload`，以及 `table` 下的 `selectAll`、`selectRow`、`resize` 和 `sum`。内置语言包已更新
+- `ZSegmented` 默认按内容确定宽度。需要铺满容器时，设置 `width: 100%` 或添加 `class="w-full"`
 
 ## 安装
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.16.0/codex-proxy-ui-0.16.0.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.17.0/codex-proxy-ui-0.17.0.tgz
 ```
 
 需要 Node.js 24+、Vue 3.5+，包名为 `@codex-proxy/ui`
