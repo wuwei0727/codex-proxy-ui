@@ -29,9 +29,9 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/zyycn/codex-proxy-ui', ariaLabel: 'UI 源码仓库' }],
     nav: [
       { text: '首页', link: '/' },
-      { text: '指南', link: '/guide/installation', activeMatch: '/guide/(?!theme)' },
+      { text: '指南', link: '/guide/installation', activeMatch: '/guide/' },
       { text: '组件', link: '/components/', activeMatch: '/components/' },
-      { text: '主题', link: '/guide/theme' },
+      { text: '主题编辑器', link: '/theme-editor/' },
       { text: '主仓库', link: 'https://github.com/zyycn/codex-proxy-rs', noIcon: true },
     ],
     sidebar: {

@@ -23,6 +23,7 @@ src/
 │   ├── table/                     # Table 与列设置
 │   ├── pagination/                # 独立分页合同
 │   ├── sidebar/                   # 侧栏容器、折叠展示与两级导航
+│   ├── theme-editor/              # 独立按需入口，编辑字段、草稿与预览画板
 │   ├── loading/                   # 加载指令、值类型与蒙层生命周期
 │   └── notification/              # 命令式服务、内部列表与通知生命周期
 ├── shared/
@@ -37,11 +38,14 @@ src/
 playground/
 ├── components/                    # 按实体组织的 API 文档
 ├── examples/                      # 对应交互示例
+├── theme-editor/                  # 在线编辑、示例预览与代码导出
 ├── guide/                         # 接入、主题与联调
 └── .vitepress/                    # 文档站点配置和主题
 ```
 
 `index.ts` 只组织公开导出。关联组件由同一实体入口提供，例如 FormItem 属于 form，TableColumnSettings 属于 table。分页有自己的入口
+
+`@codex-proxy/ui/theme-editor` 独立导出 `ZThemeEditor` 与草稿类型和创建函数。编辑器跟随 `ZConfigProvider` 选择语言，字段文案随编辑器加载。应用通过插槽提供预览内容和保存或导出操作，组件库无需访问应用的路由、网络或持久化状态
 
 浏览器入口不依赖 `build/` 或 Node API，Vite 适配器由独立的 `/vite` 入口提供。组件、主题与语言包的导入路径见[API 参考](../playground/guide/api.md)
 

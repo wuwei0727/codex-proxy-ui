@@ -121,7 +121,7 @@ function normalizeThemeTokenOverrides(value: unknown): Partial<ThemeTokens> {
   return result
 }
 
-function isSafeShadowValue(value: string): boolean {
+export function isSafeShadowValue(value: string): boolean {
   const normalized = value.trim()
   return normalized.length > 0
     && normalized.length <= 240

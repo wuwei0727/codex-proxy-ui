@@ -8,15 +8,17 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
 </script>
 
 <template>
-  <fieldset class="scenes">
+  <fieldset class="m-0 flex min-w-0 gap-1 border-0 p-0 ml-auto max-[900px]:order-1 max-[900px]:w-full max-[900px]:justify-between">
     <legend class="sr-only">
       预览配色
     </legend>
-    <label v-for="{ id, seed } in themeColorPresets" :key="id" :for="`preview-${id}`" class="scene" :style="{ '--accent': seed }">
-      <input :id="`preview-${id}`" v-model="color" type="radio" :value="id" name="preview-color" class="sr-only">
-      <span class="landscape">
-        <span class="swatch" :class="id">
-          <svg viewBox="0 0 300 130" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <label v-for="{ id, seed } in themeColorPresets" :key="id" :for="`preview-${id}`" class="group cursor-pointer max-[540px]:flex-1" :style="{ '--accent': seed }">
+      <input :id="`preview-${id}`" v-model="color" type="radio" :value="id" name="preview-color" class="peer sr-only">
+      <span
+        class="flex items-center justify-center rounded-xl font-semibold whitespace-nowrap transition-colors duration-z-fast ease-z-standard peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-z-primary gap-2.5 px-3 py-1.5 text-sm max-[1080px]:gap-2 max-[1080px]:px-1.5 max-[1080px]:text-[13px] max-[540px]:flex-col max-[540px]:px-0 max-[540px]:text-xs text-z-text-secondary group-hover:bg-z-bg-container group-hover:text-z-text peer-checked:bg-z-bg-container peer-checked:text-z-text"
+      >
+        <span class="relative block h-[26px] w-[42px] max-[1080px]:h-[23px] max-[1080px]:w-[34px]" :class="id">
+          <svg class="size-full rounded-[7px] bg-(image:--sky)" viewBox="0 0 300 130" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
             <g v-if="id === 'relay-blue'">
               <circle cx="228" cy="59" r="29" fill="#fff0c2" />
               <path d="m130 38 28-18 22 10 19-13" stroke="#7795d7" />
@@ -72,7 +74,7 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
               <path d="M0 128 102 107H300V111H106Z" fill="#ffda84" />
             </g>
           </svg>
-          <span v-if="id === color" class="check">
+          <span v-if="id === color" class="absolute -right-0.75 -bottom-0.75 grid size-[15px] place-items-center rounded-full bg-(--accent) text-white ring-2 ring-z-bg-container">
             <Check :size="11" :stroke-width="3" aria-hidden="true" />
           </span>
         </span>
@@ -83,47 +85,6 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
 </template>
 
 <style scoped>
-.scenes {
-  display: flex;
-  margin: 0 0 0 auto;
-  padding: 0;
-  min-width: 0;
-  gap: 4px;
-  border: 0;
-}
-
-.scene {
-  cursor: pointer;
-}
-
-.landscape {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  color: var(--vp-c-text-2);
-  font-weight: 550;
-  font-size: 14px;
-  white-space: nowrap;
-  transition: background-color var(--z-motion-fast) var(--z-ease-standard);
-}
-
-.swatch {
-  position: relative;
-  display: block;
-  width: 42px;
-  height: 26px;
-}
-
-.swatch > svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 7px;
-  background: var(--sky);
-}
-
 .relay-blue {
   --sky: linear-gradient(165deg, #101a38, #23479e 74%, #5e93ee);
 }
@@ -138,64 +99,5 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
 
 .graphite {
   --sky: linear-gradient(150deg, #fbe5c5, #fff6dd);
-}
-
-.check {
-  position: absolute;
-  bottom: -3px;
-  right: -3px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  width: 15px;
-  height: 15px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--vp-c-bg);
-  color: white;
-}
-
-.scene:hover .landscape,
-.scene input:checked + .landscape {
-  color: var(--vp-c-text-1);
-  background: var(--vp-c-bg);
-}
-
-.scene input:focus-visible + .landscape {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 3px;
-}
-
-@media (max-width: 1080px) {
-  .landscape {
-    gap: 7px;
-    padding-inline: 7px;
-    font-size: 13px;
-  }
-
-  .swatch {
-    width: 34px;
-    height: 23px;
-  }
-}
-
-@media (max-width: 899px) {
-  .scenes {
-    order: 1;
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (max-width: 540px) {
-  .scene {
-    flex: 1;
-  }
-
-  .landscape {
-    flex-direction: column;
-    padding: 7px 0;
-    font-size: 12px;
-    line-height: 1.4;
-  }
 }
 </style>

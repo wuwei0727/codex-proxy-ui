@@ -9,6 +9,7 @@
 | `@codex-proxy/ui`              | `Z*` 组件、通知服务、组合式函数、表格定义与颜色校验工具                |
 | `@codex-proxy/ui/<component>`  | 对应组件、公开方法及类型，例如 `@codex-proxy/ui/form`                  |
 | `@codex-proxy/ui/theme`        | 主题创建、应用、配置校验、CSS 变量与主题类型，见[主题定制](./theme.md) |
+| `@codex-proxy/ui/theme-editor` | [主题编辑器](./theme.md#嵌入主题编辑器)、草稿创建函数与类型            |
 | `@codex-proxy/ui/locale`       | `en`、`zhHans`、`zhHant` 语言包及 `UiLocale` 类型                      |
 | `@codex-proxy/ui/vite`         | `CodexProxyUI(options?)` 构建插件及 `CodexProxyUIOptions`              |
 | `@codex-proxy/ui/styles.css`   | 完整组件样式与公共动画                                                 |

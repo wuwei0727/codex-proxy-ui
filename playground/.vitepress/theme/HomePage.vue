@@ -10,7 +10,7 @@ import HomeShowcase from './HomeShowcase.vue'
 provideSSRWidth(1184)
 
 const links = [
-  { title: '开始使用', items: [['快速开始', '/guide/installation'], ['组件总览', '/components/'], ['自定义主题', '/guide/theme']] },
+  { title: '开始使用', items: [['快速开始', '/guide/installation'], ['组件总览', '/components/'], ['主题定制', '/guide/theme']] },
   { title: '开发指南', items: [['API 参考', '/guide/api'], ['国际化', '/guide/i18n'], ['源码联调', '/guide/development']] },
   { title: '项目资源', items: [['版本发布', 'https://github.com/zyycn/codex-proxy-ui/releases'], ['组件库源码', 'https://github.com/zyycn/codex-proxy-ui'], ['主仓库', 'https://github.com/zyycn/codex-proxy-rs']] },
 ] as const
