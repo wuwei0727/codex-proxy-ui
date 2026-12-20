@@ -3,7 +3,7 @@ import type { Component } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { UserRound } from '@lucide/vue'
 import { computed, shallowRef, watch } from 'vue'
-import { useComponentSize } from '../../shared/size'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
 
 const props = withDefaults(defineProps<{
   size?: ComponentSize | number
@@ -17,12 +17,19 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ error: [event: Event] }>()
 defineSlots<{ default?: () => unknown }>()
 
-const componentSize = useComponentSize(() => typeof props.size === 'number' ? undefined : props.size)
+const componentSize = useComponentSize(() => typeof props.size === 'number'
+  ? undefined
+  : props.size)
 const sizes = { small: 'size-z-control-sm text-z-xs', default: 'size-z-control text-z', large: 'size-z-control-lg text-z-lg' }
-const dimensions = computed(() => typeof props.size === 'number' ? { width: `${props.size}px`, height: `${props.size}px` } : undefined)
+const dimensions = computed(() => typeof props.size === 'number'
+  ? { width: `${props.size}px`, height: `${props.size}px` }
+  : undefined)
 const failed = shallowRef(false)
 const hasImage = computed(() => !failed.value && (props.src || props.srcSet))
-watch([() => props.src, () => props.srcSet], () => {
+watch([
+  () => props.src,
+  () => props.srcSet,
+], () => {
   failed.value = false
 })
 function onError(event: Event) {

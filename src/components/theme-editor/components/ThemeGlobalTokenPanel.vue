@@ -6,7 +6,7 @@ import { computed, shallowRef } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { themeColorPresets, themePresets } from '../../../theme'
 import Segmented from '../../segmented/Segmented.vue'
-import { useEditorLocale } from '../locale'
+import { useEditorLocale } from '../composables/useEditorLocale'
 import { tokenSearch } from '../utils/tokenSearch'
 import ThemeColorTokenField from './ThemeColorTokenField.vue'
 import ThemeNumberTokenField from './ThemeNumberTokenField.vue'
@@ -143,12 +143,48 @@ const semanticColorFields = computed(() =>
 )
 
 const numberFields = computed(() => ([
-  { category: 'size', key: 'fontSize', label: messages.value.basicFontSize, min: 11, max: 17 },
-  { category: 'size', key: 'sizeUnit', label: messages.value.basicSpacing, min: 3, max: 6 },
-  { category: 'size', key: 'sizeStep', label: messages.value.sizeStep, min: 2, max: 8 },
-  { category: 'size', key: 'controlHeight', label: messages.value.controlHeight, min: 28, max: 52 },
-  { category: 'style', key: 'borderRadius', label: messages.value.universalFillet, min: 0, max: 20 },
-  { category: 'style', key: 'shadowStrength', label: messages.value.shadowIntensity, min: 0, max: 140 },
+  {
+    category: 'size',
+    key: 'fontSize',
+    label: messages.value.basicFontSize,
+    min: 11,
+    max: 17,
+  },
+  {
+    category: 'size',
+    key: 'sizeUnit',
+    label: messages.value.basicSpacing,
+    min: 3,
+    max: 6,
+  },
+  {
+    category: 'size',
+    key: 'sizeStep',
+    label: messages.value.sizeStep,
+    min: 2,
+    max: 8,
+  },
+  {
+    category: 'size',
+    key: 'controlHeight',
+    label: messages.value.controlHeight,
+    min: 28,
+    max: 52,
+  },
+  {
+    category: 'style',
+    key: 'borderRadius',
+    label: messages.value.universalFillet,
+    min: 0,
+    max: 20,
+  },
+  {
+    category: 'style',
+    key: 'shadowStrength',
+    label: messages.value.shadowIntensity,
+    min: 0,
+    max: 140,
+  },
 ] as const).filter(field => searching.value
   ? matches.value(field.label, field.key)
   : field.category === category.value))
@@ -194,7 +230,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
           :key="preset.id"
           type="button"
           role="radio"
-          class="relative flex min-h-20 flex-col items-stretch justify-between gap-2 rounded-z-lg p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+          class="relative flex min-h-20 flex-col items-stretch justify-between gap-2 rounded-z-lg p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           :class="draft.color === preset.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover'"
           :aria-checked="draft.color === preset.id"
           :aria-label="`${preset.label}: ${preset.description}`"
@@ -273,7 +309,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
           class="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 text-z-sm font-bold text-z-text"
         >
           {{ messages.derivedVariablesMapAliasToken }}
-          <ChevronDown class="size-3.5 transition-transform duration-150 group-open:rotate-180" />
+          <ChevronDown class="size-3.5 transition-transform duration-z-fast group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
         <div v-if="derivedOpen" class="grid gap-1 px-2 pb-2">
           <div

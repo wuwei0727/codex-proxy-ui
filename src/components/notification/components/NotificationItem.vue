@@ -3,7 +3,7 @@ import type { MaybeRefOrGetter, ShallowRef } from 'vue'
 import type { UiLocale } from '../../../locale/types'
 import type { NotificationOptions, NotificationPosition } from '../types'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { useElementHover, useEventListener, useFocusWithin, useIntervalFn, useResizeObserver } from '@vueuse/core'
+import { useElementHover, useEventListener, useFocusWithin, usePreferredReducedMotion, useRafFn, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, provide, ref, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
 import { getThemeVarName } from '../../../theme/namespace'
@@ -21,7 +21,13 @@ const props = defineProps<{
 const emit = defineEmits<{ dismiss: [], resize: [], leaving: [], destroy: [] }>()
 const locale = useLocale(() => toValue(props.locale))
 provide(localeKey, locale)
-const icons = { primary: Info, success: CheckCircle2, warning: AlertTriangle, error: AlertCircle, info: Info }
+const icons = {
+  primary: Info,
+  success: CheckCircle2,
+  warning: AlertTriangle,
+  error: AlertCircle,
+  info: Info,
+}
 const tones = {
   primary: 'bg-z-primary-container text-z-primary',
   success: 'bg-z-success-container text-z-success',
@@ -30,10 +36,14 @@ const tones = {
   info: 'bg-z-info-container text-z-info',
 }
 const type = computed(() => props.options.type ?? 'info')
-const title = computed(() => props.options.title ?? (type.value && locale.value.notification[type.value === 'primary' ? 'info' : type.value]))
+const title = computed(() => props.options.title ?? (type.value && locale.value.notification[type.value === 'primary'
+  ? 'info'
+  : type.value]))
 const icon = computed(() => props.options.icon ?? (type.value && icons[type.value]))
 const style = computed(() => ({
-  [props.position.startsWith('top') ? 'top' : 'bottom']: `${props.offset.value}px`,
+  [props.position.startsWith('top')
+    ? 'top'
+    : 'bottom']: `${props.offset.value}px`,
   zIndex: props.options.zIndex ?? 9999,
 }))
 const root = useTemplateRef<HTMLElement>('root')
@@ -41,12 +51,17 @@ useResizeObserver(root, () => emit('resize'))
 
 function MessageContent() {
   const message = props.options.message
-  return typeof message === 'function' ? message() : message
+  return typeof message === 'function'
+    ? message()
+    : message
 }
 
 const duration = props.options.duration ?? 4500
-const progress = typeof props.options.progress === 'object' ? props.options.progress : {}
+const progress = typeof props.options.progress === 'object'
+  ? props.options.progress
+  : {}
 const showProgress = duration > 0 && !!props.options.progress
+const iconCountdown = computed(() => showProgress && props.options.progress === true && !!icon.value)
 const percentage = ref(100)
 const progressColor = computed(() => {
   if (progress.color || progress.status)
@@ -64,14 +79,24 @@ let timer: number | undefined
 const hovered = useElementHover(root)
 const { focused } = useFocusWithin(root)
 const holding = computed(() => props.options.pauseOnHover !== false && (hovered.value || focused.value))
-const { pause, resume } = useIntervalFn(() => {
-  percentage.value = Math.max(0, (remaining - (performance.now() - startedAt)) / duration * 100)
-}, 100, { immediate: false })
+const motion = usePreferredReducedMotion()
+function timeLeft() {
+  return Math.max(0, remaining - (performance.now() - startedAt))
+}
+function updateProgress(ms: number) {
+  const value = ms / duration * 100
+  percentage.value = motion.value === 'reduce'
+    ? Math.ceil(value / 10) * 10
+    : value
+}
+const { pause, resume } = useRafFn(() => updateProgress(timeLeft()), { immediate: false })
 
 function pauseTimer() {
   if (timer === undefined)
     return
-  remaining = Math.max(0, remaining - (performance.now() - startedAt))
+  remaining = timeLeft()
+  if (showProgress)
+    updateProgress(remaining)
   window.clearTimeout(timer)
   timer = undefined
   pause()
@@ -131,7 +156,7 @@ onBeforeUnmount(pauseTimer)
       ref="root"
       role="alert"
       aria-atomic="true"
-      class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z"
+      class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] flex-wrap items-start gap-x-3 gap-y-2.5 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z"
       :class="[position.endsWith('left') ? 'z-notice-left left-4' : 'right-4', options.customClass]"
       :style="style"
     >
@@ -140,8 +165,15 @@ onBeforeUnmount(pauseTimer)
         class="flex min-w-0 flex-1 items-start gap-3"
         :role="options.onClick ? 'button' : undefined" :tabindex="options.onClick ? 0 : undefined"
       >
-        <span v-if="icon" class="grid size-8.5 shrink-0 place-items-center rounded-z" :class="tones[type || 'info']">
+        <span v-if="icon" class="relative grid size-8.5 shrink-0 place-items-center rounded-z" :class="tones[type || 'info']">
           <component :is="icon" :size="18" aria-hidden="true" />
+          <svg v-if="iconCountdown" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
+            <rect
+              width="100%" height="100%" class="[rx:var(--z-border-radius)]"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              pathLength="100" stroke-dasharray="100" :stroke-dashoffset="percentage - 100"
+            />
+          </svg>
         </span>
         <div class="grid min-w-0 flex-1 gap-1 wrap-anywhere">
           <p v-if="title" class="m-0 text-z leading-[1.15] font-bold text-z-text">
@@ -157,13 +189,13 @@ onBeforeUnmount(pauseTimer)
       <IconButton v-if="options.showClose !== false" size="small" :aria-label="locale.notification.close(title)" @click.stop="emit('dismiss')">
         <component :is="options.closeIcon ?? X" :size="16" class="text-z-text-quaternary" />
       </IconButton>
-      <div v-if="showProgress" aria-hidden="true" class="absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[inherit] [--z-progress-remaining-color:transparent]">
+      <div v-if="showProgress && !iconCountdown" aria-hidden="true" class="min-w-0 basis-full [--z-motion-fast:0ms]">
         <ProgressBar
           v-bind="progress"
           :percentage="percentage"
           :color="progressColor"
           :format="formatRemaining"
-          :stroke-width="progress.strokeWidth ?? 2"
+          :stroke-width="progress.strokeWidth ?? (progress.showText && progress.textInside ? 18 : 3)"
           :show-text="progress.showText ?? false"
         />
       </div>

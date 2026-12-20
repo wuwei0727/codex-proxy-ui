@@ -4,13 +4,13 @@ import { Check, ChevronDown } from '@lucide/vue'
 import { clamp } from 'es-toolkit'
 import { computed, provide, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
 
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
 import { normalizeHexColor } from '../../shared/utils/color'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
 import Input from '../input/Input.vue'
 import Popover from '../popover/Popover.vue'
@@ -41,12 +41,17 @@ const disabled = useFormDisabled(props)
 const locale = useLocale()
 
 const attrs = useAttrs()
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.colorPicker.label)
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.colorPicker.label)
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 const inputErrorId = computed(() => `${controlId.value}-input-error`)
 provide(formFieldKey, null)
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
-defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.value?.blur() })
+defineExpose({
+  focus: () => triggerRef.value?.focus(),
+  blur: () => triggerRef.value?.blur(),
+})
 
 const model = defineModel<string>({ required: true })
 const open = shallowRef(false)
@@ -99,7 +104,9 @@ const alphaTrackStyle = computed(() => {
   }
 })
 const inputValid = computed(() =>
-  props.showAlpha ? Boolean(parseRgbaColor(customInput.value)) : Boolean(normalizeHexColor(customInput.value)),
+  props.showAlpha
+    ? Boolean(parseRgbaColor(customInput.value))
+    : Boolean(normalizeHexColor(customInput.value)),
 )
 const inputError = computed(() =>
   customInput.value && !inputValid.value
@@ -242,7 +249,9 @@ function handleAlphaKeydown(event: KeyboardEvent) {
 
 function updateFromInput() {
   const inputColor = normalizedInputColor()
-  const color = inputColor ? hexToHsva(inputColor) : null
+  const color = inputColor
+    ? hexToHsva(inputColor)
+    : null
   if (!color)
     return
 
@@ -274,7 +283,9 @@ function presetCheckClass(value: string) {
   const blue = Number.parseInt(normalized.slice(5, 7), 16)
   const brightness = red * 0.299 + green * 0.587 + blue * 0.114
 
-  return brightness > 160 ? 'text-[#0f172a]' : 'text-white'
+  return brightness > 160
+    ? 'text-[#0f172a]'
+    : 'text-white'
 }
 
 function onInputEnter(event: KeyboardEvent) {
@@ -303,7 +314,9 @@ function normalizedInputColor() {
     return normalizeHexColor(customInput.value)
 
   const rgba = parseRgbaColor(customInput.value)
-  return rgba ? rgbaToHexColor(rgba) : null
+  return rgba
+    ? rgbaToHexColor(rgba)
+    : null
 }
 </script>
 

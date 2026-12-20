@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { ZButton, ZIconButton } from '@codex-proxy/ui'
-import { RefreshCw } from '@lucide/vue'
-import { ref } from 'vue'
+import { Bookmark, BookmarkCheck } from '@lucide/vue'
+import { shallowRef } from 'vue'
 
-const count = ref(0)
+const saved = shallowRef(false)
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-3">
-    <ZButton type="primary" :icon="RefreshCw" round @click="count++">
-      刷新
+    <ZButton type="primary" :icon="saved ? BookmarkCheck : Bookmark" round @click="saved = !saved">
+      {{ saved ? '取消收藏' : '收藏文档' }}
     </ZButton>
-    <ZIconButton aria-label="刷新配置" :icon="RefreshCw" @click="count++" />
-    <output aria-label="刷新次数">{{ count }}</output>
+    <ZIconButton aria-label="收藏文档" :pressed="saved" @click="saved = !saved">
+      <BookmarkCheck v-if="saved" />
+      <Bookmark v-else />
+    </ZIconButton>
   </div>
 </template>

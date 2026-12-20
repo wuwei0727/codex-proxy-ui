@@ -19,6 +19,8 @@
 
 | 方法                               | 用途与子路径                                                                     |
 | ---------------------------------- | -------------------------------------------------------------------------------- |
+| `ZMessage(options, context?)`      | 显示[短消息](../components/message.md)，从 `message` 导入                        |
+| `createMessage(config?)`           | 创建独立的短消息服务，可传入响应式语言配置                                       |
 | `ZNotification(options)`           | 默认通知服务；`notification`                                                     |
 | `createNotification(config?)`      | 创建独立通知服务，支持响应式语言配置，返回 `NotificationService`；`notification` |
 | `useModalFocus(panel, options)`    | 管理自定义模态面板的焦点、Tab 循环及 Escape；`dialog`                            |
@@ -52,3 +54,13 @@ import { ZButton, ZConfigProvider } from '@codex-proxy/ui'
 组件自身的 `size` 优先级最高，包括显式设置的 `default`。未指定时，先继承[表单项或表单](../components/form.md#sizes)的尺寸，再使用最近一层设置了 `size` 的 `ZConfigProvider`
 
 如果没有设置尺寸，分页使用 `small`，其他控件使用 `default`。切换尺寸不会改变绑定值、表格列宽、弹窗宽度或每页条数
+
+## 表格默认配置
+
+通过 `ZConfigProvider` 的 `table` 配置统一开启[溢出提示](../components/table.md#overflow)。表格和列可以分别覆盖配置
+
+```vue
+<ZConfigProvider :table="{ showOverflowTooltip: true, tooltipOptions: { showAfter: 350 } }">
+  <App />
+</ZConfigProvider>
+```

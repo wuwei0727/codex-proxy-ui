@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import TextareaDemo from '../examples/TextareaDemo.vue'
 import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
+import TextareaSummaryDemo from '../examples/TextareaSummaryDemo.vue'
 </script>
 
 # Textarea 文本域
 
-输入多行文本。
+用于配置说明、交接事项或可复制的多行文本。`v-model` 保存包含换行符的字符串
 
 ## 基础用法
 
-通过 `rows` 设置初始行数。
+用 `rows` 设置初始高度。示例从三行开始，拖动右下角可改变高度。`maxlength` 限制输入长度，配合 `show-word-limit` 在右下方显示计数
 
 <DemoExample>
 
@@ -27,7 +28,9 @@ import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
 
 ## 自适应高度
 
-设置 `autosize` 使文本域随内容增高。
+逐行追加交接事项，文本域从两行逐渐增至五行。超过 `maxRows` 后可在框内滚动，删减内容后高度自动缩小
+
+开启 `autosize` 会关闭手动拖动。未指定 `minRows` 时使用 `rows` 作为最小行数。容器宽度变化引起的自动换行也会重新计算高度
 
 <DemoExample>
 
@@ -38,6 +41,24 @@ import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
 <template #source>
 
 <<< @/examples/TextareaAutosizeDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 只读预览与全选
+
+修改标题会更新下方的报告。原生 `readonly` 允许聚焦和复制，但禁止直接修改预览。点击“全选报告内容”调用实例的 `select()`，再按系统复制快捷键即可复制
+
+<DemoExample>
+
+<ClientOnly>
+  <TextareaSummaryDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TextareaSummaryDemo.vue
 
 </template>
 
@@ -59,6 +80,7 @@ import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
 | `autosize`        | 随内容与宽度调整高度             | `boolean \| { minRows?: number, maxRows?: number }` | `false`      |
 | `resize`          | 拖动方向，autosize 时关闭拖动    | `'none' \| 'both' \| 'horizontal' \| 'vertical'`    | `'vertical'` |
 | `disabled`        | 禁用输入                         | `boolean`                                           | `false`      |
+| `input-style`     | 原生文本域的内联样式             | `StyleValue`                                        | —            |
 
 原生属性与 ARIA 属性传给 textarea，外层接收 class、style。自动填充默认关闭，可用 `autocomplete` 显式开启。输入法组合完成后更新模型
 
@@ -70,3 +92,5 @@ import TextareaAutosizeDemo from '../examples/TextareaAutosizeDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`select()`、`clear()`
+
+`textarea` 指向原生文本域，`isComposing` 表示输入法组合状态。可调用 `resizeTextarea()` 重新测量自适应高度

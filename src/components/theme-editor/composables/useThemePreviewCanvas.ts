@@ -1,14 +1,9 @@
 import type { Ref, ShallowRef } from 'vue'
-import { useResizeObserver } from '@vueuse/core'
-import { gsap } from 'gsap'
-import { Draggable } from 'gsap/Draggable'
-import { computed, nextTick, onBeforeUnmount, onMounted, readonly, shallowRef, watch } from 'vue'
-
-gsap.registerPlugin(Draggable)
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { computed, nextTick, onMounted, readonly, shallowRef, watch } from 'vue'
 
 interface ThemePreviewCanvasOptions {
   viewport: ShallowRef<HTMLElement | null>
-  stage: ShallowRef<HTMLElement | null>
   boardWidth: Readonly<Ref<number>>
   boardHeight: Readonly<Ref<number>>
 }
@@ -25,7 +20,7 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
   const ready = shallowRef(false)
   const fitted = shallowRef(true)
   const dragging = shallowRef(false)
-  let draggable: Draggable | undefined
+  let pointer: { id: number, x: number, y: number } | undefined
 
   const scalePercent = computed(() => Math.round(scale.value * 100))
   const canZoomOut = computed(() => scale.value > minimumScale)
@@ -34,20 +29,6 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
   function clampScale(value: number) {
     const clamped = Math.min(maximumScale, Math.max(minimumScale, value))
     return Math.round(clamped * 100) / 100
-  }
-
-  function applyPosition() {
-    const stage = options.stage.value
-    if (!stage)
-      return
-
-    gsap.killTweensOf(stage)
-    gsap.set(stage, {
-      left: x.value,
-      top: y.value,
-      clearProps: 'transform',
-    })
-    draggable?.update()
   }
 
   function viewportCenter() {
@@ -71,7 +52,6 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
     x.value = Math.round(anchor.x - boardX * normalizedScale)
     y.value = Math.round(anchor.y - boardY * normalizedScale)
     fitted.value = false
-    applyPosition()
   }
 
   function zoomIn() {
@@ -108,7 +88,6 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
     x.value = Math.round((rect.width - options.boardWidth.value * nextScale) / 2)
     y.value = Math.round((rect.height - options.boardHeight.value * nextScale) / 2)
     fitted.value = true
-    applyPosition()
   }
 
   function handleWheel(event: WheelEvent) {
@@ -144,46 +123,46 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
     }
   }
 
-  function handleDoubleClick() {
-    fitToViewport()
+  function startDrag(event: PointerEvent) {
+    if (pointer || !event.isPrimary || event.button !== 0)
+      return
+    options.viewport.value?.setPointerCapture(event.pointerId)
+    pointer = {
+      id: event.pointerId,
+      x: Math.round(event.clientX),
+      y: Math.round(event.clientY),
+    }
+    dragging.value = true
   }
 
-  function createDraggable() {
-    const viewport = options.viewport.value
-    const stage = options.stage.value
-    if (!viewport || !stage)
+  function moveDrag(event: PointerEvent) {
+    if (!pointer || pointer.id !== event.pointerId)
       return
 
-    draggable = Draggable.create(stage, {
-      type: 'left,top',
-      trigger: viewport,
-      cursor: 'grab',
-      activeCursor: 'grabbing',
-      dragClickables: false,
-      zIndexBoost: false,
-      liveSnap: {
-        x: value => Math.round(value),
-        y: value => Math.round(value),
-      },
-      onPress() {
-        dragging.value = true
-        gsap.killTweensOf(stage)
-      },
-      onDragStart() {
-        fitted.value = false
-      },
-      onDrag() {
-        x.value = Math.round(this.x)
-        y.value = Math.round(this.y)
-      },
-      onRelease() {
-        dragging.value = false
-      },
-      onDragEnd() {
-        dragging.value = false
-      },
-    })[0]
+    const nextX = Math.round(event.clientX)
+    const nextY = Math.round(event.clientY)
+    if (nextX === pointer.x && nextY === pointer.y)
+      return
+    fitted.value = false
+    x.value += nextX - pointer.x
+    y.value += nextY - pointer.y
+    pointer.x = nextX
+    pointer.y = nextY
   }
+
+  function endDrag(event: PointerEvent) {
+    if (pointer?.id === event.pointerId) {
+      pointer = undefined
+      dragging.value = false
+    }
+  }
+
+  useEventListener(options.viewport, 'pointerdown', startDrag)
+  useEventListener(options.viewport, 'pointermove', moveDrag)
+  useEventListener(options.viewport, ['pointerup', 'pointercancel', 'lostpointercapture'], endDrag)
+  useEventListener(options.viewport, 'wheel', handleWheel, { passive: false })
+  useEventListener(options.viewport, 'keydown', handleKeydown)
+  useEventListener(options.viewport, 'dblclick', fitToViewport)
 
   watch([options.boardWidth, options.boardHeight], () => fitToViewport(), { flush: 'post' })
 
@@ -194,24 +173,13 @@ export function useThemePreviewCanvas(options: ThemePreviewCanvasOptions) {
 
   onMounted(async () => {
     await nextTick()
-    options.viewport.value?.addEventListener('wheel', handleWheel, { passive: false })
-    options.viewport.value?.addEventListener('keydown', handleKeydown)
-    options.viewport.value?.addEventListener('dblclick', handleDoubleClick)
-    createDraggable()
     fitToViewport()
     ready.value = true
   })
 
-  onBeforeUnmount(() => {
-    draggable?.kill()
-    options.viewport.value?.removeEventListener('wheel', handleWheel)
-    options.viewport.value?.removeEventListener('keydown', handleKeydown)
-    options.viewport.value?.removeEventListener('dblclick', handleDoubleClick)
-    if (options.stage.value)
-      gsap.killTweensOf(options.stage.value)
-  })
-
   return {
+    x: readonly(x),
+    y: readonly(y),
     canZoomIn,
     canZoomOut,
     dragging,

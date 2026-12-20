@@ -3,16 +3,23 @@ import type { ComponentSize, FormInstance } from '@codex-proxy/ui'
 import { ZButton, ZConfigProvider, ZForm, ZFormItem, ZInput, ZSegmented, ZSelect, ZSwitch } from '@codex-proxy/ui'
 import { reactive, ref, useTemplateRef } from 'vue'
 
-const sizes = [{ value: 'small', label: '小' }, { value: 'default', label: '默认' }, { value: 'large', label: '大' }]
+const sizes = [
+  { value: 'small', label: '小' },
+  { value: 'default', label: '默认' },
+  { value: 'large', label: '大' },
+]
 const size = ref<ComponentSize>('default')
 const disabled = ref(false)
 const form = useTemplateRef<FormInstance>('form')
 const fields = reactive({ name: '', channel: undefined as string | undefined, notify: false })
-const channels = [{ value: 'email', label: '邮件' }, { value: 'webhook', label: 'Webhook' }]
+const channels = [
+  { value: 'email', label: '邮件' },
+  { value: 'webhook', label: 'Webhook' },
+]
 </script>
 
 <template>
-  <div class="demo-stack w-full">
+  <div class="grid w-full gap-4">
     <ZSegmented v-model="size" :options="sizes" aria-label="表单尺寸" />
     <ZConfigProvider :size="size">
       <ZForm ref="form" :model="fields" :disabled="disabled" novalidate :show-message="false" @submit="form?.validate().catch(() => false)">
@@ -26,7 +33,7 @@ const channels = [{ value: 'email', label: '邮件' }, { value: 'webhook', label
         <ZFormItem prop="notify" size="small">
           <ZSwitch v-model="fields.notify" label="接收摘要（固定小尺寸）" />
         </ZFormItem>
-        <div class="demo-row">
+        <div class="flex flex-wrap gap-3">
           <ZButton type="primary" native-type="submit">
             校验
           </ZButton>

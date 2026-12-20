@@ -3,9 +3,9 @@ import type { CSSProperties } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
 
 const props = withDefaults(
   defineProps<{
@@ -37,11 +37,16 @@ const model = defineModel<number>({ required: true })
 const attrs = useAttrs()
 const inputRef = useTemplateRef<HTMLInputElement>('input')
 const { controlId, describedBy, invalid, ariaRequired, validate } = useFormField(attrs, () => props.validateEvent)
-defineExpose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur() })
+defineExpose({
+  focus: () => inputRef.value?.focus(),
+  blur: () => inputRef.value?.blur(),
+})
 
 const rangeStyle = computed<CSSProperties>(() => {
   const span = props.max - props.min
-  const progress = span > 0 ? ((model.value - props.min) / span) * 100 : 0
+  const progress = span > 0
+    ? ((model.value - props.min) / span) * 100
+    : 0
   return {
     '--z-slider-progress': `${Math.min(100, Math.max(0, progress))}%`,
   }

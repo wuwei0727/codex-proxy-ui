@@ -4,15 +4,14 @@ import { ChevronDown, Search, Shapes, X } from '@lucide/vue'
 import { useElementSize, useEventListener } from '@vueuse/core'
 import { computed, nextTick, provide, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { clearButtonClass, getInputClasses } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Empty from '../empty/Empty.vue'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
 import Input from '../input/Input.vue'
-import { getInputClasses } from '../input/styles'
 import Popover from '../popover/Popover.vue'
 import IconPickerGlyph from './components/IconPickerGlyph.vue'
 import IconPickerGrid from './components/IconPickerGrid.vue'
@@ -39,13 +38,20 @@ let openingEdge: 'first' | 'last' | undefined
 const selected = computed(() => props.options.find(option => option.value === model.value))
 const canClear = computed(() => props.clearable && model.value !== undefined && !disabled.value)
 const label = computed(() => selected.value?.label ?? model.value ?? props.placeholder ?? locale.value.iconPicker.placeholder)
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.iconPicker.label)
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.iconPicker.label)
 const results = computed(() => {
   const term = query.value.trim().toLocaleLowerCase()
   if (term)
     return props.options.filter(option => `${option.label} ${option.value}`.toLocaleLowerCase().includes(term))
   // 已选项置顶，打开时无需加载它之前的全部异步图标
-  return selected.value ? [selected.value, ...props.options.filter(option => option !== selected.value)] : props.options
+  return selected.value
+    ? [
+        selected.value,
+        ...props.options.filter(option => option !== selected.value),
+      ]
+    : props.options
 })
 const focus = () => trigger.value?.focus({ preventScroll: true })
 function close() {
@@ -95,7 +101,9 @@ function triggerKeydown(event: KeyboardEvent) {
     return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    show(event.key === 'ArrowUp' ? 'last' : 'first')
+    show(event.key === 'ArrowUp'
+      ? 'last'
+      : 'first')
   }
   else {
     dismiss(event)
@@ -106,7 +114,9 @@ function searchKeydown(event: KeyboardEvent) {
     return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    void grid.value?.focus(event.key === 'ArrowUp' ? 'last' : 'first')
+    void grid.value?.focus(event.key === 'ArrowUp'
+      ? 'last'
+      : 'first')
   }
   else if (event.key === 'Enter') {
     event.preventDefault()
@@ -133,11 +143,17 @@ watch(disabled, (value) => {
   if (value)
     close()
 })
-defineExpose({ focus, blur: () => trigger.value?.blur(), open: () => show(), close, clear })
+defineExpose({
+  focus,
+  blur: () => trigger.value?.blur(),
+  open: () => show(),
+  close,
+  clear,
+})
 </script>
 
 <template>
-  <Popover v-bind="rootAttrs" v-model="open" class="z-icon-picker w-full" placement="bottom-start" transition="z-slide-fade" :show-arrow="false" :disabled="disabled">
+  <Popover v-bind="rootAttrs" v-model="open" class="z-icon-picker" placement="bottom-start" :show-arrow="false" :disabled="disabled">
     <template #reference="{ id }">
       <div class="group/icon-picker relative flex w-full items-center gap-2" :class="getInputClasses(size, disabled, invalid, { open })">
         <button

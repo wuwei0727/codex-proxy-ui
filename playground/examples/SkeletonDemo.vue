@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { ZSkeleton } from '@codex-proxy/ui'
+import { ZSkeleton, ZSwitch } from '@codex-proxy/ui'
+import { shallowRef } from 'vue'
+
+const animated = shallowRef(true)
 </script>
 
 <template>
-  <div style="display: grid; gap: 12px">
-    <ZSkeleton shape="circle" style="width: 48px; height: 48px" />
-    <ZSkeleton shape="text" style="width: 160px" />
-    <ZSkeleton shape="text" style="width: 240px; max-width: 100%" />
+  <div class="grid min-w-0 grid-cols-1 gap-4">
+    <ZSwitch v-model="animated" label="播放动画" />
+    <div class="flex items-center gap-4" aria-hidden="true">
+      <ZSkeleton shape="circle" class="size-12 shrink-0" :animated="animated" />
+      <div class="grid min-w-0 flex-1 gap-3">
+        <ZSkeleton shape="text" class="w-1/3" :animated="animated" />
+        <ZSkeleton shape="text" class="w-4/5" :animated="animated" />
+      </div>
+    </div>
+    <ZSkeleton as="div" class="h-20" :animated="animated" aria-hidden="true" />
   </div>
 </template>

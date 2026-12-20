@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StyleValue } from 'vue'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -9,6 +10,8 @@ const props = withDefaults(defineProps<{
   type?: 'primary' | 'success' | 'warning' | 'danger' | 'info'
   showZero?: boolean
   color?: string
+  badgeClass?: string
+  badgeStyle?: StyleValue
   offset?: readonly [number, number]
 }>(), { max: 99, type: 'danger', showZero: true })
 defineSlots<{ default?: () => unknown, content?: (props: { value: string | number | undefined }) => unknown }>()
@@ -20,7 +23,9 @@ const tones = {
   warning: 'bg-z-warning',
   danger: 'bg-z-error',
 }
-const content = computed(() => typeof props.value === 'number' && props.value > props.max ? `${props.max}+` : props.value)
+const content = computed(() => typeof props.value === 'number' && props.value > props.max
+  ? `${props.max}+`
+  : props.value)
 const hasValue = computed(() => props.value != null && props.value !== '' && (props.value !== 0 || props.showZero))
 </script>
 
@@ -30,8 +35,8 @@ const hasValue = computed(() => props.value != null && props.value !== '' && (pr
     <span
       v-if="!hidden && (isDot || hasValue)"
       class="pointer-events-none inline-flex items-center justify-center rounded-full text-z-xs leading-none font-bold whitespace-nowrap text-z-text-light-solid"
-      :class="[tones[type], isDot ? 'size-2' : 'min-h-5 min-w-5 px-1.5', { 'absolute inset-e-0 top-0 translate-x-1/2 -translate-y-1/2': $slots.default }]"
-      :style="{ backgroundColor: color, marginInlineEnd: offset ? `${-offset[0]}px` : undefined, marginTop: offset ? `${offset[1]}px` : undefined }"
+      :class="[badgeClass, tones[type], isDot ? 'size-2' : 'min-h-5 min-w-5 px-1.5', { 'absolute inset-e-0 top-0 translate-x-1/2 -translate-y-1/2': $slots.default }]"
+      :style="[{ backgroundColor: color, marginInlineEnd: offset ? `${-offset[0]}px` : undefined, marginTop: offset ? `${offset[1]}px` : undefined }, badgeStyle]"
     >
       <slot v-if="!isDot" name="content" :value="content">
         {{ content }}

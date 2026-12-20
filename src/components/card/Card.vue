@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import type { StyleValue } from 'vue'
+import type { CardConfigContext } from './types'
+import { computed, inject } from 'vue'
+import { configProviderKey } from '../config-provider/context'
 
 type CardPadding = 'none' | 'compact' | 'default'
 const props = withDefaults(
-  defineProps<{
+  defineProps<CardConfigContext & {
     as?: keyof HTMLElementTagNameMap
     padding?: CardPadding
+    headerClass?: string
+    bodyClass?: string
+    bodyStyle?: StyleValue
+    footerClass?: string
     header?: string
     footer?: string
     description?: string
@@ -26,7 +33,8 @@ const slots = defineSlots<{
   body?: () => unknown
   default?: () => unknown
 }>()
-
+const config = inject(configProviderKey, null)
+const shadow = computed(() => props.shadow ?? config?.value.card?.shadow ?? 'always')
 const paddingClasses: Record<CardPadding, string | undefined> = {
   none: undefined,
   compact: 'p-4',
@@ -46,11 +54,11 @@ const contentClasses = computed(() => [
 <template>
   <component
     :is="props.as"
-    class="overflow-hidden rounded-z-card bg-(--z-card-bg) bg-(image:--z-card-bg-image) shadow-z-card"
-    :class="[paddingClasses[padding], hasHeader ? 'flex min-h-0 flex-col' : undefined]"
+    class="overflow-hidden rounded-z-card bg-(--z-card-bg) bg-(image:--z-card-bg-image)"
+    :class="[paddingClasses[padding], { always: 'shadow-z-card', hover: 'transition-shadow hover:shadow-z-card', never: 'shadow-none' }[shadow], hasHeader ? 'flex min-h-0 flex-col' : undefined]"
   >
-    <template v-if="hasHeader || $slots.body">
-      <header v-if="hasHeader" class="shrink-0">
+    <template v-if="hasHeader || $slots.body || bodyClass || bodyStyle">
+      <header v-if="hasHeader" class="shrink-0" :class="headerClass">
         <slot name="header">
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <div class="min-w-0 pt-0.5">
@@ -78,7 +86,7 @@ const contentClasses = computed(() => [
         </slot>
       </header>
 
-      <div v-if="$slots.body || $slots.default" :class="contentClasses">
+      <div v-if="$slots.body || $slots.default" :class="[contentClasses, bodyClass]" :style="bodyStyle">
         <slot name="body">
           <slot />
         </slot>
@@ -86,7 +94,7 @@ const contentClasses = computed(() => [
     </template>
 
     <slot v-else />
-    <footer v-if="$slots.footer || footer" class="mt-4 shrink-0">
+    <footer v-if="$slots.footer || footer" class="mt-4 shrink-0" :class="footerClass">
       <slot name="footer">
         {{ footer }}
       </slot>

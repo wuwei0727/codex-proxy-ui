@@ -3,9 +3,18 @@
   .z-input,
   .z-input-tag,
   .z-select,
+  .z-tree-select,
+  .z-icon-picker,
   .z-textarea {
     width: 100%;
     max-width: 100%;
+  }
+
+  .z-switch,
+  .z-checkbox,
+  .z-radio,
+  .z-segmented {
+    width: fit-content;
   }
 
   .z-input-number {

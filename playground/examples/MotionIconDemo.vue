@@ -4,13 +4,18 @@ import { Box, Sparkles } from '@lucide/vue'
 </script>
 
 <template>
-  <div class="demo-row">
-    <ZMotionIcon class="inline-grid size-14 place-items-center rounded-z-lg bg-z-fill-tertiary text-z-primary-text">
-      <Box :size="28" />
-    </ZMotionIcon>
-    <ZMotionIcon variant="brand" class="inline-grid size-14 place-items-center rounded-z-lg bg-z-fill-tertiary text-z-primary-text">
-      <Sparkles :size="28" />
-    </ZMotionIcon>
-    <span>移动指针查看反馈，系统减少动态效果时不播放</span>
+  <div class="flex flex-wrap items-center gap-6">
+    <div class="flex items-center gap-2">
+      <ZMotionIcon class="inline-grid size-12 place-items-center rounded-z-lg bg-z-fill-tertiary text-z-primary-text" aria-hidden="true">
+        <Box :size="24" />
+      </ZMotionIcon>
+      <span>随机动效</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <ZMotionIcon variant="brand" class="inline-grid size-12 place-items-center rounded-z-lg bg-z-fill-tertiary text-z-primary-text" aria-hidden="true">
+        <Sparkles :size="24" />
+      </ZMotionIcon>
+      <span>品牌动效</span>
+    </div>
   </div>
 </template>

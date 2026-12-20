@@ -2,7 +2,7 @@
 import { shallowRef } from 'vue'
 import { isSafeShadowValue } from '../../../theme/core/normalize'
 import Input from '../../input/Input.vue'
-import { useEditorLocale } from '../locale'
+import { useEditorLocale } from '../composables/useEditorLocale'
 import ThemeTokenLabel from './ThemeTokenLabel.vue'
 
 defineProps<{

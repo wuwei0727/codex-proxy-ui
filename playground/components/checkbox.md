@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import CheckboxDemo from '../examples/CheckboxDemo.vue'
+import CheckboxGroupDemo from '../examples/CheckboxGroupDemo.vue'
 import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 </script>
 
 # Checkbox 复选框
 
-选择或取消一个选项。
+单个复选框切换一个布尔值，复选框组从多个选项中选择一项或多项
 
-## 基础用法
+## 基础用法 {#basic}
 
-使用 `v-model` 绑定布尔值。
+独立使用时，`v-model` 绑定布尔值。点击标签或聚焦后按空格键，都能切换是否允许修改响应头。需要向表单提交多个选项值时，使用下方的复选框组
 
 <DemoExample>
 
@@ -25,9 +26,29 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 
 </DemoExample>
 
+## 复选框组 {#checkbox-group}
+
+把数组绑定到 `ZCheckboxGroup`，每个 `ZCheckbox` 设置唯一的 `value`。示例允许选择一到两种通知。到达下限后无法取消已选项，到达上限后无法增加选项。按 Tab 在可用选项之间移动
+
+<DemoExample>
+
+<ClientOnly>
+  <CheckboxGroupDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/CheckboxGroupDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## 半选状态
 
-使用 `indeterminate` 表示部分选中。
+初始只选中“名称”，全选框显示横线。点击全选框补齐所有字段，再点一次清空。单独取消一个字段，全选框会回到半选状态
+
+`indeterminate` 只控制半选显示。将全选框放在组外，从选中数组计算全选和半选状态，写入时一次性替换数组，就不需要单独同步两份选择状态
 
 <DemoExample>
 
@@ -45,29 +66,70 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 
 ## Checkbox API {#api}
 
+按需导入使用 `@codex-proxy/ui/checkbox`。选项值 `CheckboxValue` 支持 `string`、`number`、`boolean` 和对象，对象按内容匹配，数字和同名字符串分别匹配
+
 ### 属性
 
-| 属性             | 说明                              | 类型            | 默认值      |
-| ---------------- | --------------------------------- | --------------- | ----------- |
-| `size`           | 组件尺寸，未指定时继承            | `ComponentSize` | `'default'` |
-| `validate-event` | 随控件事件触发表单校验            | `boolean`       | `true`      |
-| `v-model`        | 选中状态                          | `boolean`       | `false`     |
-| `label`          | 可见标签；隐藏标签使用 aria-label | `string`        | —           |
-| `indeterminate`  | 半选外观，不改写绑定值            | `boolean`       | `false`     |
-| `disabled`       | 禁止修改                          | `boolean`       | `false`     |
+| 属性             | 说明                                | 类型            | 默认值  |
+| ---------------- | ----------------------------------- | --------------- | ------- |
+| `v-model`        | 独立使用时的选中状态                | `boolean`       | `false` |
+| `value`          | 组内的选项值，未指定时使用 label    | `CheckboxValue` | —       |
+| `label`          | 可见标签，隐藏名称使用 `aria-label` | `CheckboxValue` | —       |
+| `name`           | 原生控件名                          | `string`        | —       |
+| `indeterminate`  | 半选状态，保持绑定值                | `boolean`       | `false` |
+| `size`           | 尺寸，优先于组尺寸                  | `ComponentSize` | 继承    |
+| `disabled`       | 禁用此项，组禁用和数量限制仍生效    | `boolean`       | 继承    |
+| `validate-event` | 独立使用时触发表单校验              | `boolean`       | `true`  |
 
 ### 事件
 
-| 事件                | 说明                      |
-| ------------------- | ------------------------- |
-| `update:modelValue` | boolean，绑定值变化       |
-| `change`            | boolean，用户切换选中状态 |
-| `focus / blur`      | FocusEvent，焦点变化      |
+| 事件                | 参数         | 说明                   |
+| ------------------- | ------------ | ---------------------- |
+| `update:modelValue` | `boolean`    | 独立使用时更新选中状态 |
+| `change`            | `boolean`    | 用户切换此项           |
+| `focus / blur`      | `FocusEvent` | 原生控件焦点变化       |
 
 ### 插槽
 
-- `label`：自定义可见标签
+`default` 自定义可见内容，优先于 `label` 插槽和同名属性
 
 ### 实例
 
-`focus()`、`blur()`
+`focus()`、`blur()` 控制原生复选框焦点
+
+## CheckboxGroup API {#checkbox-group-api}
+
+使用 `ZFormItem` 的标签为整组命名，也可以传入 `aria-label` 或 `aria-labelledby`。必填和错误信息归整个字段，组内移动焦点不会触发失焦校验
+
+### 属性
+
+| 属性                | 说明                                                    | 类型                                                    | 默认值       |
+| ------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ------------ |
+| `v-model`           | 选中值数组，新增项追加到末尾                            | `CheckboxValue[]`                                       | `[]`         |
+| `min / max`         | 用户选择数量的下限与上限，外部赋值保持原样              | `number`                                                | 不限制       |
+| `options`           | 选项数据，每项提供 `value`、`label` 和可选的 `disabled` | `CheckboxOption[]` 或自定义对象数组                     | —            |
+| `type`              | options 的显示方式                                      | `'checkbox'` / `'button'`                               | `'checkbox'` |
+| `fill / text-color` | 按钮选中时的背景色和文字颜色                            | `string`                                                | 主题色       |
+| `props`             | 自定义选项的字段名                                      | `{ value?: string, label?: string, disabled?: string }` | 同名字段     |
+| `tag`               | 容器标签                                                | `string`                                                | `'div'`      |
+| `aria-label`        | 整组的可访问名称                                        | `string`                                                | —            |
+| `size`              | 选项尺寸                                                | `ComponentSize`                                         | 继承         |
+| `disabled`          | 禁用整组                                                | `boolean`                                               | 继承         |
+| `validate-event`    | 选中值变化或焦点离开整组时触发表单校验                  | `boolean`                                               | `true`       |
+
+使用 `options` 时可设置 `type="button"` 展示按钮组。直接传入 `ZCheckbox` 子项时由插槽决定布局，`options` 与按钮样式不生效
+
+### 事件
+
+| 事件                | 参数              | 说明                     |
+| ------------------- | ----------------- | ------------------------ |
+| `update:modelValue` | `CheckboxValue[]` | 更新选中值数组           |
+| `change`            | `CheckboxValue[]` | 用户切换选项后返回新数组 |
+
+### 插槽
+
+`default` 放置 `ZCheckbox`，可嵌套布局元素。插槽优先于 `options`
+
+### 实例
+
+`focus()` 聚焦首个可用的已选项，无可用已选项时聚焦首个可用项。`blur()` 移出焦点

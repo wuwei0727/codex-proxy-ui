@@ -6,8 +6,8 @@ import { computed, toRef, useTemplateRef } from 'vue'
 import Button from '../../button/Button.vue'
 import Card from '../../card/Card.vue'
 import IconButton from '../../icon-button/IconButton.vue'
+import { useEditorLocale } from '../composables/useEditorLocale'
 import { useThemePreviewCanvas } from '../composables/useThemePreviewCanvas'
-import { useEditorLocale } from '../locale'
 import ThemePreviewScope from './ThemePreviewScope.vue'
 
 const props = defineProps<{
@@ -21,16 +21,16 @@ const props = defineProps<{
 const messages = useEditorLocale()
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
-const stage = useTemplateRef<HTMLElement>('stage')
-const { canZoomIn, canZoomOut, dragging, fitToViewport, resetScale, scale, scalePercent, zoomIn, zoomOut }
+const { canZoomIn, canZoomOut, dragging, fitToViewport, resetScale, scale, scalePercent, x, y, zoomIn, zoomOut }
   = useThemePreviewCanvas({
     viewport,
-    stage,
     boardWidth: toRef(props, 'boardWidth'),
     boardHeight: toRef(props, 'boardHeight'),
   })
 
 const stageStyle = computed<CSSProperties>(() => ({
+  left: `${x.value}px`,
+  top: `${y.value}px`,
   width: `${props.boardWidth * scale.value}px`,
   height: `${props.boardHeight * scale.value}px`,
 }))
@@ -54,7 +54,7 @@ const boardStyle = computed<CSSProperties>(() => ({
           <Minus class="size-3.5" />
         </IconButton>
         <Button
-          size="small" variant="text"
+          size="small" text
           class="min-w-14 px-2! font-mono tabular-nums"
           :aria-label="messages.recovery"
           @click="resetScale"
@@ -72,15 +72,14 @@ const boardStyle = computed<CSSProperties>(() => ({
 
     <div
       ref="viewport"
-      class="relative min-h-0 overflow-clip rounded-z-lg bg-z-bg-layout bg-[radial-gradient(circle,color-mix(in_srgb,var(--z-color-text-quaternary)_24%,transparent)_1px,transparent_1px)] bg-size-[18px_18px] select-none"
+      class="relative min-h-0 touch-none overflow-clip rounded-z-lg bg-z-bg-layout bg-[radial-gradient(circle,color-mix(in_srgb,var(--z-color-text-quaternary)_24%,transparent)_1px,transparent_1px)] bg-size-[18px_18px] select-none"
       :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
       role="application"
       tabindex="0"
       :aria-label="messages.previewArtboard"
     >
       <div
-        ref="stage"
-        class="pointer-events-none absolute top-0 left-0 z-0 overflow-clip shadow-z-secondary"
+        class="pointer-events-none absolute z-0 overflow-clip shadow-z-secondary"
         inert
         data-theme-preview-stage
         :data-scale="scalePercent"

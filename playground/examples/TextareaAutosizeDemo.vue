@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ZTextarea } from '@codex-proxy/ui'
-import { ref } from 'vue'
+import { ZFormItem, ZTextarea } from '@codex-proxy/ui'
+import { shallowRef } from 'vue'
 
-const note = ref('')
+const note = shallowRef('周一检查执行记录\n周五汇总待处理任务')
 </script>
 
 <template>
-  <ZTextarea v-model="note" aria-label="自适应高度" :autosize="{ minRows: 2, maxRows: 5 }" />
+  <ZFormItem label="交接事项">
+    <ZTextarea v-model="note" :autosize="{ minRows: 2, maxRows: 5 }" placeholder="每行一项" />
+  </ZFormItem>
 </template>

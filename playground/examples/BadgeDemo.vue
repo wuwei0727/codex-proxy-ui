@@ -1,25 +1,23 @@
 <script setup lang="ts">
-import { ZAvatar, ZBadge, ZButton, ZIconButton } from '@codex-proxy/ui'
+import { ZBadge, ZButton, ZIconButton, ZSwitch } from '@codex-proxy/ui'
 import { Bell } from '@lucide/vue'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 
-const unread = ref(12)
+const unread = shallowRef(9)
+const showZero = shallowRef(false)
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-7 py-2">
-    <ZBadge :value="unread" :max="9" :show-zero="false">
-      <ZIconButton :icon="Bell" variant="solid" :aria-label="`${unread} 条未读，切换已读状态`" @click="unread = unread ? 0 : 12" />
-    </ZBadge>
-    <ZBadge is-dot type="success" :offset="[-4, 4]">
-      <ZAvatar alt="林澈，在线">
-        林
-      </ZAvatar>
-    </ZBadge>
-    <ZBadge value="新" type="primary">
-      <ZButton @click="unread++">
+  <div class="grid min-w-0 grid-cols-1 gap-4">
+    <div class="flex flex-wrap items-center gap-5 py-2">
+      <ZBadge :value="unread" :max="9" :show-zero="showZero">
+        <ZIconButton :icon="Bell" variant="solid" aria-label="全部标为已读" :disabled="!unread" @click="unread = 0" />
+      </ZBadge>
+      <ZButton size="small" @click="unread++">
         新增消息
       </ZButton>
-    </ZBadge>
+      <output aria-label="未读消息数量">未读 {{ unread }} 条</output>
+    </div>
+    <ZSwitch v-model="showZero" label="显示零值" />
   </div>
 </template>

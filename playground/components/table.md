@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import TableDemo from '../examples/TableDemo.vue'
+import TableSelectionDemo from '../examples/TableSelectionDemo.vue'
 import TableToolsDemo from '../examples/TableToolsDemo.vue'
 </script>
 
 # Table 表格
 
-展示多行结构相似的数据
+用 `columns` 定义列，用 `data` 提供当前页的行。表格负责渲染、选择和调宽，筛选、排序与分页数据由调用方提供
 
-## 基础用法
+## 基础用法 {#basic}
 
-通过 `columns` 定义表格列，将数据数组传给 `data`。单元格中的文本过长时，悬停即可查看完整内容
+列的 `key` 对应行数据的字段名。示例将插件列设为 236px，版本列占用剩余宽度。悬停第二行被截断的插件名，可以查看完整内容
 
 <DemoExample wide>
 
@@ -25,48 +26,49 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 </DemoExample>
 
+## 跨页选择与合计 {#selection}
+
+点击第一页的表头复选框，只会选中“晨间汇总”。“任务巡检”不可选，但它的 15 条记录仍计入本页合计。翻到第二页再全选，已选数变为 3，合计从 53 变为 38。切换为每页 4 条后，已选数不变，合计变为 91。点击“清空”会取消全部选择
+
+任务列和记录数列设置了 `resizable: true`。拖动表头右边缘，或用 Tab 聚焦到调宽手柄后按左右方向键，即可调整列宽
+
+<DemoExample wide>
+
+<ClientOnly>
+  <TableSelectionDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TableSelectionDemo.vue
+
+</template>
+
+</DemoExample>
+
+用 `type: 'selection'` 启用选择列。需要跨页保留时，设置 `reserveSelection: true` 并提供跨页唯一的 `row-key`。用 `v-model:selected-row-keys` 将选择交给外层管理。没有绑定时表格自行维护选中行，默认在数据更新时移除已离开的行。仅有外部键而未加载过的记录保留键值，行事件和实例方法只返回已加载的记录
+
+自定义合计时，`summary-method` 接收可见列和当前页数据，按列顺序返回文字、数字或 Vue 节点。返回 `null` 或 `undefined` 可留空
+
 ## 分页与列设置 {#configuration}
 
-切换页码可以查看其他数据。打开列设置，可以隐藏列或调整列的顺序
+点击“序号”表头依次切换升序、降序和原始顺序。示例先对整份数据排序，再截取当前页。选中降序后，第一页从 26 开始
+
+打开列设置可以隐藏状态列，名称列始终保留。拖动列名旁的手柄，或聚焦手柄后按上下方向键调整顺序。刷新后保留列偏好，点击重置恢复初始布局
+
+<DemoExample wide>
 
 <ClientOnly>
   <TableToolsDemo />
 </ClientOnly>
 
-::: details 查看组合用法
+<template #source>
 
-```vue
-<script setup lang="ts">
-import { defineTableColumns, useTableColumns, ZPagination, ZTable, ZTableColumnSettings } from '@codex-proxy/ui'
-import { computed, ref } from 'vue'
+<<< @/examples/TableToolsDemo.vue
 
-const currentPage = ref(1)
-const pageSize = ref(5)
-const rows = Array.from({ length: 26 }, (_, index) => ({ id: index + 1, name: `配置 ${index + 1}` }))
-const columns = defineTableColumns<typeof rows[number]>([
-  { key: 'id', label: '序号', kind: 'mono', size: 'xs' },
-  { key: 'name', label: '名称', kind: 'identity', hideable: false },
-])
-const { visibleColumns, columnOptions, setColumnVisible, setColumnOrder, resetColumns } = useTableColumns(columns, 'configuration-list')
-const pageRows = computed(() => rows.slice((currentPage.value - 1) * pageSize.value, currentPage.value * pageSize.value))
-const pagination = computed(() => ({ currentPage: currentPage.value, pageSize: pageSize.value, total: rows.length, pageSizes: [5, 10, 20] }))
-
-function changePageSize(value: number) {
-  pageSize.value = value
-  currentPage.value = 1
-}
-</script>
-
-<template>
-  <ZTableColumnSettings :options="columnOptions" @change="setColumnVisible" @reorder="setColumnOrder" @reset="resetColumns" />
-  <div style="height: 320px">
-    <ZTable :columns="visibleColumns" :data="pageRows" row-key="id" />
-  </div>
-  <ZPagination v-bind="pagination" @current-change="currentPage = $event" @size-change="changePageSize" />
 </template>
-```
 
-:::
+</DemoExample>
 
 ### 分页
 
@@ -76,42 +78,82 @@ function changePageSize(value: number) {
 
 `ZTableColumnSettings` 的 `options` 描述列，`change`、`reorder`、`reset` 处理显隐、顺序与恢复默认
 
-与 `useTableColumns` 配合，可按独立的 `tableId` 在本地保留列偏好，设置 `hideable: false` 保留必要列
+与 `useTableColumns` 配合，可按独立的 `tableId` 在本地保留列偏好，设置 `hideable: false` 保留必要列。选择列不出现在设置列表中，固定列保留原位
 
 ## Table API {#api}
 
 ### 属性
 
-| 属性                                           | 说明                            | 类型                                           | 默认值       |
-| ---------------------------------------------- | ------------------------------- | ---------------------------------------------- | ------------ |
-| `stripe`                                       | 显示交替行底色                  | `boolean`                                      | `true`       |
-| `row-class-name`                               | 数据行样式类                    | `string \| (({ row, rowIndex }) => string)`    | —            |
-| `columns`                                      | 列定义                          | `TableColumn<Row>[]`                           | 必填         |
-| `data`                                         | 当前页数据                      | `Row[]`                                        | 必填         |
-| `row-key`                                      | 稳定行标识                      | `string \| ((row, index) => string \| number)` | `'id'`       |
-| `selected-row-keys / expanded-row-keys`        | 选中行样式与展开行              | `(string \| number)[]`                         | `[]`         |
-| `size`                                         | 表格密度                        | `'small' \| 'default' \| 'large'`              | `'default'`  |
-| `loading`                                      | 加载状态，刷新时保留已有行      | `boolean`                                      | `false`      |
-| `empty-text`                                   | 空状态文字                      | `string`                                       | `'暂无数据'` |
-| `show-header-when-empty / scrollbar-always-on` | 空数据表头与滚动条可见性        | `boolean`                                      | `false`      |
-| `sort`                                         | 排序状态，包含 key 与 direction | `TableSort`                                    | —            |
+| 属性                                           | 说明                                                                     | 类型                                           | 默认值       |
+| ---------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------- | ------------ |
+| `border`                                       | 显示表格边框，并默认允许调整列宽                                         | boolean                                        | false        |
+| `allow-drag-last-column`                       | 允许调整最后一列                                                         | boolean                                        | true         |
+| `select-on-indeterminate`                      | 点击半选的表头时全选本页可选行，关闭后取消本页选择                       | boolean                                        | true         |
+| `cell-class-name`                              | 单元格类名或接收单元格上下文的函数                                       | string 或函数                                  | —            |
+| `cell-style`                                   | 单元格样式对象或接收单元格上下文的函数                                   | CSSProperties 或函数                           | —            |
+| `span-method`                                  | 按单元格返回 `[rowspan, colspan]` 或同名对象。设为零时隐藏被合并的单元格 | 函数                                           | —            |
+| `show-summary`                                 | 在底部显示合计                                                           | boolean                                        | false        |
+| `sum-text`                                     | 默认合计行首列文字                                                       | string                                         | 按语言包     |
+| `summary-method`                               | 接收 `{ columns, data }`，按列顺序返回合计内容                           | 函数                                           | 自动累加数值 |
+| `stripe`                                       | 显示交替行底色                                                           | `boolean`                                      | `true`       |
+| `row-class-name`                               | 数据行样式类                                                             | `string \| (({ row, rowIndex }) => string)`    | —            |
+| `columns`                                      | 列定义                                                                   | `TableColumn<Row>[]`                           | 必填         |
+| `data`                                         | 当前页数据                                                               | `Row[]`                                        | 必填         |
+| `row-key`                                      | 稳定行标识                                                               | `string \| ((row, index) => string \| number)` | `'id'`       |
+| `selected-row-keys / expanded-row-keys`        | 选中行键与展开行键                                                       | `(string \| number)[]`                         | `[]`         |
+| `size`                                         | 表格密度                                                                 | `'small' \| 'default' \| 'large'`              | `'default'`  |
+| `loading`                                      | 加载状态，刷新时保留已有行                                               | `boolean`                                      | `false`      |
+| `empty-text`                                   | 空状态文字                                                               | `string`                                       | `'暂无数据'` |
+| `show-header-when-empty / scrollbar-always-on` | 空数据表头与滚动条可见性                                                 | `boolean`                                      | `false`      |
+| `sort`                                         | 排序状态，包含 key 与 direction                                          | `TableSort`                                    | —            |
+| `show-overflow-tooltip`                        | 为截断文本显示完整内容                                                   | `boolean \| TableTooltipOptions`               | 按列预设     |
+| `tooltip-options`                              | 通用溢出提示选项                                                         | `TableTooltipOptions`                          | —            |
+
+### 溢出提示 {#overflow}
+
+`show-overflow-tooltip` 可以是布尔值或选项对象。列的 `showOverflowTooltip` 优先，其次是表格属性和 `ZConfigProvider` 的 `table` 配置。均未设置时沿用列类型的截断预设。可用 `false` 单独关闭提示
+
+`tooltip-options` 支持 `placement`、`offset`、`showArrow`、`showAfter`、`hideAfter`、`enterable` 和 `teleported`。默认在上方显示，延迟以毫秒计。选项按全局、表格和列的顺序合并
+
+普通单元格显示格式化后的文本。自定义插槽由调用方控制布局，使用 `ZText truncated` 或 CSS 省略后，悬停只提示实际被截断的那一行。按钮、链接、已有浮层及选择、展开、操作列跳过检测
 
 ### 列配置 {#列合同}
 
+表格的单元格样式和合并函数接收 `{ row, rowIndex, column, columnIndex }`，下标从 0 开始。合并时给起始格返回跨度，覆盖范围内的其他格返回 `[0, 0]`
+
 通过 `TableColumn` 设置每一列的宽度、位置和内容
 
+- `type` 支持 `default`、`index` 和 `selection`。选择列的 `label` 与 `formatter` 可设置表头与每行复选框的无障碍名称
+- `selectable(row, index)` 返回 `false` 时禁选该行。选择列的 `reserveSelection` 默认关闭
+- `resizable` 默认跟随表格的 `border`。无边框时设为 `true` 可单独开启该列调宽，有边框时设为 `false` 可禁用该列调宽。`allow-drag-last-column` 为 `false` 时，最后一列始终不可调宽
+- 调整后的列宽保留在当前表格实例中，最小宽度由 `minWidth` 限制
 - `width` 和 `minWidth` 分别设置列宽和最小列宽，单位为像素
 - `fixed` 设为 `true` 或 `'left'` 时固定在左侧，设为 `'right'` 时固定在右侧，设为 `false` 时取消固定
 - `formatter(value, row)` 返回单元格显示的内容
 - `kind` 和列的 `size` 用于选择列样式，和表格整体的 `size` 分开设置
 
-同一列的表头和单元格使用相同的内边距。小尺寸表格默认左右各 12px，默认和大尺寸各 16px。选择列、展开列和操作列使用各自的预设
+同一列的表头、数据和合计使用相同的内边距。小尺寸和默认尺寸左右各 12px，大尺寸各 16px。选择列、展开列和操作列使用各自的预设，首列左侧和末列右侧各留 14px
 
 ### 事件
 
-| 事件          | 说明                                                       |
-| ------------- | ---------------------------------------------------------- |
-| `sort-change` | TableSort 或 undefined，只通知排序状态，调用方负责排序数据 |
+| 事件                              | 说明                                                       |
+| --------------------------------- | ---------------------------------------------------------- |
+| `sort-change`                     | TableSort 或 undefined，只通知排序状态，调用方负责排序数据 |
+| `update:selectedRowKeys`          | 选中的行键数组                                             |
+| `select`                          | 用户切换单行后返回选中行数组、当前行                       |
+| `select-all` / `selection-change` | 表头切换选择或所选集合变化，返回选中行数组                 |
+| `cell-click` / `cell-dblclick`    | 行、列、单元格元素、鼠标事件                               |
+| `row-click` / `row-dblclick`      | 行、列、鼠标事件                                           |
+| `header-dragend`                  | 新宽度、原宽度、列、指针或键盘事件                         |
+
+### 实例方法
+
+| 方法                                                    | 作用                                                                               |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `getSelectionRows()`                                    | 返回选中的已加载行                                                                 |
+| `clearSelection()`                                      | 清空全部选择，包含其他页                                                           |
+| `toggleAllSelection()`                                  | 按表头规则切换当前页可选行                                                         |
+| `toggleRowSelection(row, selected?, ignoreSelectable?)` | 切换当前页某行，传入布尔值可指定选中状态。第三项默认为 true，传 false 遵守禁选规则 |
 
 ### 插槽
 

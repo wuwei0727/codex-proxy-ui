@@ -11,8 +11,16 @@ it('routes pointer input to the canvas and keeps focus out of the preview', asyn
   const wrapper = mount(ThemePreviewCanvas, {
     attachTo: document.body,
     attrs: { class: 'grid' },
-    props: { theme: 'light', boardWidth: 600, boardHeight: 400, stylesRevision: 0, style: {} },
-    slots: { default: () => h('button', { class: 'pointer-events-auto' }, 'Preview action') },
+    props: {
+      theme: 'light',
+      boardWidth: 600,
+      boardHeight: 400,
+      stylesRevision: 0,
+      style: {},
+    },
+    slots: {
+      default: () => h('button', { class: 'pointer-events-auto' }, 'Preview action'),
+    },
   })
   wrapper.element.style.height = '400px'
   const viewport = wrapper.get('[role="application"]').element
@@ -25,6 +33,19 @@ it('routes pointer input to the canvas and keeps focus out of the preview', asyn
   expect(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)).toBe(viewport)
   button.focus()
   expect(host.shadowRoot!.activeElement).toBeNull()
+
+  const canvas = page.getByRole('application')
+  const origin = stage.getBoundingClientRect()
+  await canvas.dropTo(canvas, {
+    sourcePosition: { x: 50, y: 40 },
+    targetPosition: { x: 110, y: 70 },
+  })
+  await expect.poll(() => stage.getBoundingClientRect().x).toBe(origin.x + 60)
+  expect(stage.getBoundingClientRect().y).toBe(origin.y + 30)
+  expect(getComputedStyle(viewport).cursor).toBe('grab')
+  await canvas.dblClick()
+  await expect.poll(() => stage.getBoundingClientRect().x).toBe(origin.x)
+  expect(stage.getBoundingClientRect().y).toBe(origin.y)
 
   const before = Number(stage.getAttribute('data-scale'))
   await page.getByRole('button', { name: 'Zoom in' }).click()

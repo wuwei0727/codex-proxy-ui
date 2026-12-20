@@ -1,9 +1,15 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { h, nextTick, ref } from 'vue'
 import Button from '../Button.vue'
+import ButtonGroup from '../components/ButtonGroup.vue'
 
 it('dispatches native clicks and exposes focus on the form button', async () => {
-  const button = mount(Button, { attachTo: document.body, props: { nativeType: 'submit' }, slots: { default: 'Save', icon: 'plus' } })
+  const button = mount(Button, {
+    attachTo: document.body,
+    props: { nativeType: 'submit' },
+    slots: { default: 'Save', icon: 'plus' },
+  })
   expect(button.attributes('type')).toBe('submit')
   expect(button.text()).toContain('plus')
   button.vm.focus()
@@ -15,7 +21,10 @@ it('dispatches native clicks and exposes focus on the form button', async () => 
 })
 
 it('replaces the icon while loading and blocks activation until enabled', async () => {
-  const button = mount(Button, { props: { loading: true }, slots: { loading: 'waiting', icon: 'plus', default: 'Save' } })
+  const button = mount(Button, {
+    props: { loading: true },
+    slots: { loading: 'waiting', icon: 'plus', default: 'Save' },
+  })
   expect(button.text()).toContain('waiting')
   expect(button.text()).not.toContain('plus')
   expect(button.attributes('aria-busy')).toBe('true')
@@ -27,10 +36,81 @@ it('replaces the icon while loading and blocks activation until enabled', async 
 })
 
 it('accepts icon components as defaults for both slots', async () => {
-  const button = mount(Button, { props: { icon: () => 'icon', loadingIcon: () => 'pending', round: true }, slots: { default: 'Save' } })
+  const button = mount(Button, {
+    props: {
+      icon: () => 'icon',
+      loadingIcon: () => 'pending',
+      round: true,
+    },
+    slots: { default: 'Save' },
+  })
   expect(button.text()).toBe('iconSave')
   await button.setProps({ loading: true })
   expect(button.text()).toBe('pendingSave')
-  const custom = mount(Button, { props: { icon: () => 'icon' }, slots: { icon: 'custom', default: 'Save' } })
+  const custom = mount(Button, {
+    props: {
+      icon: () => 'icon',
+    },
+    slots: { icon: 'custom', default: 'Save' },
+  })
   expect(custom.text()).toBe('customSave')
+})
+
+it('按钮组支持覆盖类型和大小，文字按钮与链接按钮保持不同尺寸', async () => {
+  const group = mount(ButtonGroup, {
+    props: { size: 'small', type: 'primary' },
+    slots: {
+      default: () => [
+        h(Button, { text: true, bg: true }),
+        h(Button, { link: true, size: 'large', type: 'danger' }),
+      ],
+    },
+  })
+  const [text, link] = group.findAllComponents(Button)
+  expect(text!.vm.size).toBe('small')
+  expect(text!.vm.type).toBe('primary')
+  expect(text!.classes()).toContain('bg-z-fill-tertiary')
+  expect(link!.vm.type).toBe('danger')
+  expect(link!.vm.size).toBe('large')
+  expect(link!.classes()).toContain('h-auto')
+  await group.setProps({ size: 'large' })
+  expect(text!.vm.size).toBe('large')
+})
+
+it('自定义标签在加载和禁用时阻止跳转并跳过焦点', async () => {
+  const button = mount(Button, {
+    props: {
+      tag: 'a',
+      disabled: true,
+      square: true,
+      dashed: true,
+    },
+    attrs: { href: '#docs' },
+  })
+  expect(button.attributes('tabindex')).toBe('-1')
+  expect(button.attributes('type')).toBeUndefined()
+  expect(button.classes()).toContain('border-dashed')
+  expect(button.classes()).toContain('size-z-control')
+  for (const loading of [false, true]) {
+    await button.setProps({ disabled: !loading, loading })
+    const click = new MouseEvent('click', { cancelable: true })
+    expect(button.element.dispatchEvent(click)).toBe(false)
+  }
+  expect(button.emitted('click')).toBeUndefined()
+  await button.setProps({ loading: false })
+  expect(button.attributes('tabindex')).toBeUndefined()
+})
+
+it('只对两个汉字启用自动字间距', async () => {
+  const label = ref('确定')
+  const button = mount(Button, {
+    props: { autoInsertSpace: true },
+    slots: {
+      default: () => label.value,
+    },
+  })
+  expect(button.vm.shouldAddSpace).toBe(true)
+  label.value = '确认删除'
+  await nextTick()
+  expect(button.vm.shouldAddSpace).toBe(false)
 })

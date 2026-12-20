@@ -1,14 +1,33 @@
 <script setup lang="ts">
 import SidebarDemo from '../examples/SidebarDemo.vue'
+import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 </script>
 
 # Sidebar 侧边栏
 
-使用侧边栏组织分组导航。
+用一到两级菜单切换内容。组件管理高亮和分组展开状态，应用在 `select` 中切换视图或跳转路由
 
 ## 基础用法
 
-每项使用唯一的 `index`；通过 `children` 添加子菜单，监听 `select` 处理导航。
+每项使用唯一的字符串 `index`。点击“星标”或“已读”查看对应邮件，再点“收件箱”恢复完整列表。侧栏随父容器高度伸展，菜单过长时可在内部滚动
+
+<DemoExample wide>
+
+<ClientOnly>
+  <SidebarBasicDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/SidebarBasicDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 分组与收起
+
+通过 `children` 声明子菜单，用 `default-openeds` 指定初始展开的分组。点击“插件”展开或收起分组，点击“已安装”会收到路径 `['plugins', 'installed']`。示例的“系统设置”已禁用
 
 <DemoExample wide>
 
@@ -24,9 +43,13 @@ import SidebarDemo from '../examples/SidebarDemo.vue'
 
 </DemoExample>
 
-收起时点击分组会触发该分组的 `select`；展开时点击分组可显示子菜单。
+用底部按钮切换 `collapse`。收起侧栏后点击“插件”会直接触发分组的 `select`，此时路径只有 `['plugins']`。要为每个分组指定默认页面，可在事件处理函数中映射到对应路由
 
 ## Sidebar API {#api}
+
+`SidebarItem` 和 `SidebarChildItem` 都需要 `index` 和 `label`，可提供 `icon` 组件和 `disabled`。只有顶层项支持 `children`，禁用分组也会禁用子项
+
+外部修改 `default-active` 或调用 `updateActiveIndex()` 时，展开状态下的侧栏会显示所选子项的父分组。这种同步不会触发 `select` 或 `open`
 
 ### 属性
 

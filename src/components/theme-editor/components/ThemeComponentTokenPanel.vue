@@ -13,7 +13,7 @@ import {
 } from '@lucide/vue'
 import { computed } from 'vue'
 import { supportsThemeTokenAlpha } from '../../../theme'
-import { useEditorLocale } from '../locale'
+import { useEditorLocale } from '../composables/useEditorLocale'
 import { tokenSearch } from '../utils/tokenSearch'
 import ThemeColorTokenField from './ThemeColorTokenField.vue'
 import ThemeNumberTokenField from './ThemeNumberTokenField.vue'
@@ -239,7 +239,7 @@ function numericTokenValue(name: ThemeTokenName) {
           :key="option.id"
           type="button"
           role="option"
-          class="flex min-h-14 items-center gap-2.5 rounded-z-lg px-3 text-left outline-none transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+          class="flex min-h-14 items-center gap-2.5 rounded-z-lg px-3 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           :class="component === option.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover'"
           :aria-selected="component === option.id"
           @click="component = option.id"

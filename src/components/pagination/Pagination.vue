@@ -7,7 +7,7 @@ import { clamp } from 'es-toolkit'
 import { computed, shallowRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 
-import { useComponentSize } from '../../shared/size'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
 import IconButton from '../icon-button/IconButton.vue'
 import Select from '../select/Select.vue'
 import {
@@ -36,7 +36,9 @@ const localPageSize = shallowRef(20)
 const pagination = computed(() => ({
   currentPage: props.currentPage ?? localPage.value,
   pageSize: props.pageSize ?? localPageSize.value,
-  total: Number.isFinite(props.total) ? Math.max(0, Math.trunc(props.total)) : 0,
+  total: Number.isFinite(props.total)
+    ? Math.max(0, Math.trunc(props.total))
+    : 0,
   pageSizes: props.pageSizes,
 }))
 const totalPages = computed(() => getTotalPages(pagination.value))
@@ -83,8 +85,12 @@ function updatePagerLayout() {
   const hasTotal = totalLabelRef.value && getComputedStyle(totalLabelRef.value).display !== 'none'
   const spaceWithSize = controls.clientWidth - sizeControl.getBoundingClientRect().width - gap * (hasTotal ? 2 : 1) - navigationWidth
   showPageSize.value = widths[0]! <= spaceWithSize
-  const available = showPageSize.value ? spaceWithSize : controls.clientWidth - gap * (hasTotal ? 1 : 0) - navigationWidth
-  activePagerVariant.value = widths.reduce((selected, width, index) => width <= available ? index : selected, 0)
+  const available = showPageSize.value
+    ? spaceWithSize
+    : controls.clientWidth - gap * (hasTotal ? 1 : 0) - navigationWidth
+  activePagerVariant.value = widths.reduce((selected, width, index) => width <= available
+    ? index
+    : selected, 0)
 }
 
 // 下一帧再切换布局，避免在 ResizeObserver 通知中再次改变被观察元素尺寸
@@ -92,7 +98,12 @@ const { pause: pauseLayout, resume: scheduleLayout } = useRafFn(() => {
   pauseLayout()
   updatePagerLayout()
 }, { immediate: false })
-useResizeObserver(() => [controlsRef.value, sizeControlRef.value, pagerRef.value, ...(pagerGroupRefs.value ?? [])], scheduleLayout)
+useResizeObserver(() => [
+  controlsRef.value,
+  sizeControlRef.value,
+  pagerRef.value,
+  ...(pagerGroupRefs.value ?? []),
+], scheduleLayout)
 
 function changePageSize(value: number | undefined) {
   if (props.disabled || value === undefined || value === pagination.value.pageSize)

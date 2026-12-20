@@ -5,11 +5,13 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 # Slider 滑块
 
-在指定范围内拖动选择数值。
+在指定范围内调整数值，适合需要即时预览的设置
 
 ## 基础用法
 
-使用 `v-model` 绑定数值，通过 `step` 设置步长。
+拖动滑块时观察色块的不透明度。`v-model` 和 `input` 随拖动更新，松开后 `change` 提供确认值。用方向键每次可调整 5 个百分点
+
+`unit` 为辅助技术提供带单位的读数。要在界面上显示读数，可直接展示绑定值
 
 <DemoExample>
 
@@ -27,7 +29,9 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 ## 禁用状态
 
-设置 `disabled` 禁止调整数值。
+开启自动调整时，滑块和数字输入框都被禁用。关闭后可以拖动滑块粗调，或在 [InputNumber](./input-number.md) 中输入精确值。两者共用同一份范围、步长和模型
+
+数字输入框开启了 `step-strictly`，手动输入也会对齐到 0.5 秒的倍数。外部写入绑定值时也应保证它处于范围内并符合步长
 
 <DemoExample>
 

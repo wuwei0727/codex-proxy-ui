@@ -5,9 +5,9 @@ import { useResizeObserver } from '@vueuse/core'
 
 import { clamp } from 'es-toolkit'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
 
 export interface SegmentedOption {
   label: string
@@ -40,7 +40,9 @@ const attrs = useAttrs()
 const rootRef = useTemplateRef<HTMLElement>('root')
 const optionRefs = useTemplateRef<HTMLButtonElement[]>('option')
 const { controlId, labelledBy, describedBy, invalid, ariaRequired, validate } = useFormField(attrs, () => props.validateEvent, { labelable: false })
-defineExpose({ focus: () => rootRef.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus() })
+defineExpose({
+  focus: () => rootRef.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus(),
+})
 const model = defineModel<string>({ required: true })
 
 const activeIndex = computed(() => props.options.findIndex(option => option.value === model.value))
@@ -83,17 +85,27 @@ function updateIndicator(animate = false) {
   indicatorStyle.value = {
     width,
     transform,
-    transitionProperty: animate && previous ? undefined : 'none',
+    transitionProperty: animate && previous
+      ? undefined
+      : 'none',
   }
 }
 
-watch([model, activeIndex, () => props.options, rootRef], ([value], [previous]) => {
+watch([
+  model,
+  activeIndex,
+  () => props.options,
+  rootRef,
+], ([value], [previous]) => {
   const changed = value !== previous
   updateIndicator(changed && value === interactionTarget)
   if (changed)
     interactionTarget = undefined
 }, { flush: 'post' })
-useResizeObserver(() => [rootRef.value, ...(optionRefs.value ?? [])], () => updateIndicator())
+useResizeObserver(() => [
+  rootRef.value,
+  ...(optionRefs.value ?? []),
+], () => updateIndicator())
 
 const rootClasses: Record<ComponentSize, string> = {
   small: 'h-z-control-sm min-h-z-control-sm',
@@ -107,7 +119,9 @@ const optionClasses: Record<ComponentSize, string> = {
 }
 
 function enabledIndexes() {
-  return props.options.flatMap((option, index) => (option.disabled ? [] : [index]))
+  return props.options.flatMap((option, index) => (option.disabled
+    ? []
+    : [index]))
 }
 
 function selectOption(index: number) {
@@ -155,7 +169,7 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     :id="controlId"
     ref="root"
     tabindex="-1"
-    class="relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
+    class="z-segmented relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
     :class="[rootClasses[componentSize], invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)']"
     :style="gridStyle"
     role="radiogroup"

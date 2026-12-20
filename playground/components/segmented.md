@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import SegmentedDemo from '../examples/SegmentedDemo.vue'
+import SegmentedIconDemo from '../examples/SegmentedIconDemo.vue'
 </script>
 
 # Segmented 分段选择
 
-在少量互斥选项之间切换。
+用一组选项切换同一区域的视图。每项用唯一的字符串 `value` 标识，`label` 用于显示或提供可访问名称
 
 ## 基础用法
 
-通过 `options` 提供选项，使用 `v-model` 绑定选中值。宽度不足时可横向滚动，切换选项或调整容器宽度后，控件会将选中项滚入可视区
+默认按内容确定宽度，每项等宽。在表单网格中也会保持紧凑，需要铺满容器时显式添加 `class="w-full"`。
 
-<DemoExample wide>
+按 Tab 进入控件后，用左右或上下方向键循环切换。示例会跳过禁用的“待更新”，直接切到“扩展页”。Home 和 End 分别选择首个和末个可用项
+
+容器宽度不足时可以横向滚动。选中项变化或容器缩窄后，组件会把选中项滚入可视区域
+
+<DemoExample>
 
 <ClientOnly>
   <SegmentedDemo />
@@ -23,6 +28,26 @@ import SegmentedDemo from '../examples/SegmentedDemo.vue'
 </template>
 
 </DemoExample>
+
+## 图标切换布局
+
+点击图标，在网格和列表之间切换。`display="icon"` 会隐藏文字，每一项都要提供 `icon` 和可供辅助技术读取的 `label`
+
+<DemoExample>
+
+<ClientOnly>
+  <SegmentedIconDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/SegmentedIconDemo.vue
+
+</template>
+
+</DemoExample>
+
+当绑定值没有匹配项时，控件不显示选中背景。已选项不可用时，Tab 聚焦首个可用项，绑定值保持不变。点击已选项不会再次触发 `change`
 
 ## Segmented API {#api}
 

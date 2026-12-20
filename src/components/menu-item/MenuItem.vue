@@ -3,18 +3,12 @@ import { LoaderCircle } from '@lucide/vue'
 import { computed, inject } from 'vue'
 import { dropdownSelectKey } from '../dropdown/context'
 
-const props = withDefaults(
-  defineProps<{
-    type?: 'default' | 'danger'
-    disabled?: boolean
-    loading?: boolean
-  }>(),
-  {
-    type: 'default',
-    disabled: false,
-    loading: false,
-  },
-)
+const props = withDefaults(defineProps<{
+  type?: 'default' | 'danger'
+  disabled?: boolean
+  loading?: boolean
+}>(), { type: 'default' })
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 defineSlots<{
   icon?: () => unknown
@@ -23,21 +17,35 @@ defineSlots<{
 }>()
 
 const select = inject(dropdownSelectKey, undefined)
+const blocked = computed(() => props.disabled || props.loading)
 const classes = computed(() => [
   'flex min-h-9 w-full touch-manipulation items-center gap-2 rounded-z-sm border-0 bg-transparent px-3 text-left text-z leading-none font-emphasis outline-none transition-[background-color,color] duration-z-fast ease-z-standard',
   'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline',
-  'disabled:cursor-not-allowed disabled:text-z-text-disabled',
-  props.type === 'danger'
-    ? 'text-z-error-text hover:bg-z-error-container-hover hover:text-z-error-on-container'
-    : 'text-z-text hover:bg-z-bg-text-hover',
+  blocked.value
+    ? 'cursor-not-allowed text-z-text-disabled'
+    : props.type === 'danger'
+      ? 'text-z-error-text hover:bg-z-error-container-hover hover:text-z-error-on-container'
+      : 'text-z-text hover:bg-z-bg-text-hover',
 ])
+
+function handleClick(event: MouseEvent) {
+  if (blocked.value)
+    return
+  emit('click', event)
+  if (!event.defaultPrevented)
+    select?.()
+}
 </script>
 
 <template>
-  <button type="button" :role="select ? 'menuitem' : undefined" :tabindex="select ? -1 : undefined" :class="classes" :disabled="disabled || loading" :aria-busy="loading || undefined" @click="select?.()">
+  <button
+    type="button" :role="select ? 'menuitem' : undefined" :tabindex="select ? -1 : undefined"
+    :class="classes" :disabled="blocked" :aria-busy="loading || undefined"
+    @click="handleClick"
+  >
     <span v-if="loading" class="inline-grid size-3.5 shrink-0 place-items-center">
       <slot name="loading">
-        <LoaderCircle class="size-3.5 animate-spin motion-reduce:animate-none" />
+        <LoaderCircle class="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       </slot>
     </span>
     <span v-else-if="$slots.icon" class="inline-grid shrink-0 place-items-center">

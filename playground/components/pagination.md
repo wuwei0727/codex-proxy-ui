@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import PaginationDemo from '../examples/PaginationDemo.vue'
+import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 </script>
 
 # Pagination 分页
 
-将较长的列表分成多页。
+用页码和每页条数控制列表显示范围。组件负责翻页和越界修正，数据切片或请求由调用方完成
 
 ## 基础用法
 
 通过 `total` 设置总条数，使用 `v-model:current-page` 和 `v-model:page-size` 绑定页码和每页条数
 
-宽度充足时最多显示 7 个页码。点击省略号可向前或向后跳 5 页，最多跳到首页或末页。窄容器按可用宽度减少页码，始终保留当前页和翻页按钮
+宽度充足时最多显示 7 个页码。点击省略号可向前或向后跳 5 页，最多跳到首页或末页。容器变窄时优先保留当前页和翻页按钮，必要时隐藏总数或每页条数选择器
 
 <DemoExample wide>
 
@@ -21,6 +22,26 @@ import PaginationDemo from '../examples/PaginationDemo.vue'
 <template #source>
 
 <<< @/examples/PaginationDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 筛选结果与单页隐藏
+
+先翻到第 3 页，再开启“只看待审核”。筛选结果只剩两条，`total` 缩小后组件将页码修正到第 1 页，`hide-on-single-page` 隐藏分页。取消筛选可继续翻页
+
+切换每页条数时，示例通过 `size-change` 主动回到首页。`page-sizes` 应包含当前每页条数，并使用正整数
+
+<DemoExample wide>
+
+<ClientOnly>
+  <PaginationFilterDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/PaginationFilterDemo.vue
 
 </template>
 
@@ -53,4 +74,4 @@ import PaginationDemo from '../examples/PaginationDemo.vue'
 
 总页数变化后，若当前页超过末页，组件会触发 `update:currentPage` 和 `current-change`，将页码修正到末页。调整每页条数时如需回到首页，可在 `size-change` 中同时将页码设为 `1`
 
-总条数按非负整数显示，缺失、非数值或非有限值按 `0` 处理。没有数据时显示第 1 页
+总条数按非负整数显示，缺失、非数值或非有限值按 `0` 处理。没有数据时按第 1 页计算，开启 `hide-on-single-page` 后空列表也隐藏分页

@@ -2,15 +2,16 @@
 import DatePickerDemo from '../examples/DatePickerDemo.vue'
 import DatePickerRangeDemo from '../examples/DatePickerRangeDemo.vue'
 import DatePickerTimeDemo from '../examples/DatePickerTimeDemo.vue'
+import DatePickerDisabledDemo from '../examples/DatePickerDisabledDemo.vue'
 </script>
 
 # DatePicker 日期选择器
 
-选择日期、时间或日期范围。
+选择日期、时间或日期范围。面板默认从输入框向下滑入。将输入框滚动到视口下沿再打开，观察面板如何翻到上方并向上滑入。
 
 ## 基础用法
 
-使用 `v-model` 绑定选中的日期。
+点击日期写入模型。示例用 `value-format` 保存年、月、日，清空后回到「未选择」。需要一次指定两个日期时，可使用下方的日期范围模式。
 
 <DemoExample>
 
@@ -29,6 +30,26 @@ import DatePickerTimeDemo from '../examples/DatePickerTimeDemo.vue'
 ## 日期格式
 
 `format` 控制显示格式，`value-format` 控制绑定值。默认返回 `Date`，使用 `value-format="YYYY-MM-DD"` 返回日期字符串，使用 `x` 返回毫秒时间戳。日期按浏览器本地时区处理。
+
+## 禁用周末与提交格式
+
+选择一个工作日，对比输入框和下面的提交值。`format` 控制读到的年月日文本，`value-format` 控制写入模型的字符串。点击清除后，默认提交 `null`。
+
+`disabled-date` 接收本地日期，周日和周六的 `getDay()` 分别为 0 和 6。把判断写成纯函数，便于在切换月份时重复调用。
+
+<DemoExample>
+
+<ClientOnly>
+  <DatePickerDisabledDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DatePickerDisabledDemo.vue
+
+</template>
+
+</DemoExample>
 
 ## 日期范围
 

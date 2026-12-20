@@ -4,7 +4,7 @@ import type { ProgressProps } from '../progress/types'
 
 export type NotificationType = '' | 'primary' | 'success' | 'error' | 'warning' | 'info'
 export type NotificationPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
-export type NotificationProgress = Omit<ProgressProps, 'percentage'>
+export type NotificationProgress = Omit<ProgressProps, 'percentage' | 'type' | 'width'>
 
 export interface NotificationOptions {
   message?: string | VNode | (() => VNode)

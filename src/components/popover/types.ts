@@ -1,9 +1,10 @@
 import type Popover from './Popover.vue'
 
-export type PopoverPlacement
-  = 'top' | 'top-start' | 'top-end' | 'right' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left'
-export type PopoverTrigger = 'click' | 'hover' | 'hover-click'
 export type PopoverSide = 'top' | 'right' | 'bottom' | 'left'
+export type PopoverPlacement = PopoverSide | `${PopoverSide}-${'start' | 'end'}`
+type TriggerEvent = 'click' | 'hover' | 'focus' | 'contextmenu'
+export type PopoverTrigger = TriggerEvent | 'hover-click' | readonly TriggerEvent[]
+export type PopoverReference = HTMLElement | { getBoundingClientRect: () => DOMRect }
 export type PopoverArrowSurfaceClass = string | Partial<Record<PopoverSide, string>>
 
 export type PopoverProps = InstanceType<typeof Popover>['$props']

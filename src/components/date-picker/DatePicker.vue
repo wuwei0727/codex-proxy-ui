@@ -4,13 +4,12 @@ import { CalendarDays, Clock, X } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, provide, shallowRef, useAttrs, useTemplateRef } from 'vue'
 import { localeKey } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormField } from '../../shared/composables/useFormField'
+import { clearButtonClass, getInputClasses, inputFieldClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
-import { getInputClasses, inputFieldClass } from '../input/styles'
 import Popover from '../popover/Popover.vue'
 import DatePickerCalendar from './components/DatePickerCalendar.vue'
 import DatePickerTimeField from './components/DatePickerTimeField.vue'
@@ -71,10 +70,19 @@ const inputs = useTemplateRef<HTMLInputElement[]>('inputs')
 const calendars = useTemplateRef<InstanceType<typeof DatePickerCalendar>[]>('calendars')
 const panel = useTemplateRef<HTMLElement>('panel')
 const inputRoot = useTemplateRef<HTMLElement>('inputRoot')
-const inputClasses = computed(() => getInputClasses(componentSize.value, disabled.value, invalid.value, { open: open.value, trailing: Boolean(props.clearable && hasValue.value && !blocked.value) }))
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.datePicker.label)
-const panelDates = computed(() => range.value && !props.singlePanel ? anchors.value : anchors.value.slice(0, 1))
-const fields = computed(() => range.value ? [props.startPlaceholder ?? locale.value.datePicker.startPlaceholder, props.endPlaceholder ?? locale.value.datePicker.endPlaceholder] : [props.placeholder ?? locale.value.datePicker.placeholder])
+const inputClasses = computed(() => getInputClasses(componentSize.value, disabled.value, invalid.value, {
+  open: open.value,
+  trailing: Boolean(props.clearable && hasValue.value && !blocked.value),
+}))
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.datePicker.label)
+const panelDates = computed(() => range.value && !props.singlePanel
+  ? anchors.value
+  : anchors.value.slice(0, 1))
+const fields = computed(() => range.value
+  ? [props.startPlaceholder ?? locale.value.datePicker.startPlaceholder, props.endPlaceholder ?? locale.value.datePicker.endPlaceholder]
+  : [props.placeholder ?? locale.value.datePicker.placeholder])
 const focus = () => inputs.value?.[0]?.focus()
 const blur = () => inputs.value?.forEach(input => input.blur())
 const restoringFocus = shallowRef(false)
@@ -144,7 +152,7 @@ async function keydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <Popover v-bind="rootAttrs" v-model="open" class="z-date-picker" transition="z-slide-fade" :data-type="type" :disabled="blocked" :placement="placement" :offset="10" :teleported="teleported" @open="restoringFocus = false" @close="restoringFocus = true" @closed="restoringFocus = false">
+  <Popover v-bind="rootAttrs" v-model="open" class="z-date-picker" :data-type="type" :disabled="blocked" :placement="placement" :offset="10" :teleported="teleported" @open="restoringFocus = false" @close="restoringFocus = true" @closed="restoringFocus = false">
     <template #reference="{ id }">
       <div ref="inputRoot" class="relative inline-flex w-full items-center gap-2" :class="inputClasses">
         <component :is="prefixIcon || (time ? Clock : CalendarDays)" class="size-4 shrink-0 text-(--field-affix)" />
@@ -184,7 +192,7 @@ async function keydown(event: KeyboardEvent) {
     <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" class="relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto" :class="popperClass" :style="popperStyle">
       <div class="flex flex-wrap">
         <div v-if="shortcuts.length" class="flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3">
-          <Button v-for="(item, index) in shortcuts" :key="index" variant="text" size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
+          <Button v-for="(item, index) in shortcuts" :key="index" text size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
             {{ item.text }}
           </Button>
         </div>

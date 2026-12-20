@@ -17,7 +17,7 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
       <span
         class="flex items-center justify-center rounded-xl font-semibold whitespace-nowrap transition-colors duration-z-fast ease-z-standard peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-z-primary gap-2.5 px-3 py-1.5 text-sm max-[1080px]:gap-2 max-[1080px]:px-1.5 max-[1080px]:text-[13px] max-[540px]:flex-col max-[540px]:px-0 max-[540px]:text-xs text-z-text-secondary group-hover:bg-z-bg-container group-hover:text-z-text peer-checked:bg-z-bg-container peer-checked:text-z-text"
       >
-        <span class="relative block h-[26px] w-[42px] max-[1080px]:h-[23px] max-[1080px]:w-[34px]" :class="id">
+        <span class="relative block h-6.5 w-10.5 max-[1080px]:h-5.75 max-[1080px]:w-8.5" :class="id">
           <svg class="size-full rounded-[7px] bg-(image:--sky)" viewBox="0 0 300 130" fill="none" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
             <g v-if="id === 'relay-blue'">
               <circle cx="228" cy="59" r="29" fill="#fff0c2" />
@@ -74,7 +74,7 @@ const color = defineModel<ThemeColorPresetId>({ required: true })
               <path d="M0 128 102 107H300V111H106Z" fill="#ffda84" />
             </g>
           </svg>
-          <span v-if="id === color" class="absolute -right-0.75 -bottom-0.75 grid size-[15px] place-items-center rounded-full bg-(--accent) text-white ring-2 ring-z-bg-container">
+          <span v-if="id === color" class="absolute -right-0.75 -bottom-0.75 grid size-3.75 place-items-center rounded-full bg-(--accent) text-white ring-2 ring-z-bg-container">
             <Check :size="11" :stroke-width="3" aria-hidden="true" />
           </span>
         </span>

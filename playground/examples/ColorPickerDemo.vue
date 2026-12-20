@@ -9,4 +9,5 @@ const presets = themeColorPresets.map(preset => preset.seed)
 
 <template>
   <ZColorPicker v-model="color" aria-label="主题色" :predefine="presets" />
+  <output aria-label="已确认色值" class="demo-value">已确认 · {{ color }}</output>
 </template>

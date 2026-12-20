@@ -9,7 +9,12 @@ import '../../../styles/index.css'
 it('exposes collapsed tags and removes a hidden tag by its original index', async () => {
   const field = mount(InputTag, {
     attachTo: document.body,
-    props: { modelValue: ['Alpha', 'Beta', 'Gamma'], collapseTags: true, maxCollapseTags: 1, collapseTagsTooltip: true },
+    props: {
+      modelValue: ['Alpha', 'Beta', 'Gamma'],
+      collapseTags: true,
+      maxCollapseTags: 1,
+      collapseTagsTooltip: true,
+    },
     attrs: { style: 'width: 380px' },
   })
   const more = page.getByRole('button', { name: 'Show 2 more tags' })
@@ -17,24 +22,43 @@ it('exposes collapsed tags and removes a hidden tag by its original index', asyn
   const list = page.getByRole('dialog', { name: 'More tags' })
   await expect.element(list.getByText('Beta', { exact: true })).toBeVisible()
   await list.getByRole('button').last().click()
-  expect(field.emitted('removeTag')).toEqual([['Gamma', 2]])
-  expect(field.emitted('change')).toEqual([[['Alpha', 'Beta']]])
+  expect(field.emitted('removeTag')).toEqual([
+    ['Gamma', 2],
+  ])
+  expect(field.emitted('change')).toEqual([
+    [
+      ['Alpha', 'Beta'],
+    ],
+  ])
 })
 
 it('reorders editable tags by dragging them in the field', async () => {
   const field = mount(InputTag, {
     attachTo: document.body,
-    props: { modelValue: ['Alpha', 'Beta', 'Gamma'], draggable: true },
+    props: {
+      modelValue: ['Alpha', 'Beta', 'Gamma'],
+      draggable: true,
+    },
   })
+  await expect.poll(() => getComputedStyle(field.get('[data-input-tag]').element).cursor).toBe('grab')
   await page.getByText('Alpha', { exact: true }).dropTo(page.getByText('Gamma', { exact: true }))
-  await expect.poll(() => field.emitted('change')?.at(-1)).toEqual([['Beta', 'Gamma', 'Alpha']])
+  await expect.poll(() => field.emitted('change')?.at(-1)).toEqual([
+    ['Beta', 'Gamma', 'Alpha'],
+  ])
+  expect(field.emitted('dragTag')).toEqual([
+    [0, 2, 'after'],
+  ])
+  await field.setProps({ readonly: true })
+  expect(getComputedStyle(field.get('[data-input-tag]').element).cursor).not.toBe('grab')
 })
 
 it.each(['light', 'dark'] as const)('%s 标签在输入框聚焦前后保持弱底色和清晰文字', async (scheme) => {
   applyTheme(document.documentElement, createTheme({ scheme }))
   const field = mount(InputTag, {
     attachTo: document.body,
-    props: { modelValue: ['0 8 0 0 0'] },
+    props: {
+      modelValue: ['0 8 0 0 0'],
+    },
   })
   field.element.style.transition = 'none'
   const tag = field.get('[data-input-tag]').element

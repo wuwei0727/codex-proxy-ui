@@ -1,26 +1,38 @@
 <script setup lang="ts">
-import { ZButton, ZDropdown, ZMenuItem } from '@codex-proxy/ui'
+import type { DropdownCommand } from '@codex-proxy/ui/dropdown'
+import { ZButton } from '@codex-proxy/ui/button'
+import { ZDropdown, ZDropdownItem, ZDropdownMenu } from '@codex-proxy/ui/dropdown'
+import { ChevronDown, Copy, Pencil, Trash2 } from '@lucide/vue'
 import { shallowRef } from 'vue'
 
 const action = shallowRef('尚未操作')
+
+function select(command: DropdownCommand) {
+  action.value = String(command)
+}
 </script>
 
 <template>
-  <ZDropdown menu-class="w-36 p-1.5">
-    <template #reference="{ trigger }">
-      <ZButton v-bind="trigger">
-        更多操作
-      </ZButton>
+  <ZDropdown @command="select">
+    <ZButton :icon="ChevronDown" icon-position="right">
+      更多操作
+    </ZButton>
+    <template #dropdown>
+      <ZDropdownMenu>
+        <ZDropdownItem :icon="Pencil" command="编辑">
+          编辑
+        </ZDropdownItem>
+        <ZDropdownItem :icon="Copy" command="复制" disabled>
+          复制
+        </ZDropdownItem>
+        <ZDropdownItem command="移除" divided>
+          <template #icon>
+            <Trash2 class="size-3.5" aria-hidden="true" />
+          </template>
+          移除
+        </ZDropdownItem>
+      </ZDropdownMenu>
     </template>
-    <ZMenuItem @click="action = '编辑'">
-      编辑
-    </ZMenuItem>
-    <ZMenuItem disabled>
-      复制
-    </ZMenuItem>
-    <ZMenuItem @click="action = '导出'">
-      导出
-    </ZMenuItem>
   </ZDropdown>
   <output aria-label="当前操作">{{ action }}</output>
 </template>

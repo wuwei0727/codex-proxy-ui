@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import LinkDemo from '../examples/LinkDemo.vue'
+import LinkDisabledDemo from '../examples/LinkDisabledDemo.vue'
+</script>
+
+# Link 链接
+
+用 `ZLink` 打开地址、跳转到锚点或下载文件。需要在当前页面执行操作时，可使用 [ZButton](./button.md) 的 `link` 外观
+
+## 带图标的外部链接
+
+点击链接在新标签页打开 Vue 文档。`icon` 属性在文字前插入图标，`#icon` 插槽在文字后标明会打开新页面，两者可以同时使用。这里设置 `underline="never"`，悬停时只改变文字颜色
+
+<DemoExample>
+
+<ClientOnly>
+  <LinkDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/LinkDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 按条件启用下载
+
+打开「报表已生成」后点击链接，浏览器会请求下载本地生成的 CSV 文件。关闭开关再点击，下载次数保持不变。计数记录 `click` 事件，无法判断用户是否保存文件
+
+<DemoExample>
+
+<ClientOnly>
+  <LinkDisabledDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/LinkDisabledDemo.vue
+
+</template>
+
+</DemoExample>
+
+## Link API {#api}
+
+### 属性
+
+| 属性            | 说明                              | 类型                                                                     | 默认值      |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------ | ----------- |
+| `href / target` | 原生链接地址和打开目标            | `string`                                                                 | —           |
+| `type`          | 文字颜色                          | `'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'default'` |
+| `underline`     | 下划线显示时机                    | `'always' \| 'hover' \| 'never' \| boolean`                              | `'hover'`   |
+| `icon`          | 前置图标组件或名称                | `string \| Component`                                                    | —           |
+| `disabled`      | 移除地址、跳过 Tab 聚焦并阻止点击 | `boolean`                                                                | `false`     |
+
+`type` 和 `underline` 未指定时读取 [全局配置](./config-provider.md) 的 `link`。布尔值 `true` 对应 `hover`，`false` 对应 `never`。原生属性如 `rel` 和 `download` 直接传给 `<a>`
+
+### 事件
+
+链接可用时触发 `click(event: MouseEvent)`。要在监听器中取消本次跳转，可以调用 `event.preventDefault()`
+
+### 插槽与实例
+
+`default` 放置链接正文，`icon` 追加后置图标。无公开方法

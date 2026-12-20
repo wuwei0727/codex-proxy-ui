@@ -3,14 +3,24 @@ import { ZScrollbar } from '@codex-proxy/ui'
 import { useSidebar } from 'vitepress/theme'
 import VPSidebar from '#vitepress-sidebar'
 
-defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean }>()
 
 const { hasSidebar } = useSidebar()
+
+function onNavigate(event: MouseEvent) {
+  if (!props.open || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    return
+  const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]')
+  if (!link || link.target || link.pathname !== location.pathname)
+    return
+  // 默认布局只在路径变化时收起目录。同页锚点也走遮罩的关闭逻辑，释放页面滚动锁。
+  link.closest('.docs-site')?.querySelector<HTMLElement>('.VPBackdrop')?.click()
+}
 </script>
 
 <template>
   <ZScrollbar v-if="hasSidebar" class="docs-sidebar-scrollbar" :class="{ open }" @click.stop>
-    <VPSidebar :open="open">
+    <VPSidebar :open="open" @click.capture="onNavigate">
       <template #sidebar-nav-before>
         <slot name="sidebar-nav-before" />
       </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import IconPickerDemo from '../examples/IconPickerDemo.vue'
+import IconPickerPreviewDemo from '../examples/IconPickerPreviewDemo.vue'
 </script>
 
 # IconPicker 图标选择器
@@ -8,7 +9,7 @@ import IconPickerDemo from '../examples/IconPickerDemo.vue'
 
 ## 基础用法
 
-通过 `options` 提供图标列表，使用 `v-model` 绑定所选图标的标识
+通过 `options` 提供图标列表。打开后搜索「星星」或 `star`，选中后下方显示的是图标标识 `star`。「文件夹」为禁用项，可在列表中查看但不能选中。
 
 <DemoExample>
 <ClientOnly><IconPickerDemo /></ClientOnly>
@@ -17,6 +18,24 @@ import IconPickerDemo from '../examples/IconPickerDemo.vue'
 <<< @/examples/IconPickerDemo.vue
 
 </template>
+</DemoExample>
+
+## 图标预览与清空回退
+
+切换日历和时钟，观察「今日任务」左侧的图标。选项列表维护标识到图标组件的映射，配置中只需保存字符串。清空后绑定值为 `undefined`，预览回退到列表图标。开启锁定后选择和清空都不可用。
+
+<DemoExample>
+
+<ClientOnly>
+  <IconPickerPreviewDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/IconPickerPreviewDemo.vue
+
+</template>
+
 </DemoExample>
 
 ## 键盘操作 {#交互}

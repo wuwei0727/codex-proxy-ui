@@ -75,7 +75,7 @@ function handleConfirm() {
         {{ cancelText ?? locale.common.cancel }}
       </Button>
       <Button
-        :type="destructive ? 'danger' : 'primary'" :variant="destructive ? 'plain' : 'solid'"
+        :type="destructive ? 'danger' : 'primary'" :plain="destructive"
         :loading="loading"
         :disabled="confirmDisabled"
         @click="handleConfirm"

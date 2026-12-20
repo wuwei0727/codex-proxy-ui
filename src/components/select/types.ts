@@ -1,3 +1,4 @@
+import type { Component } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import type { ScrollbarDirection, ScrollbarPosition } from '../scrollbar/types'
 
@@ -9,10 +10,20 @@ export interface SelectOption<Value extends SelectOptionValue = string> {
   description?: string
   disabled?: boolean
 }
+export interface SelectOptionGroup<Value extends SelectOptionValue = string> {
+  label: string
+  disabled?: boolean
+  options: readonly SelectOption<Value>[]
+}
+export interface SelectTag<Value extends SelectOptionValue = string> extends SelectOption<Value> {
+  currentLabel: string
+  isDisabled: boolean
+  index: number
+}
 export type SelectValue<Multiple extends boolean, Value extends SelectOptionValue = string> = Multiple extends true ? Value[] : Value | undefined
 
 export interface SelectProps<Multiple extends boolean = false, Value extends SelectOptionValue = string> {
-  options: SelectOption<Value>[]
+  options: readonly (SelectOption<Value> | SelectOptionGroup<Value>)[]
   validateEvent?: boolean
   size?: ComponentSize
   disabled?: boolean
@@ -23,6 +34,12 @@ export interface SelectProps<Multiple extends boolean = false, Value extends Sel
   noDataText?: string
   multiple?: Multiple & boolean
   filterable?: boolean
+  allowCreate?: boolean
+  defaultFirstOption?: boolean
+  filterMethod?: (query: string) => void
+  reserveKeyword?: boolean
+  suffixIcon?: string | Component
+  clearIcon?: string | Component
   clearable?: boolean
   remote?: boolean
   remoteMethod?: (query: string) => void
@@ -53,6 +70,13 @@ export interface SelectEmits<Multiple extends boolean = false, Value extends Sel
 }
 
 export interface SelectSlots<Value extends SelectOptionValue = string> {
+  prefix?: () => unknown
   option?: (props: { option: SelectOption<Value>, index: number, selected: boolean, disabled: boolean }) => unknown
+  label?: (props: { label: string, value: Value, index: number }) => unknown
+  tag?: (props: {
+    data: readonly SelectTag<Value>[]
+    selectDisabled: boolean
+    deleteTag: (event: MouseEvent, option: SelectTag<Value>) => void
+  }) => unknown
   empty?: (props: { search: string }) => unknown
 }

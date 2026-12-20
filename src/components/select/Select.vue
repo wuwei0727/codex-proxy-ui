@@ -4,11 +4,12 @@ import { ChevronDown, X } from '@lucide/vue'
 import { useEventListener, useTimeoutFn } from '@vueuse/core'
 import { computed, provide, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useZIndex } from '../../shared/composables/useZIndex'
+import { clearButtonClass, getInputClasses, inputFieldClass } from '../../shared/styles/input'
+import { getSelectOptionClasses } from '../../shared/styles/selectOption'
 import Empty from '../empty/Empty.vue'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
-import { getInputClasses, inputFieldClass } from '../input/styles'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
 import SelectTags from './components/SelectTags.vue'
 import { useSelect } from './composables/useSelect'
@@ -23,6 +24,7 @@ const props = withDefaults(
     validateEvent: true,
     disabled: undefined,
     debounce: 300,
+    reserveKeyword: true,
     maxCollapseTags: 1,
   },
 )
@@ -56,7 +58,7 @@ const {
   selectedValues,
   selectedOptions,
   selectionLabel,
-  displayed,
+  sections,
   selectedOption,
   optionId,
   toggleMenu,
@@ -67,9 +69,18 @@ const {
   handleOptionFocus,
   chooseOption,
   handleEscape,
-} = useSelect(props, model, { rootRef, triggerRef, controlRef, popoverRef, listboxRef, scrollbarRef }, {
-  change(value) {
+} = useSelect(props, model, {
+  rootRef,
+  triggerRef,
+  controlRef,
+  popoverRef,
+  listboxRef,
+  scrollbarRef,
+}, {
+  change(value, created) {
     emit('change', value)
+    if (props.filterable && props.multiple && (created || !props.reserveKeyword) && search.value)
+      setQuery('')
     validate('change')
   },
   removeTag(value) {
@@ -78,15 +89,20 @@ const {
 })
 // 下拉面板和标签操作属于内部辅助控件，不继承选择字段的身份与校验状态
 provide(formFieldKey, null)
+const zIndex = useZIndex(() => open.value)
 const hasTags = computed(() => props.multiple && selectedOptions.value.length > 0)
-const canClear = computed(() => props.clearable && selectedValues.value.length > 0 && !disabled.value)
+const canClear = computed(() => props.clearable && !disabled.value && selectedOptions.value.some(option => !props.multiple || !option.disabled))
 const fieldAttrs = computed(() => ({
   ...controlAttrs.value,
   'disabled': disabled.value,
   'role': 'combobox',
   'aria-expanded': open.value,
-  'aria-controls': open.value ? `${selectId}-listbox` : undefined,
-  'aria-activedescendant': open.value && activeIndex.value >= 0 ? optionId(activeIndex.value) : undefined,
+  'aria-controls': open.value
+    ? `${selectId}-listbox`
+    : undefined,
+  'aria-activedescendant': open.value && activeIndex.value >= 0
+    ? optionId(activeIndex.value)
+    : undefined,
   'aria-describedby': describedBy.value,
   'aria-invalid': invalid.value || undefined,
   'aria-required': ariaRequired.value,
@@ -100,22 +116,26 @@ watch(() => open.value && props.filterable && props.remote && !disabled.value, (
   if (!searchable)
     cancelSearch()
 }, { flush: 'sync' })
+function setQuery(value: string) {
+  void openMenu()
+  search.value = value
+  emit('queryChange', value)
+  if (props.filterMethod) {
+    props.filterMethod(value)
+  }
+  else if (props.remote && props.remoteMethod) {
+    if (props.debounce > 0) {
+      scheduleSearch(value)
+    }
+    else {
+      cancelSearch()
+      props.remoteMethod(value)
+    }
+  }
+}
 const query = computed({
   get: () => search.value,
-  set(value: string) {
-    void openMenu()
-    search.value = value
-    emit('queryChange', value)
-    if (props.remote && props.remoteMethod) {
-      if (props.debounce > 0) {
-        scheduleSearch(value)
-      }
-      else {
-        cancelSearch()
-        props.remoteMethod(value)
-      }
-    }
-  },
+  set: setQuery,
 })
 useEventListener(controlRef, 'click', (event) => {
   if (!props.filterable || disabled.value || !(event.target instanceof Element) || event.target.closest('button, .z-popover'))
@@ -125,35 +145,31 @@ useEventListener(controlRef, 'click', (event) => {
     toggleMenu()
   else void openMenu()
 })
-const sizeConfig: Record<SelectSize, { option: string, icon: number }> = {
-  small: { option: 'min-h-8 px-2.5 text-xs', icon: 14 },
-  default: { option: 'min-h-8.5 px-3 text-z', icon: 16 },
-  large: { option: 'min-h-10 px-3.5 text-z-lg', icon: 17 },
-}
+const iconSizes: Record<SelectSize, number> = { small: 14, default: 16, large: 17 }
 
 function optionClasses(option: SelectOption<Value>, index: number) {
-  return [
-    'flex w-full shrink-0 touch-manipulation items-center gap-2 rounded-z-sm border-0 px-3 py-1 text-left font-emphasis leading-snug outline-none transition-colors duration-z-fast ease-z-standard',
-    sizeConfig[componentSize.value].option,
-    isOptionDisabled(option)
-      ? 'cursor-not-allowed bg-transparent text-z-text-disabled'
-      : selectedValues.value.includes(option.value)
-        ? 'cursor-pointer bg-z-control-item-bg-active text-z-primary-text'
-        : activeIndex.value === index
-          ? 'cursor-pointer bg-z-bg-text-hover text-z-text'
-          : 'cursor-pointer bg-transparent text-z-text hover:bg-z-bg-text-hover',
-  ]
+  return getSelectOptionClasses(componentSize.value, isOptionDisabled(option), selectedValues.value.includes(option.value), activeIndex.value === index)
 }
 watch(open, visible => emit('visibleChange', visible))
 function clear() {
-  const value = (props.multiple ? [] : undefined) as SelectValue<Multiple, Value>
+  if (disabled.value)
+    return
+  const value = (props.multiple
+    ? selectedOptions.value.filter(option => option.disabled).map(option => option.value)
+    : undefined) as SelectValue<Multiple, Value>
   model.value = value
   emit('change', value)
   emit('clear')
   validate('change')
   triggerRef.value?.focus()
 }
-defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.value?.blur(), clear, open: openMenu, close: closeMenu })
+defineExpose({
+  focus: () => triggerRef.value?.focus(),
+  blur: () => triggerRef.value?.blur(),
+  clear,
+  open: openMenu,
+  close: closeMenu,
+})
 </script>
 
 <template>
@@ -178,6 +194,9 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
       >
         <span class="sr-only">{{ selectionLabel || (placeholder ?? locale.select.placeholder) }}</span>
       </button>
+      <span v-if="$slots.prefix" class="pointer-events-none inline-flex shrink-0 text-(--field-affix)">
+        <slot name="prefix" />
+      </span>
       <div class="pointer-events-none relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
         <SelectTags
           v-if="hasTags"
@@ -190,7 +209,17 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           :menu-open="open"
           @remove="removeOption"
           @focus-control="triggerRef?.focus()"
-        />
+        >
+          <template v-if="$slots.tag" #tag="scope">
+            <slot name="tag" v-bind="scope" />
+          </template>
+          <template v-if="$slots.label" #label="scope">
+            <slot name="label" v-bind="scope" />
+          </template>
+        </SelectTags>
+        <span v-if="$slots.label && selectedOption && !query" class="min-w-0 truncate" :class="filterable ? 'absolute inset-x-0' : 'flex-1'">
+          <slot name="label" :label="selectedOption.label" :value="selectedOption.value" :index="selectedOption.index" />
+        </span>
         <input
           v-if="filterable"
           v-bind="fieldAttrs"
@@ -200,7 +229,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           type="text"
           autocomplete="off"
           aria-autocomplete="list"
-          :placeholder="hasTags ? undefined : selectedOption?.label ?? placeholder ?? locale.select.placeholder"
+          :placeholder="hasTags || ($slots.label && selectedOption) ? undefined : selectedOption?.label ?? placeholder ?? locale.select.placeholder"
           class="pointer-events-auto w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0"
           :class="[inputFieldClass, selectedOption && 'placeholder:font-emphasis!', selectedOption && !open && !disabled && 'placeholder:text-z-text!']"
           @focus="emit('focus', $event)"
@@ -208,7 +237,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           @keydown="handleTriggerKeydown"
         >
         <span
-          v-else-if="!hasTags"
+          v-else-if="!hasTags && !($slots.label && selectedOption)"
           aria-hidden="true"
           class="min-w-0 truncate"
           :class="[selectedOption?.description ? 'max-w-1/2 shrink-0' : 'flex-1', !disabled && !selectedOption && 'text-z-text-quaternary']"
@@ -216,7 +245,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           {{ selectedOption?.label ?? placeholder ?? locale.select.placeholder }}
         </span>
         <span
-          v-if="!filterable && selectedOption?.description"
+          v-if="!filterable && !$slots.label && selectedOption?.description"
           class="min-w-0 flex-1 truncate font-normal"
           :class="disabled ? 'text-z-text-disabled' : 'text-z-text-tertiary'"
         >
@@ -228,11 +257,12 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
         class="relative inline-grid size-(--field-row) shrink-0 place-items-center"
         :class="filterable && !disabled ? 'cursor-pointer' : 'pointer-events-none'"
       >
-        <ChevronDown
+        <component
+          :is="suffixIcon ?? ChevronDown"
           aria-hidden="true"
           class="pointer-events-none transition-transform duration-z-base ease-z-enter"
           :class="[open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/select:opacity-0 group-hover/select:opacity-0']"
-          :size="sizeConfig[componentSize].icon"
+          :size="iconSizes[componentSize]"
         />
         <button
           v-if="canClear && !open"
@@ -243,22 +273,20 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
           @mousedown.prevent
           @click.stop="clear"
         >
-          <X :size="14" />
+          <component :is="clearIcon ?? X" :size="14" aria-hidden="true" />
         </button>
       </span>
     </div>
 
     <Teleport to="body">
-      <Transition
-        name="z-slide-fade"
-      >
+      <Transition name="z-slide-fade">
         <div
           v-if="open"
           ref="popoverRef"
           data-z-overlay
           :data-z-placement="popoverPlacement"
           class="fixed z-50 rounded-z-lg border-0 bg-z-bg-elevated shadow-z-popover"
-          :style="popoverStyle"
+          :style="[popoverStyle, { zIndex }]"
         >
           <Scrollbar ref="scrollbarRef" :max-height="popoverMaxHeight" class="rounded-z-lg" @scroll="emit('popupScroll', $event)" @end-reached="emit('endReached', $event)">
             <div
@@ -270,7 +298,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
               :aria-multiselectable="multiple || undefined"
               :aria-busy="loading || undefined"
             >
-              <div v-if="displayed.length === 0" class="shrink-0">
+              <div v-if="sections.length === 0" class="shrink-0">
                 <slot name="empty" :search="search">
                   <p v-if="loading" role="status" class="m-0 px-3 py-2 text-center text-z text-z-text-secondary">
                     {{ loadingText ?? locale.common.loading }}
@@ -279,9 +307,19 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
                 </slot>
               </div>
 
-              <template v-else>
+              <div
+                v-for="(section, sectionIndex) in sections"
+                :key="sectionIndex"
+                :class="section.group ? 'flex shrink-0 flex-col gap-1' : 'contents'"
+                :role="section.group ? 'group' : undefined"
+                :aria-label="section.group?.label"
+                :aria-disabled="section.group?.disabled || undefined"
+              >
+                <span v-if="section.group" aria-hidden="true" class="truncate px-3 pt-1.5 pb-1 text-z-xs font-emphasis text-z-text-tertiary">
+                  {{ section.group.label }}
+                </span>
                 <button
-                  v-for="(option, index) in displayed"
+                  v-for="{ option, index } in section.items"
                   :id="optionId(index)"
                   :key="option.value"
                   type="button"
@@ -307,7 +345,7 @@ defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.va
                     </span>
                   </slot>
                 </button>
-              </template>
+              </div>
             </div>
           </Scrollbar>
         </div>

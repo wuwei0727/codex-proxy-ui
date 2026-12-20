@@ -1,20 +1,23 @@
 <script setup lang="ts">
 import ButtonDemo from '../examples/ButtonDemo.vue'
+import IconButtonDemo from '../examples/IconButtonDemo.vue'
+import ButtonGroupDemo from '../examples/ButtonGroupDemo.vue'
 import ButtonDisabledDemo from '../examples/ButtonDisabledDemo.vue'
 import ButtonLoadingDemo from '../examples/ButtonLoadingDemo.vue'
 import ButtonSizesDemo from '../examples/ButtonSizesDemo.vue'
-import IconButtonDemo from '../examples/IconButtonDemo.vue'
 </script>
 
 # Button 按钮
 
-用于执行操作或提交表单
+用 `ZButton` 执行操作或提交表单。打开说明浮层可选 `link` 外观，跳转到其他页面使用 [ZLink](./link.md)
 
-## 基础用法
+## 基础用法 {#basic}
 
-通过 `type` 设置按钮类型，通过 `variant` 选择实心、浅色、文字或链接样式
+`type` 设置语义颜色，四组按钮依次展示实心、`plain` 浅色、`text` 文字和 `link` 链接外观。点击按钮会短暂提示对应的外观和类型
 
-<DemoExample>
+文字按钮悬停时显示底色，加上 `bg` 可保留常态底色。链接按钮间距紧凑，悬停时没有底色和下划线
+
+<DemoExample wide>
 
 <ClientOnly>
   <ButtonDemo />
@@ -30,7 +33,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 图标按钮 {#icon-button}
 
-用 `icon` 传入图标组件，同名插槽优先。只显示图标时，使用 [ZIconButton](#icon-button-api)，并通过 `aria-label` 说明按钮的作用
+两个按钮共用收藏状态，点击任意一个可切换。`ZButton` 通过 `icon` 传入图标，只有图标时用 [ZIconButton](#icon-button-api)。切换按钮的 `aria-label` 保持不变，用 `pressed` 告知读屏软件当前状态
 
 <DemoExample>
 
@@ -46,9 +49,27 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 </DemoExample>
 
-## 禁用状态
+## 按钮组 {#button-group}
 
-设置 `disabled` 后，按钮将无法点击
+翻到首页或末页时，对应按钮会禁用。切换排列方向，观察相邻按钮的圆角。`ZButtonGroup` 统一设置 `type` 和 `size`，组内按钮可以单独覆盖，按需导入路径为 `@codex-proxy/ui/button`
+
+<DemoExample>
+
+<ClientOnly>
+  <ButtonGroupDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/ButtonGroupDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 禁用状态与表单提交
+
+修改分组名称后按回车或点击「保存」，点击「还原」则恢复上次保存的值。名称为空或去掉首尾空格后没有变化时禁止保存。`type` 控制颜色，`native-type` 决定按钮能否提交或重置表单
 
 <DemoExample>
 
@@ -66,7 +87,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 加载状态
 
-设置 `loading` 可以显示加载图标，避免重复提交
+点击「刷新用量」模拟一次查询。等待期间 `loading` 会替换常态图标并阻止再次点击，约 1.5 秒后更新用量并恢复按钮。提示文字由默认插槽提供
 
 <DemoExample>
 
@@ -84,7 +105,7 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ## 按钮尺寸
 
-按钮有三种尺寸，通过 `size` 设置为 `small`、`default` 或 `large`
+点击不同尺寸的按钮，让输入框采用相同的 `size`。省略尺寸时，按钮依次读取按钮组、表单和全局配置，最后使用 `default`
 
 <DemoExample>
 
@@ -104,34 +125,63 @@ import IconButtonDemo from '../examples/IconButtonDemo.vue'
 
 ### 属性
 
-| 属性                  | 说明                     | 类型                                                                     | 默认值      |
-| --------------------- | ------------------------ | ------------------------------------------------------------------------ | ----------- |
-| `type`                | 语义类型                 | `'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'default'` |
-| `variant`             | 外观                     | `'solid' \| 'plain' \| 'text' \| 'link'`                                 | `'solid'`   |
-| `size`                | 组件尺寸                 | `'small' \| 'default' \| 'large'`                                        | `'default'` |
-| `icon / loading-icon` | 常态和加载图标，插槽优先 | `Component`                                                              | —           |
-| `round`               | 使用全圆角               | `boolean`                                                                | `false`     |
-| `native-type`         | 原生按钮行为             | `'button' \| 'submit' \| 'reset'`                                        | `'button'`  |
-| `loading / disabled`  | 加载与禁用均阻止点击     | `boolean`                                                                | `false`     |
+| 属性                  | 说明                                                           | 类型                                                                                     | 默认值      |
+| --------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------- |
+| `type`                | 语义类型                                                       | `'' \| 'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger' \| 'text'` | `''`        |
+| `variant`             | 兼容已有用法，显式外观属性优先                                 | `'solid' \| 'plain' \| 'text' \| 'link'`                                                 | `'solid'`   |
+| `size`                | 空字符串和省略时均继承尺寸                                     | `'small' \| 'default' \| 'large' \| ''`                                                  | `'default'` |
+| `icon / loading-icon` | 常态和加载图标，插槽优先                                       | `string \| Component`                                                                    | —           |
+| `round`               | 使用全圆角                                                     | `boolean`                                                                                | `false`     |
+| `native-type`         | 原生按钮行为                                                   | `'button' \| 'submit' \| 'reset'`                                                        | `'button'`  |
+| `loading / disabled`  | 加载与禁用均阻止点击                                           | `boolean`                                                                                | `false`     |
+| `plain / text / link` | 浅色、文字或链接样式，同时设置时依次优先使用 link、text、plain | `boolean`                                                                                | `false`     |
+| `bg`                  | 文字按钮常态背景                                               | `boolean`                                                                                | `false`     |
+| `circle / square`     | 圆形或等宽高按钮                                               | `boolean`                                                                                | `false`     |
+| `dashed`              | 虚线边框                                                       | `boolean`                                                                                | `false`     |
+| `auto-insert-space`   | 纯文本为两个汉字时加宽字间距                                   | `boolean`                                                                                | `false`     |
+| `icon-position`       | 图标位置                                                       | `'left' \| 'right'`                                                                      | `'left'`    |
+| `color / dark`        | 自定义颜色及深色模式下的混色方向                               | `string` / `boolean`                                                                     | — / `false` |
+| `tag`                 | 根标签或自定义组件                                             | `string \| Component`                                                                    | `'button'`  |
+| `autofocus`           | 原生按钮自动聚焦                                               | `boolean`                                                                                | `false`     |
+
+`type="text"` 对应主色链接外观。常规文字按钮使用布尔属性 `text`。`native-type` 与 `autofocus` 只在 `tag="button"` 时作为原生属性传入。未指定 `disabled` 时继承表单的禁用状态
 
 ### 事件
 
-- `click(event: MouseEvent)`：用户点击，禁用或加载时不触发
+用户点击时触发 `click(event: MouseEvent)`，禁用或加载时不触发
 
 ### 插槽
 
-`default`、`icon`、`loading`
+`default` 显示按钮文字，`icon` 优先于 `icon` 属性。加载时优先使用 `loading` 插槽，其次是 `loading-icon` 属性和内置旋转图标
 
 ### 实例
 
-`focus()`、`blur()`、`element`（原生按钮）
+`focus()` 和 `blur()` 操作根元素焦点，返回 `void`。`ref` 和 `element` 指向根元素，挂载前可能为 `null`。可读取 `size`、`type`、`disabled` 和 `shouldAddSpace`，其中 `disabled` 不包含加载状态
 
 ## IconButton API {#icon-button-api}
 
-尺寸、语义类型、原生按钮行为、加载与禁用、点击事件及实例方法与 [Button](#api) 相同。也支持 `round`、`icon` 和 `loading-icon`。默认插槽和 `loading` 插槽分别优先于对应图标属性
+支持 [Button](#api) 的通用属性，`auto-insert-space`、`icon-position` 和 `square` 仅用于 `ZButton`。图标按钮可继承组内类型和尺寸，不读取全局 `button` 外观配置
 
-| 属性         | 说明                             | 默认值   |
-| ------------ | -------------------------------- | -------- |
-| `aria-label` | 按钮的可访问名称                 | —        |
-| `variant`    | 与 Button 相同的外观选项         | `'text'` |
-| `pressed`    | 切换按钮的布尔状态，普通按钮省略 | —        |
+| 属性         | 说明                             | 类型            | 默认值   |
+| ------------ | -------------------------------- | --------------- | -------- |
+| `aria-label` | 只有图标时提供可访问名称         | `string`        | —        |
+| `variant`    | 与 Button 相同的外观选项         | `ButtonVariant` | `'text'` |
+| `pressed`    | 切换按钮的按下状态，普通按钮省略 | `boolean`       | —        |
+
+### 插槽、事件与实例
+
+`default` 提供常态图标，`loading` 提供加载图标，均优先于对应属性。点击事件及实例与 [Button](#api) 相同，实例不提供 `shouldAddSpace`
+
+## ButtonGroup API {#button-group-api}
+
+### 属性
+
+| 属性        | 说明               | 类型                         | 默认值         |
+| ----------- | ------------------ | ---------------------------- | -------------- |
+| `type`      | 组内按钮的语义类型 | `ButtonType`                 | —              |
+| `size`      | 组内按钮的尺寸     | `ComponentSize`              | —              |
+| `direction` | 排列方向           | `'horizontal' \| 'vertical'` | `'horizontal'` |
+
+### 插槽、事件与实例
+
+在 `default` 插槽中直接放置按钮。按钮组没有自定义事件或公开方法，点击事件由各按钮处理

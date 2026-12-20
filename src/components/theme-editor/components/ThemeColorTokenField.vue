@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ColorPicker from '../../color-picker/ColorPicker.vue'
-import { useEditorLocale } from '../locale'
+import { useEditorLocale } from '../composables/useEditorLocale'
 import ThemeTokenLabel from './ThemeTokenLabel.vue'
 
 withDefaults(defineProps<{

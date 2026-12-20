@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import MarkdownDemo from '../examples/MarkdownDemo.vue'
+import MarkdownEditDemo from '../examples/MarkdownEditDemo.vue'
 import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 </script>
 
 # Markdown 内容
 
-将 Markdown 文本渲染为富文本。
+用 `ZMarkdown` 展示说明文档、操作步骤和代码片段。将完整的 Markdown 字符串传入 `source`，组件会随内容更新重新渲染
 
 ## 基础用法
 
-通过 `source` 传入 Markdown，代码块支持复制。
+点击代码块右上角的复制按钮，只会复制代码正文，不包含语言标记和围栏。按钮短暂显示复制结果，多个代码块各自反馈
 
 <DemoExample wide>
 
@@ -25,9 +26,27 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 
 </DemoExample>
 
+## 编辑与预览
+
+修改标题、加粗文字或添加列表项，观察下方预览。清空输入框后，示例用一行提示替代空白内容，点击「恢复示例」可重新编辑
+
+<DemoExample wide>
+
+<ClientOnly>
+  <MarkdownEditDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/MarkdownEditDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## 提示块
 
-支持 GitHub 的 `NOTE`、`TIP`、`IMPORTANT`、`WARNING` 和 `CAUTION` 提示块，使用不同的图标、标题与主题色区分用途
+把 `[!NOTE]` 等类型标记单独写在引用块的第一行，后续行继续以 `>` 开头。不同提示块之间留一个空行。以下五种类型各有对应的图标、标题和主题色
 
 <DemoExample wide>
 
@@ -43,8 +62,6 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 
 </DemoExample>
 
-类型标记独占引用块的第一行，后续内容继续使用 `>`，块内可以包含段落、列表、链接和行内代码
-
 ## Markdown API {#api}
 
 ### 属性
@@ -52,3 +69,9 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 | 属性     | 说明                          | 类型             | 默认值 |
 | -------- | ----------------------------- | ---------------- | ------ |
 | `source` | Markdown 文本，空值显示空内容 | `string \| null` | —      |
+
+正文在挂载后渲染到 Shadow DOM，外层页面的正文选择器不会直接命中内部段落。组件按 GFM 解析表格和列表，普通段落内的单个换行不会自动变成换行标签
+
+### 事件、插槽与实例
+
+无自定义事件、插槽或公开方法

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import DialogDemo from '../examples/DialogDemo.vue'
+import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 </script>
 
 # Dialog 弹窗
@@ -8,7 +9,9 @@ import DialogDemo from '../examples/DialogDemo.vue'
 
 ## 基础用法
 
-通过 `v-model` 控制弹窗的显示与隐藏，使用 `title` 设置标题。
+点击「编辑名称」，修改名称后先取消，再次打开时仍显示原值。确认保存才写回分组，空名称无法提交。
+
+通过 `v-model` 控制显示状态，使用 `title` 提供可访问名称。把临时输入放在草稿里，可以让关闭按钮、遮罩和 Esc 共用取消逻辑。
 
 <DemoExample>
 
@@ -19,6 +22,26 @@ import DialogDemo from '../examples/DialogDemo.vue'
 <template #source>
 
 <<< @/examples/DialogDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 提交、失败与重试
+
+点击「连接」后，试着按 Esc 或点击遮罩。请求期间用同一个状态禁用关闭按钮、遮罩、键盘和底部取消操作，并在提交函数内拦截重复调用。
+
+示例用本地延时模拟请求。第一次连接会超时，弹窗保留输入。关闭「模拟失败」再试，成功后才关闭。用 `finally` 解除锁定，让失败后仍可取消或重试。
+
+<DemoExample>
+
+<ClientOnly>
+  <DialogSubmitDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DialogSubmitDemo.vue
 
 </template>
 
@@ -42,6 +65,10 @@ import DialogDemo from '../examples/DialogDemo.vue'
 | `before-close`                                              | 用户关闭前等待回调；false 阻止关闭         | `() => boolean \| void \| Promise<boolean \| void>`         | —           |
 | `draggable`                                                 | 拖动标题，全屏时关闭拖动                   | `boolean`                                                   | `true`      |
 | `role`                                                      | 无障碍角色                                 | `'dialog' \| 'alertdialog'`                                 | `'dialog'`  |
+| `append-to`                                                 | 浮层挂载目标                               | `string \| HTMLElement`                                     | `'body'`    |
+| `z-index`                                                   | 指定层级，省略时按打开顺序递增             | `number`                                                    | —           |
+| `close-icon`                                                | 关闭图标                                   | `string \| Component`                                       | `X`         |
+| `modal-class / header-class / body-class / footer-class`    | 遮罩和各内容区的样式类                     | `string`                                                    | —           |
 
 需要局部滚动时设置 `:body-scrollable="false"`，插槽根节点使用 `min-height: 0` 的纵向 Flex 布局，由内部 `ZScrollbar` 管理滚动
 

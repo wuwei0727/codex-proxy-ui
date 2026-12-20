@@ -11,13 +11,17 @@ const options = [
 it('选择搜索结果后回显主标签，仅在选项中展示说明', async () => {
   const field = mount(Select, {
     props: { filterable: true, modelValue: undefined, options },
-    global: { stubs: { teleport: true } },
+    global: {
+      stubs: { teleport: true },
+    },
   })
   await field.get('input').setValue('第二')
   const option = field.get('[role=option]')
   expect(option.text()).toContain('第二项说明')
   await option.trigger('click')
-  expect(field.emitted('update:modelValue')).toEqual([['b']])
+  expect(field.emitted('update:modelValue')).toEqual([
+    ['b'],
+  ])
   await field.setProps({ modelValue: 'b' })
   expect(field.get('input').element.placeholder).toBe('第二项')
   expect(field.text()).not.toContain('第二项说明')
@@ -26,8 +30,17 @@ it('选择搜索结果后回显主标签，仅在选项中展示说明', async (
 it('远程请求期间显示加载提示，请求完成后显示可选结果', async () => {
   const field = mount(Select, {
     attachTo: document.body,
-    props: { remote: true, filterable: true, loading: true, loadingText: '正在查找', modelValue: undefined, options: [] },
-    global: { stubs: { teleport: true } },
+    props: {
+      remote: true,
+      filterable: true,
+      loading: true,
+      loadingText: '正在查找',
+      modelValue: undefined,
+      options: [],
+    },
+    global: {
+      stubs: { teleport: true },
+    },
   })
   await nextTick()
   await field.get('[role=combobox]').trigger('click')
@@ -40,10 +53,22 @@ it('远程请求期间显示加载提示，请求完成后显示可选结果', a
 })
 
 it('点标签的移除按钮只移除对应的选中值', async () => {
-  const field = mount(Select<true>, { props: { multiple: true, options, modelValue: ['a', 'b'] } })
+  const field = mount(Select<true>, {
+    props: {
+      multiple: true,
+      options,
+      modelValue: ['a', 'b'],
+    },
+  })
   await field.get('button[aria-label="Remove 第一项"]').trigger('click')
-  expect(field.emitted('update:modelValue')).toEqual([[['b']]])
-  expect(field.emitted('removeTag')).toEqual([['a']])
+  expect(field.emitted('update:modelValue')).toEqual([
+    [
+      ['b'],
+    ],
+  ])
+  expect(field.emitted('removeTag')).toEqual([
+    ['a'],
+  ])
 })
 
 it('debounces remote queries and cancels a pending query when closed', async () => {
@@ -51,8 +76,17 @@ it('debounces remote queries and cancels a pending query when closed', async () 
   try {
     const remoteMethod = vi.fn()
     const field = mount(Select, {
-      props: { filterable: true, remote: true, debounce: 100, remoteMethod, options, modelValue: undefined },
-      global: { stubs: { teleport: true } },
+      props: {
+        filterable: true,
+        remote: true,
+        debounce: 100,
+        remoteMethod,
+        options,
+        modelValue: undefined,
+      },
+      global: {
+        stubs: { teleport: true },
+      },
     })
     const input = field.get('input')
     await input.setValue('a')
@@ -60,12 +94,18 @@ it('debounces remote queries and cancels a pending query when closed', async () 
     await vi.advanceTimersByTimeAsync(99)
     expect(remoteMethod).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
-    expect(remoteMethod.mock.calls).toEqual([['ab']])
+    expect(remoteMethod.mock.calls).toEqual([
+      ['ab'],
+    ])
     await input.setValue('abc')
     await input.trigger('keydown', { key: 'Escape' })
     await vi.advanceTimersByTimeAsync(100)
     expect(remoteMethod).toHaveBeenCalledTimes(1)
-    expect(field.emitted('queryChange')).toEqual([['a'], ['ab'], ['abc']])
+    expect(field.emitted('queryChange')).toEqual([
+      ['a'],
+      ['ab'],
+      ['abc'],
+    ])
   }
   finally {
     vi.useRealTimers()
@@ -74,8 +114,18 @@ it('debounces remote queries and cancels a pending query when closed', async () 
 
 it('navigates past disabled options by keyboard and enforces the multiple limit', async () => {
   const field = mount(Select<true>, {
-    props: { multiple: true, modelValue: ['a'], multipleLimit: 1, options: [...options, { label: 'Locked', value: 'c', disabled: true }] },
-    global: { stubs: { teleport: true } },
+    props: {
+      multiple: true,
+      modelValue: ['a'],
+      multipleLimit: 1,
+      options: [
+        ...options,
+        { label: 'Locked', value: 'c', disabled: true },
+      ],
+    },
+    global: {
+      stubs: { teleport: true },
+    },
   })
   const trigger = field.get('[role=combobox]')
   await trigger.trigger('keydown', { key: 'ArrowDown' })
@@ -85,7 +135,9 @@ it('navigates past disabled options by keyboard and enforces the multiple limit'
   expect(field.emitted('change')).toBeUndefined()
   await trigger.trigger('keydown', { key: 'ArrowDown' })
   await trigger.trigger('keydown', { key: 'Enter' })
-  expect(field.emitted('change')).toEqual([[[]]])
+  expect(field.emitted('change')).toEqual([
+    [[]],
+  ])
   await field.setProps({ modelValue: [] })
   expect(field.findAll('[role=option]')[1]!.attributes('disabled')).toBeUndefined()
   expect(field.findAll('[role=option]')[2]!.attributes('disabled')).toBeDefined()
@@ -95,12 +147,23 @@ it('navigates past disabled options by keyboard and enforces the multiple limit'
 
 it('distinguishes empty options from no matches and clears a single selection', async () => {
   const field = mount(Select, {
-    props: { modelValue: 'a', filterable: true, clearable: true, options, noMatchText: 'No matches', noDataText: 'No options' },
-    global: { stubs: { teleport: true } },
+    props: {
+      modelValue: 'a',
+      filterable: true,
+      clearable: true,
+      options,
+      noMatchText: 'No matches',
+      noDataText: 'No options',
+    },
+    global: {
+      stubs: { teleport: true },
+    },
   })
   await field.get('button[aria-label^="Clear"]').trigger('click')
   expect(field.emitted('clear')).toHaveLength(1)
-  expect(field.emitted('change')).toEqual([[undefined]])
+  expect(field.emitted('change')).toEqual([
+    [undefined],
+  ])
   await field.get('input').setValue('absent')
   expect(field.get('[role=listbox]').text()).toContain('No matches')
   await field.setProps({ options: [] })
@@ -115,8 +178,17 @@ it.each(['disabled', 'unmounted'] as const)('cancels a scheduled remote search w
   try {
     const remoteMethod = vi.fn()
     const field = mount(Select, {
-      props: { modelValue: undefined, options, remote: true, filterable: true, remoteMethod, debounce: 100 },
-      global: { stubs: { teleport: true } },
+      props: {
+        modelValue: undefined,
+        options,
+        remote: true,
+        filterable: true,
+        remoteMethod,
+        debounce: 100,
+      },
+      global: {
+        stubs: { teleport: true },
+      },
     })
     await field.get('input').setValue('query')
     if (state === 'disabled')
@@ -129,4 +201,263 @@ it.each(['disabled', 'unmounted'] as const)('cancels a scheduled remote search w
   finally {
     vi.useRealTimers()
   }
+})
+
+it('自定义过滤时由调用方提供选项，多选后可清空查询', async () => {
+  const filterMethod = vi.fn()
+  const field = mount(Select, {
+    props: {
+      modelValue: [],
+      multiple: true,
+      filterable: true,
+      filterMethod,
+      reserveKeyword: false,
+      options,
+    },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
+  const input = field.get('input')
+  await input.setValue('custom')
+  expect(field.findAll('[role=option]')).toHaveLength(2)
+  await field.findAll('[role=option]')[0]!.trigger('click')
+  expect(input.element.value).toBe('')
+  expect(filterMethod.mock.calls).toEqual([
+    ['custom'],
+    [''],
+  ])
+  expect(field.emitted('change')).toEqual([
+    [
+      ['a'],
+    ],
+  ])
+})
+
+it('分组与普通项混排时按叶子项定位，筛选移除空组且不改变原选项', async () => {
+  const locked = { label: '第二项', value: 'b' }
+  const field = mount(Select, {
+    props: {
+      filterable: true,
+      modelValue: 'a',
+      options: [
+        options[0]!,
+        {
+          label: '归档',
+          disabled: true,
+          options: [locked],
+        },
+        { label: '空组', options: [] },
+        {
+          label: '可用',
+          options: [
+            { label: '第三项', value: 'c', description: '测试' },
+          ],
+        },
+      ],
+    },
+    slots: { option: '<template #option="{ option, index }">{{ index }} {{ option.label }}</template>' },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
+  const input = field.get('input')
+  await input.trigger('keydown', { key: 'ArrowDown' })
+  expect(field.findAll('[role=group]')).toHaveLength(2)
+  expect(field.get('[aria-label="归档"] [role=option]').attributes('disabled')).toBeDefined()
+  expect(locked).not.toHaveProperty('disabled')
+  await input.trigger('keydown', { key: 'ArrowDown' })
+  const active = field.get('[aria-label="可用"] [role=option]')
+  expect(input.attributes('aria-activedescendant')).toBe(active.attributes('id'))
+  expect(active.text()).toBe('2 第三项')
+  await input.setValue('测试')
+  expect(field.findAll('[role=group]')).toHaveLength(1)
+  expect(field.get('[role=option]').text()).toBe('0 第三项')
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toEqual([
+    ['c'],
+  ])
+})
+
+it('创建项需主动选择，开启默认首项后可回车创建并回显到单选标签', async () => {
+  const field = mount(Select, {
+    props: {
+      modelValue: undefined,
+      options,
+      filterable: true,
+      allowCreate: true,
+    },
+    global: {
+      stubs: { teleport: true },
+    },
+    slots: { label: '<template #label="{ label, value, index }"><b>{{ label }} / {{ value }} / {{ index }}</b></template>' },
+  })
+  const input = field.get('input')
+  await input.setValue('新选项')
+  expect(input.attributes('aria-activedescendant')).toBeUndefined()
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toBeUndefined()
+  await field.setProps({ defaultFirstOption: true })
+  expect(input.attributes('aria-activedescendant')).toBe(field.get('[role=option]').attributes('id'))
+  await input.setValue('新的选项')
+  await input.trigger('keydown', { key: 'Enter', isComposing: true })
+  expect(field.emitted('change')).toBeUndefined()
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('update:modelValue')).toEqual([
+    ['新的选项'],
+  ])
+  await field.setProps({ modelValue: '新的选项' })
+  expect(field.get('b').text()).toBe('新的选项 / 新的选项 / -1')
+  await input.setValue('第一')
+  expect(field.find('b').exists()).toBe(false)
+  await input.setValue('第一项')
+  expect(field.findAll('[role=option]')).toHaveLength(1)
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')?.at(-1)).toEqual(['a'])
+  await field.setProps({ modelValue: 'a' })
+  expect(field.get('b').text()).toBe('第一项 / a / 0')
+})
+
+it('多选创建后清空关键词，不重复创建，也不能绕过分组禁用和数量上限', async () => {
+  const field = mount(Select<true>, {
+    props: {
+      modelValue: [],
+      options: [
+        { label: '归档', disabled: true, options },
+      ],
+      filterable: true,
+      allowCreate: true,
+      defaultFirstOption: true,
+      multiple: true,
+      multipleLimit: 1,
+    },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
+  const input = field.get('input')
+  for (const keyword of ['   ', '第一项', 'a']) {
+    await input.setValue(keyword)
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(field.emitted('change')).toBeUndefined()
+  }
+  await input.setValue('新分组')
+  await field.get('[role=option]').trigger('click')
+  expect(field.emitted('change')).toEqual([
+    [
+      ['新分组'],
+    ],
+  ])
+  expect(input.element.value).toBe('')
+  await field.setProps({
+    modelValue: ['新分组'],
+  })
+  await input.setValue('新分组')
+  expect(field.find('[role=option]').exists()).toBe(false)
+  await input.setValue('另一分组')
+  expect(field.get('[role=option]').attributes('disabled')).toBeDefined()
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toHaveLength(1)
+})
+
+it('自定义多选标签接收全量数据，删除和清空保留被禁用的选项', async () => {
+  const field = mount(Select<true>, {
+    props: {
+      multiple: true,
+      clearable: true,
+      collapseTags: true,
+      modelValue: ['b', 'a'],
+      options: [
+        options[0]!,
+        {
+          label: '锁定',
+          disabled: true,
+          options: [options[1]!],
+        },
+      ],
+    },
+    slots: {
+      tag: `<template #tag="{ data, selectDisabled, deleteTag }">
+        <button v-for="item in data" :key="item.value" :disabled="selectDisabled" :data-tag="item.value" @click="deleteTag($event, item)">{{ item.currentLabel }} {{ item.isDisabled }}</button>
+      </template>`,
+    },
+  })
+  expect(field.get('[data-tag=b]').text()).toBe('第二项 true')
+  expect(field.get('[data-tag=a]').text()).toBe('第一项 false')
+  await field.get('[data-tag=b]').trigger('click')
+  expect(field.emitted('removeTag')).toBeUndefined()
+  await field.get('[data-tag=a]').trigger('click')
+  expect(field.emitted('removeTag')).toEqual([
+    ['a'],
+  ])
+  expect(field.emitted('change')).toEqual([
+    [
+      ['b'],
+    ],
+  ])
+  expect(field.find('button[aria-label^="Clear"]').exists()).toBe(false)
+  await field.setProps({
+    modelValue: ['a', 'b'],
+  })
+  await field.get('button[aria-label^="Clear"]').trigger('click')
+  expect(field.emitted('clear')).toHaveLength(1)
+  expect(field.emitted('change')?.at(-1)).toEqual([
+    ['b'],
+  ])
+  await field.setProps({ disabled: true })
+  expect(field.get('[data-tag=b]').attributes('disabled')).toBeDefined()
+})
+
+it('远程分页追加保留键盘定位，替换结果时保留已选标签且加载期间不可创建', async () => {
+  const field = mount(Select<true>, {
+    props: {
+      modelValue: ['a'],
+      multiple: true,
+      remote: true,
+      filterable: true,
+      allowCreate: true,
+      options: [
+        { label: '常用', options },
+      ],
+    },
+    slots: { label: '<template #label="{ label }"><b>{{ label }}</b></template>' },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
+  const input = field.get('input')
+  await input.trigger('keydown', { key: 'ArrowDown' })
+  await input.trigger('keydown', { key: 'ArrowDown' })
+  await field.setProps({
+    options: [
+      {
+        label: '常用',
+        options: [
+          ...options,
+          { value: 'c', label: '第三项' },
+        ],
+      },
+    ],
+  })
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toEqual([
+    [
+      ['a', 'b'],
+    ],
+  ])
+  await field.setProps({ options: [], loading: true })
+  await input.setValue('新分组')
+  expect(field.find('[role=option]').exists()).toBe(false)
+  expect(field.get('b').text()).toBe('第一项')
+  await field.setProps({
+    loading: false,
+    options: [
+      { label: '新分组', value: 'new' },
+    ],
+  })
+  expect(field.findAll('[role=option]')).toHaveLength(1)
+  await field.get('[role=option]').trigger('click')
+  expect(field.emitted('change')?.at(-1)).toEqual([
+    ['a', 'b', 'new'],
+  ])
 })

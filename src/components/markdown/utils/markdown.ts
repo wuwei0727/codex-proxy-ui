@@ -17,7 +17,7 @@ export function renderMarkdown(source?: string | null) {
     ADD_ATTR: ['target', 'rel'],
     FORBID_TAGS: ['slot'],
     RETURN_DOM_FRAGMENT: true,
-  })
+  }) ?? document.createDocumentFragment()
   const blocks: { slot: string, text: string }[] = []
   // 只在清洗后的代码块旁创建插槽，让复制按钮沿用组件库主题，不受正文样式影响。
   for (const pre of content.querySelectorAll('pre')) {
@@ -30,7 +30,10 @@ export function renderMarkdown(source?: string | null) {
     slot.name = `code-copy-${blocks.length}`
     pre.replaceWith(wrapper)
     wrapper.append(pre, slot)
-    blocks.push({ slot: slot.name, text: code.textContent.replace(/\n$/u, '') })
+    blocks.push({
+      slot: slot.name,
+      text: code.textContent.replace(/\n$/u, ''),
+    })
   }
   return { content, blocks }
 }

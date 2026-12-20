@@ -19,12 +19,23 @@ const modes: Array<[DatePickerType, string, string]> = [
 ]
 
 it.each(modes)('selects a calendar cell in %s mode and serializes its value', async (type, label, expected) => {
-  const field = mount(DatePicker, { props: { type, defaultValue: anchor, teleported: false, valueFormat: 'YYYY-MM-DD' } })
+  const field = mount(DatePicker, {
+    props: {
+      type,
+      defaultValue: anchor,
+      teleported: false,
+      valueFormat: 'YYYY-MM-DD',
+    },
+  })
   field.vm.handleOpen()
   await nextTick()
   await field.get(`button[aria-label="${label}"]`).trigger('click')
   const multiple = ['dates', 'months', 'years', 'quarters'].includes(type)
-  expect(field.emitted('update:modelValue')?.at(-1)).toEqual([multiple ? [expected] : expected])
+  expect(field.emitted('update:modelValue')?.at(-1)).toEqual([
+    multiple
+      ? [expected]
+      : expected,
+  ])
   if (multiple) {
     await field.get(`button[aria-label="${label}"]`).trigger('click')
     expect(field.emitted('update:modelValue')?.at(-1)).toEqual([[]])
@@ -39,7 +50,15 @@ const ranges: Array<[DatePickerType, string, string]> = [
   ['quarterrange', '2024-Q2', '2024-Q3'],
 ]
 it.each(ranges)('orders reversed endpoints in %s and publishes only complete ranges', async (type, earlier, later) => {
-  const field = mount(DatePicker, { props: { type, defaultValue: anchor, teleported: false, singlePanel: true, valueFormat: 'YYYY-MM-DD' } })
+  const field = mount(DatePicker, {
+    props: {
+      type,
+      defaultValue: anchor,
+      teleported: false,
+      singlePanel: true,
+      valueFormat: 'YYYY-MM-DD',
+    },
+  })
   field.vm.handleOpen()
   await nextTick()
   await field.get(`button[aria-label="${later}"]`).trigger('click')
@@ -52,19 +71,28 @@ it.each(ranges)('orders reversed endpoints in %s and publishes only complete ran
 })
 
 it('honors disabled dates, shortcut callbacks, clear values and readonly mode', async () => {
-  const field = mount(DatePicker, { props: {
-    teleported: false,
-    defaultValue: anchor,
-    valueFormat: 'YYYY-MM-DD',
-    disabledDate: date => date.getDate() === 20,
-    shortcuts: [{ text: 'Reference', value: () => anchor }],
-    valueOnClear: () => '',
-  } })
+  const field = mount(DatePicker, {
+    props: {
+      teleported: false,
+      defaultValue: anchor,
+      valueFormat: 'YYYY-MM-DD',
+      disabledDate: date => date.getDate() === 20,
+      shortcuts: [
+        {
+          text: 'Reference',
+          value: () => anchor,
+        },
+      ],
+      valueOnClear: () => '',
+    },
+  })
   field.vm.handleOpen()
   await nextTick()
   expect(field.get('button[aria-label="2024-01-20"]').attributes('disabled')).toBeDefined()
   await field.findAll('button').find(button => button.text() === 'Reference')!.trigger('click')
-  expect(field.emitted('update:modelValue')).toEqual([['2024-01-15']])
+  expect(field.emitted('update:modelValue')).toEqual([
+    ['2024-01-15'],
+  ])
   await field.setProps({ modelValue: '2024-01-15' })
   await field.get('button[aria-label^="Clear"]').trigger('click')
   expect(field.emitted('clear')).toHaveLength(1)
@@ -77,7 +105,12 @@ it('honors disabled dates, shortcut callbacks, clear values and readonly mode', 
 
 it('parses typed display dates, restores invalid input and emits the configured storage format', async () => {
   const field = mount(DatePicker, {
-    props: { modelValue: '2024-01-15', format: 'DD/MM/YYYY', valueFormat: 'YYYY-MM-DD', teleported: false },
+    props: {
+      modelValue: '2024-01-15',
+      format: 'DD/MM/YYYY',
+      valueFormat: 'YYYY-MM-DD',
+      teleported: false,
+    },
   })
   const input = field.get('input')
   expect(input.element.value).toBe('15/01/2024')
@@ -89,12 +122,20 @@ it('parses typed display dates, restores invalid input and emits the configured 
   expect(input.element.value).toBe('15/01/2024')
   await input.setValue('29/02/2024')
   await input.trigger('blur')
-  expect(field.emitted('update:modelValue')).toEqual([['2024-02-29']])
+  expect(field.emitted('update:modelValue')).toEqual([
+    ['2024-02-29'],
+  ])
 })
 
 it('applies default time and edits the time independently of the selected day', async () => {
   const field = mount(DatePicker, {
-    props: { type: 'datetime', defaultValue: anchor, defaultTime: new Date(2000, 0, 1, 9, 30), teleported: false, valueFormat: 'YYYY-MM-DD HH:mm:ss' },
+    props: {
+      type: 'datetime',
+      defaultValue: anchor,
+      defaultTime: new Date(2000, 0, 1, 9, 30),
+      teleported: false,
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    },
   })
   field.vm.handleOpen()
   await nextTick()
@@ -102,6 +143,11 @@ it('applies default time and edits the time independently of the selected day', 
   const time = field.get<HTMLInputElement>('input[aria-label="Select time"]')
   expect(time.element.value).toBe('09:30:00')
   await time.trigger('focus')
+  const [hours, minutes, seconds] = field.findAll('[role=listbox]')
+  await hours!.trigger('keydown', { key: 'ArrowDown' })
+  await minutes!.trigger('keydown', { key: 'Home' })
+  await seconds!.trigger('keydown', { key: 'End' })
+  expect(time.element.value).toBe('10:00:59')
   await time.setValue('18:45:12')
   await time.trigger('keydown', { key: 'Enter', isComposing: true })
   await time.trigger('keydown', { key: 'Enter', keyCode: 229 })
@@ -114,7 +160,16 @@ it('applies default time and edits the time independently of the selected day', 
 
 it.each([false, true])('navigates range panels with unlinkPanels=%s and reports the displayed months', async (unlinkPanels) => {
   const field = mount(DatePicker, {
-    props: { type: 'daterange', defaultValue: anchor, unlinkPanels, teleported: false, showWeekNumber: true, cellClassName: date => date.getDate() === 15 ? 'payday' : '' },
+    props: {
+      type: 'daterange',
+      defaultValue: anchor,
+      unlinkPanels,
+      teleported: false,
+      showWeekNumber: true,
+      cellClassName: date => date.getDate() === 15
+        ? 'payday'
+        : '',
+    },
   })
   field.vm.handleOpen()
   await nextTick()
@@ -122,6 +177,9 @@ it.each([false, true])('navigates range panels with unlinkPanels=%s and reports 
   expect(monthLabels()).toEqual(['2024 January', '2024 February'])
   expect(field.get('button[aria-label="2024-01-15"]').element.parentElement?.classList.contains('payday')).toBe(true)
   await field.findAll('button[aria-label="Next month"]')[1]!.trigger('click')
-  expect(monthLabels()).toEqual([unlinkPanels ? '2024 January' : '2024 February', '2024 March'])
+  expect(monthLabels()).toEqual([
+    unlinkPanels ? '2024 January' : '2024 February',
+    '2024 March',
+  ])
   expect(field.emitted('panelChange')).toHaveLength(1)
 })

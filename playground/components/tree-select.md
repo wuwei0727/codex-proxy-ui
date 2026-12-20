@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import TreeSelectDemo from '../examples/TreeSelectDemo.vue'
+import TreeSelectMultipleDemo from '../examples/TreeSelectMultipleDemo.vue'
+import TreeSelectParentDemo from '../examples/TreeSelectParentDemo.vue'
+</script>
+
+# TreeSelect 树形选择器
+
+用 `ZTreeSelect` 从下拉树中选择一项或多项。通过 `v-model` 绑定节点键，默认读取 `value` 字段，键值须在整棵树中唯一
+
+## 搜索与单选
+
+在输入框中搜索「南京」，选择后可以在下方看到城市键。再次打开时，选中的城市以底色突出，使用方向键移动只改变当前定位，按 Enter 才会提交。
+
+默认点击父节点展开分支，选择叶子后关闭面板。设置 `check-strictly` 后可以直接选择父节点，点击箭头仍可展开
+
+打开 `filterable` 后，输入关键词可按标签搜索。方向键移动，Enter 选中，Escape 关闭
+
+<DemoExample>
+
+<ClientOnly>
+  <TreeSelectDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TreeSelectDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 把父目录作为选项
+
+选择文件的目标目录时，父级和子级都可以作为结果。开启 `check-strictly` 后点击「文档」文字可直接选中父目录，点击箭头则只展开目录。再选择「手册」，对比下方的目录键。「归档」为禁用项。
+
+<DemoExample>
+
+<ClientOnly>
+  <TreeSelectParentDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TreeSelectParentDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 多选与自定义字段
+
+通过 `node-key` 指定键字段，用 `props` 映射标签和子节点。多选时勾选父节点会提交可选叶子的键。设置 `check-strictly` 后仅切换被勾选的节点
+
+<DemoExample>
+
+<ClientOnly>
+  <TreeSelectMultipleDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TreeSelectMultipleDemo.vue
+
+</template>
+
+</DemoExample>
+
+## TreeSelect API {#api}
+
+### 属性
+
+节点数据、展开、勾选和 `filter-node-method` 的配置见 [Tree API](./tree.md#api)。选择结果由 `v-model` 管理。单选开启勾选框后，勾选父节点会选中首个可选叶子，已选中该分支内的叶子时再次勾选会清空选择
+
+| 属性                           | 说明                                                                       | 类型                              | 默认值             |
+| ------------------------------ | -------------------------------------------------------------------------- | --------------------------------- | ------------------ |
+| `v-model`                      | 单选绑定一个键，多选绑定数组，单选清空为 `undefined`，多选清空时保留禁用项 | `TreeKey \| TreeKey[]`            | —                  |
+| `value-key`                    | 键字段名，优先使用 `node-key`                                              | `string`                          | `'value'`          |
+| `multiple`                     | 多选                                                                       | `boolean`                         | `false`            |
+| `clearable`                    | 允许清空                                                                   | `boolean`                         | `false`            |
+| `disabled`                     | 禁用控件，默认继承表单                                                     | `boolean`                         | `false`            |
+| `size`                         | 控件尺寸                                                                   | `'small' \| 'default' \| 'large'` | 继承表单或全局尺寸 |
+| `placeholder`                  | 输入占位文案                                                               | `string`                          | 语言包             |
+| `filterable`                   | 支持输入筛选，默认忽略标签大小写                                           | `boolean`                         | `false`            |
+| `filter-method`                | 由调用方按关键词更新数据，优先于本地筛选                                   | `(query: string) => void`         | —                  |
+| `reserve-keyword`              | 搜索多选后保留关键词                                                       | `boolean`                         | `true`             |
+| `no-data-text / no-match-text` | 空数据和搜索无结果时的文案                                                 | `string`                          | 语言包             |
+| `collapse-tags`                | 折叠多选标签                                                               | `boolean`                         | `false`            |
+| `max-collapse-tags`            | 折叠时保留的标签数量                                                       | `number`                          | `1`                |
+| `collapse-tags-tooltip`        | 显示折叠标签的详情浮层                                                     | `boolean`                         | `false`            |
+| `validate-event`               | 触发表单校验                                                               | `boolean`                         | `true`             |
+| `teleported`                   | 将面板挂载到页面主体                                                       | `boolean`                         | `true`             |
+
+### 事件
+
+除 [Tree 的节点事件](./tree.md#api) 外，还支持以下事件
+
+| 事件                         | 参数         | 说明                   |
+| ---------------------------- | ------------ | ---------------------- |
+| `update:modelValue / change` | 当前模型值   | 更新模型和通知选择变化 |
+| `remove-tag`                 | 节点键       | 移除多选标签           |
+| `clear`                      | 无           | 清空选择               |
+| `visible-change`             | `boolean`    | 面板显隐变化           |
+| `focus / blur`               | `FocusEvent` | 输入控件获得或失去焦点 |
+
+### 插槽
+
+- `default({ node, data })` 自定义节点内容
+- `prefix` 自定义选择框前缀
+- `empty` 自定义空状态
+
+### 实例
+
+`focus()` 和 `blur()` 控制选择框焦点。面板打开时可通过 `treeRef` 访问树实例

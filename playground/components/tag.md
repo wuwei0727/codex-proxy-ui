@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import TagDemo from '../examples/TagDemo.vue'
+import TagEffectDemo from '../examples/TagEffectDemo.vue'
 import TagCloseDemo from '../examples/TagCloseDemo.vue'
 </script>
 
 # Tag 标签
 
-用标签标记状态或分类。
+用 `ZTag` 标记对象的状态或所属分类。把状态名称写在标签内，便于读者通过文字区分不同状态
 
 ## 基础用法
 
-使用默认插槽设置标签文字。
+默认插槽提供文字，`type` 选择语义颜色。相同状态在列表和详情页保持一致，例如都用 `danger` 表示失败
 
 <DemoExample>
 
@@ -25,9 +26,27 @@ import TagCloseDemo from '../examples/TagCloseDemo.vue'
 
 </DemoExample>
 
+## 尺寸与外观
+
+前三个标签依次使用 `small`、`default` 和 `large`。切换背景和圆角观察差异。末尾的 `plain` 标签始终使用透明背景，适合放置次要信息
+
+<DemoExample>
+
+<ClientOnly>
+  <TagEffectDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TagEffectDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## 可移除标签
 
-设置 `closable`，在 `close` 事件中更新标签列表。
+点击关闭图标或聚焦后按回车移除分组，点击「恢复全部」还原。默认分组设置了 `disabled`，仍显示关闭图标，但不能移除。`closable` 只负责显示按钮，列表由调用方更新
 
 <DemoExample>
 
@@ -52,16 +71,25 @@ import TagCloseDemo from '../examples/TagCloseDemo.vue'
 | `type`                        | 状态样式                                 | `'default' \| 'primary' \| 'success' \| 'info' \| 'warning' \| 'danger'` | `'default'` |
 | `size`                        | 尺寸                                     | `'small' \| 'default' \| 'large'`                                        | `'default'` |
 | `round / closable / disabled` | 圆角、关闭按钮与禁用状态                 | `boolean`                                                                | `false`     |
-| `closeLabel`                  | 关闭按钮名称，默认由“移除”和标签内容组合 | `string`                                                                 | —           |
+| `close-label`                 | 关闭按钮名称，默认由“移除”和标签内容组合 | `string`                                                                 | —           |
+| `effect`                      | 标签外观                                 | `'light' \| 'dark' \| 'plain'`                                           | `'light'`   |
+| `color`                       | 自定义背景色                             | `string`                                                                 | —           |
+| `hit`                         | 强调轮廓                                 | `boolean`                                                                | `false`     |
+
+未指定 `size` 时继承表单或全局尺寸。`color` 会覆盖 `effect` 的背景色。禁用状态使用统一配色，并忽略 `color` 和 `hit`
 
 ### 事件
 
-| 事件    | 说明                                     |
-| ------- | ---------------------------------------- |
-| `close` | MouseEvent，只通知关闭，由调用方移除标签 |
+| 事件    | 说明                                                            |
+| ------- | --------------------------------------------------------------- |
+| `close` | 点击关闭按钮时传入 `MouseEvent`，阻止点击冒泡，由调用方移除标签 |
 
 ### 插槽
 
 | 插槽      | 说明     |
 | --------- | -------- |
 | `default` | 标签内容 |
+
+### 实例
+
+无公开方法

@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from 'vue'
 import { ref, shallowRef } from 'vue'
-import { fitFloatingPanel, supportsAnchorPosition, useFloatingPositionUpdates, viewportPadding } from '../../../shared/floating-position'
+import { useFloatingPositionUpdates } from '../../../shared/composables/useFloatingPositionUpdates'
+import { fitFloatingPanel, supportsAnchorPosition, viewportPadding } from '../../../shared/utils/floatingPosition'
 
 export interface SelectPositionElements {
   controlRef: Ref<HTMLElement | null>
@@ -27,7 +28,9 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
     const maxHeight = Math.min(menuHeight, availableHeight)
     const { style } = fitFloatingPanel(rect, `--${selectId}`, {
       left: rect.left,
-      top: placeAbove ? rect.top - maxHeight - gap : rect.bottom + gap,
+      top: placeAbove
+        ? rect.top - maxHeight - gap
+        : rect.bottom + gap,
       width: rect.width,
       height: maxHeight,
     })
@@ -35,11 +38,18 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
     popoverMaxHeight.value = `${maxHeight}px`
     popoverStyle.value = {
       ...style,
-      width: supportsAnchorPosition ? `anchor-size(width, ${rect.width}px)` : `${rect.width}px`,
+      width: supportsAnchorPosition
+        ? `anchor-size(width, ${rect.width}px)`
+        : `${rect.width}px`,
     }
   }
 
   useFloatingPositionUpdates(open, controlRef, listboxRef, updatePopoverPosition)
 
-  return { popoverStyle, popoverMaxHeight, popoverPlacement, updatePopoverPosition }
+  return {
+    popoverStyle,
+    popoverMaxHeight,
+    popoverPlacement,
+    updatePopoverPosition,
+  }
 }

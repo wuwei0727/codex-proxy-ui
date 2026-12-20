@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
+import type { ModalEmits } from '../../shared/types'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, useId, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
-
+import { useModal } from '../../shared/composables/useModal'
 import IconButton from '../icon-button/IconButton.vue'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
 import { useDialogDrag } from './composables/useDialogDrag'
-import { useModalFocus } from './composables/useModalFocus'
-import { lockBodyScroll, unlockBodyScroll } from './utils/bodyScrollLock'
 
 const props = withDefaults(
   defineProps<{
@@ -19,6 +19,13 @@ const props = withDefaults(
     destroyOnClose?: boolean
     type?: DialogType
     showClose?: boolean
+    closeIcon?: string | Component
+    appendTo?: string | HTMLElement
+    zIndex?: number
+    headerClass?: string
+    bodyClass?: string
+    footerClass?: string
+    modalClass?: string
     closeOnClickModal?: boolean
     closeOnPressEscape?: boolean
     beforeClose?: () => boolean | void | Promise<boolean | void>
@@ -31,6 +38,7 @@ const props = withDefaults(
     bodyScrollable: true,
     type: 'default',
     showClose: true,
+    appendTo: 'body',
     closeOnClickModal: true,
     closeOnPressEscape: true,
     draggable: true,
@@ -38,7 +46,7 @@ const props = withDefaults(
   },
 )
 
-const emit = defineEmits<{ open: [], opened: [], close: [], closed: [] }>()
+const emit = defineEmits<ModalEmits>()
 
 defineSlots<{ default?: () => unknown, footer?: (props: { close: () => Promise<void> }) => unknown, icon?: () => unknown, description?: () => unknown, header?: (props: { titleId: string, close: () => Promise<void> }) => unknown }>()
 
@@ -47,8 +55,6 @@ const locale = useLocale()
 type DialogType = 'default' | 'info' | 'warning' | 'danger' | 'success'
 
 const open = defineModel<boolean>({ default: false })
-const visible = shallowRef(false)
-const rendered = shallowRef(false)
 const panel = useTemplateRef<HTMLElement>('panel')
 const titleId = useId()
 const descriptionId = useId()
@@ -56,20 +62,22 @@ const { cancelDrag, handlePointerDown, isDragging, resetPosition } = useDialogDr
   panel,
   () => props.draggable && !props.fullscreen,
 )
-const { rememberFocus, focusInitial, handleKeydown, restoreFocus } = useModalFocus(panel, {
-  isOpen: () => visible.value,
-  onEscape: () => {
-    if (!props.closeOnPressEscape)
-      return false
-    void closeDialog()
+const { visible, rendered, closing, close: closeDialog, handleKeydown, transition, zIndex } = useModal(panel, open, props, emit, {
+  async requestClose(done) {
+    done(props.beforeClose && await props.beforeClose() === false)
   },
+  onClose: cancelDrag,
+  onClosed: resetPosition,
 })
-let ownsScrollLock = false
-let entered = false
 
-const panelStyle = computed(() => ({ width: props.fullscreen ? '100%' : typeof props.width === 'number' ? `${props.width}px` : props.width, maxWidth: '100%' }))
-const closing = shallowRef(false)
-let closeRequest = 0
+const panelStyle = computed(() => ({
+  width: props.fullscreen
+    ? '100%'
+    : typeof props.width === 'number'
+      ? `${props.width}px`
+      : props.width,
+  maxWidth: '100%',
+}))
 
 const iconMap = {
   default: Info,
@@ -102,102 +110,23 @@ const typeClasses: Record<DialogType, { iconBg: string, icon: string }> = {
   },
 }
 
-async function closeDialog() {
-  if (closing.value || !visible.value)
-    return
-  const request = ++closeRequest
-  closing.value = true
-  try {
-    if (props.beforeClose && await props.beforeClose() === false)
-      return
-    if (request === closeRequest)
-      setVisible(false)
-  }
-  finally {
-    if (request === closeRequest)
-      closing.value = false
-  }
-}
-
-function finishLeave() {
-  if (visible.value || !ownsScrollLock)
-    return
-  entered = false
-  resetPosition()
-  releaseScrollLock()
-  restoreFocus()
-  emit('closed')
-  if (open.value)
-    open.value = false
-  if (props.destroyOnClose)
-    rendered.value = false
-}
-
-function acquireScrollLock() {
-  if (ownsScrollLock)
-    return
-  ownsScrollLock = true
-  lockBodyScroll()
-}
-
-function releaseScrollLock() {
-  if (!ownsScrollLock)
-    return
-  ownsScrollLock = false
-  unlockBodyScroll()
-}
-
-function setVisible(value: boolean) {
-  if (value === visible.value)
-    return
-
-  visible.value = value
-  if (value) {
-    if (!ownsScrollLock)
-      rememberFocus()
-    rendered.value = true
-    acquireScrollLock()
-    emit('open')
-    void nextTick(focusInitial)
-  }
-  else {
-    cancelDrag()
-    emit('close')
-    // 同一轮渲染内打开又关闭时，Vue 不会启动过渡或派发 after-leave。
-    if (!entered)
-      finishLeave()
-  }
-}
-
-// 初始模型也在挂载后生效，让按需创建的弹窗走相同的入场过渡。
-onMounted(() => {
-  watch(open, (value) => {
-    closeRequest++
-    closing.value = false
-    setVisible(value)
-  }, { immediate: true })
+defineExpose({
+  focus: () => panel.value?.focus(),
+  close: closeDialog,
 })
-
-onBeforeUnmount(() => {
-  closeRequest++
-  releaseScrollLock()
-})
-defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition
-      name="z-modal" persisted @before-enter="entered = true" @after-leave="finishLeave"
-      @after-enter="visible && emit('opened')"
-    >
+  <Teleport :to="appendTo">
+    <Transition name="z-modal" persisted v-bind="transition">
       <div
         v-if="rendered"
         v-show="visible"
         :inert="!visible"
-        class="fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 z-50 grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+        class="fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         role="presentation"
-        :class="fullscreen ? 'p-0!' : undefined"
+        :class="[modalClass, fullscreen && 'p-0!']"
+        :style="{ zIndex }"
         @keydown="handleKeydown"
       >
         <button
@@ -226,6 +155,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
           <header
             class="z-modal-header relative grid shrink-0 gap-3 p-4 sm:gap-4 sm:p-6"
             :class="[
+              headerClass,
               type === 'default'
                 ? 'grid-cols-[minmax(0,1fr)_28px]'
                 : 'grid-cols-[auto_minmax(0,1fr)_28px]',
@@ -268,10 +198,10 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
               :disabled="closing"
               @click="closeDialog"
             >
-              <X :size="16" />
+              <component :is="closeIcon ?? X" :size="16" aria-hidden="true" />
             </IconButton>
           </header>
-          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25" :class="!bodyScrollable && 'flex flex-col'">
+          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25" :class="[bodyClass, !bodyScrollable && 'flex flex-col']">
             <Scrollbar
               v-if="bodyScrollable"
               class="h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3"
@@ -287,7 +217,7 @@ defineExpose({ focus: () => panel.value?.focus(), close: closeDialog })
           <footer
             v-if="$slots.footer"
             class="flex shrink-0 flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6"
-            :class="!$slots.default ? 'pt-4 sm:pt-6' : undefined"
+            :class="[footerClass, !$slots.default && 'pt-4 sm:pt-6']"
           >
             <slot name="footer" :close="closeDialog" />
           </footer>

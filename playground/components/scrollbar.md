@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import ScrollbarDemo from '../examples/ScrollbarDemo.vue'
+import ScrollbarLoadDemo from '../examples/ScrollbarLoadDemo.vue'
 </script>
 
 # Scrollbar 滚动容器
 
-在有限的空间内滚动查看内容。
+为长列表、日志或整个页面提供滚动条。内置容器负责承载内容，也可以把滚动条连接到已有滚动元素
 
 ## 基础用法
 
-设置 `height` 或 `max-height` 限制高度，通过 `horizontal` 开启横向滚动。
+日志区域通过 `height` 固定为 180px。滚动时可看到横向和纵向偏移量。点击“查看最新记录”跳到底部，点击“回到开头”同时复位两个方向
 
-<DemoExample wide>
+启用 `horizontal` 后，缩窄窗口直到日志超出容器宽度，即可拖动底部滑块查看每行末尾
+
+<DemoExample>
 
 <ClientOnly>
   <ScrollbarDemo />
@@ -23,6 +26,26 @@ import ScrollbarDemo from '../examples/ScrollbarDemo.vue'
 </template>
 
 </DemoExample>
+
+## 滚动到底部追加内容
+
+`max-height` 允许容器随内容增高，达到上限后才出现滚动条。滚到列表底部，示例每次追加最多 8 个本地批次，直到全部 22 个批次可见。`always` 让有溢出的轨道保持可见
+
+<DemoExample>
+
+<ClientOnly>
+  <ScrollbarLoadDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/ScrollbarLoadDemo.vue
+
+</template>
+
+</DemoExample>
+
+`end-reached` 在向边界滚动并到达时触发。只处理 `bottom` 可避免横向滚动或回到顶部误触发加载。接入远程数据时还应检查请求是否在途、是否还有下一页
 
 ## 页面与外部容器
 
@@ -58,8 +81,8 @@ import { ZScrollbar } from '@codex-proxy/ui'
 | 属性                  | 说明                               | 类型                        | 默认值  |
 | --------------------- | ---------------------------------- | --------------------------- | ------- |
 | `height / max-height` | 容器高度与最大高度，数字按 px 处理 | `string \| number`          | —       |
-| `horizontal`          | 允许横向滚动                       | `boolean`                   | `false` |
-| `vertical`            | 允许纵向滚动                       | `boolean`                   | `true`  |
+| `horizontal`          | 显示横向滚动轨道                   | `boolean`                   | `false` |
+| `vertical`            | 显示纵向滚动轨道                   | `boolean`                   | `true`  |
 | `always`              | 溢出时始终显示滚动条               | `boolean`                   | `false` |
 | `target`              | 已有滚动元素或整个页面             | `HTMLElement \| 'document'` | —       |
 

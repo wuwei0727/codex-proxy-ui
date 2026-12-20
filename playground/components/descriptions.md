@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import DescriptionsDemo from '../examples/DescriptionsDemo.vue'
+import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
+</script>
+
+# Descriptions 描述列表
+
+用 `ZDescriptions` 和 `ZDescriptionsItem` 成对展示字段名与内容。按需导入使用 `@codex-proxy/ui/descriptions`
+
+## 基础用法
+
+`column` 指定每行的列数。默认通过留白区分字段，标签和内容位于同一单元格。示例中「路径」占两列，适合较长的地址。打开「独立标签列」后，标签与内容分开对齐。组件沿用 `border` 属性，用不同深浅的底色和留白划分单元格。
+
+<DemoExample>
+
+<ClientOnly>
+  <DescriptionsDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DescriptionsDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 纵向排列与合并单元格
+
+`direction="vertical"` 将标签放在内容上方。用 `span` 和 `rowspan` 指定占用的列数与行数，跨列范围以当前行连续的空位为限。最后一项自动占满当前行剩余的连续空位
+
+<DemoExample>
+
+<ClientOnly>
+  <DescriptionsVerticalDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DescriptionsVerticalDemo.vue
+
+</template>
+
+</DemoExample>
+
+## Descriptions API {#api}
+
+### 属性
+
+| 属性          | 说明                         | 类型                          | 默认值         |
+| ------------- | ---------------------------- | ----------------------------- | -------------- |
+| `column`      | 每行列数                     | `number`                      | `3`            |
+| `direction`   | 标签与内容的排列方向         | `'horizontal'` / `'vertical'` | `'horizontal'` |
+| `border`      | 用底色区分标签和内容         | `boolean`                     | `false`        |
+| `size`        | 文字和单元格尺寸             | `ComponentSize`               | 继承           |
+| `title`       | 列表标题                     | `string`                      | `''`           |
+| `extra`       | 标题旁的附加内容             | `string`                      | `''`           |
+| `label-width` | 统一标签宽度，数值按像素计算 | `number` / `string`           | —              |
+
+### 插槽
+
+| 插槽      | 说明                                            |
+| --------- | ----------------------------------------------- |
+| `default` | 放置 `ZDescriptionsItem`，可用 `v-for` 循环渲染 |
+| `title`   | 自定义标题，优先于同名属性                      |
+| `extra`   | 自定义标题旁的操作或说明，优先于同名属性        |
+
+## DescriptionsItem API {#descriptions-item-api}
+
+### 属性
+
+| 属性               | 说明                                   | 类型                              | 默认值       |
+| ------------------ | -------------------------------------- | --------------------------------- | ------------ |
+| `label`            | 字段名                                 | `string`                          | `''`         |
+| `span`             | 占用列数                               | `number`                          | `1`          |
+| `rowspan`          | 占用行数                               | `number`                          | `1`          |
+| `width`            | 单元格宽度，横向内联时包含标签和内容   | `number` / `string`               | `''`         |
+| `min-width`        | 单元格最小宽度，数值按像素计算         | `number` / `string`               | `''`         |
+| `label-width`      | 标签宽度，优先于列表设置               | `number` / `string`               | —            |
+| `align`            | 内容对齐方式，横向内联时同时作用于标签 | `'left'` / `'center'` / `'right'` | `'left'`     |
+| `label-align`      | 标签独占单元格时的对齐方式             | 同 `align`                        | 跟随 `align` |
+| `class-name`       | 内容类名                               | `string`                          | `''`         |
+| `label-class-name` | 标签类名                               | `string`                          | `''`         |
+
+### 插槽
+
+`default` 放置字段值，`label` 自定义标签并优先于同名属性

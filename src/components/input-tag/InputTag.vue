@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import type { ComponentSize } from '../../shared/types'
 import { X } from '@lucide/vue'
-import { moveArrayElement, useSortable } from '@vueuse/integrations/useSortable'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import TagOverflow from '../../shared/components/TagOverflow.vue'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useSortableList } from '../../shared/composables/useSortableList'
+import { clearButtonClass, getInputClasses, inputPlaceholderClass, inputTagClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses, inputPlaceholderClass, inputTagClass } from '../input/styles'
-import TagOverflow from '../tag/components/TagOverflow.vue'
 import Tag from '../tag/Tag.vue'
 import { useTagFit } from './composables/useTagFit'
 
@@ -30,7 +29,12 @@ const props = withDefaults(defineProps<{
   draggable?: boolean
   trigger?: 'Enter' | 'Space'
   saveOnBlur?: boolean
-}>(), { validateEvent: true, disabled: undefined, saveOnBlur: true, trigger: 'Enter' })
+}>(), {
+  validateEvent: true,
+  disabled: undefined,
+  saveOnBlur: true,
+  trigger: 'Enter',
+})
 const emit = defineEmits<{
   change: [tags: string[]]
   addTag: [tag: string]
@@ -46,7 +50,9 @@ defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
-const model = defineModel<string[]>({ default: () => [] })
+const model = defineModel<string[]>({
+  default: () => [],
+})
 const locale = useLocale()
 const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(useAttrs(), () => props.validateEvent)
 const input = useTemplateRef<HTMLInputElement>('input')
@@ -54,29 +60,31 @@ const draft = shallowRef('')
 const editable = computed(() => !disabled.value && !props.readonly)
 const full = computed(() => props.max !== undefined && model.value.length >= props.max)
 
-const tagSize = computed(() => componentSize.value === 'small' ? 'small' : 'default')
+const tagSize = computed(() => componentSize.value === 'small'
+  ? 'small'
+  : 'default')
 const list = useTemplateRef<HTMLElement>('list')
 const samples = useTemplateRef<HTMLElement>('samples')
-const candidates = computed(() => props.collapseTags ? model.value.slice(0, Math.max(1, props.maxCollapseTags ?? model.value.length)) : [])
+const candidates = computed(() => props.collapseTags
+  ? model.value.slice(0, Math.max(1, props.maxCollapseTags ?? model.value.length))
+  : [])
 const fit = useTagFit(list, samples, candidates, () => model.value.length)
-const visible = computed(() => props.collapseTags ? candidates.value.slice(0, fit.value) : model.value)
+const visible = computed(() => props.collapseTags
+  ? candidates.value.slice(0, fit.value)
+  : model.value)
 const hidden = computed(() => model.value.slice(visible.value.length).map((label, i) => ({ label, value: visible.value.length + i })))
 const canDrag = computed(() => props.draggable && editable.value && visible.value.length > 1)
-const orderedTags = computed({ get: () => model.value, set: update })
-useSortable(computed(() => canDrag.value ? list.value : null), orderedTags, {
-  watchElement: true,
+const { sortable } = useSortableList(() => canDrag.value ? list.value : null, () => model.value, {
   draggable: '[data-input-tag]',
   filter: 'button,input',
   preventOnFilter: false,
   ghostClass: 'opacity-40',
   onMove: event => event.related.hasAttribute('data-input-tag'),
-  onUpdate(event) {
-    const { oldIndex, newIndex } = event
-    if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex)
-      return
-    // 排序库先改 DOM，交回 Vue 后再通知使用方，隐藏项仍保留在数组末尾
-    moveArrayElement(orderedTags, oldIndex, newIndex, event)
-    void nextTick(() => emit('dragTag', oldIndex, newIndex, oldIndex < newIndex ? 'after' : 'before'))
+  onReorder(tags, oldIndex, newIndex) {
+    update(tags)
+    void nextTick(() => emit('dragTag', oldIndex, newIndex, oldIndex < newIndex
+      ? 'after'
+      : 'before'))
   },
 })
 
@@ -129,7 +137,9 @@ function handleKeydown(event: KeyboardEvent) {
   // 部分输入法先结束组合再派发确认键，此时 keyCode 仍为 229
   if (!editable.value || isComposingKey(event))
     return
-  if (event.key === (props.trigger === 'Space' ? ' ' : 'Enter')) {
+  if (event.key === (props.trigger === 'Space'
+    ? ' '
+    : 'Enter')) {
     event.preventDefault()
     event.stopPropagation()
     commit()
@@ -174,7 +184,7 @@ defineExpose({ focus, commit, clear })
         v-for="(tag, index) in visible"
         :key="index"
         data-input-tag
-        :class="[inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', canDrag && 'cursor-grab select-none active:cursor-grabbing']"
+        :class="[inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', sortable && 'cursor-grab select-none active:cursor-grabbing']"
         :size="tagSize"
         :closable="editable"
         :disabled="disabled"

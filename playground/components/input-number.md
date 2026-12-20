@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import InputNumberDemo from '../examples/InputNumberDemo.vue'
+import InputNumberFormatDemo from '../examples/InputNumberFormatDemo.vue'
 import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 </script>
 
 # InputNumber 数字输入
 
-输入数值，或使用按钮逐步调整。
+用于数量、金额等需要数值范围、步长或小数精度的字段。编号等需要保留前导零的内容请使用 [Input](./input.md)
 
 ## 基础用法
 
-使用 `v-model` 绑定数值。
+并发数量限制在 1 到 100 之间。输入 120 后移开焦点，数值会修正为 100，增加按钮随之禁用。默认清空再失焦会恢复原值
 
 <DemoExample>
 
@@ -27,7 +28,7 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 ## 步长
 
-设置 `step` 指定每次增减的数值。
+`step` 指定每次增减的数值。开启 `step-strictly` 后，手动输入也会在提交时对齐到最近的步长倍数。试着输入 13，移开焦点后会显示 15。仅设置 `step` 时，手动输入的数值无需为步长的倍数
 
 <DemoExample>
 
@@ -43,32 +44,62 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 </DemoExample>
 
+## 可空数值和格式化
+
+将 `v-model` 声明为 `number | null`，传入 `:value-on-clear="null"`，即可清空预算。用 `prefix` 和 `suffix` 插槽展示货币与周期，输入框内只编辑金额
+
+`formatter` 格式化已提交的数值，`parser` 在提交前移除分隔符。编辑过程中保留原始输入，便于继续输入负号、小数和指数。试着把金额改成 0，再清空并移开焦点，观察“每月预算 0 元”和“不限预算”的区别
+
+<DemoExample>
+
+<ClientOnly>
+  <InputNumberFormatDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/InputNumberFormatDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## InputNumber API {#api}
 
 ### 属性
 
-| 属性                  | 说明                               | 类型                              | 默认值      |
-| --------------------- | ---------------------------------- | --------------------------------- | ----------- |
-| `validate-event`      | 随控件事件触发表单校验             | `boolean`                         | `true`      |
-| `v-model`             | 有限数值，暂时清空输入不提交空值   | `number`                          | 必填        |
-| `min / max`           | 提交和步进的边界                   | `number`                          | —           |
-| `step`                | 步进值，支持小数与科学计数法       | `number`                          | `1`         |
-| `precision`           | 0–100 的整数，提交时保留的小数位数 | `number`                          | —           |
-| `controls`            | 显示步进按钮                       | `boolean`                         | `true`      |
-| `disabled / readonly` | 禁止编辑和步进                     | `boolean`                         | `false`     |
-| `unit`                | 显示单位                           | `string`                          | —           |
-| `size`                | 组件尺寸                           | `'small' \| 'default' \| 'large'` | `'default'` |
-| `aria-label`          | 可访问名称                         | `string`                          | `'数值'`    |
+| 属性                  | 说明                                         | 类型                               | 默认值      |
+| --------------------- | -------------------------------------------- | ---------------------------------- | ----------- |
+| `v-model`             | 有限数值，空值显示为空白                     | `number \| null`                   | 必填        |
+| `value-on-clear`      | 清空后提交指定值。选择未设置的边界时恢复原值 | `number \| null \| 'min' \| 'max'` | 恢复原值    |
+| `min / max`           | 提交和步进的边界                             | `number`                           | —           |
+| `step`                | 正数步长，支持小数与科学计数法               | `number`                           | `1`         |
+| `step-strictly`       | 将提交值对齐到最接近的步长倍数               | `boolean`                          | `false`     |
+| `precision`           | 0–100 的整数，建议至少保留步长的小数位数     | `number`                           | —           |
+| `formatter`           | 将数值文本格式化为显示文本                   | `(value: string) => string`        | —           |
+| `parser`              | 从输入文本提取数值文本                       | `(value: string) => string`        | —           |
+| `placeholder`         | 空值占位文本                                 | `string`                           | —           |
+| `controls`            | 显示步进按钮                                 | `boolean`                          | `true`      |
+| `disabled / readonly` | 禁止编辑和步进                               | `boolean`                          | `false`     |
+| `unit`                | 省略 `suffix` 插槽时显示的单位               | `string`                           | —           |
+| `size`                | 组件尺寸                                     | `'small' \| 'default' \| 'large'`  | `'default'` |
+| `aria-label`          | 可访问名称                                   | `string`                           | `'数值'`    |
+| `validate-event`      | 随控件事件触发表单校验                       | `boolean`                          | `true`      |
 
-输入框失去焦点或触发原生 `change` 时提交数值。留空会恢复原值。提交时先按 `precision` 四舍五入，再将结果限制在 `min` 和 `max` 之间
+编辑后在原生 `change` 或失焦时提交。解析失败时恢复原值。提交数值时依次对齐严格步长、按 `precision` 舍入、限制到 `min` 和 `max` 之间。空值按按钮步进时从 0 开始计算
 
-如果直接修改绑定值，请自行检查精度和取值范围
+设置 `formatter` 或 `parser` 后使用文本输入框。直接修改绑定值时，请自行检查精度和取值范围
+
+### 插槽
+
+- `prefix` 显示在输入框前
+- `suffix` 显示在输入框后，优先于 `unit`
 
 ### 事件
 
-- `update:modelValue / change(value: number)`：提交或步进产生的数值变化
-- `input(value: string)`：输入的文本，可能为空
-- `focus / blur(event: FocusEvent)`：焦点变化
+- `update:modelValue / change(value)` 在提交或步进改变数值时触发。默认传入 `number`，显式允许清空为 `null` 时传入 `number | null`
+- `input(value: string)` 传入用户编辑的原始文本，可能为空
+- `focus / blur(event: FocusEvent)` 在焦点变化时触发
 
 ### 实例
 

@@ -4,11 +4,11 @@ import { Clock } from '@lucide/vue'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
+import TimeColumn from '../../../shared/components/TimeColumn.vue'
+import { getInputClasses, inputFieldClass } from '../../../shared/styles/input'
 import { isComposingKey } from '../../../shared/utils/keyboard'
 import Button from '../../button/Button.vue'
-import { getInputClasses, inputFieldClass } from '../../input/styles'
 import { calendarLocales, parseDate } from '../utils/date'
-import DatePickerTimeColumn from './DatePickerTimeColumn.vue'
 
 const props = defineProps<{ value: string, label: string, alignEnd: boolean, disabled: boolean, locked: boolean, editable: boolean }>()
 const emit = defineEmits<{ change: [value: Dayjs] }>()
@@ -21,14 +21,18 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const id = useId()
 const units = ['hour', 'minute', 'second'] as const
 const labels = computed(() => new Intl.DisplayNames(locale.value.name, { type: 'dateTimeField' }))
-const parsed = computed(() => parseDate(text.value, text.value.length === 5 ? 'HH:mm' : 'HH:mm:ss', calendarLocales[locale.value.name]))
+const parsed = computed(() => parseDate(text.value, text.value.length === 5
+  ? 'HH:mm'
+  : 'HH:mm:ss', calendarLocales[locale.value.name]))
 const parts = computed(() => units.map(unit => parsed.value?.[unit]() ?? 0))
 
 watch(() => props.value, value => text.value = value)
 watch(() => props.disabled || props.locked, blocked => blocked && close())
 
 function select(index: number, value: number) {
-  text.value = parts.value.map((part, i) => String(i === index ? value : part).padStart(2, '0')).join(':')
+  text.value = parts.value.map((part, i) => String(i === index
+    ? value
+    : part).padStart(2, '0')).join(':')
 }
 
 function openField(event: FocusEvent | MouseEvent) {
@@ -116,16 +120,16 @@ onClickOutside(root, apply)
     >
       <div class="relative flex">
         <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-z-sm bg-z-control-item-bg-active" />
-        <DatePickerTimeColumn
+        <TimeColumn
           v-for="(unit, index) in units" :key="unit" :label="labels.of(unit)!"
           :count="unit === 'hour' ? 24 : 60" :value="parts[index]!" @select="select(index, $event)" @keydown.enter.prevent="confirm"
         />
       </div>
       <div class="mt-1 flex justify-end gap-1">
-        <Button variant="text" size="small" :disabled="disabled || locked" @click="cancel">
+        <Button text size="small" :disabled="disabled || locked" @click="cancel">
           {{ locale.common.cancel }}
         </Button>
-        <Button variant="text" type="primary" size="small" :disabled="disabled || locked" @click="confirm">
+        <Button text type="primary" size="small" :disabled="disabled || locked" @click="confirm">
           {{ locale.common.confirm }}
         </Button>
       </div>

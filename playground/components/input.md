@@ -4,15 +4,16 @@ import InputFamilyDemo from '../examples/InputFamilyDemo.vue'
 import InputDisabledDemo from '../examples/InputDisabledDemo.vue'
 import InputClearDemo from '../examples/InputClearDemo.vue'
 import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
+import InputFormatDemo from '../examples/InputFormatDemo.vue'
 </script>
 
 # Input 输入框
 
-输入单行文本。
+输入单行文本，适合名称、编号和搜索条件。需要换行时使用 [Textarea](./textarea.md)，需要数值范围和步进时使用 [InputNumber](./input-number.md)
 
 ## 基础用法
 
-使用 `v-model` 绑定输入内容。
+`v-model` 保存字符串。中文输入法组合期间保留编辑中的文字，确认候选词后再更新模型。没有可见标签时，用 `aria-label` 说明用途
 
 <DemoExample>
 
@@ -30,15 +31,25 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 
 ## 输入控件对照 {#field-family}
 
-切换尺寸，对比文本、标签、选择器和日期输入框。
+切换上方的尺寸，比较文本、标签、选择器和日期输入框的高度与内边距。先改动任意字段再切换尺寸，已输入的值会保留
+
+<DemoExample wide>
 
 <ClientOnly>
   <InputFamilyDemo />
 </ClientOnly>
 
+<template #source>
+
+<<< @/examples/InputFamilyDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## 禁用状态 {#disabled}
 
-设置 `disabled` 后，输入框无法聚焦或编辑。
+`disabled` 会阻止聚焦和编辑。需要让用户选中并复制内容时，可使用原生 `readonly` 属性。两种状态下都隐藏清空按钮
 
 <DemoExample>
 
@@ -56,7 +67,7 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 
 ## 可清空
 
-设置 `clearable`，悬停或聚焦时显示清空按钮。
+输入内容后，悬停或聚焦可看到清空按钮。清空将值设为 `''`，触发 `input`、`change` 和 `clear`。示例同时通过 `maxlength` 和 `show-word-limit` 限制并显示长度
 
 <DemoExample>
 
@@ -72,9 +83,29 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 
 </DemoExample>
 
+## 格式化与解析
+
+粘贴 `0012-3456-7890` 试试。`parser` 提取前 12 位数字，`formatter` 每四位插入一个空格。模型保留前导零，提交时不需要再去掉分隔符
+
+<DemoExample>
+
+<ClientOnly>
+  <InputFormatDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/InputFormatDemo.vue
+
+</template>
+
+</DemoExample>
+
+格式化仅对普通文本输入生效。`maxlength` 作用于原生输入框，显示用的空格也占长度。示例在解析时限制数字位数
+
 ## 密码框
 
-使用 `show-password` 切换密码的显示与隐藏。
+设置 `show-password` 默认隐藏内容。点击眼睛图标可临时查看，绑定值不变。密码框不显示字数统计
 
 <DemoExample>
 
@@ -94,21 +125,24 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 
 ### 属性
 
-| 属性                                   | 说明                         | 类型                              | 默认值      |
-| -------------------------------------- | ---------------------------- | --------------------------------- | ----------- |
-| `validate-event`                       | 随控件事件触发表单校验       | `boolean`                         | `true`      |
-| `v-model`                              | 字符串值                     | `string`                          | `''`        |
-| `prefix-icon / suffix-icon`            | 前后图标，同名位置的插槽优先 | `Component`                       | —           |
-| `type`                                 | 原生输入类型                 | `string`                          | `'text'`    |
-| `maxlength`                            | 原生输入长度上限             | `number \| string`                | —           |
-| `show-word-limit`                      | 配合 maxlength 显示已用长度  | `boolean`                         | `false`     |
-| `placeholder`                          | 占位文字                     | `string`                          | `''`        |
-| `size`                                 | 组件尺寸                     | `'small' \| 'default' \| 'large'` | `'default'` |
-| `disabled / clearable / show-password` | 禁用、清空按钮、密码显隐按钮 | `boolean`                         | `false`     |
+| 属性                                   | 说明                                                 | 类型                              | 默认值      |
+| -------------------------------------- | ---------------------------------------------------- | --------------------------------- | ----------- |
+| `validate-event`                       | 随控件事件触发表单校验                               | `boolean`                         | `true`      |
+| `v-model`                              | 字符串值                                             | `string`                          | `''`        |
+| `prefix-icon / suffix-icon`            | 前后图标，同名位置的插槽优先                         | `string \| Component`             | —           |
+| `type`                                 | 原生输入类型                                         | `string`                          | `'text'`    |
+| `maxlength`                            | 原生输入长度上限                                     | `number \| string`                | —           |
+| `show-word-limit`                      | 配合 maxlength 显示已用长度                          | `boolean`                         | `false`     |
+| `placeholder`                          | 占位文字                                             | `string`                          | `''`        |
+| `size`                                 | 组件尺寸                                             | `'small' \| 'default' \| 'large'` | `'default'` |
+| `disabled / clearable / show-password` | 禁用、清空按钮、密码显隐按钮                         | `boolean`                         | `false`     |
+| `formatter / parser`                   | 普通文本的显示格式化与输入解析，模型和事件使用解析值 | `(value: string) => string`       | —           |
+| `clear-icon`                           | 自定义清空图标                                       | `string \| Component`             | `X`         |
+| `input-style`                          | 原生输入框的内联样式                                 | `StyleValue`                      | —           |
 
 `id`、`name`、`required`、`readonly`、`autocomplete`、ARIA 属性传给实际 input；`class`、`style` 作用于外层。自动填充默认关闭，可用 `autocomplete` 显式开启。输入法组合期间保留草稿，组合完成后更新模型
 
-字数统计仅用于普通文本框，长度与原生 `maxlength` 一致。密码框不显示长度。
+字数统计仅用于普通文本框，长度与原生 `maxlength` 一致。
 
 ### 事件
 
@@ -125,3 +159,5 @@ import InputPasswordDemo from '../examples/InputPasswordDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`select()`、`clear()`
+
+`input` 指向原生输入框，`isComposing` 表示输入法组合状态

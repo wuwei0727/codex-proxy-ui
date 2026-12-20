@@ -1,7 +1,9 @@
 import type Progress from './Progress.vue'
 
 export interface ProgressProps {
+  type?: 'line' | 'circle' | 'dashboard'
   percentage: number
+  width?: number
   color?: string | { color: string, percentage: number }[] | ((percentage: number) => string)
   strokeWidth?: number
   strokeLinecap?: 'butt' | 'round' | 'square' | 'inherit'

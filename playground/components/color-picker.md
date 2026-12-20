@@ -9,7 +9,7 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 ## 基础用法
 
-使用 `v-model` 绑定颜色字符串，点击确认后更新。
+点击色块，从预设中选择一种颜色或直接输入色值。拖动色板只改变面板中的预览，点击确认或按 Enter 后，下方的绑定值才会更新。输入无效颜色时先修正格式再提交。
 
 <DemoExample>
 
@@ -27,7 +27,7 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 ## 透明度
 
-默认编辑六位 HEX 颜色。设置 `show-alpha` 可调整透明度。
+默认编辑六位 HEX 颜色。设置 `show-alpha` 后，拖动透明度滑块，确认后观察下方色值。把透明度降到零表示完全透明，绑定值仍然是一种颜色。
 
 <DemoExample>
 

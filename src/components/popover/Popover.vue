@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import type { PopoverArrowSurfaceClass, PopoverPlacement, PopoverTrigger } from './types'
+import type { CSSProperties } from 'vue'
+import type { PopoverArrowSurfaceClass, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
-import { useEscapeLayer } from '../../shared/utils/keyboard'
+import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
+import { useZIndex } from '../../shared/composables/useZIndex'
+import { usePopoverAria } from './composables/usePopoverAria'
 import { usePopoverPosition } from './composables/usePopoverPosition'
 
 defineOptions({
@@ -22,10 +25,15 @@ const props = withDefaults(
     hideAfter?: number
     enterable?: boolean
     referenceElement?: HTMLElement | null
+    persistent?: boolean
+    virtualTriggering?: boolean
+    virtualRef?: PopoverReference | null
     role?: 'tooltip' | 'dialog'
     animatePosition?: boolean
     transition?: string
     teleported?: boolean
+    appendTo?: string | HTMLElement
+    zIndex?: number
     /** 箭头贴合不同内容边缘时使用的表面类；字符串表示所有边缘共用。 */
     arrowSurfaceClass?: PopoverArrowSurfaceClass
   }>(),
@@ -40,29 +48,49 @@ const props = withDefaults(
     enterable: true,
     referenceElement: null,
     animatePosition: false,
-    transition: 'z-fade',
+    transition: 'z-slide-fade',
     teleported: true,
+    appendTo: 'body',
   },
 )
 
 const emit = defineEmits<{ open: [], opened: [], close: [], closed: [] }>()
-defineSlots<{ reference: (props: { open: boolean, close: () => void, toggle: () => void, id: string }) => unknown, default: (props: { open: boolean, close: () => void, toggle: () => void }) => unknown }>()
+defineSlots<{ reference?: (props: { open: boolean, close: () => void, toggle: () => void, id: string }) => unknown, default: (props: { open: boolean, close: () => void, toggle: () => void }) => unknown }>()
 const panelId = `z-popover-${useId()}`
 let previouslyFocused: HTMLElement | null = null
 const open = defineModel<boolean>({ default: false })
 const attrs = useAttrs()
+const zIndex = useZIndex(() => open.value, () => props.zIndex)
 
 const rootRef = ref<HTMLElement | null>(null)
 const popoverRef = ref<HTMLElement | null>(null)
-const { popoverStyle, popoverArrowStyle, popoverPlacement, arrowEdge, updatePopoverPosition } = usePopoverPosition(props, open, rootRef, popoverRef)
+const reference = computed(() => props.virtualTriggering
+  ? props.virtualRef ?? null
+  : props.referenceElement ?? rootRef.value)
+const { popoverStyle, popoverArrowStyle, popoverPlacement, arrowEdge, updatePopoverPosition, referenceElement } = usePopoverPosition(props, open, reference, popoverRef)
+const triggerElement = computed(() => props.virtualTriggering ? referenceElement.value : rootRef.value)
+const triggers = computed(() => {
+  if (props.trigger === 'hover-click')
+    return ['hover', 'click']
+  return typeof props.trigger === 'string'
+    ? [props.trigger]
+    : props.trigger
+})
+usePopoverAria(triggerElement, panelId, open, () => props.role, () => props.virtualTriggering)
 const hoverCloseTimer = shallowRef<number>()
 const hoverOpenTimer = shallowRef<number>()
-const leavingStyle = new WeakMap<HTMLElement, string>()
-const viewportTarget = computed(() => (open.value && typeof window !== 'undefined' ? window : null))
-const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.value || hoverOpenTimer.value !== undefined) && typeof window !== 'undefined' ? window : null)
+// v-show 负责动画。普通面板在退场结束后卸载，持久面板保留插槽状态。
+const panelMounted = shallowRef(false)
+const leavePosition = shallowRef<CSSProperties>()
+const viewportTarget = computed(() => (open.value && typeof window !== 'undefined'
+  ? window
+  : null))
+const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.value || hoverOpenTimer.value !== undefined) && typeof window !== 'undefined'
+  ? window
+  : null)
 
 const popoverClasses = computed(() => [
-  'fixed z-50 overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
+  'fixed overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
   props.animatePosition
     ? 'transition-[left,top] duration-z-base ease-z-enter'
     : undefined,
@@ -75,7 +103,7 @@ const popoverArrowSurfaceClass = computed(() => {
 })
 
 async function openPopover() {
-  if (props.disabled || open.value)
+  if (props.disabled || open.value || !reference.value)
     return
 
   clearHoverOpenTimer()
@@ -85,31 +113,22 @@ async function openPopover() {
   updatePopoverPosition()
 }
 
+let touch = false
+let pendingTap = false
 function closePopover() {
+  pendingTap = false
   clearHoverOpenTimer()
   clearHoverCloseTimer()
   open.value = false
 }
 
 function togglePopover() {
-  if (!supportsClickTrigger()) {
-    return
-  }
-
   if (open.value) {
     closePopover()
     return
   }
 
   void openPopover()
-}
-
-function supportsClickTrigger() {
-  return props.trigger === 'click' || props.trigger === 'hover-click'
-}
-
-function supportsHoverTrigger() {
-  return props.trigger === 'hover' || props.trigger === 'hover-click'
 }
 
 function clearHoverCloseTimer() {
@@ -130,8 +149,9 @@ function clearHoverOpenTimer() {
   hoverOpenTimer.value = undefined
 }
 
-function handleHoverEnter() {
-  if (!supportsHoverTrigger()) {
+function handleHoverEnter(event: Event) {
+  const focus = event.type === 'focusin' && triggers.value.includes('focus')
+  if (props.disabled || (!focus && (!triggers.value.includes('hover') || touch))) {
     return
   }
 
@@ -147,8 +167,9 @@ function handleHoverEnter() {
   }
 }
 
-function handleHoverLeave() {
-  if (!supportsHoverTrigger()) {
+function handleHoverLeave(event: Event) {
+  const focus = event.type === 'focusout' && triggers.value.includes('focus')
+  if (!focus && (!triggers.value.includes('hover') || (touch && event.type === 'mouseleave'))) {
     return
   }
 
@@ -164,40 +185,76 @@ function isPanelEvent(event: Event) {
 onClickOutside(rootRef, (event) => {
   if (!isPanelEvent(event))
     closePopover()
-}, { ignore: [popoverRef] })
-useEventListener(rootRef, 'click', (event) => {
+}, {
+  ignore: [popoverRef, triggerElement],
+})
+// 触屏轻点后浏览器还会派发兼容鼠标事件。只在 click 切换一次，滚动取消或业务按钮主动关闭时不再打开。
+useEventListener(triggerElement, ['pointerenter', 'pointerdown'], (event) => {
+  touch = event.pointerType === 'touch'
+  pendingTap = touch && event.type === 'pointerdown'
+  if (touch)
+    clearHoverOpenTimer()
+})
+useEventListener(triggerElement, 'pointercancel', () => {
+  pendingTap = false
+})
+useEventListener(triggerElement, 'click', (event) => {
   if (isPanelEvent(event))
     return
-  event.stopPropagation()
+  if (!props.virtualTriggering && !props.disabled)
+    event.stopPropagation()
+  const tap = pendingTap && props.role === 'tooltip' && triggers.value.includes('hover')
+  pendingTap = false
+  if (tap || triggers.value.includes('click'))
+    togglePopover()
+})
+useEventListener(triggerElement, 'contextmenu', (event) => {
+  if (props.disabled || !triggers.value.includes('contextmenu') || isPanelEvent(event))
+    return
+  event.preventDefault()
   togglePopover()
 })
-useEventListener(rootRef, 'mouseenter', handleHoverEnter)
-useEventListener(rootRef, 'focusin', (event) => {
+useEventListener(triggerElement, 'mouseenter', handleHoverEnter)
+useEventListener(triggerElement, 'focusin', (event) => {
   if (!open.value && event.target === previouslyFocused)
     return
   // 鼠标点击保留的焦点会在窗口激活时恢复，只有键盘焦点需要打开悬停提示
-  if (event.target instanceof Element && event.target.matches(':focus-visible'))
-    handleHoverEnter()
+  if (triggers.value.includes('focus') || (event.target instanceof Element && event.target.matches(':focus-visible'))) {
+    if (!pendingTap)
+      touch = false
+    handleHoverEnter(event)
+  }
 })
-useEventListener(rootRef, ['mouseleave', 'focusout'], handleHoverLeave)
+useEventListener(triggerElement, ['mouseleave', 'focusout'], handleHoverLeave)
+watch([
+  triggerElement,
+  () => props.disabled,
+  triggers,
+], () => {
+  clearHoverOpenTimer()
+  clearHoverCloseTimer()
+  touch = pendingTap = false
+})
 useEventListener(tooltipScrollTarget, 'scroll', (event) => {
-  const reference = props.referenceElement ?? rootRef.value
+  const reference = referenceElement.value
   // 滚动会让名称提示对应的图标离开裁剪区域，同时取消尚未显示的悬停提示
   if (reference && event.target instanceof Node && event.target.contains(reference))
     closePopover()
 }, { capture: true, passive: true })
 useEventListener(popoverRef, ['mouseenter', 'focusin'], (event) => {
   if (props.enterable || event.type === 'focusin')
-    handleHoverEnter()
+    handleHoverEnter(event)
   else
-    handleHoverLeave()
+    handleHoverLeave(event)
 })
 useEventListener(popoverRef, ['mouseleave', 'focusout'], handleHoverLeave)
-const handleEscape = useEscapeLayer(() => open.value, closePopover)
+const handleEscape = useEscapeLayer(() => open.value && !props.disabled, closePopover)
 useEventListener(viewportTarget, 'keydown', handleEscape)
 watch(open, (visible, previous) => {
   if (visible) {
-    previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    previouslyFocused = typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
     emit('open')
   }
   else if (previous) {
@@ -211,13 +268,16 @@ function restoreFocus() {
     previouslyFocused.focus({ preventScroll: true })
   previouslyFocused = null
 }
+function prepareEnter() {
+  leavePosition.value = undefined
+  panelMounted.value = true
+}
 function freezeLeavePosition(element: Element) {
   if (!(element instanceof HTMLElement))
     return
   const rect = element.getBoundingClientRect()
-  leavingStyle.set(element, element.style.cssText)
   // 退场时外部锚点可能被清空或移除，冻结实际坐标后只做透明度过渡
-  Object.assign(element.style, {
+  leavePosition.value = {
     positionAnchor: 'none',
     positionVisibility: 'always',
     left: `${rect.left}px`,
@@ -225,18 +285,23 @@ function freezeLeavePosition(element: Element) {
     translate: 'none',
     transform: 'none',
     transitionProperty: 'opacity',
-  })
-}
-function restorePosition(element: Element) {
-  if (!(element instanceof HTMLElement))
-    return
-  const style = leavingStyle.get(element)
-  if (style !== undefined) {
-    element.style.cssText = style
-    leavingStyle.delete(element)
   }
 }
-defineExpose({ open: openPopover, close: closePopover, focus: () => (props.referenceElement ?? rootRef.value?.querySelector<HTMLElement>('button, [tabindex]'))?.focus(), updatePosition: updatePopoverPosition })
+function finishLeave() {
+  if (open.value)
+    return
+  panelMounted.value = false
+  leavePosition.value = undefined
+  emit('closed')
+}
+defineExpose({
+  open: openPopover,
+  close: closePopover,
+  focus: () => (props.virtualTriggering || props.referenceElement
+    ? referenceElement.value
+    : rootRef.value?.querySelector<HTMLElement>('button, [tabindex]'))?.focus(),
+  updatePosition: updatePopoverPosition,
+})
 onBeforeUnmount(() => {
   clearHoverOpenTimer()
   clearHoverCloseTimer()
@@ -245,27 +310,32 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="rootRef" class="z-popover relative inline-flex max-w-full overflow-visible" v-bind="attrs">
-    <slot :id="panelId" name="reference" :open="open" :close="closePopover" :toggle="togglePopover" />
+  <div ref="rootRef" :class="virtualTriggering ? 'contents' : 'z-popover relative inline-flex max-w-full overflow-visible'" v-bind="attrs" :aria-label="undefined">
+    <slot v-if="!virtualTriggering" :id="panelId" name="reference" :open="open" :close="closePopover" :toggle="togglePopover" />
 
-    <Teleport to="body" :disabled="!teleported">
+    <Teleport :to="appendTo" :disabled="!teleported">
       <Transition
         :name="transition"
+        appear
+        persisted
+        @before-enter="prepareEnter"
+        @enter="persistent && updatePopoverPosition()"
         @after-enter="open && emit('opened')"
-        @before-enter="restorePosition"
         @before-leave="freezeLeavePosition"
-        @leave-cancelled="restorePosition"
-        @after-leave="!open && emit('closed')"
+        @after-leave="finishLeave"
       >
         <div
-          v-if="open"
+          v-if="open || persistent || panelMounted"
+          v-show="open"
           :id="panelId"
           ref="popoverRef"
+          :inert="!open"
           :role="role"
+          :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : undefined"
           data-z-overlay
           :data-z-placement="popoverPlacement"
           :class="popoverClasses"
-          :style="popoverStyle"
+          :style="[popoverStyle, { zIndex }, leavePosition]"
         >
           <span
             v-if="showArrow"

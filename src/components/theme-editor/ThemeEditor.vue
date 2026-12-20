@@ -12,8 +12,8 @@ import Segmented from '../segmented/Segmented.vue'
 import ThemeComponentTokenPanel from './components/ThemeComponentTokenPanel.vue'
 import ThemeGlobalTokenPanel from './components/ThemeGlobalTokenPanel.vue'
 import ThemePreviewCanvas from './components/ThemePreviewCanvas.vue'
+import { useEditorLocale } from './composables/useEditorLocale'
 import { useThemeEditor } from './composables/useThemeEditor'
-import { useEditorLocale } from './locale'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -128,7 +128,7 @@ const previewOptions = computed(() => ([
             </template>
             {{ mobilePreviewOpen ? messages.editPanel : messages.open }}
           </Button>
-          <Button size="small" variant="text" :aria-label="messages.undoDraft" :disabled="!dirty" @click="resetDraft">
+          <Button size="small" text :aria-label="messages.undoDraft" :disabled="!dirty" @click="resetDraft">
             <template #icon>
               <Undo2 class="size-3.5" />
             </template>
@@ -162,6 +162,7 @@ const previewOptions = computed(() => ([
           <div class="grid gap-3 px-3">
             <Segmented
               v-model="scope"
+              class="w-full"
               :aria-label="messages.themeEditingLevel"
               :options="scopeOptions"
             />

@@ -29,13 +29,42 @@ const locale: UiLocale = {
     empty: 'No data',
     value: 'Value',
   },
+  image: {
+    preview: 'Preview image',
+    error: 'Image failed to load',
+    previous: 'Previous image',
+    next: 'Next image',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    clockwise: 'Rotate clockwise',
+    anticlockwise: 'Rotate counterclockwise',
+    original: 'Actual size',
+    fit: 'Fit to window',
+  },
   markdown: {
     copy: 'Copy code',
     copied: 'Copied',
     copyFailed: 'Copy failed',
   },
+  tabs: {
+    add: 'Add tab',
+  },
+  tour: {
+    previous: 'Previous',
+    next: 'Next',
+    finish: 'Finish',
+  },
+  steps: {
+    wait: 'Waiting',
+    process: 'In progress',
+    finish: 'Finished',
+    error: 'Error',
+    success: 'Success',
+  },
   pagination: {
-    total: count => `${count} ${count === 1 ? 'item' : 'items'}`,
+    total: count => `${count} ${count === 1
+      ? 'item'
+      : 'items'}`,
     pageSize: count => `${count} / page`,
     sizeLabel: 'Items per page',
     label: 'Pagination',
@@ -58,15 +87,31 @@ const locale: UiLocale = {
     searchPlaceholder: 'Filter by name',
     noMatches: 'No matches',
     remove: label => `Remove ${label}`,
-    more: count => `Show ${count} more selected ${count === 1 ? 'option' : 'options'}`,
+    more: count => `Show ${count} more selected ${count === 1
+      ? 'option'
+      : 'options'}`,
     remaining: 'More selected options',
+  },
+  upload: {
+    choose: 'Choose files',
+    drop: 'Drop files here or click to select',
+    limit: count => `Select up to ${count} ${count === 1
+      ? 'file'
+      : 'files'}`,
+    success: 'Uploaded',
+    fail: 'Upload failed',
+    failedFile: name => `Failed to upload ${name}`,
+    cancel: name => `Cancel upload of ${name}`,
+    remove: name => `Remove ${name}`,
   },
   inputNumber: {
     decrease: label => `Decrease ${label}`,
     increase: label => `Increase ${label}`,
   },
   input: {
-    moreTags: count => `Show ${count} more ${count === 1 ? 'tag' : 'tags'}`,
+    moreTags: count => `Show ${count} more ${count === 1
+      ? 'tag'
+      : 'tags'}`,
     remainingTags: 'More tags',
     clear: 'Clear input',
     content: 'content',
@@ -122,6 +167,10 @@ const locale: UiLocale = {
     hex: 'HEX color',
   },
   table: {
+    selectAll: 'Select all rows on this page',
+    selectRow: index => `Select row ${index}`,
+    resize: label => `Resize column ${label}`,
+    sum: 'Sum',
     ascending: label => `${label}: sort ascending`,
     descending: label => `${label}: sort descending`,
     clearSort: label => `${label}: clear sorting`,

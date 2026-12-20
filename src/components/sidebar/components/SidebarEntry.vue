@@ -30,11 +30,11 @@ const emit = defineEmits<{
       <!-- 选中背景滑到目标后，再淡出悬停底色 -->
       <button
         type="button"
-        class="relative inline-flex w-full cursor-pointer items-center rounded-z border-0 bg-transparent transition-colors duration-z-fast ease-z-standard outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled"
+        class="relative inline-flex w-full cursor-pointer items-center rounded-z border-0 bg-transparent font-emphasis transition-colors duration-z-fast ease-z-standard outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled"
         :class="[
           nested ? 'h-10 gap-2 px-3 text-left text-z-sm' : 'h-11.5 text-sm leading-[1.15]',
           collapsed ? 'justify-center' : nested ? '' : 'gap-3 px-4',
-          active ? 'font-bold text-z-text hover:delay-(--z-motion-slow)' : 'font-semibold text-z-text-secondary enabled:hover:bg-z-menu-item-hover-bg enabled:hover:text-z-text',
+          active ? 'text-z-text hover:delay-(--z-motion-slow)' : 'text-z-text-secondary enabled:hover:bg-z-menu-item-hover-bg enabled:hover:text-z-text',
         ]"
         :disabled="disabled || item.disabled"
         :aria-label="collapsed ? item.label : undefined"

@@ -8,11 +8,13 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 # InputTag 标签输入
 
-输入多个文本标签。
+把多个输入值保存为有序字符串数组。当前正在编辑的文字在确认后才进入数组
 
 ## 基础用法
 
-按回车添加标签，文本中的空格和逗号会保留。输入为空时，按退格删除最后一项。
+输入 `30 8 * * 1,3,5` 后按回车。组件去掉首尾空白，保留中间的空格和逗号，整行形成一个标签。纯空白不会添加，输入为空时按退格删除最后一项
+
+默认离开控件时也会确认草稿。需要在提交表单前主动确认，可通过实例调用 `commit()`
 
 <DemoExample>
 
@@ -30,7 +32,7 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ## 折叠标签 {#collapse-tags}
 
-开启 `collapse-tags` 后，放不下的标签会收进 `+N`。拖动滑块调整输入框宽度；搭配 `collapse-tags-tooltip` 可查看隐藏项。
+开启 `collapse-tags` 后，放不下的标签会收进 `+N`。拖动滑块缩窄输入框，打开 `+N` 浮层即可查看和移除隐藏项。设置 `max-collapse-tags` 可以进一步限制可见数量，折叠不会改变绑定数组
 
 <DemoExample>
 
@@ -48,7 +50,7 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ## 拖动排序 {#draggable}
 
-开启 `draggable`，拖动标签即可更改顺序。
+拖动可见标签更改发布顺序，下方按模型顺序显示结果。需要同步列表时可监听 `change`，需要记录拖动方向与索引时可监听 `drag-tag`
 
 <DemoExample>
 
@@ -66,7 +68,7 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ## 空格添加 {#trigger}
 
-设置 `trigger="Space"`，按空格即可添加关键词。
+`trigger="Space"` 将确认键换为空格。输入“测试”后按空格会添加标签。再输入“生产”后直接按 Tab，因为示例设置了 `:save-on-blur="false"`，未确认的草稿会被丢弃
 
 <DemoExample>
 
@@ -84,7 +86,7 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ## 数量限制 {#max}
 
-使用 `max` 限制可添加的标签数。
+添加第三个环境后，输入区暂停编辑。移除一项后可以继续添加，清空按钮会同时移除已确认的标签和草稿。`max` 限制用户新增的数量，不会裁剪外部传入的数组
 
 <DemoExample>
 

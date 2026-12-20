@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 import type { DatePickerEmits, DatePickerProps, DatePickerShortcut, DatePickerValue, DatePickerView } from '../types'
 import { computed, shallowRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
-import { useFormDisabled } from '../../form/composables/useFormDisabled'
+import { useFormDisabled } from '../../../shared/composables/useFormDisabled'
 import { availableDate, calendarLocales, dayjs, formatValue, parseDate, parseValue, pickerFormat, pickerView, sameValue, withTime } from '../utils/date'
 
 type PickerEmit = <Event extends keyof DatePickerEmits>(event: Event, ...args: DatePickerEmits[Event]) => void
@@ -27,8 +27,12 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   const anchors = shallowRef<Dayjs[]>([])
   const selected = computed(() => parseValue(model.value, props.valueFormat, calendarLocale.value))
   const blocked = computed(() => disabled.value || props.readonly)
-  const panelStep = computed(() => view.value === 'date' ? 'month' : 'year')
-  const panelAmount = computed(() => view.value === 'year' ? 10 : 1)
+  const panelStep = computed(() => view.value === 'date'
+    ? 'month'
+    : 'year')
+  const panelAmount = computed(() => view.value === 'year'
+    ? 10
+    : 1)
   const needsConfirm = computed(() => time.value || multiple.value)
   let changeBaseline: DatePickerValue
   const noPendingValue = Symbol('no-pending-value')
@@ -36,7 +40,11 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
 
   function display(dates: Dayjs[]) {
     const values = dates.map(date => date.format(format.value))
-    return range.value ? [values[0] ?? '', values[1] ?? ''] : [values.join(', ')]
+    return range.value
+      ? [values[0] ?? '', values[1] ?? '']
+      : [
+          values.join(', '),
+        ]
   }
 
   function resetInput() {
@@ -56,11 +64,18 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
     const left = selected.value[0] ?? defaults[0] ?? dayjs().locale(calendarLocale.value)
     const next = left.add(panelAmount.value, panelStep.value)
     const end = selected.value[1] ?? defaults[1]
-    anchors.value = [left, props.unlinkPanels && end?.isAfter(left, panelStep.value) ? end : next]
+    anchors.value = [
+      left,
+      props.unlinkPanels && end?.isAfter(left, panelStep.value)
+        ? end
+        : next,
+    ]
   }
 
   function notifyChange() {
-    const value = pendingValue === noPendingValue ? model.value : pendingValue
+    const value = pendingValue === noPendingValue
+      ? model.value
+      : pendingValue
     if (!sameValue(value, changeBaseline)) {
       emit('change', value)
       validate()
@@ -77,7 +92,9 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
 
   function publish(dates: Dayjs[]) {
     const values = dates.map(date => formatValue(date, props.valueFormat))
-    const next = range.value || multiple.value ? values : values[0]
+    const next = range.value || multiple.value
+      ? values
+      : values[0]
     if (!sameValue(model.value, next)) {
       // defineModel 的父级回写可能晚于面板关闭，保留待确认值区分用户选择与外部赋值
       pendingValue = next
@@ -101,7 +118,9 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   }
 
   function edit(value: string, index: number) {
-    input.value = input.value.map((item, i) => i === index ? value : item)
+    input.value = input.value.map((item, i) => i === index
+      ? value
+      : item)
     inputDirty.value = true
   }
 
@@ -112,7 +131,9 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
       clear()
       return true
     }
-    const values = multiple.value ? input.value[0]!.split(',').map(value => value.trim()).filter(Boolean) : input.value
+    const values = multiple.value
+      ? input.value[0]!.split(',').map(value => value.trim()).filter(Boolean)
+      : input.value
     const dates = values.map(value => parseDate(value, format.value, calendarLocale.value))
     if (!dates.every((date): date is Dayjs => Boolean(date)) || !valid(dates)) {
       resetInput()
@@ -131,7 +152,9 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
       return
     if (!open.value)
       changeBaseline = model.value
-    const next = typeof props.valueOnClear === 'function' ? props.valueOnClear() : props.valueOnClear ?? null
+    const next = typeof props.valueOnClear === 'function'
+      ? props.valueOnClear()
+      : props.valueOnClear ?? null
     pendingValue = next
     model.value = next
     resetDraft()
@@ -142,8 +165,12 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   }
 
   function selectionTime(date: Dayjs, index: number) {
-    const defaults = Array.isArray(props.defaultTime) ? props.defaultTime : [props.defaultTime, props.defaultTime]
-    return withTime(date, time.value ? draft.value[index] ?? defaults[index] : defaults[index])
+    const defaults = Array.isArray(props.defaultTime)
+      ? props.defaultTime
+      : [props.defaultTime, props.defaultTime]
+    return withTime(date, time.value
+      ? draft.value[index] ?? defaults[index]
+      : defaults[index])
   }
 
   function pick(date: Dayjs) {
@@ -154,17 +181,25 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
       return
     if (range.value) {
       if (!selecting.value) {
-        draft.value = [selectionTime(available, 0)]
+        draft.value = [
+          selectionTime(available, 0),
+        ]
         selecting.value = true
         hover.value = undefined
-        emit('calendarChange', [draft.value[0]!.toDate(), null])
+        emit('calendarChange', [
+          draft.value[0]!.toDate(),
+          null,
+        ])
       }
       else {
         const ordered = [draft.value[0]!, available].sort((a, b) => a.valueOf() - b.valueOf())
         draft.value = ordered.map((value, index) => selectionTime(value, index))
         selecting.value = false
         hover.value = undefined
-        emit('calendarChange', [draft.value[0]!.toDate(), draft.value[1]!.toDate()])
+        emit('calendarChange', [
+          draft.value[0]!.toDate(),
+          draft.value[1]!.toDate(),
+        ])
         if (valid(draft.value)) {
           publish(draft.value)
           if (!time.value)
@@ -173,12 +208,20 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
       }
     }
     else if (multiple.value) {
-      const existing = draft.value.findIndex(value => value.isSame(available, view.value === 'date' ? 'day' : view.value))
-      draft.value = existing < 0 ? [...draft.value, available] : draft.value.filter((_, index) => index !== existing)
+      const existing = draft.value.findIndex(value => value.isSame(available, view.value === 'date'
+        ? 'day'
+        : view.value))
+      draft.value = existing < 0
+        ? [...draft.value, available]
+        : draft.value.filter((_, index) => index !== existing)
       publish(draft.value)
     }
     else {
-      draft.value = [type.value === 'week' ? available.startOf('week') : selectionTime(available, 0)]
+      draft.value = [
+        type.value === 'week'
+          ? available.startOf('week')
+          : selectionTime(available, 0),
+      ]
       if (valid(draft.value)) {
         publish(draft.value)
         if (!time.value)
@@ -191,7 +234,9 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
   function shortcut(item: DatePickerShortcut) {
     if (blocked.value)
       return
-    const dates = parseValue(typeof item.value === 'function' ? item.value() : item.value, undefined, calendarLocale.value)
+    const dates = parseValue(typeof item.value === 'function'
+      ? item.value()
+      : item.value, undefined, calendarLocale.value)
     if (!valid(dates))
       return
     draft.value = dates
@@ -214,8 +259,12 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
     if (blocked.value)
       return
     const date = draft.value[index] ?? anchors.value[index]!
-    draft.value = Array.from({ length: Math.max(draft.value.length, index + 1) }, (_, i) =>
-      i === index ? withTime(date, value) : draft.value[i] ?? withTime(anchors.value[i]!, undefined))
+    draft.value = Array.from({
+      length: Math.max(draft.value.length, index + 1),
+    }, (_, i) =>
+      i === index
+        ? withTime(date, value)
+        : draft.value[i] ?? withTime(anchors.value[i]!, undefined))
     if (valid(draft.value) && !selecting.value)
       publish(draft.value)
     resetInput()
@@ -223,17 +272,32 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
 
   function navigate(date: Dayjs, mode: DatePickerView, index: number) {
     if (props.unlinkPanels || props.singlePanel || !range.value) {
-      anchors.value = anchors.value.map((value, i) => i === index ? date : value)
+      anchors.value = anchors.value.map((value, i) => i === index
+        ? date
+        : value)
       if (range.value && !anchors.value[1]!.isAfter(anchors.value[0]!, panelStep.value)) {
-        const other = index === 0 ? 1 : 0
-        anchors.value = anchors.value.map((value, i) => i === other ? date.add((index === 0 ? 1 : -1) * panelAmount.value, panelStep.value) : value)
+        const other = index === 0
+          ? 1
+          : 0
+        anchors.value = anchors.value.map((value, i) => i === other
+          ? date.add((index === 0
+              ? 1
+              : -1) * panelAmount.value, panelStep.value)
+          : value)
       }
     }
     else {
-      const left = index === 0 ? date : date.subtract(panelAmount.value, panelStep.value)
-      anchors.value = [left, left.add(panelAmount.value, panelStep.value)]
+      const left = index === 0
+        ? date
+        : date.subtract(panelAmount.value, panelStep.value)
+      anchors.value = [
+        left,
+        left.add(panelAmount.value, panelStep.value),
+      ]
     }
-    emit('panelChange', range.value ? anchors.value.map(value => value.toDate()) : date.toDate(), mode, mode)
+    emit('panelChange', range.value
+      ? anchors.value.map(value => value.toDate())
+      : date.toDate(), mode, mode)
   }
 
   watch(model, (value) => {
@@ -246,7 +310,11 @@ export function useDatePicker(props: Readonly<DatePickerProps>, model: Ref<DateP
     }
     resetDraft()
   }, { immediate: true })
-  watch([type, () => props.valueFormat, () => props.format], resetDraft)
+  watch([
+    type,
+    () => props.valueFormat,
+    () => props.format,
+  ], resetDraft)
   watch(open, (visible) => {
     if (!visible) {
       applyInput()

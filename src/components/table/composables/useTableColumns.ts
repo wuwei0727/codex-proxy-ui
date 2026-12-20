@@ -19,8 +19,11 @@ function readVisibility(value: string): Record<string, boolean> {
 function readOrder(value: string): string[] {
   try {
     const parsed: unknown = JSON.parse(value)
-    if (Array.isArray(parsed))
-      return [...new Set(parsed.filter((key): key is string => typeof key === 'string'))]
+    if (Array.isArray(parsed)) {
+      return [
+        ...new Set(parsed.filter((key): key is string => typeof key === 'string')),
+      ]
+    }
   }
   catch {
     // 顺序偏好损坏时回退到列定义，保留独立存储的显隐偏好。
@@ -62,7 +65,9 @@ export function useTableColumns<Row extends TableRow>(
 
     // 固定列保留原位；新增列沿用定义顺序，接在用户已排序的普通列之后。
     let index = 0
-    return columns.map(column => column.label && !column.sticky ? movable[index++]! : column)
+    return columns.map(column => column.label && !column.sticky
+      ? movable[index++]!
+      : column)
   })
 
   const columnStates = computed(() => {
@@ -70,7 +75,9 @@ export function useTableColumns<Row extends TableRow>(
       const override = overrides.value[column.key]
       return {
         column,
-        visible: column.hideable === false || (typeof override === 'boolean' ? override : !column.defaultHidden),
+        visible: column.hideable === false || (typeof override === 'boolean'
+          ? override
+          : !column.defaultHidden),
       }
     })
     // 即使旧偏好隐藏了全部列，也保留一个可操作的表格。
@@ -80,7 +87,7 @@ export function useTableColumns<Row extends TableRow>(
   })
   const visibleColumns = computed(() => columnStates.value.filter(state => state.visible).map(state => state.column))
   const columnOptions = computed<TableColumnOption[]>(() => columnStates.value
-    .filter(({ column }) => column.label)
+    .filter(({ column }) => column.label && column.kind !== 'selection')
     .map(({ column, visible }) => ({
       key: column.key,
       label: column.label!,
@@ -104,7 +111,9 @@ export function useTableColumns<Row extends TableRow>(
 
   function setColumnOrder(keys: string[]) {
     const movable = new Set(columnOptions.value.filter(option => option.reorderable).map(option => option.key))
-    order.value = [...new Set(keys.filter(key => movable.has(key)))]
+    order.value = [
+      ...new Set(keys.filter(key => movable.has(key))),
+    ]
   }
 
   function resetColumns() {
@@ -112,5 +121,11 @@ export function useTableColumns<Row extends TableRow>(
     order.value = []
   }
 
-  return { visibleColumns, columnOptions, setColumnVisible, setColumnOrder, resetColumns }
+  return {
+    visibleColumns,
+    columnOptions,
+    setColumnVisible,
+    setColumnOrder,
+    resetColumns,
+  }
 }

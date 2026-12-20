@@ -1,15 +1,34 @@
 <script setup lang="ts">
-import AlertDemo from '../examples/AlertDemo.vue'
 import AlertTypeDemo from '../examples/AlertTypeDemo.vue'
+import AlertDemo from '../examples/AlertDemo.vue'
+import AlertContentDemo from '../examples/AlertContentDemo.vue'
 </script>
 
 # Alert 提示
 
-在当前页面显示需要关注的信息。
+用 `ZAlert` 在页面内说明当前状态。需要用户处理的问题可以在提示旁直接给出操作
+
+## 提示类型
+
+`type` 决定配色，`show-icon` 显示对应图标。短消息只写 `title`，需要解释原因或给出下一步时再加 `description`
+
+<DemoExample wide>
+
+<ClientOnly>
+  <AlertTypeDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/AlertTypeDemo.vue
+
+</template>
+
+</DemoExample>
 
 ## 带操作的提示
 
-在 `action` 插槽中放置操作。设置 `closable` 为 `false` 可隐藏关闭按钮。
+点击「重新连接」模拟恢复同步，再点击「知道了」收起成功提示。此时连接仍然有效，点击「断开连接」可以重新演示。用 `:closable="false"` 保留需要处理的警告
 
 <DemoExample wide>
 
@@ -25,19 +44,19 @@ import AlertTypeDemo from '../examples/AlertTypeDemo.vue'
 
 </DemoExample>
 
-## 提示类型
+## 自定义图标与正文
 
-使用 `type` 选择提示类型，设置 `show-icon` 显示对应的图标。
+开启 `show-icon` 后，`#icon` 才会替换类型图标。切换居中开关，观察图标和两行文字如何作为一组移动
 
 <DemoExample wide>
 
 <ClientOnly>
-  <AlertTypeDemo />
+  <AlertContentDemo />
 </ClientOnly>
 
 <template #source>
 
-<<< @/examples/AlertTypeDemo.vue
+<<< @/examples/AlertContentDemo.vue
 
 </template>
 
@@ -58,8 +77,12 @@ import AlertTypeDemo from '../examples/AlertTypeDemo.vue'
 
 ### 事件
 
-`close(event: MouseEvent)` 在用户关闭提示时触发。
+点击关闭按钮时，组件先将内部可见状态设为 `false`，再触发 `close(event: MouseEvent)`。要再次显示提示，请重新挂载组件
 
 ### 插槽
 
-`title` 和 `default` 分别替换标题和正文，`icon` 自定义图标，`action` 放置操作。
+`title` 和 `default` 分别优先于 `title` 和 `description` 属性。`icon` 自定义图标，`action` 放置操作。插槽均无参数
+
+### 实例
+
+无公开方法

@@ -1,17 +1,19 @@
 <script setup lang="ts">
+import type { StyleValue } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { useResizeObserver } from '@vueuse/core'
 import { nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses, inputPlaceholderClass } from '../input/styles'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
     placeholder?: string
+    inputStyle?: StyleValue
     disabled?: boolean
     size?: ComponentSize
     validateEvent?: boolean
@@ -70,7 +72,9 @@ function resizeToContent() {
     element.style.height = ''
     return
   }
-  const options = typeof props.autosize === 'object' ? props.autosize : {}
+  const options = typeof props.autosize === 'object'
+    ? props.autosize
+    : {}
   const style = getComputedStyle(element)
   const lineHeight = Number.parseFloat(style.lineHeight)
   const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom)
@@ -80,7 +84,12 @@ function resizeToContent() {
   element.style.height = '0px'
   element.style.height = `${Math.max(minHeight, Math.min(maxHeight, element.scrollHeight))}px`
 }
-watch([model, () => props.autosize, () => props.rows, componentSize], () => {
+watch([
+  model,
+  () => props.autosize,
+  () => props.rows,
+  componentSize,
+], () => {
   void nextTick(resizeToContent)
 }, { immediate: true, deep: true })
 let previousWidth = 0
@@ -96,7 +105,15 @@ function clear() {
   emit('change', '')
   validate('change')
 }
-defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.value?.blur(), select: () => textareaRef.value?.select(), clear })
+defineExpose({
+  textarea: textareaRef,
+  isComposing: composing,
+  resizeTextarea: resizeToContent,
+  focus: () => textareaRef.value?.focus(),
+  blur: () => textareaRef.value?.blur(),
+  select: () => textareaRef.value?.select(),
+  clear,
+})
 </script>
 
 <template>
@@ -110,7 +127,7 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       :value="model"
       class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal"
       :class="[getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
-      :style="{ resize: disabled || autosize ? 'none' : resize }"
+      :style="[inputStyle, { resize: disabled || autosize ? 'none' : resize }]"
       :rows="rows"
       :placeholder="placeholder"
       :disabled="disabled"

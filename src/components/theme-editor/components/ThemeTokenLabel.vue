@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RotateCcw } from '@lucide/vue'
 import IconButton from '../../icon-button/IconButton.vue'
-import { useEditorLocale } from '../locale'
+import { useEditorLocale } from '../composables/useEditorLocale'
 
 defineProps<{
   label: string

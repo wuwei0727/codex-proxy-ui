@@ -1,14 +1,15 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Value extends number | null = number">
 import type { ComponentSize } from '../../shared/types'
 import { Minus, Plus } from '@lucide/vue'
 import { computed, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
+import { isComposingKey } from '../../shared/utils/keyboard'
 import IconButton from '../icon-button/IconButton.vue'
-import { getInputClasses } from '../input/styles'
+import { addStep, nearestStep } from './utils/value'
 
 defineOptions({ inheritAttrs: false })
 
@@ -17,6 +18,11 @@ const props = withDefaults(
     min?: number
     max?: number
     step?: number
+    stepStrictly?: boolean
+    valueOnClear?: Value | number | 'min' | 'max'
+    formatter?: (value: string) => string
+    parser?: (value: string) => string
+    placeholder?: string
     unit?: string
     disabled?: boolean
     readonly?: boolean
@@ -35,62 +41,113 @@ const props = withDefaults(
     controls: true,
   },
 )
-const emit = defineEmits<{ input: [value: string], change: [value: number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
+const emit = defineEmits<{ input: [value: string], change: [value: number | Value], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
+defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
 
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
 const locale = useLocale()
 
-const model = defineModel<number>({ required: true })
+const model = defineModel<number | Value>({ required: true })
 const attrs = useAttrs()
 const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 const inputRef = useTemplateRef<HTMLInputElement>('input')
-const draft = shallowRef(String(model.value))
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.common.value)
-const canDecrease = computed(() => !disabled.value && !props.readonly && (props.min === undefined || model.value > props.min))
-const canIncrease = computed(() => !disabled.value && !props.readonly && (props.max === undefined || model.value < props.max))
-watch(model, (value) => {
-  draft.value = String(value)
+const draft = shallowRef<string>()
+const textInput = computed(() => Boolean(props.formatter || props.parser))
+const formattedValue = computed(() => {
+  if (model.value === null)
+    return ''
+  const value = String(model.value)
+  return props.formatter?.(value) ?? value
 })
-defineExpose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur() })
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.common.value)
+const editable = computed(() => !disabled.value && !props.readonly)
+const canDecrease = computed(() => editable.value && (model.value === null || props.min === undefined || model.value > props.min))
+const canIncrease = computed(() => editable.value && (model.value === null || props.max === undefined || model.value < props.max))
+watch(model, () => {
+  draft.value = undefined
+})
+defineExpose({
+  focus: () => inputRef.value?.focus(),
+  blur: () => inputRef.value?.blur(),
+})
 
-function clampValue(value: number) {
-  return Math.min(props.max ?? Number.POSITIVE_INFINITY, Math.max(props.min ?? Number.NEGATIVE_INFINITY, value))
-}
-
-function decimalPrecision(value: number) {
-  const [coefficient, exponent = '0'] = String(value).toLowerCase().split('e')
-  return Math.max(0, (coefficient?.split('.')[1]?.length ?? 0) - Number(exponent))
+function normalize(value: number) {
+  const stepped = props.stepStrictly && props.step > 0
+    ? nearestStep(value, props.step)
+    : value
+  const rounded = props.precision === undefined
+    ? stepped
+    : Number(stepped.toFixed(props.precision))
+  return Math.min(props.max ?? Number.POSITIVE_INFINITY, Math.max(props.min ?? Number.NEGATIVE_INFINITY, rounded))
 }
 
 function updateDraft(event: Event) {
+  if (!editable.value)
+    return
   draft.value = (event.target as HTMLInputElement).value
   emit('input', draft.value)
 }
 
-function commit(value: number) {
-  const next = clampValue(props.precision === undefined ? value : Number(value.toFixed(props.precision)))
-  if (next !== model.value) {
+function commit(value: number | Value | undefined) {
+  draft.value = undefined
+  if (!editable.value || value === undefined)
+    return
+  const next = value === null
+    ? value
+    : normalize(value)
+  if (next !== model.value && (next === null || Number.isFinite(next))) {
     model.value = next
     emit('change', next)
     validate('change')
   }
-  draft.value = String(next)
+}
+
+function parseDraft(text: string) {
+  const parsed = (props.parser?.(text) ?? text).trim()
+  return parsed === ''
+    ? Number.NaN
+    : Number(parsed)
 }
 
 function commitDraft() {
-  const value = Number(draft.value)
-  if (draft.value !== '' && Number.isFinite(value))
-    commit(value)
-  else draft.value = String(model.value)
+  if (draft.value === undefined)
+    return
+  if (draft.value.trim() === '') {
+    // 原生数字框在负号或指数尚未输入完整时也会报告空字符串
+    const clear = inputRef.value?.validity.badInput ? undefined : props.valueOnClear
+    commit(clear === 'min' || clear === 'max'
+      ? props[clear]
+      : clear)
+    return
+  }
+  const value = parseDraft(draft.value)
+  commit(Number.isFinite(value)
+    ? value
+    : undefined)
 }
 
 function stepBy(direction: -1 | 1) {
-  const precision = Math.max(decimalPrecision(model.value), decimalPrecision(props.step))
-  const value = model.value + props.step * direction
-  const next = precision <= 100 ? Number(value.toFixed(precision)) : value
-  commit(next)
+  const base = draft.value === undefined
+    ? model.value
+    : parseDraft(draft.value)
+  commit(addStep(base !== null && Number.isFinite(base)
+    ? base
+    : 0, props.step * direction))
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if ((!textInput.value && !props.stepStrictly) || !editable.value || isComposingKey(event))
+    return
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    event.preventDefault()
+    stepBy(event.key === 'ArrowUp'
+      ? 1
+      : -1)
+  }
 }
 </script>
 
@@ -113,13 +170,21 @@ function stepBy(direction: -1 | 1) {
     </IconButton>
 
     <span class="inline-flex min-w-0 flex-1 items-baseline justify-center gap-1">
+      <span v-if="$slots.prefix" class="inline-flex shrink-0 self-center text-(--field-affix)">
+        <slot name="prefix" />
+      </span>
       <input
         v-bind="controlAttrs"
         :id="controlId"
         ref="input"
-        :value="draft"
-        type="number"
         inputmode="decimal"
+        :type="textInput ? 'text' : 'number'"
+        :role="textInput ? 'spinbutton' : undefined"
+        :aria-valuenow="textInput ? model ?? undefined : undefined"
+        :aria-valuemin="textInput ? min : undefined"
+        :aria-valuemax="textInput ? max : undefined"
+        :value="draft ?? formattedValue"
+        :placeholder="placeholder"
         :aria-label="String(controlLabel)"
         :aria-describedby="describedBy"
         :aria-invalid="invalid || undefined"
@@ -131,13 +196,17 @@ function stepBy(direction: -1 | 1) {
         :disabled="disabled"
         :readonly="readonly"
         class="h-(--field-row) min-w-0 appearance-[textfield] border-0 bg-transparent p-0 font-mono tabular-nums text-z-text outline-none disabled:text-z-text-disabled [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
-        :class="componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center'"
+        :class="[inputPlaceholderClass, componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center']"
         @input="updateDraft"
+        @keydown="handleKeydown"
         @change="commitDraft"
         @focus="emit('focus', $event)"
         @blur="commitDraft(); emit('blur', $event); validate('blur')"
       >
-      <span v-if="unit" class="shrink-0 text-[9px] font-emphasis text-(color:--field-affix)">
+      <span v-if="$slots.suffix" class="inline-flex shrink-0 self-center text-(--field-affix)">
+        <slot name="suffix" />
+      </span>
+      <span v-else-if="unit" class="shrink-0 text-[9px] font-emphasis text-(--field-affix)">
         {{ unit }}
       </span>
     </span>

@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import DividerDemo from '../examples/DividerDemo.vue'
+import DividerVerticalDemo from '../examples/DividerVerticalDemo.vue'
+</script>
+
+# Divider 分割线
+
+用 `ZDivider` 分隔一组内容中的不同部分。按需导入路径为 `@codex-proxy/ui/divider`
+
+## 水平分割
+
+切换居左、居中和居右，观察「未读消息」在虚线中的位置。`content-position` 只影响带默认插槽的水平分割线，上方的实线保持不变
+
+<DemoExample>
+
+<ClientOnly>
+  <DividerDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DividerDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 垂直分割
+
+打开「显示成功率」添加一项统计。将分割线与可选内容放在同一个 `v-if` 中，关闭时行尾不会留下分割线。垂直分割线高 `1em`，不渲染插槽
+
+<DemoExample>
+
+<ClientOnly>
+  <DividerVerticalDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/DividerVerticalDemo.vue
+
+</template>
+
+</DemoExample>
+
+## Divider API {#api}
+
+### 属性
+
+| 属性               | 说明                            | 类型                              | 默认值         |
+| ------------------ | ------------------------------- | --------------------------------- | -------------- |
+| `direction`        | 分割线方向                      | `'horizontal'` / `'vertical'`     | `'horizontal'` |
+| `content-position` | 水平分割线的内容位置            | `'left'` / `'center'` / `'right'` | `'center'`     |
+| `border-style`     | 线型，例如 `dashed` 或 `dotted` | CSS `border-style`                | `'solid'`      |
+
+### 插槽
+
+`default` 自定义水平分割线中的内容。分割线使用 `role="separator"` 并随方向设置 `aria-orientation`
+
+### 事件与实例
+
+无自定义事件或公开方法

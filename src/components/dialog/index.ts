@@ -1,3 +1,3 @@
-export { useModalFocus } from './composables/useModalFocus'
+export { useModalFocus } from '../../shared/composables/useModalFocus'
 export { default as ZDialog } from './Dialog.vue'
 export type * from './types'

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ConfirmDialogDemo from '../examples/ConfirmDialogDemo.vue'
+import ConfirmDialogGuardDemo from '../examples/ConfirmDialogGuardDemo.vue'
 </script>
 
 # ConfirmDialog 确认弹窗
@@ -8,7 +9,7 @@ import ConfirmDialogDemo from '../examples/ConfirmDialogDemo.vue'
 
 ## 基础用法
 
-监听 `confirm` 执行操作，成功后将 `v-model` 设为 `false`。
+监听 `confirm` 执行操作，成功后将 `v-model` 设为 `false`。执行期间将 `loading` 设为 `true`，确认按钮显示加载状态，取消按钮禁用，弹窗隐藏关闭按钮并阻止用户通过遮罩或 Esc 关闭
 
 <DemoExample wide>
 
@@ -19,6 +20,24 @@ import ConfirmDialogDemo from '../examples/ConfirmDialogDemo.vue'
 <template #source>
 
 <<< @/examples/ConfirmDialogDemo.vue
+
+</template>
+
+</DemoExample>
+
+## 确认前核对条件
+
+需要用户先完成备份时，把检查项放入默认插槽，并用 `confirm-disabled` 控制确认按钮。勾选后点击「覆盖」，外面的版本号会更新。取消操作不改变版本，重新打开时需要再次勾选。
+
+<DemoExample>
+
+<ClientOnly>
+  <ConfirmDialogGuardDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/ConfirmDialogGuardDemo.vue
 
 </template>
 

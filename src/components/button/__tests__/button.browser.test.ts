@@ -10,8 +10,19 @@ import '../../../styles/index.css'
 
 it('按下时过渡覆盖按钮实际使用的独立缩放和位移属性', async () => {
   applyTheme(document.documentElement, createTheme())
-  mount(Button, { attachTo: document.body, slots: { default: () => 'Save' } })
-  mount(IconButton, { attachTo: document.body, props: { ariaLabel: 'Pin' }, slots: { default: () => h(Pin) } })
+  mount(Button, {
+    attachTo: document.body,
+    slots: {
+      default: () => 'Save',
+    },
+  })
+  mount(IconButton, {
+    attachTo: document.body,
+    props: { ariaLabel: 'Pin' },
+    slots: {
+      default: () => h(Pin),
+    },
+  })
 
   for (const name of ['Save', 'Pin']) {
     const button = page.getByRole('button', { name })
@@ -28,4 +39,27 @@ it('按下时过渡覆盖按钮实际使用的独立缩放和位移属性', asyn
     if (name === 'Save')
       expect(pressed.get('translate')).toBe(150)
   }
+})
+
+it('图标在文字右侧，链接悬停无下划线，圆形按钮等宽高', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const button = mount(Button, {
+    attachTo: document.body,
+    props: {
+      link: true,
+      icon: Pin,
+      iconPosition: 'right',
+      color: '#3475db',
+    },
+    slots: { default: 'Details' },
+  })
+  await page.getByRole('button', { name: 'Details' }).hover()
+  const element = button.element
+  expect(getComputedStyle(element).textDecorationLine).toBe('none')
+  expect(getComputedStyle(element).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  const [icon, label] = element.children
+  expect(icon!.getBoundingClientRect().left).toBeGreaterThan(label!.getBoundingClientRect().right)
+  await button.setProps({ circle: true, link: false })
+  expect(element.clientWidth).toBe(element.clientHeight)
+  expect(getComputedStyle(element).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
 })

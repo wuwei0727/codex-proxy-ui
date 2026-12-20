@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import SwitchDemo from '../examples/SwitchDemo.vue'
 import SwitchTextDemo from '../examples/SwitchTextDemo.vue'
+import SwitchConfirmDemo from '../examples/SwitchConfirmDemo.vue'
 </script>
 
 # Switch 开关
 
-切换两种互斥状态。
+在开启与关闭之间切换，适合即时生效的布尔设置
 
 ## 基础用法
 
-使用 `v-model` 绑定开关值。
+点击“自动同步”或聚焦后按空格键切换。打开“模拟保存中”后，自动同步开关显示加载图标并暂停交互，关闭后可继续操作。`loading` 不改变当前绑定值
 
 <DemoExample>
 
@@ -27,7 +28,7 @@ import SwitchTextDemo from '../examples/SwitchTextDemo.vue'
 
 ## 文字描述
 
-设置 `inline-prompt`，将两种状态的文字显示在开关内。
+设置 `inline-prompt` 后，轨道内只显示当前状态。省略时文字分别显示在两侧。两种用法都可通过 `aria-label` 提供稳定的开关名称，较长的文字可配合 `width` 使用
 
 <DemoExample>
 
@@ -43,21 +44,42 @@ import SwitchTextDemo from '../examples/SwitchTextDemo.vue'
 
 </DemoExample>
 
+## 关闭前确认
+
+尝试关闭“自动备份”。点击取消或按 Escape 保留原值，确认后才关闭。重新开启时直接生效。示例只更新本地状态
+
+<DemoExample>
+
+<ClientOnly>
+  <SwitchConfirmDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/SwitchConfirmDemo.vue
+
+</template>
+
+</DemoExample>
+
+`before-change` 在更新模型前调用，等待期间会阻止重复切换。返回 `false` 或 Promise 被拒绝时保留原值，不触发 `change`。示例使用 [ConfirmDialog](./confirm-dialog.md) 的 `close` 事件处理所有未确认的关闭路径
+
 ## Switch API {#api}
 
 ### 属性
 
-| 属性                          | 说明                              | 类型               | 默认值      |
-| ----------------------------- | --------------------------------- | ------------------ | ----------- |
-| `size`                        | 组件尺寸，未指定时继承            | `ComponentSize`    | `'default'` |
-| `validate-event`              | 随控件事件触发表单校验            | `boolean`          | `true`      |
-| `v-model`                     | 开关状态                          | `boolean`          | `false`     |
-| `label`                       | 可见标签；隐藏标签使用 aria-label | `string`           | —           |
-| `active-text / inactive-text` | 开启与关闭文字                    | `string`           | `''`        |
-| `inline-prompt`               | 在开关内部显示状态文字            | `boolean`          | `false`     |
-| `width`                       | 轨道宽度，数字按 px 处理          | `string \| number` | `''`        |
-| `loading`                     | 显示加载图标并暂停切换            | `boolean`          | `false`     |
-| `disabled`                    | 禁止修改                          | `boolean`          | `false`     |
+| 属性                          | 说明                                                | 类型                                | 默认值      |
+| ----------------------------- | --------------------------------------------------- | ----------------------------------- | ----------- |
+| `size`                        | 组件尺寸，未指定时继承                              | `ComponentSize`                     | `'default'` |
+| `validate-event`              | 随控件事件触发表单校验                              | `boolean`                           | `true`      |
+| `v-model`                     | 开关状态                                            | `boolean`                           | `false`     |
+| `label`                       | 未设置状态文字时显示的标签，也可用 aria-label 命名  | `string`                            | —           |
+| `active-text / inactive-text` | 开启与关闭文字                                      | `string`                            | `''`        |
+| `inline-prompt`               | 在开关内部显示状态文字                              | `boolean`                           | `false`     |
+| `width`                       | 轨道宽度，数字按 px 处理                            | `string \| number`                  | `''`        |
+| `loading`                     | 显示加载图标并暂停切换                              | `boolean`                           | `false`     |
+| `disabled`                    | 禁止修改                                            | `boolean`                           | `false`     |
+| `before-change`               | 切换前校验，等待时禁用，返回 false 或拒绝时保留原值 | `() => boolean \| Promise<boolean>` | —           |
 
 ### 事件
 
