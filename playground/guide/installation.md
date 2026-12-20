@@ -56,6 +56,122 @@ import { ZButton } from '@codex-proxy/ui/button'
 
 两种方式都提供 TypeScript 类型声明。Vue 由项目提供，`styles.css` 包含完整的组件样式，不随 JavaScript 一起裁剪
 
+## 自定义组件前缀 {#component-prefix}
+
+组件同时导出原名和带 `Z` 的别名，二者指向同一个组件。只在当前文件换名时，可以直接用导入别名
+
+```vue
+<script setup lang="ts">
+import { Button as XButton, Empty as XEmpty } from '@codex-proxy/ui'
+</script>
+
+<template>
+  <XEmpty title="暂无数据">
+    <template #action>
+      <XButton>新建</XButton>
+    </template>
+  </XEmpty>
+</template>
+```
+
+要在整个项目中使用 `X` 前缀，可以安装自动导入插件，在 `vite.config.ts` 中配置一次
+
+```bash
+pnpm add -D unplugin-vue-components
+```
+
+```ts
+import { UIResolver } from '@codex-proxy/ui/vite'
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    Components({
+      resolvers: [
+        UIResolver({ prefix: 'X' })
+      ],
+      dts: 'src/components.d.ts',
+    }),
+  ],
+})
+```
+
+现在可以直接在模板中写 `<XEmpty />` 或 `<x-empty />`，省去上例中的手动导入。启动开发服务器并打开使用组件的页面，让插件生成类型声明，确保项目的 `tsconfig` 包含该文件。样式仍需[引入一次](#引入样式和主题)
+
+| `prefix`    | 模板标签             | 自动导入                                    |
+| ----------- | -------------------- | ------------------------------------------- |
+| 省略        | `<ZEmpty />`         | `Empty` 来自 `@codex-proxy/ui/empty`        |
+| `'X'`       | `<XButtonGroup />`   | `ButtonGroup` 来自 `@codex-proxy/ui/button` |
+| `'acme-ui'` | `<AcmeUiFormItem />` | `FormItem` 来自 `@codex-proxy/ui/form`      |
+| `''`        | `<Empty />`          | `Empty` 来自 `@codex-proxy/ui/empty`        |
+
+非空前缀以字母开头，可包含字母、数字和分隔单词的连字符。无前缀时建议用 PascalCase，避免与原生标签重名
+
+切换前缀后需要同步修改模板标签。迁移期间可同时配置 `[UIResolver(), UIResolver({ prefix: 'X' })]`。解析器只处理公开组件，手动导入、`ZMessage`、`ZNotification`、`vLoading` 和[主题变量前缀](./theme.md#自定义主题前缀)各自独立
+
+## 覆盖组件样式 {#component-styles}
+
+全站换色、字体和圆角优先使用[主题变量](./theme.md)。只调整某个组件时，查看对应组件页的「CSS 类名」。这些选择器与模板标签、主题变量前缀相互独立。即使把按钮写成 `<XButton>`，选择器仍是 `.z-button`
+
+| 选择器     | 示例                   | 作用           |
+| ---------- | ---------------------- | -------------- |
+| 根节点     | `.z-button`            | 选中整个按钮   |
+| 内部元素   | `.z-button__text`      | 只选中文字容器 |
+| 类型或尺寸 | `.z-button--primary`   | 选中主按钮     |
+| 状态       | `.z-button.is-loading` | 只在加载中生效 |
+
+全局样式可直接使用 `.z-button--primary .z-button__text`。在 Vue 的 `<style scoped>` 中，给组件加一个业务类，再用 `:deep()` 选中内部元素。这样同页其他空状态的标题保持原样
+
+```vue
+<template>
+  <ZEmpty class="account-empty" title="暂无账号" />
+</template>
+
+<style scoped>
+.account-empty :deep(.z-empty__title) {
+  font-size: 1.125rem;
+}
+</style>
+```
+
+下拉框和弹窗的面板默认传送到 `body`。业务容器的后代选择器无法匹配这些面板。用 `popper-class` 或 `modal-class` 标记实例，在全局样式中定位面板内的元素
+
+```vue
+<script setup lang="ts">
+import { ZButton, ZDialog, ZSelect } from '@codex-proxy/ui'
+import { ref } from 'vue'
+
+const account = ref('Design')
+const accounts = ['Design', 'Support'].map(value => ({ label: value, value }))
+const visible = ref(false)
+</script>
+
+<template>
+  <ZSelect v-model="account" :options="accounts" popper-class="account-options" />
+  <ZButton @click="visible = true">
+    查看账号
+  </ZButton>
+  <ZDialog v-model="visible" title="账号详情" modal-class="account-dialog">
+    {{ account }}
+  </ZDialog>
+</template>
+
+<style>
+.account-options .z-select__option.is-selected {
+  font-weight: 700;
+}
+
+.account-dialog .z-dialog__body {
+  padding-inline: 2rem;
+}
+</style>
+```
+
+在局部样式中也可以用 `:global(.account-options .z-select__option.is-selected)`。组件内部的工具类和节点层级会随布局调整，建议只依赖文档列出的选择器。Markdown 正文使用 Shadow DOM，见 [Markdown 样式入口](../components/markdown.md#css-类名)
+
 ## 使用 Tailwind CSS {#样式边界}
 
 如果项目使用 Tailwind CSS 4，在样式入口中引入主题映射，即可使用组件库提供的工具类

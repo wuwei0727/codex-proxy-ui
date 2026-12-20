@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DropdownItemProps } from '../types'
 import { inject, provide } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { isComposingKey } from '../../../shared/utils/keyboard'
 import Divider from '../../divider/Divider.vue'
 import MenuItem from '../../menu-item/MenuItem.vue'
@@ -15,7 +16,7 @@ defineSlots<{
   default: () => unknown
   icon?: () => unknown
 }>()
-
+const ns = useNamespace('dropdown-item')
 const select = inject(dropdownSelectKey, undefined)
 if (select)
   provide(dropdownSelectKey, () => select(props.command))
@@ -33,8 +34,12 @@ function activate(event: KeyboardEvent) {
 </script>
 
 <template>
-  <Divider v-if="divided" class="my-1! px-2" />
-  <MenuItem v-bind="$attrs" :disabled="disabled" :aria-disabled="disabled" @click="emit('click', $event)" @keydown.self="activate">
+  <Divider v-if="divided" :class="ns.e('divider')" class="my-1! px-2" />
+  <MenuItem
+    v-bind="$attrs" :class="[ns.b(), ns.is('divided', divided)]"
+    :disabled="disabled" :aria-disabled="disabled"
+    @click="emit('click', $event)" @keydown.self="activate"
+  >
     <template v-if="$slots.icon || icon" #icon>
       <slot name="icon">
         <component :is="icon" class="size-3.5" aria-hidden="true" />

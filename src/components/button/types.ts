@@ -3,8 +3,7 @@ import type { ComponentSize } from '../../shared/types'
 import type Button from './Button.vue'
 import type ButtonGroup from './components/ButtonGroup.vue'
 
-export type ButtonType = 'default' | 'primary' | 'success' | 'info' | 'warning' | 'danger' | '' | 'text'
-export type ButtonVariant = 'solid' | 'plain' | 'text' | 'link'
+export type ButtonType = 'default' | 'primary' | 'success' | 'info' | 'warning' | 'danger' | ''
 export type ButtonNativeType = 'button' | 'submit' | 'reset'
 
 export interface ButtonGroupProps {
@@ -35,8 +34,6 @@ export interface ButtonBaseProps {
   color?: string
   dark?: boolean
   tag?: string | Component
-  /** 兼容既有调用，显式的 link、text、plain 优先。 */
-  variant?: ButtonVariant
 }
 
 export interface ButtonProps extends ButtonBaseProps {

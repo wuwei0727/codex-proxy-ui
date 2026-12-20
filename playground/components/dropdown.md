@@ -67,6 +67,7 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 | `show-timeout / hide-timeout` | 悬停打开和移出关闭的延迟，单位为毫秒      | `number`                                       | `150`                                            |
 | `teleported`                  | 将菜单传送到页面主体                      | `boolean`                                      | `true`                                           |
 | `menu-class`                  | 使用 `reference` 插槽时设置菜单容器的类名 | `string`                                       | —                                                |
+| `popper-class`                | 添加到浮层面板的类名，两种插槽用法均生效  | `string \| object \| array \| boolean`         | —                                                |
 
 ### 插槽
 
@@ -96,3 +97,19 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 | `icon`     | 前置图标名称或组件     | `string \| Component`        | —       |
 
 默认插槽显示操作内容，`icon` 插槽优先于同名属性。可监听 `click` 获取原生鼠标事件
+
+## CSS 类名
+
+菜单默认传送到 `body`，可以用 `.z-dropdown-menu .z-dropdown-item` 选中菜单项。使用 `reference` 插槽时，将 `trigger` 绑定到触发元素
+
+| 选择器                                                        | 作用位置                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `.z-dropdown`                                                 | 触发区根节点                                                        |
+| `.z-dropdown.is-open`、`.z-dropdown.is-disabled`              | 展开、禁用时的根节点                                                |
+| `.z-dropdown__trigger`                                        | 默认触发元素或绑定 `trigger` 的自定义触发元素                       |
+| `.z-dropdown__panel`                                          | 浮层面板，合并 `popper-class`                                       |
+| `.z-dropdown-menu`                                            | 菜单容器，合并 `ZDropdownMenu` 的 `class` 或内置菜单的 `menu-class` |
+| `.z-dropdown-item`                                            | 菜单项按钮，同时带有 `.z-menu-item`                                 |
+| `.z-dropdown-item.is-disabled`、`.z-dropdown-item.is-divided` | 禁用、上方带分隔线的菜单项                                          |
+| `.z-dropdown-item__divider`                                   | 菜单项前的分隔线，与按钮同级                                        |
+| `.z-menu-item__icon`、`.z-menu-item__label`                   | 菜单项的图标和文字容器                                              |

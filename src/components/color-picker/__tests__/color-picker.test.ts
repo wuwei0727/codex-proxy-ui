@@ -8,6 +8,7 @@ it.each([false, true])('validates a draft and confirms hex input with alpha mode
     props: {
       modelValue: '#102030',
       showAlpha,
+      popperClass: 'palette',
       predefine: ['#AABBCC'],
     },
     global: {
@@ -20,7 +21,10 @@ it.each([false, true])('validates a draft and confirms hex input with alpha mode
   await input.setValue('invalid')
   expect(field.findAll('button').at(-1)!.element.disabled).toBe(true)
   expect(field.emitted('change')).toBeUndefined()
+  expect(field.get('.palette .z-color-picker__panel .z-color-picker__error').attributes('id')).toBe(input.attributes('aria-describedby'))
   await field.get('button[aria-label="#AABBCC"]').trigger('click')
+  expect(field.get('.z-color-picker__preset.is-selected').attributes('aria-checked')).toBe('true')
+  expect(field.find('.z-color-picker__error').exists()).toBe(false)
   expect(field.emitted('change')).toBeUndefined()
   const hex = showAlpha ? '#AABBCC80' : '#AABBCC'
   await input.setValue(showAlpha ? 'rgba(170, 187, 204, 0.5)' : hex)
@@ -80,6 +84,7 @@ it('starts in HEX mode and updates alpha and predefined colors without committin
     predefine: ['#112233'],
   })
   expect(field.findAll('[role=slider]')).toHaveLength(3)
+  expect(field.get('.z-color-picker__alpha').attributes('role')).toBe('slider')
   expect(field.get('input').element.value).toContain('rgba')
   expect(field.get('[role=radio]').attributes('aria-label')).toBe('#112233')
   expect(field.emitted('change')).toBeUndefined()

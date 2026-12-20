@@ -4,6 +4,7 @@ import type { CheckboxValue } from '../types'
 import { isEqual } from 'es-toolkit'
 import { computed, nextTick, provide, useTemplateRef } from 'vue'
 import { useChoiceGroup } from '../../../shared/composables/useChoiceGroup'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import Checkbox from '../Checkbox.vue'
 import { checkboxGroupKey } from '../context'
 
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<ChoiceGroupProps<CheckboxValue> & {
   type: 'checkbox',
 })
 const emit = defineEmits<{ change: [value: CheckboxValue[]] }>()
+const ns = useNamespace('checkbox-group')
 const model = defineModel<CheckboxValue[]>({
   default: () => [],
 })
@@ -74,7 +76,11 @@ defineExpose({ focus, blur })
     ref="root"
     v-bind="groupAttrs"
     class="flex min-w-0 flex-wrap items-center"
-    :class="context.button.value ? 'gap-1' : 'gap-x-4 gap-y-3'"
+    :class="[
+      ns.b(), ns.m(context.size.value), context.button.value && ns.m('button'),
+      ns.is('disabled', context.disabled.value), ns.is('invalid', context.invalid.value),
+      context.button.value ? 'gap-1' : 'gap-x-4 gap-y-3',
+    ]"
     @focus.self="focus"
     @focusout="handleFocusOut"
   >

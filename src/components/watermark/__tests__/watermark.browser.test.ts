@@ -50,16 +50,21 @@ it('按内容计算多行图案，响应字体、间距和偏移，水印不拦�
 it('图片覆盖文字，加载失败回退，修改或移除水印层后复原，卸载后断开观察', async () => {
   const mark = mount(ZWatermark, {
     attachTo: document.body,
+    attrs: { class: 'report' },
     props: { content: 'Fallback', rotate: 0 },
   })
   const root = mark.element
+  expect(root.matches('.report.z-watermark')).toBe(true)
   const layer = mark.get('[aria-hidden]').element as HTMLElement
   const text = layer.style.backgroundImage
   await mark.setProps({ image: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10" fill="red"/></svg>')}` })
   await expect.poll(() => layer.style.backgroundSize).toBe('440px 164px')
   expect(layer.style.backgroundImage).not.toBe(text)
+  expect(layer.classList.contains('z-watermark__layer')).toBe(true)
   await mark.setProps({ image: 'data:image/png;base64,AAAA' })
   await expect.poll(() => layer.style.backgroundImage).toBe(text)
+  layer.className = ''
+  await expect.poll(() => layer.classList.contains('z-watermark__layer')).toBe(true)
   layer.style.display = 'none'
   await expect.poll(() => layer.style.display).toBe('')
   layer.remove()

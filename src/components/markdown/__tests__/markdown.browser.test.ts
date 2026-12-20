@@ -33,6 +33,10 @@ it('copies the original fenced code and drops the copy button when the block is 
       props: { source: '~~~js\nconst n = 1\n~~~' },
     })
     await page.getByRole('button').click()
+    expect(view.classes()).toContain('z-markdown')
+    const root: ShadowRoot = view.element.shadowRoot!
+    const slot = root.querySelector<HTMLSlotElement>('.z-markdown__body .z-markdown__code-block slot')!
+    expect(slot.assignedElements()).toEqual([view.get('.z-markdown__copy').element])
     expect(writeText).toHaveBeenCalledWith('const n = 1')
     await view.setProps({ source: 'Plain text' })
     await expect.element(page.getByRole('button')).not.toBeInTheDocument()
@@ -58,8 +62,11 @@ it('reports a failed clipboard write and allows copying again', async () => {
     })
     await page.getByRole('button', { name: 'Copy code' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Copy failed')
+    await expect.element(page.getByRole('button')).toHaveClass('is-failed')
     await page.getByRole('button', { name: 'Copy failed' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Copied')
+    await expect.element(page.getByRole('button')).toHaveClass('is-copied')
+    await expect.element(page.getByRole('button')).not.toHaveClass('is-failed')
     expect(writeText).toHaveBeenCalledTimes(2)
     expect(writeText).toHaveBeenLastCalledWith('Example')
   }
@@ -67,5 +74,24 @@ it('reports a failed clipboard write and allows copying again', async () => {
     if (original)
       Object.defineProperty(navigator, 'clipboard', original)
     else Reflect.deleteProperty(navigator, 'clipboard')
+  }
+})
+
+it('允许外部页面通过 CSS part 覆盖正文和动态生成的代码块', async () => {
+  const view = mount(Markdown, {
+    attachTo: document.body,
+    props: { source: 'Text' },
+  })
+  const style = document.createElement('style')
+  style.textContent = '.z-markdown::part(body) { padding: 11px } .z-markdown::part(code-block) { margin: 13px }'
+  document.head.append(style)
+  try {
+    const root: ShadowRoot = view.element.shadowRoot!
+    expect(getComputedStyle(root.querySelector('.z-markdown__body')!).paddingTop).toBe('11px')
+    await view.setProps({ source: '~~~js\nconst n = 1\n~~~' })
+    expect(getComputedStyle(root.querySelector('.z-markdown__code-block')!).marginTop).toBe('13px')
+  }
+  finally {
+    style.remove()
   }
 })

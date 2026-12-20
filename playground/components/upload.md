@@ -136,3 +136,21 @@ import UploadPictureDemo from '../examples/UploadPictureDemo.vue'
 | `clearFiles(statuses?)` | 按 `UploadStatus[]` 清理列表，省略时全部清空                  |
 | `handleStart(rawFile)`  | 手动加入一个待上传文件，可用 `genFileId()` 设置 `rawFile.uid` |
 | `handleRemove(file)`    | 移除文件，执行 `before-remove` 和 `on-remove`                 |
+
+## CSS 类名
+
+| 选择器                                                             | 作用位置                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------- |
+| `.z-upload`                                                        | 上传根容器，合并传入的 `class`                           |
+| `.z-upload--small`、`.z-upload--default`、`.z-upload--large`       | 根容器继承的尺寸                                         |
+| `.z-upload--text`、`.z-upload--picture`、`.z-upload--picture-card` | 根容器上的文件列表样式                                   |
+| `.z-upload.is-disabled`、`.z-upload.is-invalid`                    | 根容器的禁用、校验失败状态                               |
+| `.z-upload.is-drag`、`.z-upload.is-dragging`                       | 启用拖放、文件拖入选择区时的根容器                       |
+| `.z-upload__trigger`、`.z-upload__label`、`.z-upload__input`       | 选择区、接收点击和拖放的 `label`、原生文件输入框         |
+| `.z-upload__tip`、`.z-upload__error`                               | 提示插槽容器、内置超限或失败提示                         |
+| `.z-upload__list`、`.z-upload__item`                               | 文件列表 `ul`、文件项 `li`。自定义 `file` 插槽保留这两层 |
+| `.z-upload__item.is-ready`、`.z-upload__item.is-uploading`         | 待上传、上传中的文件项                                   |
+| `.z-upload__item.is-success`、`.z-upload__item.is-fail`            | 列表中状态为 `success` 或 `fail` 的文件项                |
+| `.z-upload__thumbnail`、`.z-upload__name`、`.z-upload__preview`    | 内置缩略图、非卡片模式的文件名、预览按钮                 |
+| `.z-upload__actions`、`.z-upload__progress`                        | 内置操作区、上传进度                                     |
+| `.z-upload__abort`、`.z-upload__remove`                            | 取消上传、移除文件按钮                                   |

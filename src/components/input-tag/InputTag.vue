@@ -7,6 +7,7 @@ import TagOverflow from '../../shared/components/TagOverflow.vue'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { useSortableList } from '../../shared/composables/useSortableList'
 import { clearButtonClass, getInputClasses, inputPlaceholderClass, inputTagClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
@@ -44,9 +45,8 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
-
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
-
+const ns = useNamespace('input-tag')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -172,19 +172,23 @@ defineExpose({ focus, commit, clear })
   <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 点击控件留白将焦点交给原生输入框，键盘直接访问输入框 -->
   <div
     v-bind="rootAttrs"
-    class="z-input-tag group/input relative inline-flex w-full items-center gap-2"
-    :class="getInputClasses(componentSize, disabled, invalid, { inset: model.length && !$slots.prefix ? 'item' : 'text', trailing: Boolean(clearable && editable && (model.length || draft)) })"
+    class="group/input relative inline-flex w-full items-center gap-2"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', readonly), ns.is('full', full),
+      getInputClasses(componentSize, disabled, invalid, { inset: model.length && !$slots.prefix ? 'item' : 'text', trailing: Boolean(clearable && editable && (model.length || draft)) }),
+    ]"
     @mousedown="focusFromSurface"
     @focusin="handleFocus"
     @focusout="handleFocus"
   >
-    <span v-if="$slots.prefix" class="inline-flex shrink-0 text-(--field-affix)"><slot name="prefix" /></span>
-    <div ref="list" class="flex min-w-0 flex-1 items-center gap-1" :class="collapseTags ? 'flex-nowrap' : 'flex-wrap'">
+    <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)"><slot name="prefix" /></span>
+    <div ref="list" class="flex min-w-0 flex-1 items-center gap-1" :class="[ns.e('list'), collapseTags ? 'flex-nowrap' : 'flex-wrap']">
       <Tag
         v-for="(tag, index) in visible"
         :key="index"
         data-input-tag
-        :class="[inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', sortable && 'cursor-grab select-none active:cursor-grabbing']"
+        :class="[ns.e('tag'), inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', sortable && 'cursor-grab select-none active:cursor-grabbing']"
         :size="tagSize"
         :closable="editable"
         :disabled="disabled"
@@ -212,7 +216,7 @@ defineExpose({ focus, commit, clear })
         v-model="draft"
         type="text"
         class="h-(--field-row) min-w-0 flex-[1_1_5ch] border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
-        :class="inputPlaceholderClass"
+        :class="[ns.e('field'), inputPlaceholderClass]"
         :disabled="disabled"
         :readonly="readonly || full"
         :required="required && !model.length"
@@ -239,11 +243,11 @@ defineExpose({ focus, commit, clear })
         <span class="w-[5ch]" />
       </div>
     </div>
-    <span v-if="$slots.suffix" class="inline-flex shrink-0 text-(--field-affix)"><slot name="suffix" /></span>
+    <span v-if="$slots.suffix" :class="ns.e('suffix')" class="inline-flex shrink-0 text-(--field-affix)"><slot name="suffix" /></span>
     <button
       v-if="clearable && editable && (model.length || draft)"
       type="button"
-      :class="clearButtonClass"
+      :class="[ns.e('clear'), clearButtonClass]"
       class="pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100"
       :aria-label="locale.input.clear"
       @mousedown.prevent

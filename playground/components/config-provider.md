@@ -81,3 +81,7 @@ import ConfigProviderSizeDemo from '../examples/ConfigProviderSizeDemo.vue'
   </ZConfigProvider>
 </ZConfigProvider>
 ```
+
+## CSS 类名
+
+`ZConfigProvider` 只渲染默认插槽，没有自己的 DOM 元素。需要限定样式范围时，把类名加在业务容器或具体组件上。组件会根据实际继承的配置更新类名，见[按钮](./button.md#css-类名)

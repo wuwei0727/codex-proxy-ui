@@ -68,3 +68,13 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 | ---------------- | ------------------------------------ |
 | `default`        | 菜单文字                             |
 | `icon / loading` | 加载时替换普通图标，默认显示旋转图标 |
+
+## CSS 类名
+
+| 选择器                                                | 作用位置                                       |
+| ----------------------------------------------------- | ---------------------------------------------- |
+| `.z-menu-item`                                        | 菜单项按钮                                     |
+| `.z-menu-item--default`、`.z-menu-item--danger`       | 普通操作和危险操作按钮                         |
+| `.z-menu-item.is-disabled`、`.z-menu-item.is-loading` | 显式禁用、加载状态的按钮，两种状态都会阻止点击 |
+| `.z-menu-item__icon`、`.z-menu-item__loading`         | 图标和加载内容容器，加载时替换图标             |
+| `.z-menu-item__label`                                 | 默认插槽的文字容器                             |

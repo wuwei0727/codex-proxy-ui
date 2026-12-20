@@ -94,3 +94,14 @@ import TextareaSummaryDemo from '../examples/TextareaSummaryDemo.vue'
 `focus()`、`blur()`、`select()`、`clear()`
 
 `textarea` 指向原生文本域，`isComposing` 表示输入法组合状态。可调用 `resizeTextarea()` 重新测量自适应高度
+
+## CSS 类名
+
+| 选择器                                                             | 位置                       |
+| ------------------------------------------------------------------ | -------------------------- |
+| `.z-textarea`                                                      | 文本域根节点               |
+| `.z-textarea--small`、`.z-textarea--default`、`.z-textarea--large` | 根节点的实际尺寸           |
+| `.z-textarea.is-disabled`、`.z-textarea.is-invalid`                | 根节点的禁用、校验失败状态 |
+| `.z-textarea.is-readonly`                                          | 根节点的只读状态           |
+| `.z-textarea__field`                                               | 原生 `textarea`            |
+| `.z-textarea__count`                                               | 字数统计                   |

@@ -1,12 +1,19 @@
-import type { ButtonProps, FormRules, SelectSlots, ZButton, ZSelect } from '@codex-proxy/ui'
+import type { ButtonProps, Empty, FormRules, SelectSlots, ZButton, ZSelect } from '@codex-proxy/ui'
 import type { ButtonEmits, ButtonInstance, ButtonSlots } from '@codex-proxy/ui/button'
+import type { ZEmpty } from '@codex-proxy/ui/empty'
 import type { ZForm } from '@codex-proxy/ui/form'
-import type { SelectEmits, SelectProps } from '@codex-proxy/ui/select'
+import type { Select, SelectEmits, SelectProps } from '@codex-proxy/ui/select'
 import type { TabsProps, ZTabs } from '@codex-proxy/ui/tabs'
 import type { UploadInstance, UploadProps, ZUpload } from '@codex-proxy/ui/upload'
 import { defineTableColumns } from '@codex-proxy/ui/table'
+import { UIResolver } from '@codex-proxy/ui/vite'
 
 // 使用发布包的声明。每个反例只改变一处输入，类型被意外放宽时编译也应失败。
+export const resolveComponent: (tag: string) => { name: string, from: string } | undefined = UIResolver({ prefix: 'X' })
+export const empty: InstanceType<typeof ZEmpty>['$props'] = { surface: 'none' } satisfies InstanceType<typeof Empty>['$props']
+// @ts-expect-error 原名导出保留组件属性约束
+export const invalidEmpty: InstanceType<typeof Empty>['$props'] = { surface: 'card' }
+
 const submit = { type: 'primary', nativeType: 'submit', size: 'small' } satisfies ButtonProps
 export const props: InstanceType<typeof ZButton>['$props'] = submit
 // @ts-expect-error 原生按钮类型不能使用语义类型
@@ -42,7 +49,7 @@ type Selection = Parameters<typeof ZSelect<true, number>>[0]
 export const selection: Selection = {
   ...multiple,
   modelValue: [1],
-}
+} satisfies Parameters<typeof Select<true, number>>[0]
 // @ts-expect-error 多选不能绑定标量
 export const invalidSelection: Selection = { ...multiple, modelValue: 1 }
 declare const change: NonNullable<Selection['onChange']>

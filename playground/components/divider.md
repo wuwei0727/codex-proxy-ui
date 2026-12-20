@@ -60,3 +60,13 @@ import DividerVerticalDemo from '../examples/DividerVerticalDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                                                   | 位置                                       |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `.z-divider`                                                                             | 分割线根节点                               |
+| `.z-divider--horizontal`、`.z-divider--vertical`                                         | 根节点的方向，纵向分割线直接绘制在根节点上 |
+| `.z-divider__line`                                                                       | 水平线段，有内容时左右各一段               |
+| `.z-divider__content`                                                                    | 水平分割线的默认插槽容器                   |
+| `.z-divider__content--left`、`.z-divider__content--center`、`.z-divider__content--right` | 内容容器的对齐位置                         |

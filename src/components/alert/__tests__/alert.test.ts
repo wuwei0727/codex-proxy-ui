@@ -12,12 +12,13 @@ it('keeps page actions separate from dismissing the alert', async () => {
     },
     slots: { title: 'Retry later', action: '<button>Retry</button>' },
   })
-  expect(alert.get('[role=alert]').text()).toContain('Retry later')
-  expect(alert.text()).toContain('Unavailable')
+  expect(alert.get('[role=alert]').classes()).toContain('z-alert')
+  expect(alert.get('.z-alert__title').text()).toBe('Retry later')
+  expect(alert.get('.z-alert__description').text()).toBe('Unavailable')
   expect(alert.text()).not.toContain('Offline')
   await alert.get('button').trigger('click')
   expect(alert.emitted('close')).toBeUndefined()
-  await alert.findAll('button')[1]!.trigger('click')
+  await alert.get('button.z-alert__close').trigger('click')
   expect(alert.emitted('close')).toHaveLength(1)
   expect(alert.find('[role=alert]').exists()).toBe(false)
 })
@@ -26,7 +27,8 @@ it('labels the close button and respects a persistent notice', async () => {
   const alert = mount(Alert, {
     props: { title: 'Saved' },
   })
-  expect(alert.get('button').attributes('aria-label')).toBe('Close')
+  expect(alert.get('button.z-alert__close').attributes('aria-label')).toBe('Close')
   await alert.setProps({ closable: false })
+  expect(alert.classes()).not.toContain('is-closable')
   expect(alert.find('button').exists()).toBe(false)
 })

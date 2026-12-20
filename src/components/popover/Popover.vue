@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
+import type { ComponentClass } from '../../shared/types'
 import type { PopoverArrowSurfaceClass, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
 import { usePopoverAria } from './composables/usePopoverAria'
 import { usePopoverPosition } from './composables/usePopoverPosition'
@@ -15,12 +17,11 @@ defineOptions({
 const props = withDefaults(
   defineProps<{
     placement?: PopoverPlacement
+    popperClass?: ComponentClass
     trigger?: PopoverTrigger
     offset?: number
     disabled?: boolean
     showArrow?: boolean
-    /** 包含 hover 的触发方式打开弹窗的延迟（毫秒）；click 触发不生效。 */
-    hoverDelay?: number
     showAfter?: number
     hideAfter?: number
     enterable?: boolean
@@ -43,19 +44,20 @@ const props = withDefaults(
     offset: 6,
     disabled: false,
     showArrow: true,
-    hoverDelay: 400,
+    showAfter: 400,
     hideAfter: 200,
     enterable: true,
     referenceElement: null,
     animatePosition: false,
     transition: 'z-slide-fade',
     teleported: true,
+    popperClass: undefined,
     appendTo: 'body',
   },
 )
-
 const emit = defineEmits<{ open: [], opened: [], close: [], closed: [] }>()
 defineSlots<{ reference?: (props: { open: boolean, close: () => void, toggle: () => void, id: string }) => unknown, default: (props: { open: boolean, close: () => void, toggle: () => void }) => unknown }>()
+const ns = useNamespace('popover')
 const panelId = `z-popover-${useId()}`
 let previouslyFocused: HTMLElement | null = null
 const open = defineModel<boolean>({ default: false })
@@ -69,13 +71,9 @@ const reference = computed(() => props.virtualTriggering
   : props.referenceElement ?? rootRef.value)
 const { popoverStyle, popoverArrowStyle, popoverPlacement, arrowEdge, updatePopoverPosition, referenceElement } = usePopoverPosition(props, open, reference, popoverRef)
 const triggerElement = computed(() => props.virtualTriggering ? referenceElement.value : rootRef.value)
-const triggers = computed(() => {
-  if (props.trigger === 'hover-click')
-    return ['hover', 'click']
-  return typeof props.trigger === 'string'
-    ? [props.trigger]
-    : props.trigger
-})
+const triggers = computed(() => typeof props.trigger === 'string'
+  ? [props.trigger]
+  : props.trigger)
 usePopoverAria(triggerElement, panelId, open, () => props.role, () => props.virtualTriggering)
 const hoverCloseTimer = shallowRef<number>()
 const hoverOpenTimer = shallowRef<number>()
@@ -90,6 +88,9 @@ const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.val
   : null)
 
 const popoverClasses = computed(() => [
+  ns.e('panel'),
+  props.popperClass,
+  ns.is('open', open.value),
   'fixed overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
   props.animatePosition
     ? 'transition-[left,top] duration-z-base ease-z-enter'
@@ -163,7 +164,7 @@ function handleHoverEnter(event: Event) {
     hoverOpenTimer.value = window.setTimeout(() => {
       hoverOpenTimer.value = undefined
       void openPopover()
-    }, props.showAfter ?? props.hoverDelay)
+    }, props.showAfter)
   }
 }
 
@@ -310,7 +311,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="rootRef" :class="virtualTriggering ? 'contents' : 'z-popover relative inline-flex max-w-full overflow-visible'" v-bind="attrs" :aria-label="undefined">
+  <div
+    ref="rootRef"
+    :class="[ns.b(), virtualTriggering ? 'contents' : 'relative inline-flex max-w-full overflow-visible']"
+    :data-z-popover-trigger="virtualTriggering ? undefined : ''"
+    v-bind="attrs"
+    :aria-label="undefined"
+  >
     <slot v-if="!virtualTriggering" :id="panelId" name="reference" :open="open" :close="closePopover" :toggle="togglePopover" />
 
     <Teleport :to="appendTo" :disabled="!teleported">
@@ -341,6 +348,7 @@ onBeforeUnmount(() => {
             v-if="showArrow"
             class="pointer-events-none absolute size-2 rotate-45"
             :class="[
+              ns.e('arrow'),
               popoverArrowSurfaceClass,
               props.animatePosition
                 ? 'transition-[left,top] duration-z-base ease-z-enter'
@@ -357,7 +365,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 @layer components {
-  :where(.z-popover) {
+  :where([data-z-popover-trigger]) {
     width: fit-content;
   }
 }

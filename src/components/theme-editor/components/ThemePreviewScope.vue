@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'vue'
 import type { ThemeScheme } from '../../../theme'
 import { onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 
 const props = defineProps<{
   theme: ThemeScheme
@@ -9,6 +10,7 @@ const props = defineProps<{
   stylesRevision: number
 }>()
 
+const ns = useNamespace('theme-editor')
 const host = useTemplateRef<HTMLElement>('host')
 const contentRoot = shallowRef<HTMLElement | null>(null)
 
@@ -55,11 +57,13 @@ onMounted(() => {
     ref="host"
     class="block h-full min-h-0 w-full min-w-0"
     data-theme-preview-shadow-host
+    :class="ns.e('preview-host')"
   >
     <Teleport v-if="contentRoot" :to="contentRoot">
       <div
         class="h-full min-h-0 w-full min-w-0 font-sans text-z-text"
         :data-theme="theme"
+        :class="ns.e('preview-scope')"
         :style="style"
       >
         <slot />

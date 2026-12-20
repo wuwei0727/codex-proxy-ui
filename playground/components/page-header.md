@@ -64,3 +64,13 @@ import PageHeaderStatusDemo from '../examples/PageHeaderStatusDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法。动作由插槽中的控件处理
+
+## CSS 类名
+
+| 选择器                        | 位置                                |
+| ----------------------------- | ----------------------------------- |
+| `.z-page-header`              | 页头根节点 `header`                 |
+| `.z-page-header__content`     | 标题和说明的容器                    |
+| `.z-page-header__title`       | 页面标题 `h1`                       |
+| `.z-page-header__description` | 说明文字或 `description` 插槽的容器 |
+| `.z-page-header__actions`     | 提供 `actions` 插槽时的操作区       |

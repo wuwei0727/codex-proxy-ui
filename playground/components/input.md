@@ -161,3 +161,18 @@ import InputFormatDemo from '../examples/InputFormatDemo.vue'
 `focus()`、`blur()`、`select()`、`clear()`
 
 `input` 指向原生输入框，`isComposing` 表示输入法组合状态
+
+## CSS 类名
+
+| 选择器                                                    | 位置                       |
+| --------------------------------------------------------- | -------------------------- |
+| `.z-input`                                                | 输入框根节点               |
+| `.z-input--small`、`.z-input--default`、`.z-input--large` | 根节点的实际尺寸           |
+| `.z-input.is-disabled`、`.z-input.is-invalid`             | 根节点的禁用、校验失败状态 |
+| `.z-input.is-readonly`                                    | 根节点的只读状态           |
+| `.z-input__wrapper`                                       | 包裹输入框和附加内容的容器 |
+| `.z-input__field`                                         | 原生 `input`               |
+| `.z-input__prefix`、`.z-input__suffix`                    | 前缀、后缀容器             |
+| `.z-input__count`                                         | 字数统计                   |
+| `.z-input__clear`                                         | 清空按钮                   |
+| `.z-input__password-toggle`                               | 密码显隐按钮               |

@@ -58,6 +58,9 @@ it('远程等待时显示一行居中提示，结果到达后原位显示选项'
   await page.getByRole('combobox').click()
   const list = page.getByRole('listbox')
   await expect.element(list).toHaveAttribute('aria-busy', 'true')
+  expect(field.element.contains(list.element())).toBe(false)
+  expect(list.element().closest('.z-select__dropdown[data-z-overlay]')).not.toBeNull()
+  expect(field.classes()).toContain('is-loading')
   const status = list.getByRole('status')
   await expect.element(status).toHaveTextContent('正在查找账号')
   expect(getComputedStyle(status.element()).textAlign).toBe('center')
@@ -66,6 +69,8 @@ it('远程等待时显示一行居中提示，结果到达后原位显示选项'
   await field.setProps({ loading: false })
   const option = page.getByRole('option').first()
   await expect.element(option).toBeVisible()
+  expect(field.classes()).not.toContain('is-loading')
+  expect(option.element().matches('.z-select__option')).toBe(true)
   expect(loadingHeight).toBeLessThan(option.element().getBoundingClientRect().height * 1.5)
   await expect.element(list).not.toHaveAttribute('aria-busy')
 })
@@ -130,6 +135,9 @@ it('折叠的选项可以单独移除，操作不会打开主菜单', async () =
   })
   await page.getByRole('button', { name: 'Show 1 more selected option' }).click()
   const overflow = page.getByRole('dialog', { name: 'More selected options' })
+  expect(field.get('.z-tag-overflow.is-open .z-tag-overflow__trigger').attributes('aria-expanded')).toBe('true')
+  expect(overflow.element().matches('.z-tag-overflow__panel')).toBe(true)
+  expect(overflow.element().querySelector('.z-tag-overflow__tag')?.textContent).toContain('个人账号')
   await overflow.getByRole('button', { name: 'Remove 个人账号' }).click()
   expect(field.emitted('removeTag')).toEqual([
     ['personal'],

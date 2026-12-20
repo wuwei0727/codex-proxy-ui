@@ -179,3 +179,29 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 | `reset`   | 无                              | 恢复默认列设置 |
 
 列设置组件不提供自定义插槽，和同一个表格的数据及列定义联动
+
+## CSS 类名
+
+| 选择器                                                                                    | 作用位置                                                   |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `.z-table`                                                                                | 表格根容器，合并传入的 `class`                             |
+| `.z-table--small`、`.z-table--default`、`.z-table--large`                                 | 根容器的实际尺寸                                           |
+| `.z-table.is-bordered`、`.z-table.is-striped`                                             | 开启边框、斑马纹的根容器                                   |
+| `.z-table.is-loading`、`.z-table.is-empty`                                                | 加载中的表格、加载结束且没有数据的表格                     |
+| `.z-table__table`、`.z-table__header`、`.z-table__body`                                   | 原生 `table`、表头 `thead`、表体 `tbody`                   |
+| `.z-table__header-cell`                                                                   | 表头单元格 `th`                                            |
+| `.z-table__header-cell.is-sortable`、`.z-table__header-cell.is-sorted`                    | 可排序的表头、当前排序列的表头                             |
+| `.z-table__sort`、`.z-table__resize-handle`                                               | 排序按钮、列宽调节手柄                                     |
+| `.z-table__row`、`.z-table__row.is-selected`                                              | 数据行 `tr`、已选中的数据行。保留 `row-class-name`         |
+| `.z-table__cell`、`.z-table__cell-content`                                                | 数据单元格 `td` 和内容容器。`cell-class-name` 加到 `td` 上 |
+| `.z-table__expanded-row`、`.z-table__expanded-content`                                    | 展开行及其内容容器                                         |
+| `.z-table__footer`、`.z-table__footer-cell`                                               | 合计区 `tfoot`、合计单元格                                 |
+| `.z-table__empty`、`.z-table__loading`                                                    | 无数据时的占位区、加载遮罩。加载期间隐藏空状态内容         |
+| `.z-table__tooltip`                                                                       | 单元格溢出提示的内容容器                                   |
+| `.z-table-column-settings`、`.z-table-column-settings.is-open`                            | 列设置根容器及其展开状态                                   |
+| `.z-table-column-settings__trigger`                                                       | 列设置按钮                                                 |
+| `.z-table-column-settings__panel`、`.z-table-column-settings__panel.is-dragging`          | 列设置面板及其拖动状态。面板默认挂载到 `body`              |
+| `.z-table-column-settings__header`、`.z-table-column-settings__list`                      | 面板标题栏、列选项列表                                     |
+| `.z-table-column-settings__item`                                                          | 单个列选项                                                 |
+| `.z-table-column-settings__item.is-checked`、`.z-table-column-settings__item.is-disabled` | 当前显示的列、禁止切换显隐的列                             |
+| `.z-table-column-settings__handle`、`.z-table-column-settings__reset`                     | 列排序手柄、重置按钮                                       |

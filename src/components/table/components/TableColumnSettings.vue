@@ -4,6 +4,7 @@ import { Columns3, GripVertical } from '@lucide/vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { useSortableList } from '../../../shared/composables/useSortableList'
 import Button from '../../button/Button.vue'
 import Checkbox from '../../checkbox/Checkbox.vue'
@@ -22,6 +23,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
+const ns = useNamespace('table-column-settings')
 const locale = useLocale()
 
 const open = shallowRef(false)
@@ -156,12 +158,14 @@ watch(open, async (value) => {
 <template>
   <Popover
     v-model="open"
+    :class="[ns.b(), ns.is('open', open)]"
     placement="bottom-end"
     :arrow-surface-class="{ top: 'bg-(--z-popover-header-bg)' }"
   >
     <template #reference>
       <IconButton
         ref="trigger"
+        :class="ns.e('trigger')"
         :aria-label="locale.table.columns" plain
         :pressed="open"
         aria-haspopup="dialog"
@@ -176,6 +180,7 @@ watch(open, async (value) => {
     <div
       :id="panelId"
       ref="panel"
+      :class="[ns.e('panel'), ns.is('dragging', dragging)]"
       role="dialog"
       :aria-label="locale.table.columns"
       class="w-60 max-w-full overflow-hidden rounded-z-lg"
@@ -183,7 +188,7 @@ watch(open, async (value) => {
       @keydown.tab="handleTab"
       @focusout="handleFocusOut"
     >
-      <div class="flex items-center justify-between gap-3 bg-z-popover-header-bg px-3 py-2.5">
+      <div class="flex items-center justify-between gap-3 bg-z-popover-header-bg px-3 py-2.5" :class="ns.e('header')">
         <span class="text-z-sm font-bold text-z-text">{{ locale.table.columns }}</span>
         <span class="text-z-xs text-z-text-secondary">{{ visibleCount }} / {{ options.length }}</span>
       </div>
@@ -196,6 +201,7 @@ watch(open, async (value) => {
       <Scrollbar max-height="min(20rem, calc(100dvh - 10rem))">
         <div
           ref="list"
+          :class="ns.e('list')"
           class="grid gap-0.5 p-2 [&_[data-column-handle]:is(:hover,:active)]:bg-transparent"
           role="list"
           :aria-label="locale.table.columnList"
@@ -206,6 +212,7 @@ watch(open, async (value) => {
             v-for="option in options"
             :key="option.key"
             role="listitem"
+            :class="[ns.e('item'), ns.is('checked', option.visible), ns.is('disabled', option.disabled)]"
             :data-column-key="option.key"
             :data-reorderable="option.reorderable"
             :data-highlighted="hoveredColumnKey === option.key"
@@ -220,12 +227,13 @@ watch(open, async (value) => {
             />
             <IconButton
               v-if="option.reorderable"
+              text
               :aria-label="locale.table.moveColumn(option.label)"
               :aria-describedby="`${panelId}-reorder-help`"
               :data-column-key="option.key"
               data-column-handle
               size="small"
-              :class="sortable && 'touch-none! cursor-grab! active:cursor-grabbing!'"
+              :class="[ns.e('handle'), sortable && 'touch-none! cursor-grab! active:cursor-grabbing!']"
               @keydown.up.stop.prevent="moveWithKeyboard(option.key, -1)"
               @keydown.down.stop.prevent="moveWithKeyboard(option.key, 1)"
             >
@@ -235,7 +243,7 @@ watch(open, async (value) => {
         </div>
       </Scrollbar>
       <div class="flex justify-end px-2 pb-2">
-        <Button text size="small" @click="emit('reset')">
+        <Button text size="small" :class="ns.e('reset')" @click="emit('reset')">
           {{ locale.table.reset }}
         </Button>
       </div>

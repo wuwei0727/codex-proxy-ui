@@ -13,7 +13,7 @@ it('使用文档默认值，缺少绘图上下文时仍保留插槽交互', asyn
     },
   })
   expect(item.props()).toMatchObject({
-    content: 'Element Plus',
+    content: 'Codex Proxy UI',
     rotate: -22,
     gap: [100, 100],
     zIndex: 9,

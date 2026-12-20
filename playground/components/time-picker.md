@@ -114,3 +114,22 @@ import TimePickerCommitDemo from '../examples/TimePickerCommitDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`handleOpen()`、`handleClose()`
+
+## CSS 类名
+
+面板默认挂载到 `body`。可用 `.z-time-picker__panel .z-time-column__option.is-selected` 定位各列当前选项
+
+| 选择器                                                                                  | 作用位置                                 |
+| --------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `.z-time-picker`                                                                        | 时间选择器根节点，合并传入的 `class`     |
+| `.z-time-picker--small`、`.z-time-picker--default`、`.z-time-picker--large`             | 根节点的实际尺寸                         |
+| `.z-time-picker.is-disabled`、`.z-time-picker.is-readonly`、`.z-time-picker.is-invalid` | 根节点的禁用、只读、校验失败状态         |
+| `.z-time-picker.is-open`                                                                | 面板展开时的根节点                       |
+| `.z-time-picker__trigger`、`.z-time-picker__icon`                                       | 输入区外框、前缀图标                     |
+| `.z-time-picker__input`、`.z-time-picker__clear`                                        | 原生输入框、清空按钮                     |
+| `.z-time-picker__panel`                                                                 | 面板内容区，合并 `popper-class`          |
+| `.z-time-picker__columns`、`.z-time-picker__indicator`                                  | 滚轮区域、中间的选中背景                 |
+| `.z-time-picker__column`、`.z-time-column`                                              | 单列滚轮，后者也用于日期选择器内的时间列 |
+| `.z-time-column__option`                                                                | 单个滚轮选项按钮                         |
+| `.z-time-column__option.is-selected`、`.z-time-column__option.is-disabled`              | 各列当前选项、禁用选项                   |
+| `.z-time-picker__footer`、`.z-time-picker__cancel`、`.z-time-picker__confirm`           | 底部操作区、取消按钮、确认按钮           |

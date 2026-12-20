@@ -20,6 +20,7 @@ it('按当前序号推导状态，变更时提供新旧序号，全部完成后�
   expect(first!.text()).toContain('Success')
   expect(second!.text()).toContain('Error')
   expect(second!.attributes('aria-current')).toBe('step')
+  expect(steps.get('.z-step.is-active.is-error .z-step__title').text()).toContain('Review')
   expect(last!.text()).toContain('Waiting')
   await steps.setProps({ active: 3 })
   expect(steps.emitted('change')).toEqual([
@@ -27,6 +28,8 @@ it('按当前序号推导状态，变更时提供新旧序号，全部完成后�
     [3, 1],
   ])
   expect(steps.find('[aria-current=step]').exists()).toBe(false)
+  expect(steps.find('.z-step.is-active').exists()).toBe(false)
+  expect(steps.findAll('.z-step.is-success')).toHaveLength(3)
   expect(steps.findAll('li').every(item => item.text().includes('Success'))).toBe(true)
 })
 

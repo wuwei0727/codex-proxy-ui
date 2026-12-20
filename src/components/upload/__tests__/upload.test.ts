@@ -63,7 +63,7 @@ it('applies the limit to a whole drop, supports replacing via the exposed API an
   const wrapper = mount({
     components: { ZUpload, ZForm },
     setup: () => ({ disabled, onExceed }),
-    template: '<ZForm :disabled="disabled"><ZUpload drag multiple :auto-upload="false" :limit="2" :on-exceed="onExceed" /></ZForm>',
+    template: '<ZForm :disabled="disabled"><ZUpload class="files" drag multiple :auto-upload="false" :limit="2" :on-exceed="onExceed" /></ZForm>',
   })
   const input = wrapper.get('input')
   const upload = wrapper.getComponent(ZUpload)
@@ -72,20 +72,24 @@ it('applies the limit to a whole drop, supports replacing via the exposed API an
     new File([], 'b'),
   ]
   const drop = async () => {
-    const trigger = upload.get('label')
+    const trigger = upload.get('.z-upload__trigger .z-upload__label')
     await trigger.trigger('dragover', {
       dataTransfer: { files },
     })
+    expect(upload.classes('is-dragging')).toBe(!disabled.value)
     await trigger.trigger('drop', {
       dataTransfer: { files },
     })
     await flushPromises()
+    expect(upload.classes('is-dragging')).toBe(false)
   }
   expect(input.element.disabled).toBe(true)
+  expect(wrapper.get('.z-upload.files.is-disabled .z-upload__input').element).toBe(input.element)
   await drop()
   expect(wrapper.find('li').exists()).toBe(false)
   disabled.value = false
   await nextTick()
+  expect(upload.classes('is-disabled')).toBe(false)
   await drop()
   expect(wrapper.findAll('li')).toHaveLength(2)
   await drop()
@@ -148,7 +152,7 @@ it('submits once per ready file with transformed payloads, progress and independ
   first.onProgress(progress(46.5))
   await nextTick()
   expect(onProgress).toHaveBeenCalledOnce()
-  expect(wrapper.get('[role=progressbar]').attributes('aria-valuenow')).toBe('47')
+  expect(wrapper.get('.z-upload__item.is-uploading [role=progressbar]').attributes('aria-valuenow')).toBe('47')
   first.onSuccess({ id: 7 })
   requests[1]!.onError(Object.assign(new Error('failure'), { status: 400, method: 'post', url: '#' }))
   await flushPromises()
@@ -161,6 +165,7 @@ it('submits once per ready file with transformed payloads, progress and independ
   ])
   expect(onChange.mock.calls.map(([file]) => file.status)).toEqual(['ready', 'ready', 'success', 'fail'])
   expect(wrapper.findAll('li')).toHaveLength(1)
+  expect(wrapper.get('.z-upload__item.is-success .z-upload__name').text()).toBe('a.txt')
   wrapper.vm.submit()
   await flushPromises()
   expect(requests).toHaveLength(2)

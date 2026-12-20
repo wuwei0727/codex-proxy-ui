@@ -11,6 +11,7 @@ it('折叠菜单等待导航确认和选中背景滑入时保留悬停底色', a
     attachTo: document.body,
     props: {
       collapse: true,
+      popperClass: 'nav-tips',
       items: [
         { index: 'accounts', label: 'Accounts' },
         { index: 'groups', label: 'Groups' },
@@ -28,6 +29,7 @@ it('折叠菜单等待导航确认和选中背景滑入时保留悬停底色', a
   const hovered = background()
   expect(hovered).not.toBe(idle)
 
+  await expect.poll(() => document.querySelector('.nav-tips .z-sidebar__tooltip')?.textContent).toBe('Groups')
   await groups.click()
   expect(background()).toBe(hovered)
   await sidebar.setProps({ defaultActive: 'groups' })

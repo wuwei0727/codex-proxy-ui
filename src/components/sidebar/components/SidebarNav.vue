@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SidebarItem } from '../types'
 import { computed, shallowRef, useId, watch } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import SidebarEntry from './SidebarEntry.vue'
 
@@ -9,6 +10,7 @@ const props = defineProps<{
   defaultActive: string
   defaultOpeneds: string[]
   collapse: boolean
+  popperClass?: string
   navigationLabel?: string
 }>()
 const emit = defineEmits<{
@@ -16,6 +18,7 @@ const emit = defineEmits<{
   open: [index: string, indexPath: string[]]
   close: [index: string, indexPath: string[]]
 }>()
+const ns = useNamespace('sidebar')
 const activeIndex = shallowRef(props.defaultActive)
 const openedMenus = shallowRef([...props.defaultOpeneds])
 const submenuId = useId()
@@ -119,9 +122,10 @@ defineExpose({ open, close, updateActiveIndex })
   <Scrollbar class="my-6 w-full flex-1">
     <div class="px-4">
       <!-- 焦点环位于按钮内侧，避免被滚动区和折叠边界裁切 -->
-      <nav class="relative grid gap-3" :class="collapse ? 'mx-auto w-11.5' : 'w-full'" :aria-label="navigationLabel">
+      <nav class="relative grid gap-3" :class="[ns.e('nav'), collapse ? 'mx-auto w-11.5' : 'w-full']" :aria-label="navigationLabel">
         <span
           v-if="indicatorStyle"
+          :class="ns.e('indicator')"
           class="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected transition-[transform,width,height] duration-z-slow ease-z-enter"
           :style="indicatorStyle"
           aria-hidden="true"
@@ -133,6 +137,7 @@ defineExpose({ open, close, updateActiveIndex })
             :item="item"
             :active="isActive(item)"
             :collapsed="collapse"
+            :popper-class="popperClass"
             :expandable="Boolean(item.children?.length)"
             :expanded="isExpanded(item)"
             :controls="`${submenuId}-${index}`"
@@ -142,7 +147,7 @@ defineExpose({ open, close, updateActiveIndex })
             v-if="item.children?.length"
             :id="`${submenuId}-${index}`"
             class="grid transition-[grid-template-rows] duration-z-slow ease-z-enter"
-            :class="isExpanded(item) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+            :class="[ns.e('submenu'), isExpanded(item) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]']"
             :inert="!isExpanded(item)"
             :aria-hidden="!isExpanded(item) || undefined"
             role="group"

@@ -7,13 +7,12 @@ export type MessageConfig = NotificationConfig
 export type MessageHandle = NotificationHandle
 type ClassValue = string | false | null | undefined | Record<string, unknown> | ClassValue[]
 
-type CommonOptions = Pick<NotificationOptions, 'message' | 'icon' | 'duration' | 'offset' | 'zIndex' | 'appendTo' | 'showClose' | 'dangerouslyUseHTMLString'>
+type CommonOptions = Pick<NotificationOptions, 'message' | 'icon' | 'duration' | 'offset' | 'appendTo' | 'showClose' | 'dangerouslyUseHTMLString'>
 
 export interface MessageOptions extends CommonOptions {
   type?: MessageType
   placement?: MessagePlacement
   customClass?: ClassValue
-  plain?: boolean
   grouping?: boolean
   repeatNum?: number
   onClose?: () => void

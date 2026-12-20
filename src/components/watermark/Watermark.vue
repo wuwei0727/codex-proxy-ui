@@ -2,16 +2,18 @@
 import type { WatermarkProps } from './types'
 import { useDevicePixelRatio } from '@vueuse/core'
 import { onMounted, shallowRef, useTemplateRef, watch, watchEffect } from 'vue'
-import { watermarkTile } from './utils/tile'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { defaultWatermarkContent, watermarkTile } from './utils/tile'
 
 const props = withDefaults(defineProps<WatermarkProps>(), {
-  content: 'Element Plus',
+  content: defaultWatermarkContent,
   gap: () => [100, 100],
   rotate: -22,
   zIndex: 9,
 })
 defineSlots<{ default?: () => unknown }>()
 
+const ns = useNamespace('watermark')
 const container = useTemplateRef('container')
 const image = shallowRef<HTMLImageElement | null>()
 const { pixelRatio } = useDevicePixelRatio()
@@ -50,9 +52,9 @@ onMounted(() => {
     const [gapX, gapY] = props.gap
     const x = (props.offset?.[0] ?? gapX / 2) - gapX / 2
     const y = (props.offset?.[1] ?? gapY / 2) - gapY / 2
-    layer.className = !image.value && !props.font?.color
-      ? '[[data-theme=dark]_&]:invert'
-      : ''
+    layer.className = ns.e('layer')
+    if (!image.value && !props.font?.color)
+      layer.classList.add('[[data-theme=dark]_&]:invert')
     Object.assign(layer.style, {
       position: 'absolute',
       pointerEvents: 'none',
@@ -88,7 +90,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="container" class="relative">
+  <div ref="container" class="relative" :class="ns.b()">
     <slot />
   </div>
 </template>

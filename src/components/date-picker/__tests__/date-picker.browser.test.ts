@@ -37,7 +37,8 @@ it.each(['top', 'bottom'] as const)('日历靠近视口 %s 边缘时从输入框
   applyTheme(document.documentElement, createTheme())
   const field = mount(DatePicker, {
     attachTo: document.body,
-    attrs: { style: `position: fixed; left: 40px; ${edge}: 20px` },
+    attrs: { class: 'schedule', style: `position: fixed; left: 40px; ${edge}: 20px` },
+    props: { popperClass: 'schedule-panel', size: 'large' },
     global: {
       stubs: { transition: false },
     },
@@ -45,6 +46,8 @@ it.each(['top', 'bottom'] as const)('日历靠近视口 %s 边缘时从输入框
   field.vm.handleOpen()
   await field.vm.$nextTick()
   const panel = document.getElementById(field.get('input').attributes('aria-controls')!)!
+  expect(field.element.matches('.schedule.z-date-picker.z-date-picker--large.z-date-picker--date.is-open')).toBe(true)
+  expect(panel.querySelector('.schedule-panel.z-date-picker__panel[role=dialog] .z-date-picker__calendar')).not.toBeNull()
   expect(panel.dataset.zPlacement).toBe(edge === 'top'
     ? 'bottom-start'
     : 'top-start')

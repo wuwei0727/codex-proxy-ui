@@ -115,3 +115,16 @@ import ProgressColorDemo from '../examples/ProgressColorDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                                   | 位置                                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `.z-progress`                                                            | 带有 `role="progressbar"` 的根节点                            |
+| `.z-progress--line`、`.z-progress--circle`、`.z-progress--dashboard`     | 根节点的进度展示类型                                          |
+| `.z-progress--success`、`.z-progress--warning`、`.z-progress--exception` | 设置对应 `status` 时的根节点                                  |
+| `.z-progress.is-text-inside`                                             | 文字显示在直线进度条内时的根节点                              |
+| `.z-progress__ring`                                                      | 圆环和仪表盘的 `svg`                                          |
+| `.z-progress__track`、`.z-progress__fill`                                | 底轨和进度填充。直线使用 `div`，圆环和仪表盘使用 `circle`     |
+| `.z-progress__text`                                                      | 进度文字、状态图标或默认插槽的容器，关闭 `show-text` 时不渲染 |
+| `.z-progress__icon`                                                      | 圆环和仪表盘的内置状态图标                                    |

@@ -5,6 +5,7 @@ import { computed, shallowRef, useAttrs, useTemplateRef } from 'vue'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { choiceLabelClasses } from '../../shared/styles/choice'
 
 defineOptions({ inheritAttrs: false })
@@ -32,7 +33,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ change: [value: boolean], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
+const ns = useNamespace('switch')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -125,10 +126,15 @@ const activeTextClasses = computed(() => [
   <!-- eslint-disable-next-line vue-a11y/label-has-for -->
   <label
     v-bind="rootAttrs"
-    class="z-switch relative inline-flex items-center"
-    :class="[choiceLabelClasses[componentSize], blocked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer']"
+    class="relative inline-flex items-center"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', blocked), ns.is('invalid', invalid),
+      ns.is('checked', model), ns.is('loading', loading || pending),
+      choiceLabelClasses[componentSize],
+      blocked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
+    ]"
   >
-    <span v-if="inactiveText && !inlinePrompt" :class="inactiveTextClasses">
+    <span v-if="inactiveText && !inlinePrompt" :class="[ns.e('inactive-text'), inactiveTextClasses]">
       {{ inactiveText }}
     </span>
     <input
@@ -143,6 +149,7 @@ const activeTextClasses = computed(() => [
       type="checkbox"
       role="switch"
       class="peer sr-only"
+      :class="ns.e('input')"
       :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : label"
       :disabled="blocked"
       :aria-busy="loading || pending || undefined"
@@ -151,19 +158,19 @@ const activeTextClasses = computed(() => [
       @blur="emit('blur', $event); validate('blur')"
     >
     <span
-      :class="trackClasses"
+      :class="[ns.e('track'), trackClasses]"
       :style="trackStyle"
       class="peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container"
     >
-      <span v-if="inlinePrompt && inlineText" :class="inlineTextClasses">
+      <span v-if="inlinePrompt && inlineText" :class="[ns.e('inline-text'), inlineTextClasses]">
         <span class="min-w-0 truncate">{{ inlineText }}</span>
       </span>
-      <span :class="thumbClasses" class="grid place-items-center">
-        <LoaderCircle v-if="loading" class="size-3/4 animate-spin text-z-primary motion-reduce:animate-none" aria-hidden="true" />
+      <span :class="[ns.e('thumb'), thumbClasses]" class="grid place-items-center">
+        <LoaderCircle v-if="loading" class="size-3/4 animate-spin text-z-primary motion-reduce:animate-none" :class="ns.e('loading')" aria-hidden="true" />
       </span>
     </span>
-    <span v-if="activeText && !inlinePrompt" :class="activeTextClasses">{{ activeText }}</span>
-    <span v-else-if="label && !hasStateText" class="font-emphasis text-z-text">
+    <span v-if="activeText && !inlinePrompt" :class="[ns.e('active-text'), activeTextClasses]">{{ activeText }}</span>
+    <span v-else-if="label && !hasStateText" class="font-emphasis text-z-text" :class="ns.e('label')">
       {{ label }}
     </span>
   </label>

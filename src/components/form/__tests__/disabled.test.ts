@@ -53,6 +53,15 @@ it('表单动态禁用全部控件，显式 true 和 false 优先，移除属性
     expect(controls.length).toBeGreaterThanOrEqual(15)
     for (const control of controls)
       expect(control.element.hasAttribute('disabled'), control.element.outerHTML).toBe(disabled)
+    for (const selector of [
+      '.z-input',
+      '.z-input-number',
+      '.z-input-tag',
+      '.z-textarea',
+      '.z-slider',
+      '.z-select',
+    ])
+      expect(form.get(selector).classes().includes('is-disabled'), selector).toBe(disabled)
   }
 
   check(false)

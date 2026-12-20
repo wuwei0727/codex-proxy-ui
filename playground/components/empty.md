@@ -67,3 +67,14 @@ import EmptyFilterDemo from '../examples/EmptyFilterDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                  | 位置                                               |
+| ------------------------------------------------------- | -------------------------------------------------- |
+| `.z-empty`                                              | 空状态根节点                                       |
+| `.z-empty--small`、`.z-empty--default`                  | 根节点的尺寸                                       |
+| `.z-empty--subtle`、`.z-empty--inset`、`.z-empty--none` | 根节点的背景样式                                   |
+| `.z-empty__icon`                                        | 默认图标容器。使用 `icon` 插槽时由插槽内容直接替换 |
+| `.z-empty__title`、`.z-empty__description`              | 标题和可选的补充说明                               |
+| `.z-empty__action`                                      | 提供 `action` 插槽时的操作区                       |

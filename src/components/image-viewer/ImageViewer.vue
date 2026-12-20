@@ -5,11 +5,14 @@ import { useEventListener } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useModalFocus } from '../../shared/composables/useModalFocus'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
 import { lockBodyScroll, unlockBodyScroll } from '../../shared/utils/bodyScrollLock'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import IconButton from '../icon-button/IconButton.vue'
 import { useImageTransform } from './composables/useImageTransform'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<ImageViewerProps>(), {
   urlList: () => [],
@@ -28,7 +31,7 @@ const emit = defineEmits<{
   rotate: [degrees: number]
 }>()
 defineSlots<ImageViewerSlots>()
-
+const ns = useNamespace('image-viewer')
 const locale = useLocale()
 const panel = useTemplateRef<HTMLElement>('panel')
 const image = useTemplateRef<HTMLImageElement>('image')
@@ -195,18 +198,27 @@ defineExpose({ setActiveItem })
         :aria-label="locale.image.preview"
         tabindex="-1"
         class="fixed inset-0 grid place-items-center overflow-hidden overscroll-none bg-z-bg-mask text-z-text outline-none backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+        :class="[
+          ns.b(),
+          ns.is('loading', !!src && status === 'loading'),
+          ns.is('error', !!total && (!src || status === 'error')),
+          ns.is('empty', !total),
+          ns.is('original', originalSize),
+          $attrs.class,
+        ]"
         :style="{ zIndex }"
         @wheel="onWheel"
       >
         <button
           v-if="hideOnClickModal"
+          :class="ns.e('mask')"
           type="button"
           tabindex="-1"
           :aria-label="locale.dialog.close"
           class="absolute inset-0 cursor-default border-0 bg-transparent"
           @click="close"
         />
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div :class="ns.e('canvas')" class="pointer-events-none absolute inset-0 flex items-center justify-center">
           <img
             v-if="src && status !== 'error'"
             :key="src"
@@ -217,6 +229,7 @@ defineExpose({ setActiveItem })
             draggable="false"
             class="pointer-events-auto shrink-0 cursor-grab touch-none select-none active:cursor-grabbing"
             :class="[
+              ns.e('img'),
               originalSize ? 'max-w-none' : 'max-h-full max-w-full',
               !ready && 'invisible',
               animated && 'transition-transform duration-z-base ease-z-enter motion-reduce:transition-none',
@@ -228,7 +241,7 @@ defineExpose({ setActiveItem })
             @pointermove="move"
             @lostpointercapture="endDrag"
           >
-          <div v-if="!ready" role="status" class="pointer-events-auto absolute text-z-sm">
+          <div v-if="!ready" role="status" :class="ns.e('status')" class="pointer-events-auto absolute text-z-sm">
             <slot v-if="src && status === 'loading'" name="viewer-placeholder" :active-index="activeIndex" :src="src">
               <span class="block rounded-z bg-z-bg-elevated px-3 py-2 shadow-z-popover">{{ locale.common.loading }}</span>
             </slot>
@@ -238,43 +251,43 @@ defineExpose({ setActiveItem })
           </div>
         </div>
         <div class="absolute inset-e-4 top-4 rounded-full bg-z-bg-elevated shadow-z-popover">
-          <IconButton circle :disabled="false" :aria-label="locale.common.close" @click="close">
+          <IconButton text circle :class="ns.e('close')" :disabled="false" :aria-label="locale.common.close" @click="close">
             <X />
           </IconButton>
         </div>
         <template v-if="total > 1">
           <div class="absolute left-3 rounded-full bg-z-bg-elevated shadow-z-popover sm:left-6">
-            <IconButton circle size="large" :aria-label="locale.image.previous" :disabled="!infinite && activeIndex === 0" @click="prev">
+            <IconButton text circle size="large" :class="ns.e('prev')" :aria-label="locale.image.previous" :disabled="!infinite && activeIndex === 0" @click="prev">
               <ChevronLeft />
             </IconButton>
           </div>
           <div class="absolute right-3 rounded-full bg-z-bg-elevated shadow-z-popover sm:right-6">
-            <IconButton circle size="large" :aria-label="locale.image.next" :disabled="!infinite && activeIndex === total - 1" @click="next">
+            <IconButton text circle size="large" :class="ns.e('next')" :aria-label="locale.image.next" :disabled="!infinite && activeIndex === total - 1" @click="next">
               <ChevronRight />
             </IconButton>
           </div>
         </template>
-        <div v-if="total && (showProgress || $slots.progress)" aria-live="polite" class="absolute top-4 rounded-full bg-z-bg-elevated px-3 py-1.5 text-z-sm tabular-nums shadow-z-popover">
+        <div v-if="total && (showProgress || $slots.progress)" :class="ns.e('progress')" aria-live="polite" class="absolute top-4 rounded-full bg-z-bg-elevated px-3 py-1.5 text-z-sm tabular-nums shadow-z-popover">
           <slot name="progress" :active-index="activeIndex" :total="total">
             {{ activeIndex + 1 }} / {{ total }}
           </slot>
         </div>
-        <div v-if="total" class="absolute bottom-5 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover">
+        <div v-if="total" :class="ns.e('toolbar')" class="absolute bottom-5 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover">
           <slot name="toolbar" :actions="actions" :prev="prev" :next="next" :reset="toggleMode" :active-index="activeIndex" :set-active-item="setActiveItem">
-            <IconButton :aria-label="locale.image.zoomOut" :disabled="!ready || scale <= minimum" @click="actions('zoomOut')">
+            <IconButton text :aria-label="locale.image.zoomOut" :disabled="!ready || scale <= minimum" @click="actions('zoomOut')">
               <ZoomOut />
             </IconButton>
-            <span class="min-w-12 text-center text-z-sm tabular-nums" aria-live="polite">{{ Math.round(scale * 100) }}%</span>
-            <IconButton :aria-label="locale.image.zoomIn" :disabled="!ready || scale >= maximum" @click="actions('zoomIn')">
+            <span :class="ns.e('scale')" class="min-w-12 text-center text-z-sm tabular-nums" aria-live="polite">{{ Math.round(scale * 100) }}%</span>
+            <IconButton text :aria-label="locale.image.zoomIn" :disabled="!ready || scale >= maximum" @click="actions('zoomIn')">
               <ZoomIn />
             </IconButton>
-            <IconButton :aria-label="originalSize ? locale.image.fit : locale.image.original" :disabled="!ready" @click="toggleMode">
+            <IconButton text :aria-label="originalSize ? locale.image.fit : locale.image.original" :disabled="!ready" @click="toggleMode">
               <component :is="originalSize ? Maximize : Expand" />
             </IconButton>
-            <IconButton :aria-label="locale.image.anticlockwise" :disabled="!ready" @click="actions('anticlockwise')">
+            <IconButton text :aria-label="locale.image.anticlockwise" :disabled="!ready" @click="actions('anticlockwise')">
               <RotateCcw />
             </IconButton>
-            <IconButton :aria-label="locale.image.clockwise" :disabled="!ready" @click="actions('clockwise')">
+            <IconButton text :aria-label="locale.image.clockwise" :disabled="!ready" @click="actions('clockwise')">
               <RotateCw />
             </IconButton>
           </slot>

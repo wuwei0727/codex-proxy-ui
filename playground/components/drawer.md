@@ -93,3 +93,15 @@ import DrawerGuardDemo from '../examples/DrawerGuardDemo.vue'
 ### 实例
 
 `handleClose()` 请求关闭，遵循 `before-close`
+
+## CSS 类名
+
+| 选择器                                                                 | 作用位置                                                                |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `.z-drawer`                                                            | 抽屉面板，合并传入的 `class`                                            |
+| `.z-drawer.is-open`                                                    | 展开的面板                                                              |
+| `.z-drawer--rtl`、`.z-drawer--ltr`、`.z-drawer--ttb`、`.z-drawer--btt` | 分别从右、左、上、下滑入的面板                                          |
+| `.z-drawer__overlay`                                                   | 包住面板的外层，合并 `modal-class`。关闭遮罩时仍保留                    |
+| `.z-drawer__header`、`.z-drawer__body`、`.z-drawer__footer`            | 头部、正文和页脚，分别合并 `header-class`、`body-class`、`footer-class` |
+| `.z-drawer__title`                                                     | 内置标题。自定义标题可绑定插槽参数 `titleClass` 沿用此类名              |
+| `.z-drawer__close`                                                     | 头部关闭按钮                                                            |

@@ -19,6 +19,7 @@ it('opens groups, emits full navigation paths and supports externally updating t
   })
   const group = sidebar.get('button[aria-expanded]')
   await group.trigger('click')
+  expect(group.classes()).toContain('is-expanded')
   expect(sidebar.emitted('open')).toEqual([
     [
       'settings',
@@ -34,6 +35,7 @@ it('opens groups, emits full navigation paths and supports externally updating t
     ],
   ])
   expect(child.attributes('aria-current')).toBe('page')
+  expect(sidebar.get('.z-sidebar__submenu .z-sidebar__item.is-active').element).toBe(child.element)
   await group.trigger('click')
   expect(sidebar.emitted('close')).toEqual([
     [
@@ -42,6 +44,8 @@ it('opens groups, emits full navigation paths and supports externally updating t
     ],
   ])
   await sidebar.setProps({ collapse: true, collapseWidth: '50px' })
+  expect(sidebar.classes()).toContain('is-collapsed')
+  expect(group.classes()).not.toContain('is-expanded')
   expect(sidebar.element.style.width).toBe('50px')
   expect(sidebar.text()).toContain('Account')
 })

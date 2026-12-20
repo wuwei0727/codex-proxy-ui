@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { clamp } from 'es-toolkit'
 import { onMounted, useId, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../composables/useNamespace'
 import { isComposingKey } from '../utils/keyboard'
 
 const props = defineProps<{ label: string, count: number, value: number, disabledValues?: readonly number[] }>()
 const emit = defineEmits<{ select: [value: number] }>()
+const ns = useNamespace('time-column')
 const list = useTemplateRef<HTMLElement>('list')
 const id = useId()
 
@@ -57,13 +59,14 @@ watch(() => props.value, align, { flush: 'post' })
 
 <template>
   <div
-    ref="list" role="listbox" tabindex="0" :aria-label="label" :aria-activedescendant="`${id}-${value}`"
+    ref="list" :class="ns.b()" role="listbox" tabindex="0" :aria-label="label" :aria-activedescendant="`${id}-${value}`"
     class="z-scrollbar-hidden relative h-35 min-w-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-z-sm py-14 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline"
     @scroll="onScroll" @scrollend="align" @keydown="keydown"
   >
     <button
       v-for="n in count" :id="`${id}-${n - 1}`" :key="n" type="button" tabindex="-1" role="option" :aria-selected="n - 1 === value"
       :disabled="disabledValues?.includes(n - 1)"
+      :class="[ns.e('option'), ns.is('selected', n - 1 === value), ns.is('disabled', disabledValues?.includes(n - 1))]"
       class="block h-7 w-full snap-center rounded-z-sm border-0 bg-transparent text-center text-z-xs text-z-text-secondary tabular-nums enabled:hover:bg-z-fill-tertiary aria-selected:font-bold aria-selected:text-z-primary disabled:cursor-not-allowed disabled:snap-none disabled:text-z-text-disabled"
       @mousedown.prevent @click="list?.focus({ preventScroll: true }); emit('select', n - 1)"
     >

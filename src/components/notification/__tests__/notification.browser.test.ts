@@ -32,12 +32,16 @@ it('escapes ordinary HTML, dispatches its action and dismisses through the label
   const onClose = vi.fn()
   notify.info({
     title: 'Info',
+    customClass: 'account-notice',
     message: '<strong>Text</strong>',
     duration: 0,
     onClick,
     onClose,
   })
   const alert = page.getByRole('alert')
+  expect(alert.element().matches('.z-notification.z-notification--info.account-notice')).toBe(true)
+  expect(alert.element().querySelector('.z-notification__title')?.textContent).toBe('Info')
+  expect(alert.element().querySelector('.z-notification__close')).toBe(alert.getByRole('button').last().element())
   expect(alert.element().textContent).toContain('<strong>Text</strong>')
   expect(alert.element().querySelector('strong')).toBeNull()
   await alert.getByRole('button').first().click()

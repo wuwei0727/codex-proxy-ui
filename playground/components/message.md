@@ -10,7 +10,7 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 
 ## 消息类型
 
-使用 `ZMessage.success('设置已保存')` 等快捷方法指定类型。连续触发时，同一位置的消息按内容高度依次排列
+用 `ZMessage.success('设置已保存')` 等方法指定类型。图标颜色随类型变化，同一位置的消息依次排列
 
 <DemoExample>
 
@@ -48,7 +48,7 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 
 ## 合并与关闭
 
-多次点击「显示提醒」可以看到次数累加。点击「追加消息」可在同一位置显示另一条消息。提醒会一直保留，直到手动关闭
+多次点击「显示提醒」可以看到次数累加。提醒会一直保留，直到手动关闭。点击「追加消息」可在同一位置显示另一条消息，3 秒后自动关闭
 
 <DemoExample>
 
@@ -95,10 +95,17 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 | `placement`                | `MessagePlacement`                 | `'top'`         | `top`、`top-left`、`top-right`、`bottom`、`bottom-left`、`bottom-right` |
 | `offset`                   | `number`                           | `16`            | 到顶部或底部的最小距离，单位为 px                                       |
 | `appendTo`                 | `HTMLElement \| string`            | `document.body` | 挂载元素或 CSS 选择器                                                   |
-| `plain`                    | `boolean`                          | `false`         | 使用中性背景                                                            |
 | `icon`                     | `string \| Component`              | 随类型变化      | 自定义图标                                                              |
 | `customClass`              | Vue class                          | `''`            | 添加到消息根元素的类名                                                  |
-| `zIndex`                   | `number`                           | `0`             | 层级由浮层服务按打开顺序分配，单条消息设置此项不会覆盖层级              |
 | `dangerouslyUseHTMLString` | `boolean`                          | `false`         | 将正文作为 HTML 渲染，仅用于可信字符串                                  |
 
 合并后的调用返回同一个句柄，沿用首条消息的时长和关闭回调。分组建议使用字符串，分别创建的 VNode 即使显示内容相同也会分开排列
+
+## CSS 类名
+
+| 选择器                                    | 位置                               |
+| ----------------------------------------- | ---------------------------------- |
+| `.z-message`                              | 单条消息，`customClass` 合并到此处 |
+| `.z-message--success`                     | 按消息类型定位，例如成功消息       |
+| `.z-message__icon`、`.z-message__content` | 图标和正文                         |
+| `.z-message__badge`、`.z-message__close`  | 重复次数和关闭按钮                 |

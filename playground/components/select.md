@@ -155,6 +155,7 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 | `v-model`                                              | Value 为 string 或 number；单选空值 undefined，多选空值 []，0 是有效值 | `Value \| undefined` 或 `Value[]`                     | 必填                    |
 | `options`                                              | 普通选项或分组，所有选项的 value 需唯一                                | `(SelectOption<Value> \| SelectOptionGroup<Value>)[]` | 必填                    |
 | `size`                                                 | 组件尺寸                                                               | `'small' \| 'default' \| 'large'`                     | `'default'`             |
+| `popper-class`                                         | 添加到下拉面板的类名                                                   | `string \| object \| array \| boolean`                | `''`                    |
 | `multiple`                                             | 开启多选                                                               | `boolean`                                             | `false`                 |
 | `disabled / loading / filterable / clearable / remote` | 禁用、加载、搜索、清空、外部筛选                                       | `boolean`                                             | `false`                 |
 | `allow-create`                                         | 可搜索时允许创建新选项，已有名称或值不会重复创建                       | `boolean`                                             | `false`                 |
@@ -200,3 +201,37 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`clear()`、`open()`、`close()`
+
+## CSS 类名
+
+下拉面板挂载在选择器根节点之外。可用 `.z-select__dropdown .z-select__option.is-selected` 定位已选项
+
+| 选择器                                                           | 位置                               |
+| ---------------------------------------------------------------- | ---------------------------------- |
+| `.z-select`                                                      | 选择器根节点                       |
+| `.z-select--small`、`.z-select--default`、`.z-select--large`     | 根节点的实际尺寸                   |
+| `.z-select.is-disabled`、`.z-select.is-invalid`                  | 根节点的禁用、校验失败状态         |
+| `.z-select.is-open`                                              | 下拉面板展开时的根节点             |
+| `.z-select.is-multiple`、`.z-select.is-filterable`               | 多选、可筛选模式的根节点           |
+| `.z-select__wrapper`                                             | 选择框的可见外框                   |
+| `.z-select__prefix`                                              | 前缀容器                           |
+| `.z-select__selection`                                           | 选中内容和搜索词的显示区域         |
+| `.z-select__indicator`、`.z-select__icon`                        | 尾部操作区、下拉图标               |
+| `.z-select__clear`                                               | 清空按钮                           |
+| `.z-select.is-loading`                                           | 加载时的根节点                     |
+| `.z-select__trigger`                                             | 触发按钮，开启筛选时为原生输入框   |
+| `.z-select__placeholder`                                         | 未选中且不可筛选时的占位文本       |
+| `.z-select__trigger::placeholder`                                | 可筛选时原生输入框的占位文本       |
+| `.z-select__label`、`.z-select__description`                     | 选择框内的单选标签与说明           |
+| `.z-select__tags`、`.z-select__tag`                              | 多选标签区、内置的可见标签         |
+| `.z-select__dropdown`                                            | 挂载到 `body` 的下拉面板           |
+| `.z-select__list`                                                | 面板内的选项列表                   |
+| `.z-select__group`、`.z-select__group-label`                     | 选项分组、分组标题                 |
+| `.z-select__option`                                              | 选项按钮                           |
+| `.z-select__option.is-active`                                    | 当前定位的选项                     |
+| `.z-select__option.is-selected`、`.z-select__option.is-disabled` | 选中、禁用的选项                   |
+| `.z-select__option-label`、`.z-select__option-description`       | 默认选项的标签与说明               |
+| `.z-select__empty`、`.z-select__loading`                         | 无可见选项时的内容区、内置加载提示 |
+| `.z-tag-overflow`、`.z-tag-overflow.is-open`                     | 折叠标签的数量提示及其展开状态     |
+| `.z-tag-overflow__trigger`                                       | 开启折叠提示时的触发按钮           |
+| `.z-tag-overflow__panel`、`.z-tag-overflow__tag`                 | 展开的浮层和其中的标签             |

@@ -64,12 +64,13 @@
     "node": ">=24"
   },
   "scripts": {
+    "generate:components": "node scripts/components.ts",
     "dev": "vitepress dev playground --host 127.0.0.1 --port 5176",
     "build:playground": "vue-tsc -p playground/tsconfig.json --noEmit && vitepress build playground",
     "preview": "vitepress preview playground --host 127.0.0.1 --port 5176",
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepack": "pnpm build",
-    "lint": "eslint src tests playground *.ts *.json .github",
+    "lint": "eslint src scripts tests playground *.ts *.json .github",
     "lint:fix": "pnpm lint --fix",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json",
     "test": "vitest run"

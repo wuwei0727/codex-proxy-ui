@@ -11,7 +11,7 @@ const showZero = shallowRef(false)
   <div class="grid min-w-0 grid-cols-1 gap-4">
     <div class="flex flex-wrap items-center gap-5 py-2">
       <ZBadge :value="unread" :max="9" :show-zero="showZero">
-        <ZIconButton :icon="Bell" variant="solid" aria-label="全部标为已读" :disabled="!unread" @click="unread = 0" />
+        <ZIconButton :icon="Bell" aria-label="全部标为已读" :disabled="!unread" @click="unread = 0" />
       </ZBadge>
       <ZButton size="small" @click="unread++">
         新增消息

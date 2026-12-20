@@ -75,3 +75,15 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 ### 事件、插槽与实例
 
 无自定义事件、插槽或公开方法
+
+## CSS 类名
+
+页面样式用 `.z-markdown::part(body)` 调整正文容器，用 `.z-markdown::part(code-block)` 调整代码块容器。复制按钮位于普通 DOM 中，可直接使用 `.z-markdown__copy`
+
+| 选择器                                                       | 作用位置                                       |
+| ------------------------------------------------------------ | ---------------------------------------------- |
+| `.z-markdown`                                                | 根节点，也是正文的 Shadow DOM 宿主             |
+| `.z-markdown__body`                                          | Shadow DOM 内的正文容器                        |
+| `.z-markdown__code-block`                                    | Shadow DOM 内含复制按钮插槽的代码块容器        |
+| `.z-markdown__copy`                                          | 挂在根节点下、通过插槽显示在代码块旁的复制按钮 |
+| `.z-markdown__copy.is-copied`、`.z-markdown__copy.is-failed` | 复制成功或失败时的按钮                         |

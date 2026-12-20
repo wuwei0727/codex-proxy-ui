@@ -93,3 +93,15 @@ import TagCloseDemo from '../examples/TagCloseDemo.vue'
 ### 实例
 
 无公开方法
+
+## CSS 类名
+
+| 选择器                                                                                                       | 位置                               |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| `.z-tag`                                                                                                     | 标签根节点                         |
+| `.z-tag--default`、`.z-tag--primary`、`.z-tag--success`、`.z-tag--info`、`.z-tag--warning`、`.z-tag--danger` | 根节点的标签类型                   |
+| `.z-tag--small`、`.z-tag--large`                                                                             | 根节点的非默认尺寸，包含继承的尺寸 |
+| `.z-tag--light`、`.z-tag--dark`、`.z-tag--plain`                                                             | 根节点的外观                       |
+| `.z-tag.is-round`、`.z-tag.is-closable`、`.z-tag.is-disabled`                                                | 根节点的圆角、可关闭和禁用状态     |
+| `.z-tag.is-hit`                                                                                              | 显示强调轮廓时的根节点，禁用时移除 |
+| `.z-tag__content`、`.z-tag__close`                                                                           | 默认插槽容器和可选的关闭按钮       |

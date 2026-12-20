@@ -5,9 +5,12 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
 import { computed, useId, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useModal } from '../../shared/composables/useModal'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import IconButton from '../icon-button/IconButton.vue'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
 import { useDialogDrag } from './composables/useDialogDrag'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -45,11 +48,9 @@ const props = withDefaults(
     role: 'dialog',
   },
 )
-
 const emit = defineEmits<ModalEmits>()
-
 defineSlots<{ default?: () => unknown, footer?: (props: { close: () => Promise<void> }) => unknown, icon?: () => unknown, description?: () => unknown, header?: (props: { titleId: string, close: () => Promise<void> }) => unknown }>()
-
+const ns = useNamespace('dialog')
 const locale = useLocale()
 
 type DialogType = 'default' | 'info' | 'warning' | 'danger' | 'success'
@@ -125,7 +126,7 @@ defineExpose({
         :inert="!visible"
         class="fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         role="presentation"
-        :class="[modalClass, fullscreen && 'p-0!']"
+        :class="[ns.e('overlay'), modalClass, fullscreen && 'p-0!']"
         :style="{ zIndex }"
         @keydown="handleKeydown"
       >
@@ -141,6 +142,13 @@ defineExpose({
           ref="panel"
           class="z-modal-panel relative grid max-h-full w-full min-w-0 overflow-hidden rounded-z-modal bg-z-modal-bg shadow-z-modal"
           :class="[
+            ns.b(),
+            ns.m(type),
+            ns.is('open', visible),
+            ns.is('fullscreen', fullscreen),
+            ns.is('draggable', draggable && !fullscreen),
+            ns.is('dragging', isDragging),
+            $attrs.class,
             fullscreen ? 'h-full rounded-none!' : undefined,
             $slots.default ? 'grid-rows-[auto_minmax(0,1fr)_auto]' : 'grid-rows-[auto_auto]',
             isDragging ? 'z-modal-panel--dragging' : undefined,
@@ -155,6 +163,7 @@ defineExpose({
           <header
             class="z-modal-header relative grid shrink-0 gap-3 p-4 sm:gap-4 sm:p-6"
             :class="[
+              ns.e('header'),
               headerClass,
               type === 'default'
                 ? 'grid-cols-[minmax(0,1fr)_28px]'
@@ -168,7 +177,7 @@ defineExpose({
             <span
               v-if="type !== 'default'"
               class="inline-flex size-11 items-center justify-center rounded-z"
-              :class="$slots.icon ? 'bg-z-fill-quaternary' : typeClasses[type].iconBg"
+              :class="[ns.e('icon'), $slots.icon ? 'bg-z-fill-quaternary' : typeClasses[type].iconBg]"
             >
               <slot name="icon">
                 <component :is="iconMap[type]" :size="18" :class="typeClasses[type].icon" />
@@ -176,12 +185,13 @@ defineExpose({
             </span>
             <div class="min-w-0">
               <slot name="header" :title-id="titleId" :close="closeDialog">
-                <h2 :id="titleId" class="m-0 text-lg leading-6 font-heavy text-z-text">
+                <h2 :id="titleId" :class="ns.e('title')" class="m-0 text-lg leading-6 font-heavy text-z-text">
                   {{ title }}
                 </h2>
                 <p
                   v-if="description || $slots.description"
                   :id="descriptionId"
+                  :class="ns.e('description')"
                   class="mt-1 mb-0 text-z leading-[1.45] font-semibold text-z-text-secondary"
                 >
                   <slot name="description">
@@ -192,6 +202,8 @@ defineExpose({
             </div>
             <IconButton
               v-if="showClose"
+              text
+              :class="ns.e('close')"
               class="absolute top-7 right-7 translate-x-1/2 -translate-y-1/2 sm:top-9 sm:right-9"
               :aria-label="locale.common.close"
               size="small"
@@ -201,7 +213,7 @@ defineExpose({
               <component :is="closeIcon ?? X" :size="16" aria-hidden="true" />
             </IconButton>
           </header>
-          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25" :class="[bodyClass, !bodyScrollable && 'flex flex-col']">
+          <div v-if="$slots.default" class="min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25" :class="[ns.e('body'), bodyClass, !bodyScrollable && 'flex flex-col']">
             <Scrollbar
               v-if="bodyScrollable"
               class="h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3"
@@ -217,7 +229,7 @@ defineExpose({
           <footer
             v-if="$slots.footer"
             class="flex shrink-0 flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6"
-            :class="[footerClass, !$slots.default && 'pt-4 sm:pt-6']"
+            :class="[ns.e('footer'), footerClass, !$slots.default && 'pt-4 sm:pt-6']"
           >
             <slot name="footer" :close="closeDialog" />
           </footer>

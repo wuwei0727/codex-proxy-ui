@@ -1,7 +1,9 @@
 import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
 import markedAlert from 'marked-alert'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 
+const ns = useNamespace('markdown')
 const marked = new Marked({
   async: false,
   breaks: false,
@@ -25,7 +27,8 @@ export function renderMarkdown(source?: string | null) {
     if (!code)
       continue
     const wrapper = document.createElement('div')
-    wrapper.className = 'markdown-code-block'
+    wrapper.classList.add('markdown-code-block', ns.e('code-block'))
+    wrapper.part.add('code-block')
     const slot = document.createElement('slot')
     slot.name = `code-copy-${blocks.length}`
     pre.replaceWith(wrapper)

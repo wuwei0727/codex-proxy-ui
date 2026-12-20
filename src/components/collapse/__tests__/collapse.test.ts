@@ -21,6 +21,7 @@ it('受控展开严格区分名称类型，回写前保持原状，外部更新�
   })
   const [first, locked, last] = group.findAll('button')
   const region = group.get('[role="region"]')
+  expect(group.get('.z-collapse-item.is-disabled .z-collapse-item__header').element).toBe(locked!.element)
   expect(first!.attributes('aria-controls')).toBe(region.attributes('id'))
   expect(region.attributes('aria-labelledby')).toBe(first!.attributes('id'))
   expect(first!.attributes('aria-expanded')).toBe('true')
@@ -38,6 +39,7 @@ it('受控展开严格区分名称类型，回写前保持原状，外部更新�
     ],
   ])
   expect(modelValue).toEqual([0])
+  expect(group.get('.z-collapse-item.is-active .z-collapse-item__panel').element).toBe(region.element)
   expect(last!.attributes('aria-expanded')).toBe('false')
   group.get('input').element.focus()
   await group.setProps({
@@ -47,6 +49,7 @@ it('受控展开严格区分名称类型，回写前保持原状，外部更新�
   expect(region.attributes('aria-hidden')).toBe('true')
   expect(region.element.hasAttribute('inert')).toBe(true)
   expect(last!.attributes('aria-expanded')).toBe('true')
+  expect(group.get('.z-collapse-item.is-active .z-collapse-item__title').text()).toBe('记录')
   expect(group.emitted('change')).toHaveLength(1)
 })
 

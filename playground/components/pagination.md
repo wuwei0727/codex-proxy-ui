@@ -51,15 +51,16 @@ import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 
 ### 属性
 
-| 属性                   | 说明                   | 类型            | 默认值              |
-| ---------------------- | ---------------------- | --------------- | ------------------- |
-| `size`                 | 组件尺寸，未指定时继承 | `ComponentSize` | `'small'`           |
-| `hide-on-single-page`  | 不足两页时隐藏分页     | `boolean`       | `false`             |
-| `v-model:current-page` | 当前页码               | `number`        | `1`                 |
-| `v-model:page-size`    | 每页条数               | `number`        | `20`                |
-| `total`                | 总条数                 | `number`        | 必填                |
-| `page-sizes`           | 条数选项               | `number[]`      | `[10, 20, 50, 100]` |
-| `disabled`             | 禁用全部操作           | `boolean`       | `false`             |
+| 属性                   | 说明                         | 类型                                   | 默认值              |
+| ---------------------- | ---------------------------- | -------------------------------------- | ------------------- |
+| `size`                 | 组件尺寸，未指定时继承       | `ComponentSize`                        | `'small'`           |
+| `hide-on-single-page`  | 不足两页时隐藏分页           | `boolean`                              | `false`             |
+| `v-model:current-page` | 当前页码                     | `number`                               | `1`                 |
+| `v-model:page-size`    | 每页条数                     | `number`                               | `20`                |
+| `total`                | 总条数                       | `number`                               | 必填                |
+| `page-sizes`           | 条数选项                     | `number[]`                             | `[10, 20, 50, 100]` |
+| `popper-class`         | 添加到每页条数下拉面板的类名 | `string \| object \| array \| boolean` | `''`                |
+| `disabled`             | 禁用全部操作                 | `boolean`                              | `false`             |
 
 ### 事件
 
@@ -75,3 +76,16 @@ import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 总页数变化后，若当前页超过末页，组件会触发 `update:currentPage` 和 `current-change`，将页码修正到末页。调整每页条数时如需回到首页，可在 `size-change` 中同时将页码设为 `1`
 
 总条数按非负整数显示，缺失、非数值或非有限值按 `0` 处理。没有数据时按第 1 页计算，开启 `hide-on-single-page` 后空列表也隐藏分页
+
+## CSS 类名
+
+| 选择器                                                                   | 作用位置                                                                          |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `.z-pagination`、`.z-pagination.is-disabled`                             | 分页根元素 `footer` 及其禁用状态                                                  |
+| `.z-pagination--small`、`.z-pagination--default`、`.z-pagination--large` | 根元素的实际尺寸                                                                  |
+| `.z-pagination__total`、`.z-pagination__sizes`                           | 总条数、每页条数选择区                                                            |
+| `.z-pagination__pager`                                                   | 分页导航 `nav`                                                                    |
+| `.z-pagination__prev`、`.z-pagination__next`                             | 上一页、下一页按钮                                                                |
+| `.z-pagination__pages`                                                   | 页码组。用 `.z-pagination__pages:not([inert])` 选中当前布局，排除用于测量的隐藏组 |
+| `.z-pagination__page`、`.z-pagination__page.is-active`                   | 数字页码按钮、当前页按钮                                                          |
+| `.z-pagination__jump`                                                    | 向前或向后跳页的省略号按钮                                                        |

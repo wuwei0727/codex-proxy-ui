@@ -68,3 +68,21 @@ import IconPickerPreviewDemo from '../examples/IconPickerPreviewDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`open()`、`close()`、`clear()`
+
+## CSS 类名
+
+图标面板和图标名称提示分别挂载到 `body`。可用 `.z-icon-picker__panel .z-icon-picker__option.is-selected` 定位已选按钮
+
+| 选择器                                                                              | 作用位置                                     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------- |
+| `.z-icon-picker`                                                                    | 图标选择器根节点，合并传入的 `class`         |
+| `.z-icon-picker--small`、`.z-icon-picker--default`、`.z-icon-picker--large`         | 根节点的实际尺寸                             |
+| `.z-icon-picker.is-disabled`、`.z-icon-picker.is-invalid`、`.z-icon-picker.is-open` | 根节点的禁用、校验失败、面板展开状态         |
+| `.z-icon-picker__wrapper`、`.z-icon-picker__trigger`                                | 选择框外层、触发按钮                         |
+| `.z-icon-picker__icon`、`.z-icon-picker__label`                                     | 选择框和选项中的图标容器、选择框显示的文字   |
+| `.z-icon-picker__arrow`、`.z-icon-picker__clear`                                    | 下拉箭头、清空按钮                           |
+| `.z-icon-picker__panel`、`.z-icon-picker__search`                                   | 面板内容区、搜索输入组件根节点               |
+| `.z-icon-picker__grid`、`.z-icon-picker__row`、`.z-icon-picker__cell`               | 图标网格、行、单元格                         |
+| `.z-icon-picker__option`、`.z-icon-picker__check`                                   | 图标按钮、选中标记                           |
+| `.z-icon-picker__option.is-selected`、`.z-icon-picker__option.is-disabled`          | 已选、禁用的图标按钮                         |
+| `.z-icon-picker__tooltip`、`.z-icon-picker__empty`                                  | 浮层中的图标名称、无选项或无搜索结果时的提示 |

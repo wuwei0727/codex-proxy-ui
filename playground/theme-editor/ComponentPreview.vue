@@ -67,7 +67,7 @@ const columns = defineTableColumns<typeof rows[number]>([
           <ZButton :icon="Bell">
             用量提醒
           </ZButton>
-          <ZIconButton variant="solid" aria-label="收藏" :icon="Star" />
+          <ZIconButton aria-label="收藏" :icon="Star" />
         </div>
         <div class="mt-5 flex flex-wrap items-center gap-2.5">
           <ZTag type="primary">
@@ -120,7 +120,7 @@ const columns = defineTableColumns<typeof rows[number]>([
         </template>
       </ZCard>
       <ZCard padding="none" class="flex flex-col self-stretch">
-        <div class="relative isolate flex min-h-[144px] flex-1 flex-col justify-center gap-1 overflow-hidden px-5 text-white">
+        <div class="relative isolate flex min-h-36 flex-1 flex-col justify-center gap-1 overflow-hidden px-5 text-white">
           <QuotaScene />
           <h2 class="relative font-semibold">
             周额度使用率

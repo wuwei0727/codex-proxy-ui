@@ -5,6 +5,7 @@ import { useElementHover, useEventListener, useFocusWithin, useResizeObserver } 
 import { computed, provide, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
 import { useEscapeLayer } from '../../../shared/composables/useEscapeLayer'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { useZIndex } from '../../../shared/composables/useZIndex'
 import { textColors } from '../../../shared/styles/text'
 import Badge from '../../badge/Badge.vue'
@@ -16,6 +17,7 @@ const props = defineProps<{
   locale?: MessageConfig['locale']
 }>()
 const emit = defineEmits<{ dismiss: [], escape: [], resize: [], leaving: [], destroy: [] }>()
+const ns = useNamespace('message')
 const locale = useLocale(() => toValue(props.locale))
 provide(localeKey, locale)
 
@@ -25,13 +27,6 @@ const icons = {
   warning: AlertTriangle,
   error: AlertCircle,
   info: Info,
-}
-const tones = {
-  primary: 'bg-z-primary-container text-z-primary-on-container',
-  success: 'bg-z-success-container text-z-success-on-container',
-  info: 'bg-z-info-container text-z-info-on-container',
-  warning: 'bg-z-warning-container text-z-warning-on-container',
-  error: 'bg-z-error-container text-z-error-on-container',
 }
 const tone = computed(() => props.state.type === 'error'
   ? 'danger'
@@ -88,21 +83,22 @@ watch([
       role="alert"
       aria-atomic="true"
       :data-z-placement="state.placement"
-      class="z-message fixed flex w-max max-w-[min(36rem,calc(100vw-2rem))] items-center gap-2 rounded-z px-3.5 py-2.5 text-z shadow-z transition-[top,bottom,transform,opacity] duration-z-base ease-z-enter"
-      :class="[horizontal, state.plain ? ['bg-z-bg-elevated', textColors[tone]] : tones[state.type], state.customClass]"
+      class="fixed flex w-max max-w-[min(36rem,calc(100vw-2rem))] items-center rounded-z bg-z-bg-elevated py-1 ps-3.5 text-z text-z-text shadow-z-popover transition-[top,bottom,transform,opacity] duration-z-base ease-z-enter"
+      :class="[ns.b(), ns.m(state.type), horizontal, state.showClose ? 'pe-1' : 'pe-3.5', state.customClass]"
       :style="style"
     >
-      <span aria-hidden="true" class="inline-flex shrink-0">
-        <component :is="state.icon ?? icons[state.type]" :size="17" />
+      <span aria-hidden="true" :class="[ns.e('icon'), textColors[tone]]" class="inline-flex shrink-0">
+        <component :is="state.icon ?? icons[state.type]" :size="16" />
       </span>
-      <div :id="`${id}-content`" class="min-w-0 leading-5 whitespace-pre-line wrap-anywhere">
+      <div :id="`${id}-content`" :class="ns.e('content')" class="ms-2 min-w-0 py-1.5 leading-5 font-medium whitespace-pre-line wrap-anywhere">
         <!-- eslint-disable-next-line vue/no-v-html -- 仅用于调用方明确指定的可信 HTML -->
         <div v-if="state.dangerouslyUseHTMLString && typeof state.message === 'string'" v-html="state.message" />
         <MessageContent v-else />
       </div>
-      <Badge v-if="state.repeatNum > 1" :value="state.repeatNum" :type="tone" class="shrink-0" />
+      <Badge v-if="state.repeatNum > 1" :value="state.repeatNum" :type="tone" :class="ns.e('badge')" class="ms-2 shrink-0" />
       <IconButton
-        v-if="state.showClose" :icon="X" size="small" :aria-label="locale.common.close"
+        v-if="state.showClose" :icon="X" size="small" link :aria-label="locale.common.close"
+        :class="ns.e('close')" class="ms-1"
         :aria-describedby="`${id}-content`" @click.stop="emit('dismiss')"
       />
     </div>

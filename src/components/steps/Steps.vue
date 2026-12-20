@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { StepsProps } from './types'
 import { computed, onMounted, onUpdated, provide, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { stepsKey } from './context'
 
 const props = withDefaults(defineProps<StepsProps>(), {
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<StepsProps>(), {
 const emit = defineEmits<{ change: [active: number, previous: number] }>()
 defineSlots<{ default: () => unknown }>()
 
+const ns = useNamespace('steps')
 const list = useTemplateRef('list')
 const ordered = shallowRef<Element[]>([])
 let initialIndex = 0
@@ -40,7 +42,10 @@ watch(() => props.active, (active, previous) => emit('change', active, previous)
   <ol
     ref="list"
     class="m-0 flex min-w-0 list-none p-0"
-    :class="simple ? 'items-center gap-2 rounded-z bg-z-fill-tertiary px-3 py-2' : direction === 'vertical' ? 'flex-col' : 'overflow-x-auto'"
+    :class="[
+      ns.b(), ns.m(simple ? 'simple' : direction),
+      simple ? 'items-center gap-2 rounded-z bg-z-fill-tertiary px-3 py-2' : direction === 'vertical' ? 'flex-col' : 'overflow-x-auto',
+    ]"
   >
     <slot />
   </ol>

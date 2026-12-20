@@ -13,6 +13,7 @@ it('按方向和换行状态分配间距，二维数组分别控制水平与垂�
     },
   })
   const { style } = space.element
+  expect(space.findAll('.z-space__item')).toHaveLength(2)
   expect(style.alignItems).toBe('center')
   expect(style.columnGap).toBe('8px')
   expect(style.rowGap).toBe('0px')
@@ -33,6 +34,8 @@ it('按方向和换行状态分配间距，二维数组分别控制水平与垂�
   expect(style.columnGap).toBe('20px')
   expect(style.rowGap).toBe('4px')
   expect(space.get<HTMLElement>('div.custom__item').element.style.minWidth).toBe('45%')
+  expect(space.classes()).toContain('z-space--vertical')
+  expect(space.find('.z-space__item').exists()).toBe(false)
   expect(style.flexWrap).toBe('wrap')
 })
 
@@ -55,6 +58,7 @@ it('展开嵌套片段，仅在可见项之间放置文字或节点', async () =
     },
   })
   expect(space.text()).toBe('列表·详情·编辑')
+  expect(space.findAll('.z-space__spacer')).toHaveLength(2)
   await space.setProps({
     spacer: h('i', { 'aria-hidden': 'true' }, '/'),
   })

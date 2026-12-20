@@ -4,6 +4,7 @@ import { nextTick, ref, useId, watch } from 'vue'
 import Popover from '../../components/popover/Popover.vue'
 import Scrollbar from '../../components/scrollbar/Scrollbar.vue'
 import Tag from '../../components/tag/Tag.vue'
+import { useNamespace } from '../composables/useNamespace'
 import { inputTagClass } from '../styles/input'
 
 const props = withDefaults(defineProps<{
@@ -20,6 +21,7 @@ const props = withDefaults(defineProps<{
 }>(), { teleported: true })
 
 const emit = defineEmits<{ remove: [value: Value], focusControl: [] }>()
+const ns = useNamespace('tag-overflow')
 const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
 const panelId = useId()
@@ -70,15 +72,17 @@ watch(() => [
   <Popover
     v-if="items.length && tooltip"
     v-model="open"
-    trigger="hover-click"
+    :trigger="['hover', 'click']"
     placement="bottom"
     :disabled="disabled || blocked"
     :teleported="teleported"
+    :class="[ns.b(), ns.is('open', open)]"
     class="pointer-events-auto shrink-0"
   >
     <template #reference>
       <button
         ref="trigger"
+        :class="ns.e('trigger')"
         type="button"
         :disabled="disabled"
         :aria-label="moreLabel"
@@ -96,13 +100,13 @@ watch(() => [
         </Tag>
       </button>
     </template>
-    <div :id="panelId" ref="panel" role="dialog" tabindex="-1" :aria-label="panelLabel" class="max-w-[min(20rem,calc(100vw-2rem))] p-2">
+    <div :id="panelId" ref="panel" role="dialog" tabindex="-1" :aria-label="panelLabel" :class="ns.e('panel')" class="max-w-[min(20rem,calc(100vw-2rem))] p-2">
       <Scrollbar max-height="12rem">
         <div class="flex flex-wrap gap-1">
           <Tag
             v-for="option in items"
             :key="option.value"
-            :class="inputTagClass"
+            :class="[ns.e('tag'), inputTagClass]"
             :size="size"
             :closable="!disabled && !readonly && !option.disabled"
             :close-label="closeLabel?.(option.label)"
@@ -115,7 +119,7 @@ watch(() => [
       </Scrollbar>
     </div>
   </Popover>
-  <Tag v-else-if="items.length" class="shrink-0 tabular-nums" :size="size" :class="inputTagClass" :disabled="disabled">
+  <Tag v-else-if="items.length" class="shrink-0 tabular-nums" :size="size" :class="[ns.b(), inputTagClass]" :disabled="disabled">
     +{{ items.length }}
   </Tag>
 </template>

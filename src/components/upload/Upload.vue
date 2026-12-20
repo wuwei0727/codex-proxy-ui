@@ -8,6 +8,7 @@ import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { getInputClasses } from '../../shared/styles/input'
 import Button from '../button/Button.vue'
 import UploadList from './components/UploadList.vue'
@@ -46,6 +47,7 @@ const slots = defineSlots<{
   tip?: () => unknown
   file?: (props: { file: UploadFile, index: number }) => unknown
 }>()
+const ns = useNamespace('upload')
 const locale = useLocale()
 const size = useComponentSize(() => undefined)
 const disabled = useFormDisabled(props)
@@ -90,11 +92,19 @@ defineExpose({
 </script>
 
 <template>
-  <div v-bind="rootAttrs" class="z-upload grid min-w-0 items-start gap-2.5" :class="pictureTile ? pictureColumns : 'grid-cols-1'">
+  <div
+    v-bind="rootAttrs"
+    class="grid min-w-0 items-start gap-2.5"
+    :class="[
+      ns.b(), ns.m(size), ns.m(listType), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('drag', drag), ns.is('dragging', dragging), pictureTile ? pictureColumns : 'grid-cols-1',
+    ]"
+  >
     <div class="flex min-w-0 flex-wrap items-center gap-2.5">
       <div
         class="relative flex min-w-0 items-center"
         :class="[
+          ns.e('trigger'),
           drag
             ? ['w-full justify-center', getInputClasses(size, disabled, invalid, { open: dragging, focus: 'visible' })]
             : [
@@ -119,11 +129,12 @@ defineExpose({
             </Button>
           </slot>
         </div>
-        <label ref="trigger" :for="controlId" class="absolute inset-0" :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer'">
+        <label ref="trigger" :for="controlId" class="absolute inset-0" :class="[ns.e('label'), disabled ? 'cursor-not-allowed' : 'cursor-pointer']">
           <input
             v-bind="controlAttrs"
             :id="controlId"
             type="file"
+            :class="ns.e('input')"
             class="pointer-events-none sr-only"
             :name="name"
             :webkitdirectory="directory || undefined"
@@ -142,13 +153,13 @@ defineExpose({
       </div>
       <slot v-if="slots.trigger" />
     </div>
-    <div v-if="slots.tip" class="col-span-full text-z-sm leading-5 wrap-anywhere text-z-text-tertiary" :class="pictureTile && 'order-last'">
+    <div v-if="slots.tip" class="col-span-full text-z-sm leading-5 wrap-anywhere text-z-text-tertiary" :class="[ns.e('tip'), pictureTile && 'order-last']">
       <slot name="tip" />
     </div>
-    <div v-if="exceeded && limit && onExceed === noop" role="alert" class="col-span-full text-z-sm text-z-error-text" :class="pictureTile && 'order-last'">
+    <div v-if="exceeded && limit && onExceed === noop" role="alert" class="col-span-full text-z-sm text-z-error-text" :class="[ns.e('error'), pictureTile && 'order-last']">
       {{ locale.upload.limit(limit) }}
     </div>
-    <div v-if="failure && onError === noop" role="alert" class="col-span-full text-z-sm wrap-anywhere text-z-error-text" :class="pictureTile && 'order-last'">
+    <div v-if="failure && onError === noop" role="alert" class="col-span-full text-z-sm wrap-anywhere text-z-error-text" :class="[ns.e('error'), pictureTile && 'order-last']">
       {{ locale.upload.failedFile(failure) }}
     </div>
     <UploadList

@@ -5,6 +5,7 @@ import { useEventListener, useTimeoutFn } from '@vueuse/core'
 import { computed, provide, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
 import { clearButtonClass, getInputClasses, inputFieldClass } from '../../shared/styles/input'
 import { getSelectOptionClasses } from '../../shared/styles/selectOption'
@@ -24,15 +25,14 @@ const props = withDefaults(
     validateEvent: true,
     disabled: undefined,
     debounce: 300,
+    popperClass: '',
     reserveKeyword: true,
     maxCollapseTags: 1,
   },
 )
-
 const emit = defineEmits<SelectEmits<Multiple, Value>>()
-
 defineSlots<SelectSlots<Value>>()
-
+const ns = useNamespace('select')
 const locale = useLocale()
 
 const model = defineModel<SelectValue<Multiple, Value>>({ required: true })
@@ -138,7 +138,7 @@ const query = computed({
   set: setQuery,
 })
 useEventListener(controlRef, 'click', (event) => {
-  if (!props.filterable || disabled.value || !(event.target instanceof Element) || event.target.closest('button, .z-popover'))
+  if (!props.filterable || disabled.value || !(event.target instanceof Element) || event.target.closest('button, [data-z-popover-trigger]'))
     return
   triggerRef.value?.focus()
   if (event.target.closest('[data-select-indicator]'))
@@ -148,7 +148,16 @@ useEventListener(controlRef, 'click', (event) => {
 const iconSizes: Record<SelectSize, number> = { small: 14, default: 16, large: 17 }
 
 function optionClasses(option: SelectOption<Value>, index: number) {
-  return getSelectOptionClasses(componentSize.value, isOptionDisabled(option), selectedValues.value.includes(option.value), activeIndex.value === index)
+  const optionDisabled = isOptionDisabled(option)
+  const selected = selectedValues.value.includes(option.value)
+  const active = activeIndex.value === index
+  return [
+    ns.e('option'),
+    ns.is('disabled', optionDisabled),
+    ns.is('selected', selected),
+    ns.is('active', active),
+    getSelectOptionClasses(componentSize.value, optionDisabled, selected, active),
+  ]
 }
 watch(open, visible => emit('visibleChange', visible))
 function clear() {
@@ -173,11 +182,19 @@ defineExpose({
 </script>
 
 <template>
-  <div ref="rootRef" class="z-select relative inline-block min-w-0 text-left" v-bind="rootAttrs">
+  <div
+    ref="rootRef"
+    class="relative inline-block min-w-0 text-left"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('open', open), ns.is('multiple', multiple), ns.is('filterable', filterable), ns.is('loading', loading),
+    ]"
+    v-bind="rootAttrs"
+  >
     <div
       ref="controlRef"
       class="group/select relative flex w-full items-center gap-2 text-left font-emphasis leading-none"
-      :class="getInputClasses(componentSize, disabled, invalid, { open, inset: hasTags ? 'item' : 'text', trailing: true })"
+      :class="[ns.e('wrapper'), getInputClasses(componentSize, disabled, invalid, { open, inset: hasTags ? 'item' : 'text', trailing: true })]"
       :style="{ anchorName: `--${selectId}` }"
     >
       <button
@@ -187,6 +204,7 @@ defineExpose({
         ref="triggerRef"
         type="button"
         class="absolute inset-0 size-full cursor-pointer rounded-z border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
+        :class="ns.e('trigger')"
         @click="toggleMenu"
         @focus="emit('focus', $event)"
         @blur="emit('blur', $event); validate('blur')"
@@ -194,10 +212,10 @@ defineExpose({
       >
         <span class="sr-only">{{ selectionLabel || (placeholder ?? locale.select.placeholder) }}</span>
       </button>
-      <span v-if="$slots.prefix" class="pointer-events-none inline-flex shrink-0 text-(--field-affix)">
+      <span v-if="$slots.prefix" :class="ns.e('prefix')" class="pointer-events-none inline-flex shrink-0 text-(--field-affix)">
         <slot name="prefix" />
       </span>
-      <div class="pointer-events-none relative flex min-w-0 flex-1 flex-wrap items-center gap-1">
+      <div class="pointer-events-none relative flex min-w-0 flex-1 flex-wrap items-center gap-1" :class="ns.e('selection')">
         <SelectTags
           v-if="hasTags"
           :options="selectedOptions"
@@ -217,7 +235,7 @@ defineExpose({
             <slot name="label" v-bind="scope" />
           </template>
         </SelectTags>
-        <span v-if="$slots.label && selectedOption && !query" class="min-w-0 truncate" :class="filterable ? 'absolute inset-x-0' : 'flex-1'">
+        <span v-if="$slots.label && selectedOption && !query" class="min-w-0 truncate" :class="[ns.e('label'), filterable ? 'absolute inset-x-0' : 'flex-1']">
           <slot name="label" :label="selectedOption.label" :value="selectedOption.value" :index="selectedOption.index" />
         </span>
         <input
@@ -231,7 +249,7 @@ defineExpose({
           aria-autocomplete="list"
           :placeholder="hasTags || ($slots.label && selectedOption) ? undefined : selectedOption?.label ?? placeholder ?? locale.select.placeholder"
           class="pointer-events-auto w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0"
-          :class="[inputFieldClass, selectedOption && 'placeholder:font-emphasis!', selectedOption && !open && !disabled && 'placeholder:text-z-text!']"
+          :class="[ns.e('trigger'), inputFieldClass, selectedOption && 'placeholder:font-emphasis!', selectedOption && !open && !disabled && 'placeholder:text-z-text!']"
           @focus="emit('focus', $event)"
           @blur="emit('blur', $event); validate('blur')"
           @keydown="handleTriggerKeydown"
@@ -240,14 +258,18 @@ defineExpose({
           v-else-if="!hasTags && !($slots.label && selectedOption)"
           aria-hidden="true"
           class="min-w-0 truncate"
-          :class="[selectedOption?.description ? 'max-w-1/2 shrink-0' : 'flex-1', !disabled && !selectedOption && 'text-z-text-quaternary']"
+          :class="[
+            selectedOption ? ns.e('label') : ns.e('placeholder'),
+            selectedOption?.description ? 'max-w-1/2 shrink-0' : 'flex-1',
+            !disabled && !selectedOption && 'text-z-text-quaternary',
+          ]"
         >
           {{ selectedOption?.label ?? placeholder ?? locale.select.placeholder }}
         </span>
         <span
           v-if="!filterable && !$slots.label && selectedOption?.description"
           class="min-w-0 flex-1 truncate font-normal"
-          :class="disabled ? 'text-z-text-disabled' : 'text-z-text-tertiary'"
+          :class="[ns.e('description'), disabled ? 'text-z-text-disabled' : 'text-z-text-tertiary']"
         >
           {{ selectedOption.description }}
         </span>
@@ -255,20 +277,20 @@ defineExpose({
       <span
         data-select-indicator
         class="relative inline-grid size-(--field-row) shrink-0 place-items-center"
-        :class="filterable && !disabled ? 'cursor-pointer' : 'pointer-events-none'"
+        :class="[ns.e('indicator'), filterable && !disabled ? 'cursor-pointer' : 'pointer-events-none']"
       >
         <component
           :is="suffixIcon ?? ChevronDown"
           aria-hidden="true"
           class="pointer-events-none transition-transform duration-z-base ease-z-enter"
-          :class="[open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/select:opacity-0 group-hover/select:opacity-0']"
+          :class="[ns.e('icon'), open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/select:opacity-0 group-hover/select:opacity-0']"
           :size="iconSizes[componentSize]"
         />
         <button
           v-if="canClear && !open"
           type="button"
           :aria-label="locale.select.clear"
-          :class="clearButtonClass"
+          :class="[ns.e('clear'), clearButtonClass]"
           class="pointer-events-none absolute inset-0 opacity-0 group-focus-within/select:pointer-events-auto group-focus-within/select:opacity-100 group-hover/select:pointer-events-auto group-hover/select:opacity-100"
           @mousedown.prevent
           @click.stop="clear"
@@ -285,6 +307,7 @@ defineExpose({
           ref="popoverRef"
           data-z-overlay
           :data-z-placement="popoverPlacement"
+          :class="[ns.e('dropdown'), popperClass]"
           class="fixed z-50 rounded-z-lg border-0 bg-z-bg-elevated shadow-z-popover"
           :style="[popoverStyle, { zIndex }]"
         >
@@ -293,14 +316,15 @@ defineExpose({
               :id="`${selectId}-listbox`"
               ref="listboxRef"
               class="flex flex-col gap-1 p-1"
+              :class="ns.e('list')"
               role="listbox"
               :aria-labelledby="controlId"
               :aria-multiselectable="multiple || undefined"
               :aria-busy="loading || undefined"
             >
-              <div v-if="sections.length === 0" class="shrink-0">
+              <div v-if="sections.length === 0" class="shrink-0" :class="ns.e('empty')">
                 <slot name="empty" :search="search">
-                  <p v-if="loading" role="status" class="m-0 px-3 py-2 text-center text-z text-z-text-secondary">
+                  <p v-if="loading" role="status" class="m-0 px-3 py-2 text-center text-z text-z-text-secondary" :class="ns.e('loading')">
                     {{ loadingText ?? locale.common.loading }}
                   </p>
                   <Empty v-else :title="search ? noMatchText ?? locale.select.noMatches : noDataText ?? locale.select.empty" size="small" surface="none" role="status" />
@@ -310,12 +334,12 @@ defineExpose({
               <div
                 v-for="(section, sectionIndex) in sections"
                 :key="sectionIndex"
-                :class="section.group ? 'flex shrink-0 flex-col gap-1' : 'contents'"
+                :class="section.group ? [ns.e('group'), 'flex shrink-0 flex-col gap-1'] : 'contents'"
                 :role="section.group ? 'group' : undefined"
                 :aria-label="section.group?.label"
                 :aria-disabled="section.group?.disabled || undefined"
               >
-                <span v-if="section.group" aria-hidden="true" class="truncate px-3 pt-1.5 pb-1 text-z-xs font-emphasis text-z-text-tertiary">
+                <span v-if="section.group" aria-hidden="true" class="truncate px-3 pt-1.5 pb-1 text-z-xs font-emphasis text-z-text-tertiary" :class="ns.e('group-label')">
                   {{ section.group.label }}
                 </span>
                 <button
@@ -335,11 +359,11 @@ defineExpose({
                   @keydown.esc="handleEscape"
                 >
                   <slot name="option" :option="option" :index="index" :selected="selectedValues.includes(option.value)" :disabled="isOptionDisabled(option)">
-                    <span class="min-w-0 wrap-anywhere" :class="option.description ? 'max-w-1/2 shrink-0' : 'flex-1'">{{ option.label }}</span>
+                    <span class="min-w-0 wrap-anywhere" :class="[ns.e('option-label'), option.description ? 'max-w-1/2 shrink-0' : 'flex-1']">{{ option.label }}</span>
                     <span
                       v-if="option.description"
                       class="min-w-0 flex-1 font-normal wrap-anywhere"
-                      :class="isOptionDisabled(option) ? 'text-z-text-disabled' : 'text-z-text-tertiary'"
+                      :class="[ns.e('option-description'), isOptionDisabled(option) ? 'text-z-text-disabled' : 'text-z-text-tertiary']"
                     >
                       {{ option.description }}
                     </span>

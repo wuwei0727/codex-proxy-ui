@@ -1,10 +1,10 @@
 # 组件开发规范
 
-给组件增加能力前，先在[组件总览](../components/index.md)找相近用法，再用 [API 对齐清单](./api-alignment.md)核对同名接口和差异。把跨应用可复用的交互放在组件库，业务数据、权限、请求和保存流程留给调用方
+给组件增加能力前，先在[组件总览](../components/index.md)查找相近用法，核对组件页中的接口和示例。把跨应用可复用的交互放在组件库，业务数据、权限、请求和保存流程留给调用方
 
 ## 公开 API
 
-新增组件和属性前，先核对 [Element Plus 官方文档](https://element-plus.org/zh-CN/component/overview.html)和[对应版本源码](https://github.com/element-plus/element-plus/tree/2.14.10/packages/components)，按相同名称、类型、默认值和行为实现。**不新增自定义 props**。已有扩展为现有调用保留，项目特有需求优先通过已有插槽、原生属性或应用封装解决
+同一能力在不同组件中使用一致的名称、类型、默认值和交互行为。**不新增自定义 props**。项目特有需求优先通过已有插槽、原生属性或应用封装解决
 
 对照时检查空值、事件顺序、回调能否阻止操作、插槽参数和实例方法的返回值。例如同样使用 `before-close`，接入时仍需核对传入函数是通过返回值还是回调控制关闭
 
@@ -19,7 +19,7 @@
 
 ### 目录和导入
 
-按[组件架构](https://github.com/zyycn/codex-proxy-ui/blob/main/docs/architecture.md)组织实现。以 `src/components/button/` 为例，主组件是 `Button.vue`，关联组件是 `components/ButtonGroup.vue`。两者由同一份 `index.ts` 导出为 `ZButton` 和 `ZButtonGroup`，按需导入路径都是 `@codex-proxy/ui/button`
+按[组件架构](https://github.com/zyycn/codex-proxy-ui/blob/main/docs/architecture.md)组织实现。以 `src/components/button/` 为例，主组件是 `Button.vue`，关联组件是 `components/ButtonGroup.vue`。两者由同一份 `index.ts` 按原名导出，按需导入路径都是 `@codex-proxy/ui/button`。增删或移动公开组件后，运行 `pnpm generate:components` 同步 `Z` 别名和[自动导入](./installation.md#component-prefix)映射
 
 - 组件使用 TypeScript 和 `<script setup>`。独立公开类型放在 `types.ts`，可从组件声明推导的类型避免重复维护。注入合同归提供方的 `context.ts`
 - 组件私有逻辑就近放置。跨组件复用的交互、样式和纯函数分别放入 `src/shared/` 下的 `composables/`、`styles/`、`utils/`。库内直接引用所属模块，避免绕回包根入口
@@ -57,6 +57,23 @@
 
 用[主题变量与工具类](./installation.md#样式边界)表达颜色、字号、尺寸、圆角和阴影。可换肤值来自[主题系统](./theme.md)，通用角色不包含业务名称。优先使用 `bg-z-*`、`text-z-*`、`rounded-z-*`、`shadow-z-*`，局部计算和 SVG 可读取 CSS 变量。JavaScript 通过 [getThemeVarName](./theme.md#自定义主题前缀) 获取变量名
 
+### 组件类名
+
+在现有节点上用 `useNamespace` 提供[公开选择器](./installation.md#component-styles)，保留工具类和调用方传入的 `class`。组件名用小写连字符，内部元素按用途命名。以按钮为例
+
+```ts
+const ns = useNamespace('button')
+ns.b() // z-button
+ns.e('text') // z-button__text
+ns.m('primary') // z-button--primary
+ns.em('icon', 'right') // z-button__icon--right
+ns.is('loading', true) // is-loading
+```
+
+尺寸、类型和状态取实际生效的值，包含从组、表单或全局配置继承的值。状态类要与对应的根节点或元素类组合使用。浮层单独提供面板类名，并保留实例传入的类名。无独立 DOM 的组件在实际渲染处标记或说明作用范围，避免仅为挂类名添加容器
+
+组件页的「CSS 类名」列出稳定的选择器、对应位置和出现条件。测试覆盖典型节点、状态切换及用户样式合并，涉及传送的面板要在实际挂载位置检查
+
 ### 尺寸与间距
 
 控件沿用 [ComponentSize](./api.md#组件尺寸) 和 `useComponentSize`，保留组件、组、表单和全局配置的继承关系。下面是常规按钮和输入框的参考值，图标按钮、紧凑链接等沿用各自尺寸映射
@@ -88,7 +105,7 @@
 
 1. 用 `DemoExample` 展示真实组件，在 `ClientOnly` 内渲染示例，`#source` 引用同一个 Vue 文件。使用公开入口和本地样例数据，读者展开源码后能复现操作
 2. 在组件页为主组件和公开子组件分别列出 API。属性写名称、说明、类型、默认值和必填条件。事件写参数和时机，插槽写参数与回退，实例写方法、返回值和可读状态。没有对应接口时标明无。指令说明绑定值，服务说明选项、回调和返回句柄
-3. 在 [API 对齐清单](./api-alignment.md)同步名称和关键差异。详细类型、默认值和边界以组件页为准。组件页的子菜单至少包含两个入口，首项「基础用法」链接到 `#basic`，再列出同页可独立使用的组件或常用示例，例如 RadioGroup 或表格列设置。Step、TabPane 等配套子项只在父组件页列出用法和 API。新增入口时检查导航、组件总览、按需导入示例和相关链接
+3. 组件页的子菜单至少包含两个入口，首项「基础用法」链接到 `#basic`，再列出同页可独立使用的组件或常用示例，例如 RadioGroup 或表格列设置。Step、TabPane 等配套子项只在父组件页列出用法和 API。新增入口时检查导航、组件总览、按需导入示例和相关链接
 4. 默认文案使用[语言包](./i18n.md)，检查英文、简体中文和繁体中文。组件接收的用户内容保持原样，标签和帮助文案简短，限制条件放在相关操作附近
 
 ## 验证

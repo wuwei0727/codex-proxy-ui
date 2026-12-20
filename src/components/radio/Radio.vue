@@ -6,6 +6,7 @@ import { choiceButtonClasses } from '../../shared/composables/useChoiceGroup'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { choiceLabelClasses } from '../../shared/styles/choice'
 import { radioGroupKey } from './context'
 
@@ -28,11 +29,10 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ change: [value: RadioValue], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
 defineSlots<{
   default?: () => unknown
 }>()
-
+const ns = useNamespace('radio')
 const group = inject(radioGroupKey, null)
 const componentSize = useComponentSize(() => props.size ?? group?.size.value)
 const formDisabled = useFormDisabled(props)
@@ -85,8 +85,14 @@ const indicatorClasses = computed(() => [
   <label
     v-bind="rootAttrs"
     :style="button && checked && !invalid ? group?.buttonStyle.value : undefined"
-    class="z-radio group relative inline-flex min-h-4 min-w-4 items-center"
-    :class="[choiceLabelClasses[componentSize], button && choiceButtonClasses(componentSize, checked, invalid, disabled), disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer']"
+    class="group relative inline-flex min-h-4 min-w-4 items-center"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      button && ns.m('button'), ns.is('checked', checked),
+      choiceLabelClasses[componentSize],
+      button && choiceButtonClasses(componentSize, checked, invalid, disabled),
+      disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer',
+    ]"
   >
     <input
       v-bind="controlAttrs"
@@ -99,6 +105,7 @@ const indicatorClasses = computed(() => [
       :aria-required="ariaRequired"
       type="radio"
       class="peer sr-only"
+      :class="ns.e('input')"
       :name="group?.name.value ?? name"
       :value="optionValue"
       :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : label !== undefined ? String(label) : undefined"
@@ -109,15 +116,15 @@ const indicatorClasses = computed(() => [
     >
     <span
       v-if="!button"
-      :class="indicatorClasses"
+      :class="[ns.e('indicator'), indicatorClasses]"
       class="peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container"
     >
-      <span v-if="checked" class="size-[37.5%] rounded-full bg-current" />
+      <span v-if="checked" class="size-[37.5%] rounded-full bg-current" :class="ns.e('dot')" />
     </span>
-    <span v-if="$slots.default" class="min-w-0 flex-1">
+    <span v-if="$slots.default" class="min-w-0 flex-1" :class="ns.e('label')">
       <slot />
     </span>
-    <span v-else-if="label !== undefined" class="leading-none font-emphasis">
+    <span v-else-if="label !== undefined" class="leading-none font-emphasis" :class="ns.e('label')">
       {{ label }}
     </span>
   </label>

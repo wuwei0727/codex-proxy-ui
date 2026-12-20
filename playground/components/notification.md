@@ -78,3 +78,14 @@ import NotificationPlacementDemo from '../examples/NotificationPlacementDemo.vue
 需要文字或条纹时，传入 `progress: { showText: true }` 等[进度条配置](./progress.md#api)。底部进度条默认线宽 3px，百分比由剩余时间决定。开启 `showText` 和 `textInside` 时，默认线宽为 18px。
 
 Esc 关闭通知。Delete 和 Backspace 暂停倒计时，其他按键恢复倒计时。启用减少动态效果时直接显示和关闭
+
+## CSS 类名
+
+| 选择器                                                    | 位置                                               |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| `.z-notification`                                         | 单条通知，`customClass` 合并到此处                 |
+| `.z-notification--info`、`.z-notification--top-right`     | 通知类型和所在角落，按 `type` 和 `position` 取值   |
+| `.z-notification__body`、`.z-notification__icon`          | 主内容区和图标                                     |
+| `.z-notification__title`、`.z-notification__content`      | 标题、正文                                         |
+| `.z-notification__close`                                  | 关闭按钮                                           |
+| `.z-notification__countdown`、`.z-notification__progress` | 图标倒计时和独立进度条容器，按展示方式渲染其中一种 |

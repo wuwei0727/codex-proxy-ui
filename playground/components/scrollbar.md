@@ -106,3 +106,13 @@ import { ZScrollbar } from '@codex-proxy/ui'
 | `update()`                         | 内容尺寸变化后重算滚动条                   |
 | `scrollToTop() / scrollToBottom()` | 滚动到顶部或底部，返回 `Promise<void>`     |
 | `wrapRef`                          | 当前滚动元素，可读取 scrollTop、scrollLeft |
+
+## CSS 类名
+
+| 选择器                                                             | 位置                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `.z-scrollbar.z-scrollbar--custom`                                 | 组件根元素。用这个组合排除仅使用 `z-scrollbar` 工具类的原生滚动区域 |
+| `.z-scrollbar__wrap`、`.z-scrollbar__view`                         | 内部滚动区域及其内容容器。使用外部 `target` 时不渲染这两个节点      |
+| `.z-scrollbar__track`                                              | 滚动条轨道                                                          |
+| `.z-scrollbar__track--vertical`、`.z-scrollbar__track--horizontal` | 纵向、横向轨道                                                      |
+| `.z-scrollbar__thumb`、`.z-scrollbar__thumb.is-dragging`           | 滑块和拖动中的滑块                                                  |

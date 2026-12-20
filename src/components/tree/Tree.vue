@@ -4,6 +4,7 @@ import { ChevronRight } from '@lucide/vue'
 import { computed, inject, nextTick, provide, shallowRef, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { getSelectOptionClasses } from '../../shared/styles/selectOption'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Checkbox from '../checkbox/Checkbox.vue'
@@ -17,6 +18,7 @@ import { treeBranches } from './utils/branches'
 const props = withDefaults(defineProps<TreeProps>(), treeDefaults)
 const emit = defineEmits<TreeEmits>()
 defineSlots<TreeSlots>()
+const ns = useNamespace('tree')
 provide(formFieldKey, null)
 const locale = useLocale()
 const componentSize = useComponentSize(() => undefined)
@@ -141,12 +143,18 @@ function isSelected(node: TreeNode) {
 }
 function rowClasses(node: TreeNode, index: number) {
   const active = index === activeIndex.value
-  const selected = owner
-    ? isSelected(node)
-    : props.highlightCurrent && node.isCurrent
+  const selected = isSelected(node)
+  const highlighted = selected && Boolean(owner || props.highlightCurrent)
   return [
-    getSelectOptionClasses(componentSize.value, node.disabled, Boolean(selected), Boolean(owner) && active),
-    !owner && active && (selected
+    ns.e('node'),
+    ns.is('active', active),
+    ns.is('selected', selected),
+    ns.is('disabled', node.disabled),
+    ns.is('expanded', !node.isLeaf && node.expanded),
+    ns.is('checked', props.showCheckbox && node.checked),
+    ns.is('indeterminate', props.showCheckbox && node.indeterminate),
+    getSelectOptionClasses(componentSize.value, node.disabled, highlighted, Boolean(owner) && active),
+    !owner && active && (highlighted
       ? 'group-focus-visible/tree:bg-z-control-item-bg-active-hover'
       : 'group-focus-visible/tree:bg-z-bg-text-hover'),
     typeof props.props.class === 'function'
@@ -169,7 +177,8 @@ defineExpose({ ...methods, handleKeydown, focus })
     tabindex="0"
     :aria-multiselectable="multiSelect || undefined"
     :aria-activedescendant="activeId"
-    class="z-tree group/tree flex min-w-0 flex-col text-left outline-none"
+    class="group/tree flex min-w-0 flex-col text-left outline-none"
+    :class="[ns.b(), ns.m(componentSize)]"
     @keydown.self="handleKeydown"
     @mousedown="onMouseDown"
   >
@@ -198,6 +207,7 @@ defineExpose({ ...methods, handleKeydown, focus })
           :aria-expanded="node.expanded"
           :aria-label="node.label"
           class="inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-z-sm border-0 bg-transparent p-0 text-z-text-tertiary hover:bg-z-fill-secondary hover:text-z-text"
+          :class="ns.e('toggle')"
           @click.stop="expand(node, true)"
         >
           <component :is="icon ?? ChevronRight" aria-hidden="true" :size="14" class="transition-transform duration-z-base ease-z-enter motion-reduce:transition-none" :class="node.expanded && 'rotate-90'" />
@@ -209,17 +219,18 @@ defineExpose({ ...methods, handleKeydown, focus })
           :size="componentSize"
           :aria-label="node.label"
           :disabled="node.disabled"
+          :class="ns.e('checkbox')"
           :model-value="node.checked"
           :indeterminate="node.indeterminate"
           @update:model-value="check(node)"
         />
-        <span class="min-w-0 flex-1 wrap-anywhere">
+        <span class="min-w-0 flex-1 wrap-anywhere" :class="ns.e('label')">
           <slot :node="node" :data="node.data">{{ node.label }}</slot>
         </span>
       </div>
     </TreeBranches>
     <slot v-if="!visible.length" name="empty">
-      <Empty :title="emptyText ?? (query ? locale.select.noMatches : locale.common.empty)" size="small" surface="none" role="status" />
+      <Empty :class="ns.e('empty')" :title="emptyText ?? (query ? locale.select.noMatches : locale.common.empty)" size="small" surface="none" role="status" />
     </slot>
   </div>
 </template>

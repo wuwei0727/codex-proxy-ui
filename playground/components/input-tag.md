@@ -139,3 +139,21 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 ### 实例
 
 `focus()` 聚焦输入框，`commit()` 确认当前草稿，`clear()` 清空内容
+
+## CSS 类名
+
+| 选择器                                                                | 位置                           |
+| --------------------------------------------------------------------- | ------------------------------ |
+| `.z-input-tag`                                                        | 标签输入框根节点               |
+| `.z-input-tag--small`、`.z-input-tag--default`、`.z-input-tag--large` | 根节点的实际尺寸               |
+| `.z-input-tag.is-disabled`、`.z-input-tag.is-invalid`                 | 根节点的禁用、校验失败状态     |
+| `.z-input-tag.is-readonly`                                            | 根节点的只读状态               |
+| `.z-input-tag.is-full`                                                | 标签数达到上限时的根节点       |
+| `.z-input-tag__prefix`、`.z-input-tag__suffix`                        | 前缀、后缀容器                 |
+| `.z-input-tag__list`                                                  | 标签与输入框的容器             |
+| `.z-input-tag__tag`                                                   | 列表中可见的标签               |
+| `.z-input-tag__field`                                                 | 输入新标签的原生 `input`       |
+| `.z-input-tag__clear`                                                 | 清空按钮                       |
+| `.z-tag-overflow`、`.z-tag-overflow.is-open`                          | 折叠标签的数量提示及其展开状态 |
+| `.z-tag-overflow__trigger`                                            | 开启折叠提示时的触发按钮       |
+| `.z-tag-overflow__panel`、`.z-tag-overflow__tag`                      | 展开的浮层和其中的标签         |

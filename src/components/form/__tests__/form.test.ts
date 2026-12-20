@@ -12,6 +12,7 @@ it('validates nested fields, links the visible error and restores initial model 
   const form = mount(Form, {
     props: {
       model,
+      size: 'small',
       rules: {
         'profile.name': { required: true, message: 'Name required' },
       },
@@ -26,12 +27,21 @@ it('validates nested fields, links the visible error and restores initial model 
     },
   })
   await expect(form.vm.validate()).rejects.toHaveProperty('profile.name')
+  const item = form.get('.z-form-item.z-form-item--small.is-required')
+  expect(item.classes()).toContain('is-error')
+  expect(item.get('.z-form-item__error').text()).toBe('Name required')
+  const field = item.get('.z-form-item__content .z-input.z-input--small')
+  expect(field.classes()).toContain('is-invalid')
   const input = form.get('input')
   expect(input.attributes('aria-invalid')).toBe('true')
   expect(form.text()).toContain('Name required')
   expect(form.get('label').attributes('for')).toBe(input.attributes('id'))
   model.profile.name = 'Jane'
   await expect(form.vm.validateField('profile.name')).resolves.toBe(true)
+  await flushPromises()
+  expect(item.classes()).toContain('is-success')
+  expect(item.classes()).not.toContain('is-error')
+  expect(field.classes()).not.toContain('is-invalid')
   expect(input.attributes('aria-invalid')).toBeUndefined()
   form.vm.resetFields()
   expect(model.profile.name).toBe('')

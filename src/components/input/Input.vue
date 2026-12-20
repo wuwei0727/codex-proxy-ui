@@ -7,6 +7,7 @@ import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { clearButtonClass, getInputClasses, inputFieldClass } from '../../shared/styles/input'
 
 defineOptions({ inheritAttrs: false })
@@ -43,9 +44,8 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
-
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
-
+const ns = useNamespace('input')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -143,9 +143,16 @@ function syncAutofill(event: AnimationEvent) {
 </script>
 
 <template>
-  <div v-bind="rootAttrs" class="z-input min-w-0">
-    <span class="group/input relative inline-flex w-full items-center gap-2" :class="containerClasses">
-      <span v-if="$slots.prefix || prefixIcon" class="inline-flex shrink-0 text-(--field-affix)">
+  <div
+    v-bind="rootAttrs"
+    class="min-w-0"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', attrs.readonly === '' || Boolean(attrs.readonly)),
+    ]"
+  >
+    <span class="group/input relative inline-flex w-full items-center gap-2" :class="[ns.e('wrapper'), containerClasses]">
+      <span v-if="$slots.prefix || prefixIcon" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)">
         <slot name="prefix">
           <component :is="prefixIcon" :size="16" aria-hidden="true" />
         </slot>
@@ -158,8 +165,7 @@ function syncAutofill(event: AnimationEvent) {
         v-bind="controlAttrs"
         :value="displayedValue"
         :style="inputStyle"
-        class="z-input__field"
-        :class="inputFieldClass"
+        :class="[ns.e('field'), inputFieldClass]"
         :placeholder="placeholder"
         :type="inputType"
         :disabled="disabled"
@@ -175,10 +181,10 @@ function syncAutofill(event: AnimationEvent) {
         @focus="emit('focus', $event)"
         @blur="emit('blur', $event); validate('blur')"
       >
-      <span v-if="showWordLimit && maxlength != null && type === 'text' && !showPassword" class="shrink-0 text-z-xs tabular-nums text-z-text-secondary">
+      <span v-if="showWordLimit && maxlength != null && type === 'text' && !showPassword" class="shrink-0 text-z-xs tabular-nums text-z-text-secondary" :class="ns.e('count')">
         {{ model.length }} / {{ maxlength }}
       </span>
-      <span v-if="$slots.suffix || suffixIcon" class="inline-flex shrink-0 text-(--field-affix)">
+      <span v-if="$slots.suffix || suffixIcon" :class="ns.e('suffix')" class="inline-flex shrink-0 text-(--field-affix)">
         <slot name="suffix">
           <component :is="suffixIcon" :size="16" aria-hidden="true" />
         </slot>
@@ -187,7 +193,7 @@ function syncAutofill(event: AnimationEvent) {
         v-if="showClear"
         type="button"
         :aria-label="locale.input.clear"
-        :class="clearButtonClass"
+        :class="[ns.e('clear'), clearButtonClass]"
         class="pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100"
         @mousedown.prevent
         @click="clear"
@@ -197,8 +203,7 @@ function syncAutofill(event: AnimationEvent) {
       <button
         v-if="showPassword"
         type="button"
-        :class="clearButtonClass"
-        class="z-input__password-toggle"
+        :class="[ns.e('password-toggle'), clearButtonClass]"
         :aria-label="(passwordVisible ? locale.input.hide : locale.input.show)(typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.input.content)"
         :aria-pressed="passwordVisible"
         :disabled="disabled"

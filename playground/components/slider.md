@@ -74,3 +74,13 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 ### 实例
 
 `focus()`、`blur()` 控制原生滑块焦点
+
+## CSS 类名
+
+轨道和滑块由浏览器绘制，可通过原生范围控件的伪元素设置样式
+
+| 选择器                                                       | 位置                                     |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| `.z-slider`                                                  | 原生 `input[type="range"]`，同时是根节点 |
+| `.z-slider--small`、`.z-slider--default`、`.z-slider--large` | 根节点的实际尺寸                         |
+| `.z-slider.is-disabled`、`.z-slider.is-invalid`              | 根节点的禁用、校验失败状态               |

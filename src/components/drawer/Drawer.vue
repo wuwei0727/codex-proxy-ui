@@ -5,6 +5,7 @@ import { X } from '@lucide/vue'
 import { computed, useId, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useModal } from '../../shared/composables/useModal'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import IconButton from '../icon-button/IconButton.vue'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
 
@@ -29,13 +30,13 @@ const props = withDefaults(defineProps<DrawerProps>(), {
 })
 const emit = defineEmits<ModalEmits>()
 defineSlots<DrawerSlots>()
-
+const ns = useNamespace('drawer')
 const open = defineModel<boolean>({ default: false })
 const panel = useTemplateRef<HTMLElement>('panel')
 const locale = useLocale()
 const titleId = useId()
 const bodyId = useId()
-const titleClass = 'm-0 text-lg leading-6 font-heavy text-z-text'
+const titleClass = `${ns.e('title')} m-0 text-lg leading-6 font-heavy text-z-text`
 const { visible, rendered, closing, close: handleClose, handleKeydown, transition, zIndex } = useModal(panel, open, props, emit, {
   requestClose(done) {
     if (props.beforeClose)
@@ -72,6 +73,7 @@ defineExpose({ handleClose })
         role="presentation"
         class="fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 overflow-clip"
         :class="[
+          ns.e('overlay'),
           modalClass,
           modal && 'bg-z-bg-mask backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none',
           !modal && modalPenetrable && 'pointer-events-none',
@@ -92,7 +94,7 @@ defineExpose({ handleClose })
           ref="panel"
           v-bind="$attrs"
           class="z-drawer-panel pointer-events-auto absolute grid max-h-full max-w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-z-modal-bg shadow-z-modal"
-          :class="placement[direction]"
+          :class="[ns.b(), ns.m(direction), ns.is('open', visible), placement[direction]]"
           :style="panelStyle"
           role="dialog"
           aria-modal="true"
@@ -101,24 +103,24 @@ defineExpose({ handleClose })
           :aria-describedby="bodyId"
           tabindex="-1"
         >
-          <header v-if="withHeader" class="flex min-w-0 items-start gap-3 px-4 pt-4 sm:px-6 sm:pt-6" :class="[headerClass]">
+          <header v-if="withHeader" class="flex min-w-0 items-start gap-3 px-4 pt-4 sm:px-6 sm:pt-6" :class="[ns.e('header'), headerClass]">
             <div class="min-w-0 flex-1">
               <slot name="header" :title-id="titleId" :title-class="titleClass" :close="handleClose">
                 <span :id="titleId" role="heading" :aria-level="Number(headerAriaLevel)" :class="titleClass">{{ title }}</span>
               </slot>
             </div>
-            <IconButton v-if="showClose" size="small" :aria-label="locale.common.close" :disabled="closing" @click="handleClose">
+            <IconButton v-if="showClose" text :class="ns.e('close')" size="small" :aria-label="locale.common.close" :disabled="closing" @click="handleClose">
               <component :is="closeIcon ?? X" :size="16" aria-hidden="true" />
             </IconButton>
           </header>
-          <div :id="bodyId" class="row-start-2 min-h-0 min-w-0 overflow-hidden p-3.25 sm:p-5.25" :class="[bodyClass]">
+          <div :id="bodyId" class="row-start-2 min-h-0 min-w-0 overflow-hidden p-3.25 sm:p-5.25" :class="[ns.e('body'), bodyClass]">
             <Scrollbar class="h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3">
               <div class="p-0.75">
                 <slot />
               </div>
             </Scrollbar>
           </div>
-          <footer v-if="$slots.footer" class="row-start-3 flex flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6" :class="[footerClass]">
+          <footer v-if="$slots.footer" class="row-start-3 flex flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6" :class="[ns.e('footer'), footerClass]">
             <slot name="footer" />
           </footer>
         </section>

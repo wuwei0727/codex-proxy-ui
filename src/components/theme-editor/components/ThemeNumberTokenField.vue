@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import InputNumber from '../../input-number/InputNumber.vue'
 import Slider from '../../slider/Slider.vue'
 import ThemeTokenLabel from './ThemeTokenLabel.vue'
@@ -18,10 +19,11 @@ const emit = defineEmits<{
   change: [value: number]
   reset: []
 }>()
+const ns = useNamespace('theme-editor')
 </script>
 
 <template>
-  <div class="grid gap-3 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
+  <div :class="[ns.e('field'), ns.em('field', 'number'), ns.is('overridden', overridden)]" class="grid gap-3 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <ThemeTokenLabel :label="label" :token="token" :overridden="overridden" @reset="emit('reset')" />
       <InputNumber

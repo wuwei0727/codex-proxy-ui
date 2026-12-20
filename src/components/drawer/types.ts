@@ -1,8 +1,8 @@
 import type { Component } from 'vue'
+import type { ComponentClass } from '../../shared/types'
 import type Drawer from './Drawer.vue'
 
 export type DrawerDirection = 'ltr' | 'rtl' | 'ttb' | 'btt'
-type DrawerClass = string | Record<string, unknown> | unknown[] | boolean
 
 export interface DrawerProps {
   title?: string
@@ -22,10 +22,10 @@ export interface DrawerProps {
   appendToBody?: boolean
   appendTo?: string | HTMLElement
   zIndex?: number
-  modalClass?: DrawerClass
-  headerClass?: DrawerClass
-  bodyClass?: DrawerClass
-  footerClass?: DrawerClass
+  modalClass?: ComponentClass
+  headerClass?: ComponentClass
+  bodyClass?: ComponentClass
+  footerClass?: ComponentClass
 }
 
 export interface DrawerSlots {

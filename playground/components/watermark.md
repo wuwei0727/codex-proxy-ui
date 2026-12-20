@@ -68,7 +68,7 @@ import WatermarkImageDemo from '../examples/WatermarkImageDemo.vue'
 
 | 属性      | 说明                                | 类型                | 默认值                   |
 | --------- | ----------------------------------- | ------------------- | ------------------------ |
-| `content` | 水印文字，数组按顺序逐行绘制        | `string / string[]` | `'Element Plus'`         |
+| `content` | 水印文字，数组按顺序逐行绘制        | `string / string[]` | `'Codex Proxy UI'`       |
 | `image`   | 图片地址或 Data URL                 | `string`            | —                        |
 | `width`   | 旋转前的单个图案宽度，单位 px       | `number`            | 文字自动测量，图片 `120` |
 | `height`  | 旋转前的单个图案高度，单位 px       | `number`            | 文字自动测量，图片 `64`  |
@@ -98,3 +98,10 @@ import WatermarkImageDemo from '../examples/WatermarkImageDemo.vue'
 | `default` | 需要覆盖水印的内容，内容高度决定容器高度 |
 
 水印只标记浏览器中的展示区域，下载原文件或导出数据时不会自动写入水印。组件没有自定义事件和公开实例方法
+
+## CSS 类名
+
+| 选择器                | 作用位置                                                                   |
+| --------------------- | -------------------------------------------------------------------------- |
+| `.z-watermark`        | 包含默认插槽内容的根节点，合并传入的 `class`                               |
+| `.z-watermark__layer` | 水印图案所在的覆盖层。图案生成后挂载，直接改写该层的类名或内联样式会被还原 |

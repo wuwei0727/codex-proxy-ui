@@ -87,3 +87,12 @@ import BadgeContentDemo from '../examples/BadgeContentDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法。点击操作绑定在主体控件上
+
+## CSS 类名
+
+| 选择器                                                                                              | 位置                                                          |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `.z-badge`                                                                                          | 徽标根节点，隐藏徽标时仍保留主体                              |
+| `.z-badge--primary`、`.z-badge--success`、`.z-badge--warning`、`.z-badge--danger`、`.z-badge--info` | 根节点的徽标类型                                              |
+| `.z-badge.is-dot`                                                                                   | 圆点模式下的根节点                                            |
+| `.z-badge__content`                                                                                 | 数字、文字或圆点容器，与 `badge-class` 合并。徽标隐藏时不渲染 |

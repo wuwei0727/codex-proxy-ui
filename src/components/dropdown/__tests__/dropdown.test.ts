@@ -11,7 +11,7 @@ it('保留 reference 触发器和默认菜单插槽，跳过禁用和加载中�
   const select = vi.fn()
   const menu = mount(Dropdown, {
     attachTo: document.body,
-    props: { menuClass: 'actions' },
+    props: { menuClass: 'actions', popperClass: 'menu-panel' },
     global: {
       stubs: { teleport: true },
     },
@@ -25,16 +25,19 @@ it('保留 reference 触发器和默认菜单插槽，跳过禁用和加载中�
     },
   })
   const trigger = menu.get('button[aria-haspopup="menu"]')
+  expect(trigger.classes()).toContain('z-dropdown__trigger')
   await trigger.trigger('keydown', { key: 'ArrowDown' })
   await nextTick()
   const items = menu.findAll('[role=menuitem]')
   expect(items).toHaveLength(4)
-  expect(menu.get('[role=menu]').classes()).toContain('actions')
+  expect(menu.get('.z-dropdown__panel.menu-panel [role=menu]').classes()).toEqual(expect.arrayContaining(['z-dropdown-menu', 'actions']))
+  expect(menu.classes()).toContain('is-open')
   expect(document.activeElement).toBe(items[0]!.element)
   await menu.get('[role=menu]').trigger('keydown', { key: 'ArrowDown' })
   expect(document.activeElement).toBe(items[3]!.element)
   await items[3]!.trigger('click')
   expect(select).toHaveBeenCalledTimes(1)
+  expect(menu.classes()).not.toContain('is-open')
   expect(trigger.attributes('aria-expanded')).toBe('false')
   expect(document.activeElement).toBe(trigger.element)
 })
@@ -44,7 +47,7 @@ function mountDropdown(props: DropdownProps = {}) {
     attachTo: document.body,
     props: { teleported: false, ...props },
     slots: {
-      default: () => h(Button, () => 'Actions'),
+      default: () => h(Button, { class: 'actions-trigger' }, () => 'Actions'),
       dropdown: () => h(DropdownMenu, () => [
         h('div', { 'role': 'group', 'aria-label': 'Edit' }, [
           h(DropdownItem, { disabled: true, command: 'locked' }, () => 'Locked'),
@@ -94,14 +97,17 @@ it('点击菜单项按原值发送命令，禁用项不触发，hide-on-click �
   await nextTick()
   await trigger.trigger('click', { detail: 1 })
   const panel = menu.get('[role=menu]')
+  expect(trigger.classes()).toEqual(expect.arrayContaining(['z-dropdown__trigger', 'actions-trigger']))
   expect(panel.attributes('aria-labelledby')).toBe(trigger.attributes('id'))
   expect(trigger.attributes('aria-controls')).toBe(panel.attributes('id'))
   expect(panel.get('[role=group]').get('kbd').text()).toBe('⌘C')
   const [locked, copy, remove] = menu.findAll('[role=menuitem]')
+  expect(locked!.classes()).toEqual(expect.arrayContaining(['z-dropdown-item', 'z-menu-item', 'is-disabled']))
   expect(copy!.find('i').exists()).toBe(true)
   expect(remove!.find('i').exists()).toBe(false)
   expect(remove!.find('svg').exists()).toBe(true)
   const divider = menu.getComponent(Divider)
+  expect(divider.classes()).toContain('z-dropdown-item__divider')
   expect(divider.attributes('role')).toBe('separator')
   expect(remove!.element.previousElementSibling).toBe(divider.element)
   await locked!.trigger('click')

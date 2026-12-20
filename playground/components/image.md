@@ -94,3 +94,16 @@ import ImageFitDemo from '../examples/ImageFitDemo.vue'
 ### 插槽
 
 `placeholder` 和 `error` 分别替换缩略图加载与失败内容。使用 `viewer` 向预览中追加内容，`progress`、`toolbar`、`viewer-placeholder`、`viewer-error` 的参数见 [ImageViewer 插槽](./image-viewer.md#slots)
+
+## CSS 类名
+
+| 选择器                                                                                             | 作用位置                                                               |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `.z-image`                                                                                         | 缩略图根节点，合并传入的 `class`                                       |
+| `.z-image--contain`、`.z-image--cover`、`.z-image--fill`、`.z-image--none`、`.z-image--scale-down` | 指定 `fit` 后根节点上的填充方式                                        |
+| `.z-image.is-loading`、`.z-image.is-error`                                                         | 正在加载、加载失败时的根节点                                           |
+| `.z-image.is-previewable`                                                                          | 提供了非空预览列表的根节点                                             |
+| `.z-image__wrapper`                                                                                | 图片外层，支持预览时为按钮                                             |
+| `.z-image__img`                                                                                    | 原生 `img` 元素                                                        |
+| `.z-image__placeholder`、`.z-image__error`                                                         | 加载占位容器和内置失败提示。`error` 插槽替换内置提示                   |
+| `.z-image__viewer`                                                                                 | 打开预览后的 [ImageViewer](./image-viewer.md) 根节点，与缩略图分开挂载 |

@@ -15,8 +15,12 @@ it('原生属性交给图片，加载失败后替换地址可恢复，旧图片�
     attrs: { class: 'thumbnail', referrerpolicy: 'no-referrer' },
     slots: { placeholder: '稍候', error: '无法显示' },
   })
-  expect(picture.text()).toBe('稍候')
+  const container = picture.get('.z-image.thumbnail')
+  expect(container.classes()).toContain('is-loading')
+  expect(container.get('.z-image__placeholder').text()).toBe('稍候')
   const first = picture.get('img')
+  expect(first.classes()).toContain('z-image__img')
+  expect(first.classes()).not.toContain('thumbnail')
   expect(first.attributes()).toMatchObject({
     alt: '图标',
     loading: 'eager',
@@ -25,15 +29,18 @@ it('原生属性交给图片，加载失败后替换地址可恢复，旧图片�
   })
   expect(first.element.style.objectFit).toBe('contain')
   await first.trigger('error')
+  expect(container.classes()).toContain('is-error')
   expect(picture.text()).toBe('无法显示')
   expect(picture.emitted('error')).toHaveLength(1)
   await picture.setProps({ src: 'second.svg' })
+  expect(container.classes()).not.toContain('is-error')
   expect(picture.text()).toBe('稍候')
   const second = picture.get('img')
   await picture.setProps({ src: 'third.svg' })
   await second.trigger('error')
   expect(picture.text()).toBe('稍候')
   await picture.get('img').trigger('load')
+  expect(container.classes()).not.toContain('is-loading')
   expect(picture.text()).toBe('')
   expect(picture.emitted('load')).toHaveLength(1)
   expect(picture.find('button').exists()).toBe(false)
@@ -61,6 +68,7 @@ it('手动打开预览沿用调用方配置、插槽和索引，清空图片列�
   await nextTick()
   expect(picture.emitted('show')).toHaveLength(1)
   const dialog = picture.get('[role=dialog]')
+  expect(dialog.classes()).toEqual(expect.arrayContaining(['z-image__viewer', 'z-image-viewer']))
   expect(dialog.attributes('style')).toContain('4300')
   expect(dialog.text()).toContain('预览说明')
   expect(dialog.text()).toContain('2 of 2')

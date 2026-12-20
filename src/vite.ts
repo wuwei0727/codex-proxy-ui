@@ -4,8 +4,31 @@ import { resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { searchForWorkspaceRoot } from 'vite'
+import { camelize, capitalize } from 'vue'
+import { componentEntries, defaultComponentPrefix } from './build/component-entries'
 import { themePrefixStyles } from './build/theme-prefix'
 import { defaultThemePrefix } from './theme/namespace'
+
+export interface UIResolverOptions {
+  /** 模板组件名前缀，默认为 Z。空字符串表示使用组件原名。 */
+  prefix?: string
+}
+
+/** 供 unplugin-vue-components 按组件所属的公开子路径导入。 */
+export function UIResolver({ prefix = defaultComponentPrefix }: UIResolverOptions = {}) {
+  if (prefix && !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/i.test(prefix))
+    throw new Error('组件前缀须为空或以字母开头的字母数字组合，可用连字符分隔')
+  const tagPrefix = capitalize(camelize(prefix))
+
+  return (tag: string) => {
+    if (!tag.startsWith(tagPrefix))
+      return
+    const name = tag.slice(tagPrefix.length)
+    const entry = componentEntries.get(name)
+    if (entry)
+      return { name, from: `@codex-proxy/ui/${entry}` }
+  }
+}
 
 export interface CodexProxyUIOptions {
   /** 本地 UI 仓库目录；省略时使用已安装的编译产物。 */

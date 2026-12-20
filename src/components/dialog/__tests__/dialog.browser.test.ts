@@ -194,7 +194,9 @@ it('按 Esc 先关闭帮助或下拉菜单，保留弹窗草稿并遵守弹窗�
     slots: {
       default: () => [
         h('input', { 'aria-label': 'Draft' }),
-        h(Popover, { trigger: 'hover-click' }, {
+        h(Popover, {
+          trigger: ['hover', 'click'],
+        }, {
           reference: () => h('button', 'Help'),
           default: () => h('button', 'Details'),
         }),

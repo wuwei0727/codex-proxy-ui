@@ -86,3 +86,15 @@ import AlertContentDemo from '../examples/AlertContentDemo.vue'
 ### 实例
 
 无公开方法
+
+## CSS 类名
+
+| 选择器                                                                                             | 位置                          |
+| -------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `.z-alert`                                                                                         | 提示根节点，关闭后移除        |
+| `.z-alert--primary`、`.z-alert--success`、`.z-alert--info`、`.z-alert--warning`、`.z-alert--error` | 根节点的提示类型              |
+| `.z-alert.is-center`、`.z-alert.is-closable`                                                       | 根节点的内容居中、可关闭状态  |
+| `.z-alert__icon`                                                                                   | 开启 `show-icon` 时的图标容器 |
+| `.z-alert__content`                                                                                | 标题和正文的容器              |
+| `.z-alert__title`、`.z-alert__description`                                                         | 标题和正文                    |
+| `.z-alert__close`                                                                                  | 文字或图标关闭按钮            |

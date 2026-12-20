@@ -2,6 +2,7 @@
 import type { VNodeChild } from 'vue'
 import type { TabPaneProps } from '../types'
 import { computed, inject, onBeforeUnmount, onBeforeUpdate, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { tabsKey } from '../context'
 
 const props = withDefaults(defineProps<TabPaneProps>(), { label: '', closable: undefined })
@@ -11,8 +12,9 @@ const slots = defineSlots<{
 }>()
 const tabs = inject(tabsKey)
 if (!tabs)
-  throw new Error('ZTabPane requires ZTabs')
+  throw new Error('TabPane requires Tabs')
 
+const ns = useNamespace('tab-pane')
 const id = useId()
 const element = useTemplateRef('panel')
 const active = computed(() => tabs.activeId.value === id)
@@ -42,6 +44,7 @@ watch(active, (value) => {
     :aria-labelledby="`tab-${id}`"
     :hidden="!active"
     :tabindex="active ? 0 : -1"
+    :class="[ns.b(), ns.is('active', active), ns.is('disabled', disabled)]"
     class="min-h-0 min-w-0 flex-1 rounded-z outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
   >
     <slot v-if="!lazy || visited" />

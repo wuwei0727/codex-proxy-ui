@@ -41,7 +41,7 @@ const items = [
             <strong class="block text-z-sm font-bold">林舟</strong>
             <span class="block text-z-xs text-z-text-tertiary">管理员</span>
           </div>
-          <ZIconButton size="small" aria-label="收起侧栏" :icon="PanelLeftClose" />
+          <ZIconButton text size="small" aria-label="收起侧栏" :icon="PanelLeftClose" />
         </div>
       </template>
     </ZSidebar>

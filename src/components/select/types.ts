@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import type { ComponentSize } from '../../shared/types'
+import type { ComponentClass, ComponentSize } from '../../shared/types'
 import type { ScrollbarDirection, ScrollbarPosition } from '../scrollbar/types'
 
 export type SelectSize = ComponentSize
@@ -26,6 +26,7 @@ export interface SelectProps<Multiple extends boolean = false, Value extends Sel
   options: readonly (SelectOption<Value> | SelectOptionGroup<Value>)[]
   validateEvent?: boolean
   size?: ComponentSize
+  popperClass?: ComponentClass
   disabled?: boolean
   placeholder?: string
   loadingText?: string

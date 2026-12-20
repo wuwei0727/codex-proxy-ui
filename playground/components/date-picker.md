@@ -143,3 +143,37 @@ import DatePickerDisabledDemo from '../examples/DatePickerDisabledDemo.vue'
 ### 实例
 
 `focus()`、`blur()`、`handleOpen()`、`handleClose()`
+
+## CSS 类名
+
+面板默认挂载到 `body`。可用 `.z-date-picker__panel` 直接定位面板内容，或用 `popper-class` 区分多个实例。范围预选时，起止标记按时间先后排列
+
+| 选择器                                                                                                  | 作用位置                                                      |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `.z-date-picker`                                                                                        | 日期选择器根节点，合并传入的 `class`                          |
+| `.z-date-picker--small`、`.z-date-picker--default`、`.z-date-picker--large`                             | 根节点的实际尺寸                                              |
+| `.z-date-picker--date`、`.z-date-picker--dates`、`.z-date-picker--week`                                 | 根节点的日期、多日、周模式                                    |
+| `.z-date-picker--month`、`.z-date-picker--months`、`.z-date-picker--year`、`.z-date-picker--years`      | 月、多月、年、多年模式                                        |
+| `.z-date-picker--quarter`、`.z-date-picker--quarters`、`.z-date-picker--datetime`                       | 季度、多季度、日期时间模式                                    |
+| `.z-date-picker--daterange`、`.z-date-picker--datetimerange`                                            | 日期、日期时间范围模式                                        |
+| `.z-date-picker--monthrange`、`.z-date-picker--quarterrange`、`.z-date-picker--yearrange`               | 月、季度、年范围模式                                          |
+| `.z-date-picker.is-range`、`.z-date-picker.is-open`                                                     | 范围模式、面板展开时的根节点                                  |
+| `.z-date-picker.is-disabled`、`.z-date-picker.is-readonly`、`.z-date-picker.is-invalid`                 | 根节点的禁用、只读、校验失败状态                              |
+| `.z-date-picker__trigger`、`.z-date-picker__icon`                                                       | 输入区外框、前缀图标                                          |
+| `.z-date-picker__input`、`.z-date-picker__separator`、`.z-date-picker__clear`                           | 原生输入框、范围分隔符、清空按钮                              |
+| `.z-date-picker__panel`                                                                                 | 面板内容区，合并 `popper-class`                               |
+| `.z-date-picker__shortcuts`、`.z-date-picker__shortcut`                                                 | 快捷选项区、单个快捷按钮                                      |
+| `.z-date-picker__calendar`、`.z-date-picker__header`、`.z-date-picker__title`                           | 单个日历、导航栏、年月标题区                                  |
+| `.z-date-picker__prev-year`、`.z-date-picker__next-year`                                                | 向前、向后按年翻页的按钮，年份视图每次翻十年                  |
+| `.z-date-picker__prev-month`、`.z-date-picker__next-month`                                              | 上月、下月按钮                                                |
+| `.z-date-picker__grid`、`.z-date-picker__weekdays`                                                      | 日历网格、星期标题行                                          |
+| `.z-date-picker__row`、`.z-date-picker__week-number`                                                    | 日历行、周数                                                  |
+| `.z-date-picker__cell`、`.z-date-picker__cell-button`                                                   | 单元格及内部按钮，`cell-class-name` 作用于单元格              |
+| `.z-date-picker__cell.is-today`、`.z-date-picker__cell.is-selected`、`.z-date-picker__cell.is-disabled` | 当前日期所在单元格、已选单元格、禁用单元格                    |
+| `.z-date-picker__cell.is-in-range`、`.z-date-picker__cell.is-start`、`.z-date-picker__cell.is-end`      | 范围内的单元格、起点、终点，含预选范围                        |
+| `.z-date-picker__time`、`.z-date-picker__time-field`                                                    | 时间编辑区、单个时间字段                                      |
+| `.z-date-picker__time-field.is-open`、`.z-date-picker__time-field.is-disabled`                          | 时间面板展开、字段禁用                                        |
+| `.z-date-picker__time-input`、`.z-date-picker__time-trigger`                                            | 时间输入框、时钟按钮                                          |
+| `.z-date-picker__time-panel`、`.z-date-picker__time-column`、`.z-date-picker__time-footer`              | 时间子面板、各滚轮列、子面板操作区                            |
+| `.z-time-column`、`.z-time-column__option`                                                              | 与 [TimePicker](./time-picker.md#css-类名) 共用的滚轮列和选项 |
+| `.z-date-picker__footer`、`.z-date-picker__confirm`                                                     | 日期面板底部操作区、确认按钮                                  |

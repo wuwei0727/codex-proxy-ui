@@ -1,5 +1,5 @@
-export { default as ZTableColumnSettings } from './components/TableColumnSettings.vue'
+export { default as TableColumnSettings, default as ZTableColumnSettings } from './components/TableColumnSettings.vue'
 export { useTableColumns } from './composables/useTableColumns'
-export { default as ZTable } from './Table.vue'
+export { default as Table, default as ZTable } from './Table.vue'
 export type * from './types'
 export { defineTableColumns } from './utils/columns'

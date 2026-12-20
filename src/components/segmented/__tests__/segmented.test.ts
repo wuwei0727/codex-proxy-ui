@@ -23,6 +23,7 @@ it('navigates enabled options, wraps at the ends and respects the controlled val
   ])
   await group.setProps({ modelValue: 'c' })
   expect(last!.attributes('aria-checked')).toBe('true')
+  expect(group.get('.z-segmented__option.is-checked').element).toBe(last!.element)
   await last!.trigger('keydown', { key: 'ArrowRight' })
   expect(group.emitted('update:modelValue')).toEqual([
     ['c'],
@@ -31,4 +32,5 @@ it('navigates enabled options, wraps at the ends and respects the controlled val
   await group.setProps({ disabled: true, display: 'icon' })
   expect(first!.attributes('aria-label')).toBe('Alpha')
   expect(group.findAll('button:disabled')).toHaveLength(3)
+  expect(group.findAll('.z-segmented__option.is-disabled')).toHaveLength(3)
 })

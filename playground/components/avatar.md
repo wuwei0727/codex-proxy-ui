@@ -69,3 +69,13 @@ import AvatarImageDemo from '../examples/AvatarImageDemo.vue'
 ### 实例
 
 无公开方法
+
+## CSS 类名
+
+| 选择器                                                       | 位置                                                           |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `.z-avatar`                                                  | 头像根节点                                                     |
+| `.z-avatar--circle`、`.z-avatar--square`                     | 根节点的形状                                                   |
+| `.z-avatar--small`、`.z-avatar--default`、`.z-avatar--large` | 根节点的实际尺寸，数字尺寸不添加这组类名                       |
+| `.z-avatar__image`                                           | 显示头像图片的 `img`                                           |
+| `.z-avatar__icon`                                            | 回退时显示的 `icon` 组件或内置图标。默认插槽直接渲染在根节点内 |

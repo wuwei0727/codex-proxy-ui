@@ -4,6 +4,7 @@ import type { ThemeEditorDraft, ThemeEditorGlobalCategory } from '../types'
 import { Check, ChevronDown, Laptop, Moon, PanelsTopLeft, Sparkles, Sun } from '@lucide/vue'
 import { computed, shallowRef } from 'vue'
 import { useLocale } from '../../../locale/context'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { themeColorPresets, themePresets } from '../../../theme'
 import Segmented from '../../segmented/Segmented.vue'
 import { useEditorLocale } from '../composables/useEditorLocale'
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const uiLocale = useLocale()
+const ns = useNamespace('theme-editor')
 const messages = useEditorLocale()
 
 const category = defineModel<ThemeEditorGlobalCategory>('category', { required: true })
@@ -208,10 +210,11 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
 </script>
 
 <template>
-  <div class="grid gap-4">
+  <div class="grid gap-4" :class="ns.e('global-panel')">
     <div class="grid gap-2 rounded-z-lg bg-z-bg-container p-2">
       <Segmented
         :model-value="draft.mode"
+        :class="ns.e('mode')"
         :aria-label="messages.themeMode"
         display="icon"
         :options="modeOptions"
@@ -224,14 +227,14 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
       <h3 class="m-0 px-1 text-z font-heavy text-z-text">
         {{ messages.title }}
       </h3>
-      <div class="grid grid-cols-2 gap-2" role="radiogroup" :aria-label="messages.title">
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" :class="ns.e('presets')" :aria-label="messages.title">
         <button
           v-for="preset in localizedPresets"
           :key="preset.id"
           type="button"
           role="radio"
           class="relative flex min-h-20 flex-col items-stretch justify-between gap-2 rounded-z-lg p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
-          :class="draft.color === preset.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover'"
+          :class="[ns.e('preset'), ns.is('selected', draft.color === preset.id), draft.color === preset.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover']"
           :aria-checked="draft.color === preset.id"
           :aria-label="`${preset.label}: ${preset.description}`"
           @click="emit('profile', preset.id)"
@@ -258,6 +261,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
       </h3>
       <Segmented
         :model-value="draft.preset"
+        :class="ns.e('material')"
         :aria-label="messages.material"
         :options="themePresetOptions"
         class="w-full"
@@ -265,7 +269,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
       />
     </section>
 
-    <Segmented v-if="!searching" v-model="category" :aria-label="messages.globalTokenClassification" :options="categoryOptions" class="w-full" />
+    <Segmented v-if="!searching" v-model="category" :class="ns.e('category')" :aria-label="messages.globalTokenClassification" :options="categoryOptions" class="w-full" />
 
     <template v-if="searching || category === 'color'">
       <section v-if="showPrimary" class="grid gap-2">
@@ -302,6 +306,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
       <details
         v-if="derivedTokens.length > 0"
         :open="derivedOpen"
+        :class="ns.e('derived')"
         class="group rounded-z-lg bg-z-bg-container shadow-z-tertiary"
         @toggle="derivedOpen = ($event.target as HTMLDetailsElement).open"
       >
@@ -344,6 +349,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
     </section>
     <div
       v-if="noResults"
+      :class="ns.e('empty')"
       class="rounded-z-lg bg-z-fill-quaternary px-3 py-6 text-center text-z-xs font-emphasis text-z-text-quaternary"
     >
       {{ messages.noMatchingToken }}

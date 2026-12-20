@@ -66,3 +66,11 @@ app.directive('loading', vLoading)
 | `preserveContent` | `boolean` | `false`     | 保留内容外观，移除背景与模糊             |
 
 显示期间容器带有 `aria-busy="true"`，蒙层使用 `role="status"`。关闭或卸载时指令移除蒙层，恢复原来的 `aria-busy`、定位和溢出样式。蒙层不会自动禁用容器内的键盘操作
+
+## CSS 类名
+
+| 选择器                                                         | 位置                                   |
+| -------------------------------------------------------------- | -------------------------------------- |
+| `.z-loading`                                                   | 指令挂入目标元素的蒙层，加载结束时移除 |
+| `.z-loading--preserve-content`                                 | 保留原内容可见时的蒙层                 |
+| `.z-loading__panel`、`.z-loading__spinner`、`.z-loading__text` | 提示面板、旋转图标和文案               |

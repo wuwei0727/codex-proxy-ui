@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { h } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import ConfigProvider from '../../config-provider/ConfigProvider.vue'
+import Tooltip from '../../tooltip/Tooltip.vue'
 import Table from '../Table.vue'
 import '../../../styles/index.css'
 
@@ -101,6 +102,8 @@ it('全局开启时只提示插槽内溢出的可见文本，跳过控件和禁�
           h('span', { class: 'block truncate' }, [
             long,
             h('span', { hidden: true }, 'hidden'),
+            // 虚拟触发器只在此处占位，不应把外层省略文本当作可交互元素。
+            h(Tooltip, { virtualTriggering: true, content: 'Hidden' }),
           ]),
           h('button', { class: 'block w-full truncate' }, long),
           h('span', { class: 'block truncate' }, 'short'),

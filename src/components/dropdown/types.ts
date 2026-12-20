@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import type { ComponentClass } from '../../shared/types'
 import type { PopoverPlacement } from '../popover/types'
 import type DropdownItem from './components/DropdownItem.vue'
 import type DropdownMenu from './components/DropdownMenu.vue'
@@ -10,6 +11,7 @@ type Trigger = 'hover' | 'click' | 'contextmenu'
 export interface DropdownProps {
   placement?: PopoverPlacement
   menuClass?: string
+  popperClass?: ComponentClass
   trigger?: Trigger | Trigger[]
   triggerKeys?: string[]
   disabled?: boolean

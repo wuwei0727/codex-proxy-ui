@@ -4,6 +4,7 @@ import { X } from '@lucide/vue'
 import { computed, useId } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { statusSurface } from '../../shared/styles/status'
 import { textColors } from '../../shared/styles/text'
 
@@ -30,6 +31,7 @@ defineEmits<{ close: [event: MouseEvent] }>()
 
 defineSlots<{ default: () => unknown }>()
 
+const ns = useNamespace('tag')
 const componentSize = useComponentSize(() => props.size)
 
 const locale = useLocale()
@@ -62,6 +64,14 @@ const sizeClasses: Record<ComponentSize, string> = {
   large: 'min-h-7 gap-2 px-2.5 py-1 text-z-sm',
 }
 const classes = computed(() => [
+  ns.b(),
+  ns.m(props.type),
+  ns.m(props.effect),
+  componentSize.value !== 'default' && ns.m(componentSize.value),
+  ns.is('round', props.round),
+  ns.is('closable', props.closable),
+  ns.is('disabled', props.disabled),
+  ns.is('hit', !props.disabled && props.hit),
   sizeClasses[componentSize.value],
   props.round ? 'rounded-full' : 'rounded-z',
   tone.value,
@@ -71,13 +81,14 @@ const classes = computed(() => [
 
 <template>
   <span class="inline-flex w-fit max-w-full min-w-0 items-center align-middle font-emphasis leading-snug" :class="classes" :style="disabled ? undefined : { backgroundColor: color }">
-    <span :id="closable ? contentId : undefined" class="min-w-0 wrap-anywhere">
+    <span :id="closable ? contentId : undefined" class="min-w-0 wrap-anywhere" :class="ns.e('content')">
       <slot />
     </span>
     <button
       v-if="closable"
       type="button"
       :disabled="disabled"
+      :class="ns.e('close')"
       :aria-label="closeLabel"
       :aria-labelledby="closeLabel ? undefined : `${closeId} ${contentId}`"
       class="inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-z-control-outline active:bg-current/20 disabled:cursor-not-allowed disabled:hover:bg-transparent"

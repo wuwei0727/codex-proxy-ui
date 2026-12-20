@@ -133,3 +133,21 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 ### 实例
 
 `focus()` 聚焦首个可用的已选项，无可用已选项时聚焦首个可用项。`blur()` 移出焦点
+
+## CSS 类名
+
+| 选择器                                                                               | 位置                                |
+| ------------------------------------------------------------------------------------ | ----------------------------------- |
+| `.z-checkbox`                                                                        | 包裹复选框的 `label`                |
+| `.z-checkbox--small`、`.z-checkbox--default`、`.z-checkbox--large`                   | 根节点的实际尺寸                    |
+| `.z-checkbox.is-disabled`、`.z-checkbox.is-invalid`                                  | 根节点的禁用、校验失败状态          |
+| `.z-checkbox--button`                                                                | 按钮模式的选项根节点                |
+| `.z-checkbox.is-checked`                                                             | 选中时的根节点                      |
+| `.z-checkbox.is-indeterminate`                                                       | 半选时的根节点                      |
+| `.z-checkbox__input`                                                                 | 原生 `input`                        |
+| `.z-checkbox__label`                                                                 | 选项文字或插槽内容的容器            |
+| `.z-checkbox__box`                                                                   | 普通模式的勾选框                    |
+| `.z-checkbox-group`                                                                  | 复选框组根节点                      |
+| `.z-checkbox-group--small`、`.z-checkbox-group--default`、`.z-checkbox-group--large` | 根节点的实际尺寸                    |
+| `.z-checkbox-group.is-disabled`、`.z-checkbox-group.is-invalid`                      | 根节点的禁用、校验失败状态          |
+| `.z-checkbox-group--button`                                                          | 通过 `options` 渲染按钮时的组根节点 |

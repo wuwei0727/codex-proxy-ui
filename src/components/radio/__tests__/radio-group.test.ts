@@ -133,5 +133,7 @@ it('按钮选项保留布尔值，切换后使用选中的背景和文字色', a
     [true],
   ])
   expect(group.get('label').element.style.color).toBe('white')
+  expect(group.classes()).toContain('z-radio-group--button')
+  expect(group.get('.z-radio--button.is-checked .z-radio__label').text()).toBe('启用')
   expect(group.get('label').element.style.backgroundColor).toBe('blue')
 })

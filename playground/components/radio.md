@@ -130,3 +130,20 @@ import RadioGroupDemo from '../examples/RadioGroupDemo.vue'
 ### 实例
 
 `focus()` 聚焦可用的已选项，无可用已选项时聚焦首个可用项。`blur()` 移出焦点
+
+## CSS 类名
+
+| 选择器                                                                      | 位置                                |
+| --------------------------------------------------------------------------- | ----------------------------------- |
+| `.z-radio`                                                                  | 包裹单选框的 `label`                |
+| `.z-radio--small`、`.z-radio--default`、`.z-radio--large`                   | 根节点的实际尺寸                    |
+| `.z-radio.is-disabled`、`.z-radio.is-invalid`                               | 根节点的禁用、校验失败状态          |
+| `.z-radio--button`                                                          | 按钮模式的选项根节点                |
+| `.z-radio.is-checked`                                                       | 选中时的根节点                      |
+| `.z-radio__input`                                                           | 原生 `input`                        |
+| `.z-radio__label`                                                           | 选项文字或插槽内容的容器            |
+| `.z-radio__indicator`、`.z-radio__dot`                                      | 普通模式的圆框、选中圆点            |
+| `.z-radio-group`                                                            | 单选框组根节点                      |
+| `.z-radio-group--small`、`.z-radio-group--default`、`.z-radio-group--large` | 根节点的实际尺寸                    |
+| `.z-radio-group.is-disabled`、`.z-radio-group.is-invalid`                   | 根节点的禁用、校验失败状态          |
+| `.z-radio-group--button`                                                    | 通过 `options` 渲染按钮时的组根节点 |

@@ -6,14 +6,16 @@
 
 | 导入路径                       | 公开能力                                                               |
 | ------------------------------ | ---------------------------------------------------------------------- |
-| `@codex-proxy/ui`              | `Z*` 组件、通知服务、组合式函数、表格定义与颜色校验工具                |
+| `@codex-proxy/ui`              | 组件原名与 `Z*` 别名、通知服务、组合式函数、表格定义与颜色校验工具     |
 | `@codex-proxy/ui/<component>`  | 对应组件、公开方法及类型，例如 `@codex-proxy/ui/form`                  |
 | `@codex-proxy/ui/theme`        | 主题创建、应用、配置校验、CSS 变量与主题类型，见[主题定制](./theme.md) |
 | `@codex-proxy/ui/theme-editor` | [主题编辑器](./theme.md#嵌入主题编辑器)、草稿创建函数与类型            |
 | `@codex-proxy/ui/locale`       | `en`、`zhHans`、`zhHant` 语言包及 `UiLocale` 类型                      |
-| `@codex-proxy/ui/vite`         | `CodexProxyUI(options?)` 构建插件及 `CodexProxyUIOptions`              |
+| `@codex-proxy/ui/vite`         | 默认导出 `CodexProxyUI` 构建插件，具名导出 `UIResolver` 及选项类型     |
 | `@codex-proxy/ui/styles.css`   | 完整组件样式与公共动画                                                 |
 | `@codex-proxy/ui/tailwind.css` | Tailwind CSS 4 的主题工具类                                            |
+
+[`UIResolver(options?: UIResolverOptions)`](./installation.md#component-prefix) 配合 `unplugin-vue-components` 使用。`prefix` 默认为 `'Z'`，空字符串使用原名。自定义的标签名仅用于模板自动导入，例如 `XEmpty` 对应 `@codex-proxy/ui/empty` 的 `Empty` 导出。Vite 插件的 `CodexProxyUIOptions.themePrefix` 单独控制 CSS 变量
 
 ## 可复用方法
 

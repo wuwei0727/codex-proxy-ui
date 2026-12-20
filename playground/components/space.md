@@ -87,3 +87,11 @@ import SpaceSpacerDemo from '../examples/SpaceSpacerDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                   | 位置                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `.z-space`、`.z-space--horizontal`、`.z-space--vertical` | 容器及其排列方向                                                      |
+| `.z-space__item`                                         | 每个可见子项的容器。指定 `prefix-cls="custom"` 后改用 `.custom__item` |
+| `.z-space__spacer`                                       | 相邻子项之间的分隔内容                                                |

@@ -6,6 +6,7 @@ import { computed, nextTick, provide, shallowRef, useAttrs, useTemplateRef } fro
 import { localeKey } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { clearButtonClass, getInputClasses, inputFieldClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
@@ -32,6 +33,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
 })
 const emit = defineEmits<DatePickerEmits>()
 defineSlots<DatePickerSlots>()
+const ns = useNamespace('date-picker')
 const componentSize = useComponentSize(() => props.size)
 const model = defineModel<DatePickerValue>()
 const attrs = useAttrs()
@@ -152,18 +154,26 @@ async function keydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <Popover v-bind="rootAttrs" v-model="open" class="z-date-picker" :data-type="type" :disabled="blocked" :placement="placement" :offset="10" :teleported="teleported" @open="restoringFocus = false" @close="restoringFocus = true" @closed="restoringFocus = false">
+  <Popover
+    v-bind="rootAttrs" v-model="open"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.m(type),
+      ns.is('range', range), ns.is('open', open), ns.is('disabled', disabled), ns.is('readonly', readonly), ns.is('invalid', invalid),
+    ]"
+    :data-type="type" :disabled="blocked" :placement="placement" :offset="10" :teleported="teleported"
+    @open="restoringFocus = false" @close="restoringFocus = true" @closed="restoringFocus = false"
+  >
     <template #reference="{ id }">
-      <div ref="inputRoot" class="relative inline-flex w-full items-center gap-2" :class="inputClasses">
-        <component :is="prefixIcon || (time ? Clock : CalendarDays)" class="size-4 shrink-0 text-(--field-affix)" />
+      <div ref="inputRoot" class="relative inline-flex w-full items-center gap-2" :class="[ns.e('trigger'), inputClasses]">
+        <component :is="prefixIcon || (time ? Clock : CalendarDays)" class="size-4 shrink-0 text-(--field-affix)" :class="ns.e('icon')" />
         <template v-for="(placeholder, index) in fields" :key="index">
-          <span v-if="index" class="shrink-0 text-z-xs text-(--field-affix-state,var(--z-color-text-tertiary))"><slot name="range-separator">{{ rangeSeparator }}</slot></span>
+          <span v-if="index" :class="ns.e('separator')" class="shrink-0 text-z-xs text-(--field-affix-state,var(--z-color-text-tertiary))"><slot name="range-separator">{{ rangeSeparator }}</slot></span>
           <input
             :id="index === 0 ? controlId : controlId ? `${controlId}-end` : undefined"
             ref="inputs"
             v-bind="controlAttrs"
             :value="input[index] ?? ''"
-            :class="[inputFieldClass, range && 'w-0 text-center']"
+            :class="[ns.e('input'), inputFieldClass, range && 'w-0 text-center']"
             :placeholder="placeholder"
             :disabled="disabled"
             :readonly="readonly || !editable"
@@ -184,15 +194,15 @@ async function keydown(event: KeyboardEvent) {
             @keydown="keydown"
           >
         </template>
-        <button v-if="clearable && hasValue && !blocked" type="button" :aria-label="locale.datePicker.clear" :class="clearButtonClass" @mousedown.prevent @click.stop="clear">
+        <button v-if="clearable && hasValue && !blocked" type="button" :aria-label="locale.datePicker.clear" :class="[ns.e('clear'), clearButtonClass]" @mousedown.prevent @click.stop="clear">
           <component :is="clearIcon || X" class="size-3.5" />
         </button>
       </div>
     </template>
-    <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" class="relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto" :class="popperClass" :style="popperStyle">
+    <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" class="relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto" :class="[ns.e('panel'), popperClass]" :style="popperStyle">
       <div class="flex flex-wrap">
-        <div v-if="shortcuts.length" class="flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3">
-          <Button v-for="(item, index) in shortcuts" :key="index" text size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
+        <div v-if="shortcuts.length" :class="ns.e('shortcuts')" class="flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3">
+          <Button v-for="(item, index) in shortcuts" :key="index" :class="ns.e('shortcut')" text size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
             {{ item.text }}
           </Button>
         </div>
@@ -233,7 +243,7 @@ async function keydown(event: KeyboardEvent) {
           </DatePickerCalendar>
         </div>
       </div>
-      <div v-if="time" class="flex flex-wrap gap-3 px-3 py-2">
+      <div v-if="time" :class="ns.e('time')" class="flex flex-wrap gap-3 px-3 py-2">
         <DatePickerTimeField
           v-for="(_, index) in fields" :key="index"
           :value="(draft[index] ?? (selecting ? draft[0] : undefined))?.format('HH:mm:ss') ?? ''"
@@ -242,8 +252,8 @@ async function keydown(event: KeyboardEvent) {
           :align-end="index === 1" @change="updateTime($event, index)"
         />
       </div>
-      <div v-if="needsConfirm && showFooter" class="flex justify-end p-2">
-        <Button v-if="showConfirm" size="small" :disabled="disabled || !canConfirm" @click="confirm">
+      <div v-if="needsConfirm && showFooter" :class="ns.e('footer')" class="flex justify-end p-2">
+        <Button v-if="showConfirm" :class="ns.e('confirm')" size="small" :disabled="disabled || !canConfirm" @click="confirm">
           {{ locale.common.confirm }}
         </Button>
       </div>

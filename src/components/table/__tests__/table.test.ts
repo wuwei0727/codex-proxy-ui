@@ -30,10 +30,12 @@ it('updates scrollbar visibility when scrollbarAlwaysOn changes', async () => {
 
 it('renders formatted cells, selected rows, scoped headers, slots and expanded content', () => {
   const table = mount(Table, {
+    attrs: { class: 'accounts' },
     props: {
       columns,
       data,
       rowKey: 'id',
+      rowClassName: 'account',
       selectedRowKeys: ['b'],
       expandedRowKeys: ['a'],
     },
@@ -43,11 +45,12 @@ it('renders formatted cells, selected rows, scoped headers, slots and expanded c
       'expanded': ({ row }) => `Details: ${(row as typeof data[number]).name}`,
     },
   })
-  expect(table.get('th').text()).toContain('Account')
+  expect(table.get('.z-table.accounts .z-table__header .z-table__header-cell').text()).toContain('Account')
+  expect(table.findAll('.z-table__body .z-table__row.account')).toHaveLength(2)
   expect(table.findAll('strong').map(cell => cell.text())).toEqual(['Zoe', 'Ada'])
   expect(table.text()).toContain('3 calls')
-  expect(table.get('tr[aria-selected=true]').text()).toContain('Ada')
-  expect(table.text()).toContain('Details: Zoe')
+  expect(table.get('tr[aria-selected=true].z-table__row.is-selected').text()).toContain('Ada')
+  expect(table.get('.z-table__expanded-row .z-table__expanded-content').text()).toContain('Details: Zoe')
 })
 
 it('emits sort intent without reordering rows and distinguishes loading from empty content', async () => {
@@ -76,9 +79,11 @@ it('emits sort intent without reordering rows and distinguishes loading from emp
   expect(table.emitted('sortChange')?.at(-1)).toEqual([undefined])
   await table.setProps({ data: [], loading: true })
   expect(table.attributes('aria-busy')).toBe('true')
+  expect(table.get('.z-table.is-loading .z-table__body').text()).toContain('Zoe')
   expect(table.text()).not.toContain('No accounts')
   await table.setProps({ loading: false })
-  expect(table.text()).toContain('No accounts')
+  expect(table.classes()).not.toContain('is-loading')
+  expect(table.get('.z-table.is-empty .z-table__empty').text()).toContain('No accounts')
 })
 
 it('keeps fixed columns in place, protects the last visible column and resets overrides', () => {
@@ -111,12 +116,13 @@ it('lets the user toggle a column and restore defaults from column settings', as
     },
   })
   await nextTick()
-  await settings.get('button').trigger('click')
-  await settings.get('input').setValue(false)
+  await settings.get('.z-table-column-settings__trigger').trigger('click')
+  expect(settings.classes()).toContain('is-open')
+  await settings.get('.z-table-column-settings__panel .z-table-column-settings__item.is-checked input').setValue(false)
   expect(settings.emitted('change')).toEqual([
     ['Name', false],
   ])
-  await settings.get('[role=dialog]').findAll('button').at(-1)!.trigger('click')
+  await settings.get('[role=dialog] .z-table-column-settings__reset').trigger('click')
   expect(settings.emitted('reset')).toHaveLength(1)
 })
 
@@ -297,7 +303,7 @@ it('合并单元格同时保留列定位、样式、行与单元格事件和数�
   expect(table.get('tbody td').attributes('rowspan')).toBe('2')
   const row = table.findAll('tbody tr')[1]!
   expect(row.findAll('td')).toHaveLength(1)
-  const cell = row.get<HTMLTableCellElement>('td.value')
+  const cell = row.get<HTMLTableCellElement>('td.z-table__cell.value')
   expect(cell.element.style.fontWeight).toBe('700')
   await cell.trigger('click')
   await cell.trigger('dblclick')

@@ -1,7 +1,8 @@
 import { globSync, readdirSync, readFileSync } from 'node:fs'
-import { posix } from 'node:path'
+import { basename, posix } from 'node:path'
 import { expect, it } from 'vitest'
 import { babelParse, parse } from 'vue/compiler-sfc'
+import { componentEntries } from '../src/build/component-entries'
 
 const folders = [
   'components',
@@ -53,6 +54,24 @@ function statements(file: string) {
     plugins: ['typescript'],
   }).program.body
 }
+
+it('自动导入只覆盖入口公开的 Vue 组件，关联组件沿用所属入口', () => {
+  const expected = new Map<string, string>()
+  for (const { name } of entities) {
+    for (const node of statements(`src/components/${name}/index.ts`)) {
+      if (node.type !== 'ExportNamedDeclaration' || node.exportKind === 'type' || !node.source?.value.endsWith('.vue'))
+        continue
+      const component = basename(node.source.value, '.vue')
+      expect(expected.has(component), component).toBe(false)
+      const names = node.specifiers.flatMap(specifier => specifier.exported.type === 'Identifier'
+        ? [specifier.exported.name]
+        : [])
+      expect(names, node.source.value).toEqual(expect.arrayContaining([component, `Z${component}`]))
+      expected.set(component, name)
+    }
+  }
+  expect(componentEntries, '请运行 pnpm generate:components').toEqual(expected)
+})
 
 it('组件入口只做导出，跨组件依赖不穿透私有目录或绕回库根入口', () => {
   const violations: string[] = []

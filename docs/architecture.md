@@ -1,6 +1,6 @@
 # 组件架构与目录
 
-实现文件与库内引用使用不带前缀的实体名，公开入口使用 `Z` 前缀：`button/Button.vue` → `ZButton` → `@codex-proxy/ui/button`。模板可使用 PascalCase（`ZButton`）或 kebab-case（`z-button`）标签，示例采用 PascalCase
+实现文件与库内引用使用不带前缀的实体名。`@codex-proxy/ui/button` 同时导出 `button/Button.vue` 的原名 `Button` 和别名 `ZButton`。应用可以[自行指定模板标签前缀](../playground/guide/installation.md#component-prefix)，示例采用默认的 PascalCase 标签 `ZButton`
 
 ## 目录归属
 
@@ -44,7 +44,7 @@ src/
 ├── theme/                         # 主题算法与运行时
 ├── locale/                        # 语言包、全局配置与组件文案
 ├── styles/                        # 全局基线、令牌、Tailwind 入口
-├── build/                         # Node 构建工具与主题前缀转换
+├── build/                         # 组件入口映射与主题前缀转换
 └── vite.ts                        # Vite 接入与源码联调
 
 playground/
@@ -57,7 +57,7 @@ playground/
 
 `index.ts` 只组织公开导出。关联组件由同一实体入口提供，例如 FormItem 属于 form，TableColumnSettings 属于 table，CheckboxGroup 属于 checkbox。分页有自己的入口
 
-新增公开 API 时对照[组件规范](../playground/guide/conventions.md)和[对齐清单](../playground/guide/api-alignment.md)。目录与依赖在 `tests/architecture.test.ts` 检查，声明文件、子路径和按需打包在构建后通过 `tests/consumer/` 验证
+新增公开 API 时遵循[组件规范](../playground/guide/conventions.md)，在对应组件页说明参数和用法。目录与依赖在 `tests/architecture.test.ts` 检查，声明文件、子路径和按需打包在构建后通过 `tests/consumer/` 验证
 
 `@codex-proxy/ui/theme-editor` 独立导出 `ZThemeEditor` 与草稿类型和创建函数。编辑器跟随 `ZConfigProvider` 选择语言，字段文案放在 `src/locale/theme-editor/`，随编辑器加载。应用通过插槽提供预览内容和保存或导出操作，组件库无需访问应用的路由、网络或持久化状态
 
@@ -65,12 +65,16 @@ playground/
 
 ```ts
 // button/index.ts
-export { default as ZButton } from './Button.vue'
+export { default as Button, default as ZButton } from './Button.vue'
 // notification/index.ts
 export { notification as ZNotification } from './service'
 ```
 
-公开前缀集中在各实体的 `index.ts`，库内导入使用 `Button`、`Dialog` 等实现名称。更换公开前缀需要同步入口、消费方和 API 文档，内部文件与引用无需改名
+新增公开组件时，在所属 `index.ts` 中按文件名写 `export { default as Button } from './Button.vue'`，运行 `pnpm generate:components` 补齐静态别名。新增、移动或移除公开组件后，用同一命令同步 `src/build/component-entries.ts`，将结果随入口一起提交。脚本只读取各入口明确导出的 Vue 文件，关联组件和主组件共用导入路径
+
+`UIResolver` 依据这份映射将模板名转换成组件原名和子路径，应用更换前缀时无需重新生成库入口。只有 `/vite` 使用映射，浏览器按需导入组件。服务、指令和工具函数沿用各自的静态导出名
+
+组件、指令和命令式服务共用 `src/shared/composables/useNamespace.ts` 生成公开 CSS 类名。选择器前缀 `z-` 独立于模板解析和主题变量前缀。类名与实际节点的约定见[组件开发规范](../playground/guide/conventions.md#组件类名)，使用示例见[覆盖组件样式](../playground/guide/installation.md#component-styles)
 
 主组件使用 PascalCase 文件名，直接放在小写连字符命名的组件目录下。辅助目录按需创建，不建空目录或转发层
 
@@ -105,6 +109,6 @@ DOM 指令由对应实体拥有，例如 loading/ 的 directive.ts 与 types.ts�
 - 属性使用 camelCase，模板使用 kebab-case；事件声明遵循 Vue 的 camelCase，模板监听使用 kebab-case
 - 值使用默认或具名 v-model；用户事件表达意图，程序更新不伪造用户操作
 - label 表示可见文本，隐藏名称使用 aria-label，可访问名称不自动生成 title 提示；原生属性传给实际控件，class/style 放在文档约定的根节点
-- 按钮通过 `type` 设置语义，`plain`、`text`、`link` 选择外观，`native-type` 设置原生行为。`variant` 兼容已有调用
+- 按钮通过 `type` 设置语义，`plain`、`text`、`link` 选择外观，`native-type` 设置原生行为
 - 表单执行调用方规则；数据请求、业务草稿和保存生命周期由应用拥有
 - 表格不排序业务数据，分页不请求数据，远程选择器只通知查询词，通知容器不公开可变消息列表

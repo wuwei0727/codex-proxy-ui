@@ -9,7 +9,7 @@ import PopoverEditDemo from '../examples/PopoverEditDemo.vue'
 
 ## 基础用法
 
-将触发元素放入 `reference` 插槽，通过 `trigger` 设置点击或悬停打开。浮层从触发器向外滑入。下方空间不足时，面板可翻到上方并向上滑入。只需要淡入淡出时，设置 `transition="z-fade"`。
+将触发元素放入 `reference` 插槽。默认点击打开，使用 `:trigger="['hover', 'click']"` 可同时支持悬停和点击。浮层从触发器向外滑入。下方空间不足时，面板可翻到上方并向上滑入。只需要淡入淡出时，设置 `transition="z-fade"`。
 
 `role="tooltip"` 的名称提示在触发器所在容器滚动时关闭，同时取消待显示的提示
 
@@ -55,11 +55,10 @@ import PopoverEditDemo from '../examples/PopoverEditDemo.vue'
 | ---------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- | ---------------- |
 | `v-model`                          | 控制打开状态                                                   | `boolean`                                                       | `false`          |
 | `placement`                        | 首选位置，空间不足时自动调整                                   | `top`、`bottom`、`left`、`right`，各方向可加 `-start` 或 `-end` | `bottom-end`     |
-| `trigger`                          | 触发方式，兼容 `hover-click`                                   | `click`、`hover`、`focus`、`contextmenu` 或其数组               | `click`          |
+| `trigger`                          | 触发方式，可组合使用                                           | `click`、`hover`、`focus`、`contextmenu` 或其数组               | `click`          |
 | `offset`                           | 与锚点的距离，单位 px                                          | `number`                                                        | `6`              |
 | `show-arrow`                       | 显示浮层箭头                                                   | `boolean`                                                       | `true`           |
-| `hoverDelay`                       | 悬停打开延迟，单位 ms                                          | `number`                                                        | `400`            |
-| `show-after`                       | 悬停打开延迟，单位 ms，优先于 `hoverDelay`                     | `number`                                                        | 无               |
+| `show-after`                       | 悬停或聚焦后打开的延迟，单位 ms。点击时立即打开                | `number`                                                        | `400`            |
 | `hide-after`                       | 悬停关闭延迟，单位 ms                                          | `number`                                                        | `200`            |
 | `enterable`                        | 鼠标移入浮层时保持打开，适用于悬停触发                         | `boolean`                                                       | `true`           |
 | `transition`                       | Vue 过渡名称，可复用公共动画                                   | `string`                                                        | `'z-slide-fade'` |
@@ -68,6 +67,7 @@ import PopoverEditDemo from '../examples/PopoverEditDemo.vue'
 | `virtual-triggering / virtual-ref` | 使用外部元素触发或通过虚拟坐标定位，见 [Tooltip](./tooltip.md) | `boolean` / `PopoverReference`                                  | `false` / —      |
 | `persistent`                       | 关闭后保留内容节点                                             | `boolean`                                                       | `false`          |
 | `teleported`                       | 将浮层传送到指定容器，关闭时在原位渲染                         | `boolean`                                                       | `true`           |
+| `popper-class`                     | 添加到浮层面板的类名                                           | `string \| object \| array \| boolean`                          | —                |
 | `append-to`                        | 传送目标，支持 CSS 选择器或已挂载的元素                        | `string \| HTMLElement`                                         | `'body'`         |
 | `z-index`                          | 固定层级，省略时从 [全局配置](./config-provider.md) 自动分配   | `number`                                                        | —                |
 | `role`                             | 浮层的无障碍角色                                               | `'tooltip' \| 'dialog'`                                         | —                |
@@ -91,3 +91,14 @@ import PopoverEditDemo from '../examples/PopoverEditDemo.vue'
 | `default`   | 浮层内容，接收 `{ open, close, toggle }`                              |
 
 插槽中的 `open` 是当前显隐布尔值，`close` 与 `toggle` 是操作函数
+
+## CSS 类名
+
+默认将面板传送到 `body`，可以直接用 `.z-popover__panel` 定位。虚拟触发时根节点保留 `display: contents`，外部锚点的类名保持不变
+
+| 选择器                      | 作用位置                                        |
+| --------------------------- | ----------------------------------------------- |
+| `.z-popover`                | 触发区根节点，合并传入的 `class`                |
+| `.z-popover__panel`         | 承载默认插槽的浮层面板                          |
+| `.z-popover__panel.is-open` | 展开的面板。关闭后保留的节点会移除 `is-open`    |
+| `.z-popover__arrow`         | 浮层箭头，合并 `arrow-surface-class` 指定的类名 |

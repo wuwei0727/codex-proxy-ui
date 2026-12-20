@@ -21,7 +21,12 @@ const global = {
 
 it('挂载到页面主体后，方向键展开并选中后代，焦点保持在输入框', async () => {
   const field = mount(ZTreeSelect, {
-    props: { data, modelValue: 4, filterable: true },
+    props: {
+      data,
+      modelValue: 4,
+      filterable: true,
+      popperClass: 'fruit-panel',
+    },
     attachTo: document.body,
   })
   const input = field.get('input')
@@ -32,16 +37,21 @@ it('挂载到页面主体后，方向键展开并选中后代，焦点保持在�
   const panel = document.getElementById(input.attributes('aria-controls')!)!
   expect(panel.getAttribute('role')).toBe('tree')
   expect(field.element.contains(panel)).toBe(false)
+  expect(field.classes()).toContain('is-open')
+  expect(panel.matches('.fruit-panel .z-tree-select__dropdown .z-tree-select__tree.z-tree')).toBe(true)
+  expect(panel.querySelector('.z-tree__node.is-selected')?.textContent).toBe('Rice')
   expect(document.getElementById(input.attributes('aria-activedescendant')!)?.textContent).toBe('Rice')
   await press('Home')
   await press('ArrowRight')
   await press('ArrowRight')
   expect(document.getElementById(input.attributes('aria-activedescendant')!)?.textContent).toBe('Apple')
+  expect(panel.querySelector('.z-tree__node.is-active')?.textContent).toBe('Apple')
   await press('Enter')
   expect(field.emitted('change')).toEqual([
     [1],
   ])
   expect(document.activeElement).toBe(input.element)
+  expect(field.classes()).not.toContain('is-open')
   expect(input.attributes('aria-expanded')).toBe('false')
 })
 

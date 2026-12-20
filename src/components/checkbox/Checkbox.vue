@@ -7,6 +7,7 @@ import { choiceButtonClasses } from '../../shared/composables/useChoiceGroup'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { choiceLabelClasses } from '../../shared/styles/choice'
 import { checkboxGroupKey } from './context'
 
@@ -32,7 +33,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ change: [value: boolean], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 defineSlots<{ default?: () => unknown, label?: () => unknown }>()
-
+const ns = useNamespace('checkbox')
 const group = inject(checkboxGroupKey, null)
 const componentSize = useComponentSize(() => props.size ?? group?.size.value)
 const formDisabled = useFormDisabled(props)
@@ -93,8 +94,14 @@ const boxClasses = computed(() => [
   <label
     v-bind="rootAttrs"
     :style="button && checked && !invalid ? group?.buttonStyle.value : undefined"
-    class="z-checkbox group relative inline-flex min-h-4 min-w-4 select-none items-center leading-none font-emphasis"
-    :class="[choiceLabelClasses[componentSize], button && choiceButtonClasses(componentSize, checked, invalid, disabled), disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer']"
+    class="group relative inline-flex min-h-4 min-w-4 select-none items-center leading-none font-emphasis"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      button && ns.m('button'), ns.is('checked', checked), ns.is('indeterminate', indeterminate),
+      choiceLabelClasses[componentSize],
+      button && choiceButtonClasses(componentSize, checked, invalid, disabled),
+      disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer',
+    ]"
   >
     <input
       v-bind="controlAttrs"
@@ -106,6 +113,7 @@ const boxClasses = computed(() => [
       :value="(group ? optionValue : value) ?? 'on'"
       type="checkbox"
       class="peer sr-only"
+      :class="ns.e('input')"
       :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : label !== undefined ? String(label) : undefined"
       :aria-describedby="describedBy"
       :aria-invalid="invalid || undefined"
@@ -118,7 +126,7 @@ const boxClasses = computed(() => [
     >
     <span
       v-if="!button"
-      :class="boxClasses"
+      :class="[ns.e('box'), boxClasses]"
       class="peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container"
     >
       <Minus
@@ -130,7 +138,7 @@ const boxClasses = computed(() => [
         :class="!indeterminate && checked ? 'opacity-100' : 'opacity-0'"
       />
     </span>
-    <span v-if="label !== undefined || $slots.default || $slots.label" class="min-w-0 leading-none font-emphasis">
+    <span v-if="label !== undefined || $slots.default || $slots.label" class="min-w-0 leading-none font-emphasis" :class="ns.e('label')">
       <slot>
         <slot name="label">{{ label }}</slot>
       </slot>

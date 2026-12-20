@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CollapseActiveName, CollapseModelValue, CollapseProps } from './types'
 import { computed, provide, shallowRef, useTemplateRef } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import { collapseKey } from './context'
 
@@ -11,6 +12,7 @@ const emit = defineEmits<{
 }>()
 defineSlots<{ default?: () => unknown }>()
 
+const ns = useNamespace('collapse')
 const root = useTemplateRef<HTMLElement>('root')
 const localValue = shallowRef<CollapseModelValue>([])
 const activeNames = computed(() => {
@@ -74,7 +76,7 @@ defineExpose({ activeNames, setActiveNames })
 </script>
 
 <template>
-  <div ref="root" class="grid min-w-0 grid-cols-1 gap-2" data-collapse>
+  <div ref="root" class="grid min-w-0 grid-cols-1 gap-2" :class="[ns.b(), ns.is('accordion', accordion)]" data-collapse>
     <slot />
   </div>
 </template>

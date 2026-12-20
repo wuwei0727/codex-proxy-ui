@@ -9,6 +9,7 @@ import TagOverflow from '../../shared/components/TagOverflow.vue'
 import { provideComponentSize, useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { clearButtonClass, getInputClasses, inputFieldClass, inputTagClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import { formFieldKey } from '../form/context'
@@ -26,11 +27,13 @@ const props = withDefaults(defineProps<TreeSelectProps>(), {
   valueKey: 'value',
   validateEvent: true,
   teleported: true,
+  popperClass: '',
   reserveKeyword: true,
   maxCollapseTags: 1,
 })
 const emit = defineEmits<TreeSelectEmits>()
 defineSlots<TreeSelectSlots>()
+const ns = useNamespace('tree-select')
 const model = defineModel<TreeSelectValue>()
 const locale = useLocale()
 const size = useComponentSize(() => props.size)
@@ -174,23 +177,28 @@ defineExpose({
   <Popover
     v-model="open"
     v-bind="rootAttrs"
-    class="z-tree-select min-w-0"
+    class="min-w-0"
+    :class="[
+      ns.b(), ns.m(size), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('open', open), ns.is('multiple', multiple), ns.is('filterable', filterable),
+    ]"
     placement="bottom-start"
     :trigger="[]"
     :show-arrow="false"
     :disabled="disabled"
     :teleported="teleported"
+    :popper-class="popperClass"
   >
     <template #reference>
       <div
         ref="control"
         class="group/field relative flex w-full items-center gap-2 text-left font-emphasis leading-none"
-        :class="getInputClasses(size, disabled, invalid, { open, inset: hasTags ? 'item' : 'text', trailing: true })"
+        :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open, inset: hasTags ? 'item' : 'text', trailing: true })]"
       >
-        <span v-if="$slots.prefix" class="inline-flex shrink-0 text-(--field-affix)">
+        <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)">
           <slot name="prefix" />
         </span>
-        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1" :class="ns.e('selection')">
           <template v-if="hasTags">
             <Tag
               v-for="item in shown"
@@ -199,7 +207,7 @@ defineExpose({
               :closable="!disabled && !item.disabled"
               :disabled="disabled"
               :close-label="locale.select.remove(item.label)"
-              :class="inputTagClass"
+              :class="[ns.e('tag'), inputTagClass]"
               @close="removeTag(item.value)"
             >
               <span class="block max-w-48 truncate">{{ item.label }}</span>
@@ -238,25 +246,25 @@ defineExpose({
             :readonly="!filterable"
             :placeholder="hasTags ? undefined : label || (placeholder ?? locale.select.placeholder)"
             class="w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0"
-            :class="[inputFieldClass, !filterable && !disabled && 'cursor-pointer', label && !open && !disabled && 'placeholder:font-emphasis! placeholder:text-z-text!']"
+            :class="[ns.e('trigger'), inputFieldClass, !filterable && !disabled && 'cursor-pointer', label && !open && !disabled && 'placeholder:font-emphasis! placeholder:text-z-text!']"
             @keydown="handleKeydown"
             @focus="emit('focus', $event)"
             @blur="emit('blur', $event); validate('blur')"
           >
         </div>
-        <span class="relative inline-grid size-(--field-row) shrink-0 place-items-center" :class="!disabled && 'cursor-pointer'">
+        <span class="relative inline-grid size-(--field-row) shrink-0 place-items-center" :class="[ns.e('indicator'), !disabled && 'cursor-pointer']">
           <ChevronDown
             :size="16"
             aria-hidden="true"
             class="transition-transform duration-z-base ease-z-enter motion-reduce:transition-none"
-            :class="[open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/field:opacity-0 group-hover/field:opacity-0']"
+            :class="[ns.e('icon'), open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/field:opacity-0 group-hover/field:opacity-0']"
           />
           <button
             v-if="canClear && !open"
             type="button"
             :aria-label="locale.select.clear"
             class="pointer-events-none absolute inset-0 opacity-0 group-focus-within/field:pointer-events-auto group-focus-within/field:opacity-100 group-hover/field:pointer-events-auto group-hover/field:opacity-100"
-            :class="clearButtonClass"
+            :class="[ns.e('clear'), clearButtonClass]"
             @mousedown.prevent
             @click.stop="clear"
           >
@@ -268,6 +276,7 @@ defineExpose({
     <Scrollbar
       max-height="min(18rem, 50dvh)"
       class="max-w-[calc(100vw-1.5rem)] rounded-z-lg"
+      :class="ns.e('dropdown')"
       :style="{ width: width ? `${width}px` : undefined }"
     >
       <Tree
@@ -276,6 +285,7 @@ defineExpose({
         :aria-labelledby="controlId"
         tabindex="-1"
         class="p-1"
+        :class="ns.e('tree')"
         :props="props.props"
         :icon="icon"
         :indent="indent"

@@ -28,7 +28,9 @@ it('routes pointer input to the canvas and keeps focus out of the preview', asyn
   const host = wrapper.get('[data-theme-preview-shadow-host]').element
   await expect.poll(() => stage.getBoundingClientRect().height).toBeLessThan(400)
 
-  const button = host.shadowRoot!.querySelector('button')!
+  expect(wrapper.element.matches('.z-theme-editor__preview.grid')).toBe(true)
+  expect(host.matches('.z-theme-editor__preview-host')).toBe(true)
+  const button = host.shadowRoot!.querySelector<HTMLButtonElement>('.z-theme-editor__preview-scope .z-theme-editor__board button')!
   const rect = button.getBoundingClientRect()
   expect(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)).toBe(viewport)
   button.focus()

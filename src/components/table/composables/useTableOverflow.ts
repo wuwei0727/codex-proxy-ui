@@ -4,7 +4,7 @@ import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 import { computed, inject, onUpdated, shallowRef } from 'vue'
 import { tableConfigKey } from '../../config-provider/context'
 
-const interactive = '.z-popover, .sr-only, [aria-haspopup], [aria-describedby], [role="button"], button, a, input, select, textarea, [contenteditable], [data-overflow-tooltip="false"]'
+const interactive = '[data-z-popover-trigger], .sr-only, [aria-haspopup], [aria-describedby], [role="button"], button, a, input, select, textarea, [contenteditable], [data-overflow-tooltip="false"]'
 
 function clippedText(target: Element, cell: HTMLElement) {
   // 插槽可能包含多行独立内容。只取光标所在的省略行，避免拼入隐藏字段或其他控件。

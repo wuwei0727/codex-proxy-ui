@@ -62,6 +62,9 @@ it.each(ranges)('orders reversed endpoints in %s and publishes only complete ran
   field.vm.handleOpen()
   await nextTick()
   await field.get(`button[aria-label="${later}"]`).trigger('click')
+  await field.get(`button[aria-label="${earlier}"]`).trigger('mouseenter')
+  expect(field.get('.z-date-picker__cell.is-in-range.is-start button').attributes('aria-label')).toBe(earlier)
+  expect(field.get('.z-date-picker__cell.is-selected.is-end button').attributes('aria-label')).toBe(later)
   expect(field.emitted('update:modelValue')).toBeUndefined()
   await field.get(`button[aria-label="${earlier}"]`).trigger('click')
   const range = field.emitted<[string[]]>('update:modelValue')!.at(-1)![0]
@@ -143,6 +146,7 @@ it('applies default time and edits the time independently of the selected day', 
   const time = field.get<HTMLInputElement>('input[aria-label="Select time"]')
   expect(time.element.value).toBe('09:30:00')
   await time.trigger('focus')
+  expect(field.findAll('.z-date-picker__time-field.is-open .z-date-picker__time-panel .z-time-column__option.is-selected').map(option => option.text())).toEqual(['09', '30', '00'])
   const [hours, minutes, seconds] = field.findAll('[role=listbox]')
   await hours!.trigger('keydown', { key: 'ArrowDown' })
   await minutes!.trigger('keydown', { key: 'Home' })
@@ -175,7 +179,7 @@ it.each([false, true])('navigates range panels with unlinkPanels=%s and reports 
   await nextTick()
   const monthLabels = () => field.findAll('[role=grid]').map(grid => grid.attributes('aria-label'))
   expect(monthLabels()).toEqual(['2024 January', '2024 February'])
-  expect(field.get('button[aria-label="2024-01-15"]').element.parentElement?.classList.contains('payday')).toBe(true)
+  expect(field.get('.z-date-picker__cell.payday .z-date-picker__cell-button').attributes('aria-label')).toBe('2024-01-15')
   await field.findAll('button[aria-label="Next month"]')[1]!.trigger('click')
   expect(monthLabels()).toEqual([
     unlinkPanels ? '2024 January' : '2024 February',

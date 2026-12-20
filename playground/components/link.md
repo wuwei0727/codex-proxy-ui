@@ -64,3 +64,12 @@ import LinkDisabledDemo from '../examples/LinkDisabledDemo.vue'
 ### 插槽与实例
 
 `default` 放置链接正文，`icon` 追加后置图标。无公开方法
+
+## CSS 类名
+
+| 选择器                                                                                                             | 位置                                                        |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `.z-link`                                                                                                          | 原生 `a` 元素                                               |
+| `.z-link--default`、`.z-link--primary`、`.z-link--success`、`.z-link--info`、`.z-link--warning`、`.z-link--danger` | 根节点的类型，包含从全局配置继承的值                        |
+| `.z-link.is-disabled`                                                                                              | 禁用时的根节点                                              |
+| `.z-link__icon`                                                                                                    | `icon` 属性指定的前置图标。后置 `icon` 插槽直接渲染在链接内 |

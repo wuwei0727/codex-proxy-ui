@@ -72,24 +72,25 @@ import TreeSelectParentDemo from '../examples/TreeSelectParentDemo.vue'
 
 节点数据、展开、勾选和 `filter-node-method` 的配置见 [Tree API](./tree.md#api)。选择结果由 `v-model` 管理。单选开启勾选框后，勾选父节点会选中首个可选叶子，已选中该分支内的叶子时再次勾选会清空选择
 
-| 属性                           | 说明                                                                       | 类型                              | 默认值             |
-| ------------------------------ | -------------------------------------------------------------------------- | --------------------------------- | ------------------ |
-| `v-model`                      | 单选绑定一个键，多选绑定数组，单选清空为 `undefined`，多选清空时保留禁用项 | `TreeKey \| TreeKey[]`            | —                  |
-| `value-key`                    | 键字段名，优先使用 `node-key`                                              | `string`                          | `'value'`          |
-| `multiple`                     | 多选                                                                       | `boolean`                         | `false`            |
-| `clearable`                    | 允许清空                                                                   | `boolean`                         | `false`            |
-| `disabled`                     | 禁用控件，默认继承表单                                                     | `boolean`                         | `false`            |
-| `size`                         | 控件尺寸                                                                   | `'small' \| 'default' \| 'large'` | 继承表单或全局尺寸 |
-| `placeholder`                  | 输入占位文案                                                               | `string`                          | 语言包             |
-| `filterable`                   | 支持输入筛选，默认忽略标签大小写                                           | `boolean`                         | `false`            |
-| `filter-method`                | 由调用方按关键词更新数据，优先于本地筛选                                   | `(query: string) => void`         | —                  |
-| `reserve-keyword`              | 搜索多选后保留关键词                                                       | `boolean`                         | `true`             |
-| `no-data-text / no-match-text` | 空数据和搜索无结果时的文案                                                 | `string`                          | 语言包             |
-| `collapse-tags`                | 折叠多选标签                                                               | `boolean`                         | `false`            |
-| `max-collapse-tags`            | 折叠时保留的标签数量                                                       | `number`                          | `1`                |
-| `collapse-tags-tooltip`        | 显示折叠标签的详情浮层                                                     | `boolean`                         | `false`            |
-| `validate-event`               | 触发表单校验                                                               | `boolean`                         | `true`             |
-| `teleported`                   | 将面板挂载到页面主体                                                       | `boolean`                         | `true`             |
+| 属性                           | 说明                                                                       | 类型                                   | 默认值             |
+| ------------------------------ | -------------------------------------------------------------------------- | -------------------------------------- | ------------------ |
+| `v-model`                      | 单选绑定一个键，多选绑定数组，单选清空为 `undefined`，多选清空时保留禁用项 | `TreeKey \| TreeKey[]`                 | —                  |
+| `value-key`                    | 键字段名，优先使用 `node-key`                                              | `string`                               | `'value'`          |
+| `multiple`                     | 多选                                                                       | `boolean`                              | `false`            |
+| `clearable`                    | 允许清空                                                                   | `boolean`                              | `false`            |
+| `disabled`                     | 禁用控件，默认继承表单                                                     | `boolean`                              | `false`            |
+| `size`                         | 控件尺寸                                                                   | `'small' \| 'default' \| 'large'`      | 继承表单或全局尺寸 |
+| `placeholder`                  | 输入占位文案                                                               | `string`                               | 语言包             |
+| `filterable`                   | 支持输入筛选，默认忽略标签大小写                                           | `boolean`                              | `false`            |
+| `filter-method`                | 由调用方按关键词更新数据，优先于本地筛选                                   | `(query: string) => void`              | —                  |
+| `reserve-keyword`              | 搜索多选后保留关键词                                                       | `boolean`                              | `true`             |
+| `no-data-text / no-match-text` | 空数据和搜索无结果时的文案                                                 | `string`                               | 语言包             |
+| `collapse-tags`                | 折叠多选标签                                                               | `boolean`                              | `false`            |
+| `max-collapse-tags`            | 折叠时保留的标签数量                                                       | `number`                               | `1`                |
+| `collapse-tags-tooltip`        | 显示折叠标签的详情浮层                                                     | `boolean`                              | `false`            |
+| `validate-event`               | 触发表单校验                                                               | `boolean`                              | `true`             |
+| `teleported`                   | 将面板挂载到页面主体                                                       | `boolean`                              | `true`             |
+| `popper-class`                 | 添加到树形下拉面板外层的类名                                               | `string \| object \| array \| boolean` | `''`               |
 
 ### 事件
 
@@ -112,3 +113,27 @@ import TreeSelectParentDemo from '../examples/TreeSelectParentDemo.vue'
 ### 实例
 
 `focus()` 和 `blur()` 控制选择框焦点。面板打开时可通过 `treeRef` 访问树实例
+
+## CSS 类名
+
+下拉面板默认挂载到 `body`，可直接用 `.z-tree-select__dropdown .z-tree__node` 定位节点。节点状态见 [Tree 的 CSS 类名](./tree.md#css-类名)
+
+| 选择器                                                                      | 位置                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------ |
+| `.z-tree-select`                                                            | 树选择器根节点                             |
+| `.z-tree-select--small`、`.z-tree-select--default`、`.z-tree-select--large` | 根节点的实际尺寸                           |
+| `.z-tree-select.is-disabled`、`.z-tree-select.is-invalid`                   | 根节点的禁用、校验失败状态                 |
+| `.z-tree-select.is-open`                                                    | 下拉面板展开时的根节点                     |
+| `.z-tree-select.is-multiple`、`.z-tree-select.is-filterable`                | 多选、可筛选模式的根节点                   |
+| `.z-tree-select__wrapper`                                                   | 选择框的可见外框                           |
+| `.z-tree-select__prefix`                                                    | 前缀容器                                   |
+| `.z-tree-select__selection`                                                 | 选中内容和搜索词的显示区域                 |
+| `.z-tree-select__indicator`、`.z-tree-select__icon`                         | 尾部操作区、下拉图标                       |
+| `.z-tree-select__clear`                                                     | 清空按钮                                   |
+| `.z-tree-select__trigger`                                                   | 用于触发下拉面板和输入搜索词的原生 `input` |
+| `.z-tree-select__tag`                                                       | 多选时可见的标签                           |
+| `.z-tree-select__dropdown`                                                  | 下拉面板内容的滚动容器                     |
+| `.z-tree-select__tree`                                                      | 滚动容器内的树根节点                       |
+| `.z-tag-overflow`、`.z-tag-overflow.is-open`                                | 折叠标签的数量提示及其展开状态             |
+| `.z-tag-overflow__trigger`                                                  | 开启折叠提示时的触发按钮                   |
+| `.z-tag-overflow__panel`、`.z-tag-overflow__tag`                            | 展开的浮层和其中的标签                     |

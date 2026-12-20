@@ -6,6 +6,7 @@ import Drawer from '../Drawer.vue'
 it('按需挂载，支持自定义标题、页脚和退场销毁', async () => {
   const target = document.createElement('div')
   const drawer = mount(Drawer, {
+    attrs: { class: 'details' },
     props: {
       appendTo: target,
       destroyOnClose: true,
@@ -25,12 +26,13 @@ it('按需挂载，支持自定义标题、页脚和退场销毁', async () => {
   expect(target.querySelector('[role=dialog]')).toBeNull()
   await drawer.setProps({ modelValue: true })
   const panel = target.querySelector<HTMLElement>('[role=dialog]')!
-  const title = target.querySelector<HTMLButtonElement>('.heading button')!
+  const title = target.querySelector<HTMLButtonElement>('.z-drawer__header.heading button.z-drawer__title')!
+  expect(panel.matches('.z-drawer.z-drawer--rtl.details')).toBe(true)
   expect(panel.style.width).toBe('30%')
   expect(panel.getAttribute('aria-labelledby')).toBe(title.id)
-  expect(target.querySelector<HTMLElement>('.mask')?.style.zIndex).toBe('3100')
-  expect(panel.querySelector('.content')?.textContent).toBe('Body')
-  expect(panel.querySelector('.actions')?.textContent).toBe('Actions')
+  expect(target.querySelector<HTMLElement>('.z-drawer__overlay.mask')?.style.zIndex).toBe('3100')
+  expect(panel.querySelector('.z-drawer__body.content')?.textContent).toBe('Body')
+  expect(panel.querySelector('.z-drawer__footer.actions')?.textContent).toBe('Actions')
   title.click()
   await nextTick()
   expect(drawer.emitted('update:modelValue')).toEqual([

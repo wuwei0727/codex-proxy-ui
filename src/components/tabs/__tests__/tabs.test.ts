@@ -7,7 +7,7 @@ it('关联标签和面板，按可用顺序循环切换并移动焦点', async (
   const wrapper = mount(ZTabs, {
     attachTo: document.body,
     props: { type: 'card' },
-    attrs: { 'aria-label': '插件管理' },
+    attrs: { 'aria-label': '插件管理', 'class': 'plugins' },
     slots: {
       default: () => [
         h(ZTabPane, { name: 0, label: '已安装' }, () => '目录'),
@@ -21,12 +21,13 @@ it('关联标签和面板，按可用顺序循环切换并移动焦点', async (
     },
   })
   await nextTick()
-  const list = wrapper.get('[role=tablist]')
+  const list = wrapper.get('.z-tabs--card.plugins .z-tabs__nav[role=tablist]')
   expect(list.attributes('aria-label')).toBe('插件管理')
   expect(list.text()).toBe('已安装草稿扩展')
   const [first, disabled, last] = list.findAll<HTMLButtonElement>('[role=tab]')
   expect(list.findAll('[tabindex="0"]')).toHaveLength(1)
   expect(disabled!.element.disabled).toBe(true)
+  expect(list.get('.z-tabs__item.is-disabled').element).toBe(disabled!.element)
   const panel = wrapper.get('[role=tabpanel]:not([hidden])')
   expect(panel.attributes('aria-labelledby')).toBe(first!.attributes('id'))
   expect(first!.attributes('aria-controls')).toBe(panel.attributes('id'))
@@ -41,6 +42,8 @@ it('关联标签和面板，按可用顺序循环切换并移动焦点', async (
     await source.trigger('keydown', { key })
     expect(document.activeElement).toBe(target.element)
     expect(target.attributes('aria-selected')).toBe('true')
+    expect(list.get('.z-tabs__item.is-active').element).toBe(target.element)
+    expect(wrapper.get('.z-tab-pane.is-active').attributes('id')).toBe(target.attributes('aria-controls'))
     expect(target.element.tabIndex).toBe(0)
     expect(source.element.tabIndex).toBe(-1)
   }

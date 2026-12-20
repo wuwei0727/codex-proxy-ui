@@ -106,3 +106,18 @@ import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 面板设置 `role="dialog"`、`aria-modal="true"`、可访问名称和 `tabindex="-1"`。请自行添加遮罩、为背景设置 `inert` 并锁定滚动。`onEscape` 返回 `false` 可阻止当前面板处理 Esc。Tab 在可聚焦控件之间循环，退场和卸载恢复来源焦点，并避免抢走后续弹窗的焦点
 
 当前控件被禁用或移除后，若焦点落到 `body` 且面板仍打开，焦点会回到面板。已移入其他控件或浮层的焦点保持不变
+
+## CSS 类名
+
+遮罩和面板一起挂载到 `append-to` 指定的容器，默认在 `body` 下。将 `class` 传给 `ZDialog` 可以单独定位面板
+
+| 选择器                                                                                                   | 作用位置                                                                |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `.z-dialog`                                                                                              | 弹窗面板                                                                |
+| `.z-dialog--default`、`.z-dialog--info`、`.z-dialog--warning`、`.z-dialog--danger`、`.z-dialog--success` | 面板的 `type`                                                           |
+| `.z-dialog.is-open`、`.z-dialog.is-fullscreen`                                                           | 展开、全屏状态的面板                                                    |
+| `.z-dialog.is-draggable`、`.z-dialog.is-dragging`                                                        | 允许拖动、正在拖动的面板                                                |
+| `.z-dialog__overlay`                                                                                     | 包住面板的遮罩，合并 `modal-class`                                      |
+| `.z-dialog__header`、`.z-dialog__body`、`.z-dialog__footer`                                              | 头部、正文和页脚，分别合并 `header-class`、`body-class`、`footer-class` |
+| `.z-dialog__icon`、`.z-dialog__close`                                                                    | 非默认类型的图标容器和右上角关闭按钮                                    |
+| `.z-dialog__title`、`.z-dialog__description`                                                             | 内置标题和说明，使用 `header` 插槽时由插槽内容替换                      |

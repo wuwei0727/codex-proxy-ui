@@ -100,3 +100,15 @@ import CollapseGuardDemo from '../examples/CollapseGuardDemo.vue'
 | `icon`    | 自定义图标，接收 `{ isActive }` |
 
 实例的 `isActive` 表示当前项是否展开。标题和图标都位于同一个按钮内，操作控件请放在面板内容中
+
+## CSS 类名
+
+| 选择器                                                       | 作用位置                                |
+| ------------------------------------------------------------ | --------------------------------------- |
+| `.z-collapse`、`.z-collapse.is-accordion`                    | 折叠面板组及其手风琴模式                |
+| `.z-collapse-item`                                           | 单个折叠项根容器                        |
+| `.z-collapse-item.is-active`、`.z-collapse-item.is-disabled` | 已展开、已禁用的折叠项                  |
+| `.z-collapse-item.is-pending`                                | 等待 `before-collapse` 确认的折叠项     |
+| `.z-collapse-item__header`                                   | 控制展开和收起的按钮                    |
+| `.z-collapse-item__title`、`.z-collapse-item__icon`          | 按钮内的标题和图标容器                  |
+| `.z-collapse-item__panel`、`.z-collapse-item__content`       | 可折叠区域 `region`、默认插槽的内容容器 |

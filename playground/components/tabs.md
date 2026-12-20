@@ -102,3 +102,19 @@ import TabsGuardDemo from '../examples/TabsGuardDemo.vue'
 | `lazy`     | 首次选中时挂载内容                                                     | `false`                   |
 
 默认插槽放置面板内容
+
+## CSS 类名
+
+| 选择器                                                               | 作用位置                                     |
+| -------------------------------------------------------------------- | -------------------------------------------- |
+| `.z-tabs`                                                            | 标签组根容器，合并传入的 `class`             |
+| `.z-tabs--small`、`.z-tabs--default`、`.z-tabs--large`               | 根容器继承的尺寸                             |
+| `.z-tabs--top`、`.z-tabs--bottom`、`.z-tabs--left`、`.z-tabs--right` | 根容器上的标签栏位置                         |
+| `.z-tabs--card`、`.z-tabs--border-card`                              | 分段样式、带背景的卡片样式                   |
+| `.z-tabs__header`、`.z-tabs__track`                                  | 标签栏、标签滚动区                           |
+| `.z-tabs__nav`、`.z-tabs__indicator`                                 | 标签列表 `tablist`、选中背景                 |
+| `.z-tabs__item`                                                      | 标签按钮 `tab`                               |
+| `.z-tabs__item.is-active`、`.z-tabs__item.is-disabled`               | 当前标签、禁用标签                           |
+| `.z-tabs__add`、`.z-tabs__close`                                     | 新增按钮、单项关闭按钮                       |
+| `.z-tab-pane`                                                        | 面板 `tabpanel`，合并 `TabPane` 上的 `class` |
+| `.z-tab-pane.is-active`、`.z-tab-pane.is-disabled`                   | 当前面板、禁用标签对应的面板                 |

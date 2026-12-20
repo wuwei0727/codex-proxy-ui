@@ -57,6 +57,7 @@ import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 | ------------------ | ------------------------------------------------------------- | --------------- | --------- |
 | `items`            | 两级菜单数据，顶层为 `SidebarItem`，子项为 `SidebarChildItem` | `SidebarItem[]` | 必填      |
 | `collapse`         | 是否收起侧边栏                                                | `boolean`       | `false`   |
+| `popper-class`     | 收起时标题提示面板的类名                                      | `string`        | —         |
 | `width`            | 展开宽度，支持 CSS 长度                                       | `string`        | `'251px'` |
 | `collapse-width`   | 收起宽度，支持 CSS 长度                                       | `string`        | `'88px'`  |
 | `default-active`   | 当前选中项的 index                                            | `string`        | `''`      |
@@ -88,3 +89,19 @@ import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 | `open(index: string)`              | 展开指定分组              |
 | `close(index: string)`             | 收起指定分组              |
 | `updateActiveIndex(index: string)` | 更新选中项，不触发 select |
+
+## CSS 类名
+
+| 选择器                                                       | 作用位置                                   |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| `.z-sidebar`、`.z-sidebar.is-collapsed`                      | 侧栏根元素 `aside` 及其收起状态            |
+| `.z-sidebar__header`、`.z-sidebar__brand`                    | 品牌区域、`brand` 插槽容器                 |
+| `.z-sidebar__nav`、`.z-sidebar__indicator`                   | 导航区 `nav`、选中背景                     |
+| `.z-sidebar__item`                                           | 一级和二级导航按钮                         |
+| `.z-sidebar__item.is-active`                                 | 选中项及其所属的一级分组                   |
+| `.z-sidebar__item.is-disabled`                               | 已禁用的导航按钮，含继承分组禁用状态的子项 |
+| `.z-sidebar__item.is-expanded`、`.z-sidebar__item.is-nested` | 已展开的分组按钮、二级导航按钮             |
+| `.z-sidebar__icon`、`.z-sidebar__label`、`.z-sidebar__arrow` | 导航按钮内的图标、文字、展开箭头           |
+| `.z-sidebar__submenu`                                        | 二级导航区                                 |
+| `.z-sidebar__tooltip`                                        | 收起侧栏后的悬停提示内容                   |
+| `.z-sidebar__footer`                                         | 底部插槽容器                               |

@@ -155,3 +155,21 @@ import FormDemo from '../examples/FormDemo.vue'
 | `scrollIntoView(options?)`                     | 滚动到当前字段             |
 | `validateState` / `validateMessage`            | 当前校验状态与提示         |
 | `fieldValue`                                   | 当前字段值                 |
+
+## CSS 类名
+
+| 选择器                                                                             | 位置                               |
+| ---------------------------------------------------------------------------------- | ---------------------------------- |
+| `.z-form`                                                                          | 原生 `form`                        |
+| `.z-form--small`、`.z-form--default`、`.z-form--large`                             | 根节点的实际尺寸                   |
+| `.z-form--label-top`、`.z-form--label-left`、`.z-form--label-right`                | 表单设置的标签位置                 |
+| `.z-form.is-disabled`                                                              | 表单统一禁用时的根节点             |
+| `.z-form-item`                                                                     | 表单项根节点                       |
+| `.z-form-item--small`、`.z-form-item--default`、`.z-form-item--large`              | 根节点的实际尺寸                   |
+| `.z-form-item--label-top`、`.z-form-item--label-left`、`.z-form-item--label-right` | 表单项实际使用的标签位置           |
+| `.z-form-item.is-required`                                                         | 必填的表单项                       |
+| `.z-form-item.is-validating`、`.z-form-item.is-success`、`.z-form-item.is-error`   | 校验中、校验成功、校验失败的表单项 |
+| `.z-form-item__label`、`.z-form-item__asterisk`                                    | 标签、必填星号                     |
+| `.z-form-item__extra`                                                              | `extra` 插槽的容器                 |
+| `.z-form-item__content`                                                            | 包含说明、控件和错误提示的内容区   |
+| `.z-form-item__description`、`.z-form-item__error`                                 | 字段说明、错误提示                 |

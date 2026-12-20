@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { getThemeVarName } from '../../theme/namespace'
 import MarkdownCodeCopy from './components/MarkdownCodeCopy.vue'
 import markdownStyles from './styles/markdown.css?inline'
@@ -9,6 +10,7 @@ const props = defineProps<{
   source?: string | null
 }>()
 
+const ns = useNamespace('markdown')
 const host = useTemplateRef<HTMLElement>('host')
 const blocks = shallowRef<ReturnType<typeof renderMarkdown>['blocks']>([])
 
@@ -19,7 +21,8 @@ onMounted(() => {
   const shadowRoot = host.value.attachShadow({ mode: 'open' })
   const style = document.createElement('style')
   const content = document.createElement('div')
-  content.className = 'markdown-body'
+  content.classList.add('markdown-body', ns.e('body'))
+  content.part.add('body')
   // 内联样式打包为 JS 字符串后不会再经过消费方的 CSS 转换，按当前命名空间绑定变量。
   style.textContent = markdownStyles.replace(/--z-([a-z0-9-]+)/gu, (_, token: string) => getThemeVarName(token))
   shadowRoot.append(style, content)
@@ -32,7 +35,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="host" class="min-w-0">
+  <div ref="host" class="min-w-0" :class="ns.b()">
     <MarkdownCodeCopy v-for="block in blocks" :key="block.slot + block.text" v-bind="block" />
   </div>
 </template>

@@ -74,3 +74,14 @@ import ConfirmDialogGuardDemo from '../examples/ConfirmDialogGuardDemo.vue'
 | 插槽      | 说明         |
 | --------- | ------------ |
 | `default` | 补充确认内容 |
+
+## CSS 类名
+
+确认框复用 [Dialog](./dialog.md) 的遮罩和分区。面板默认挂载在 `body` 下，可用 `.z-confirm-dialog .z-dialog__title` 定位标题
+
+| 选择器                                                             | 作用位置                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------- |
+| `.z-confirm-dialog`                                                | 同时带有 `.z-dialog` 的确认面板，合并传入的 `class` |
+| `.z-confirm-dialog.is-destructive`、`.z-confirm-dialog.is-loading` | 危险操作、等待确认结果时的面板                      |
+| `.z-confirm-dialog__content`                                       | 默认插槽的补充内容容器                              |
+| `.z-confirm-dialog__cancel`、`.z-confirm-dialog__confirm`          | 取消和确认按钮                                      |

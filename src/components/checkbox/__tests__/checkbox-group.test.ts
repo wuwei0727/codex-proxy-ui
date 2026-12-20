@@ -66,6 +66,7 @@ it('使用字段映射，区分 false 与缺少值，整组禁用优先于单项
     },
   })
   expect(group.element.tagName).toBe('SECTION')
+  expect(group.classes()).toContain('z-checkbox-group')
   expect(group.text()).toContain('关闭')
   await group.get('input').setValue(true)
   expect(group.emitted('change')).toEqual([
@@ -77,6 +78,8 @@ it('使用字段映射，区分 false 与缺少值，整组禁用优先于单项
   expect(group.attributes('aria-disabled')).toBe('true')
   expect(group.findAll('input:disabled')).toHaveLength(2)
   await group.setProps({ disabled: false, max: 0, modelValue: [] })
+  expect(group.classes()).not.toContain('is-disabled')
+  expect(group.findAll('.z-checkbox.is-disabled')).toHaveLength(2)
   expect(group.findAll('input:disabled')).toHaveLength(2)
 })
 

@@ -8,6 +8,47 @@ const options = [
   { value: 'b', label: '第二项', description: '第二项说明' },
 ]
 
+it('单选框随选中值切换占位文本和标签，筛选模式使用输入框原生占位', async () => {
+  const field = mount(Select, {
+    attrs: { class: 'account-filter' },
+    props: { options, modelValue: undefined, placeholder: '选择账号' },
+  })
+  expect(field.classes()).toEqual(expect.arrayContaining(['z-select', 'account-filter']))
+  const wrapper = field.get('.z-select__wrapper')
+  expect(wrapper.get('.z-select__placeholder').text()).toBe('选择账号')
+  expect(wrapper.get('.z-select__trigger').element.tagName).toBe('BUTTON')
+  await field.setProps({ modelValue: 'a' })
+  expect(wrapper.find('.z-select__placeholder').exists()).toBe(false)
+  expect(wrapper.get('.z-select__label').text()).toBe('第一项')
+  await field.setProps({ filterable: true, modelValue: undefined })
+  expect(wrapper.find('.z-select__placeholder').exists()).toBe(false)
+  expect(wrapper.get('input.z-select__trigger').attributes('placeholder')).toBe('选择账号')
+})
+
+it('只在传送到页面主体的面板上合并并更新实例类名', async () => {
+  const field = mount(Select, {
+    attachTo: document.body,
+    props: {
+      options,
+      modelValue: undefined,
+      popperClass: [
+        'account-picker',
+        { compact: true },
+      ],
+    },
+  })
+  await field.get('[role=combobox]').trigger('click')
+  const panel = document.querySelector('.z-select__dropdown.account-picker.compact')!
+  expect(panel.querySelectorAll('.z-select__option')).toHaveLength(2)
+  expect(field.element.contains(panel)).toBe(false)
+  expect(field.classes()).not.toContain('account-picker')
+  await field.setProps({ popperClass: 'group-picker' })
+  expect(panel.matches('.z-select__dropdown.group-picker')).toBe(true)
+  expect(panel.classList.contains('account-picker')).toBe(false)
+  field.unmount()
+  expect(panel.isConnected).toBe(false)
+})
+
 it('选择搜索结果后回显主标签，仅在选项中展示说明', async () => {
   const field = mount(Select, {
     props: { filterable: true, modelValue: undefined, options },
@@ -130,6 +171,9 @@ it('navigates past disabled options by keyboard and enforces the multiple limit'
   const trigger = field.get('[role=combobox]')
   await trigger.trigger('keydown', { key: 'ArrowDown' })
   const items = field.findAll('[role=option]')
+  expect(field.classes()).toContain('is-open')
+  expect(field.get('.z-select__dropdown .z-select__option.is-selected.is-active').element).toBe(items[0]!.element)
+  expect(items[1]!.classes()).toContain('is-disabled')
   expect(items[1]!.attributes('disabled')).toBeDefined()
   await items[1]!.trigger('click')
   expect(field.emitted('change')).toBeUndefined()
@@ -140,9 +184,11 @@ it('navigates past disabled options by keyboard and enforces the multiple limit'
   ])
   await field.setProps({ modelValue: [] })
   expect(field.findAll('[role=option]')[1]!.attributes('disabled')).toBeUndefined()
+  expect(field.findAll('.z-select__option.is-disabled')).toHaveLength(1)
   expect(field.findAll('[role=option]')[2]!.attributes('disabled')).toBeDefined()
   await trigger.trigger('keydown', { key: 'Tab' })
   expect(trigger.attributes('aria-expanded')).toBe('false')
+  expect(field.classes()).not.toContain('is-open')
 })
 
 it('distinguishes empty options from no matches and clears a single selection', async () => {

@@ -129,3 +129,19 @@ import TreeRestoreDemo from '../examples/TreeRestoreDemo.vue'
 | `getHalfCheckedKeys() / getHalfCheckedNodes()`                                | 读取半选结果                                 |
 | `setCheckedKeys(keys) / setCheckedNodes(nodes)`                               | 替换勾选结果                                 |
 | `setChecked(keyOrData, checked, deep?)`                                       | 修改单个节点，`deep` 控制是否递归修改子节点  |
+
+## CSS 类名
+
+| 选择器                                                       | 位置                                        |
+| ------------------------------------------------------------ | ------------------------------------------- |
+| `.z-tree`                                                    | 树根节点                                    |
+| `.z-tree--small`、`.z-tree--default`、`.z-tree--large`       | 根节点的实际尺寸                            |
+| `.z-tree__node`                                              | 树节点行，保留 `props.class` 设置的类名     |
+| `.z-tree__node.is-active`                                    | 当前定位的节点                              |
+| `.z-tree__node.is-selected`                                  | 当前选中的节点，对应 `aria-selected="true"` |
+| `.z-tree__node.is-disabled`、`.z-tree__node.is-expanded`     | 禁用、展开的节点                            |
+| `.z-tree__node.is-checked`、`.z-tree__node.is-indeterminate` | 显示复选框时勾选、半选的节点                |
+| `.z-tree__toggle`、`.z-tree__checkbox`                       | 展开按钮、复选框                            |
+| `.z-tree__label`                                             | 节点标签或默认插槽的容器                    |
+| `.z-tree__children`                                          | 展开后子节点的容器                          |
+| `.z-tree__empty`                                             | 内置空状态                                  |

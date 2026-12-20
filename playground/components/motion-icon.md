@@ -61,3 +61,11 @@ import MotionIconButtonDemo from '../examples/MotionIconButtonDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法。`as` 只替换根元素，默认的 `span` 没有按钮语义。使用 `inline-flex` 或 `inline-grid` 让图标外层也能参与变换
+
+## CSS 类名
+
+| 选择器                                            | 位置                                |
+| ------------------------------------------------- | ----------------------------------- |
+| `.z-motion-icon`                                  | 由 `as` 指定的根节点，负责外层变换  |
+| `.z-motion-icon--random`、`.z-motion-icon--brand` | 根节点的动效类型                    |
+| `.z-motion-icon__glyph`                           | 包裹默认插槽的 `span`，负责内层变换 |

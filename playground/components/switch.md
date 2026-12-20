@@ -92,3 +92,19 @@ import SwitchConfirmDemo from '../examples/SwitchConfirmDemo.vue'
 ### 实例
 
 `focus()`、`blur()` 控制原生开关输入框焦点
+
+## CSS 类名
+
+| 选择器                                                       | 位置                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
+| `.z-switch`                                                  | 包裹开关的 `label`                                    |
+| `.z-switch--small`、`.z-switch--default`、`.z-switch--large` | 根节点的实际尺寸                                      |
+| `.z-switch.is-disabled`、`.z-switch.is-invalid`              | 根节点的禁用、校验失败状态                            |
+| `.z-switch.is-checked`                                       | 打开时的根节点                                        |
+| `.z-switch.is-loading`                                       | 加载或等待切换确认时的根节点，此时也有 `.is-disabled` |
+| `.z-switch__input`                                           | 原生复选框                                            |
+| `.z-switch__track`、`.z-switch__thumb`                       | 轨道、滑块                                            |
+| `.z-switch__loading`                                         | 设置 `loading` 时滑块内的加载图标                     |
+| `.z-switch__label`                                           | 开关旁的标签                                          |
+| `.z-switch__inactive-text`、`.z-switch__active-text`         | 轨道外的关闭、开启文字                                |
+| `.z-switch__inline-text`                                     | 轨道内的当前状态文字                                  |

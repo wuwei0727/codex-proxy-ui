@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TimelineItemProps } from '../types'
 import { computed, inject } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { statusSurface } from '../../../shared/styles/status'
 import { timelineKey } from '../context'
 
@@ -12,9 +13,10 @@ const props = withDefaults(defineProps<TimelineItemProps>(), {
   size: 'normal',
 })
 defineSlots<{ default?: () => unknown, dot?: () => unknown }>()
+const ns = useNamespace('timeline-item')
 const timeline = inject(timelineKey)
 if (!timeline)
-  throw new Error('ZTimelineItem requires ZTimeline')
+  throw new Error('TimelineItem requires Timeline')
 
 const columns = {
   'start': 'grid-cols-[2rem_minmax(0,1fr)]',
@@ -40,18 +42,22 @@ const showTime = computed(() => !props.hideTimestamp && Boolean(props.timestamp)
 </script>
 
 <template>
-  <li class="group/item grid min-w-0 gap-x-2" :class="columns[timeline.mode]">
+  <li
+    class="group/item grid min-w-0 gap-x-2"
+    :class="[ns.b(), ns.m(size), ns.m(type), ns.is('hollow', hollow), ns.is('center', center), columns[timeline.mode]]"
+  >
     <div
       class="row-start-1 flex flex-col items-center"
-      :class="timeline.mode === 'start' ? 'col-start-1' : 'col-start-2'"
+      :class="[ns.e('axis'), timeline.mode === 'start' ? 'col-start-1' : 'col-start-2']"
     >
-      <span class="border-l-2 border-z-split group-first/item:invisible" :class="center && 'flex-1'" />
-      <div class="grid place-items-center" :class="icon || $slots.dot ? 'min-h-9' : 'min-h-5'">
+      <span class="border-l-2 border-z-split group-first/item:invisible" :class="[ns.e('line'), center && 'flex-1']" />
+      <div class="grid place-items-center" :class="[ns.e('dot'), icon || $slots.dot ? 'min-h-9' : 'min-h-5']">
         <slot name="dot">
           <span
             aria-hidden="true"
             class="grid place-items-center"
             :class="[
+              ns.e('node'),
               icon ? ['rounded-z', size === 'large' ? 'size-7' : 'size-6'] : ['rounded-full', size === 'large' ? 'size-3.5' : 'size-2.5'],
               hollow ? [colors[type], 'inset-ring-2 inset-ring-current'] : icon ? statusSurface[type || 'default'] : [colors[type], 'bg-current'],
             ]"
@@ -61,20 +67,20 @@ const showTime = computed(() => !props.hideTimestamp && Boolean(props.timestamp)
           </span>
         </slot>
       </div>
-      <span class="flex-1 border-l-2 border-z-split group-last/item:invisible" />
-      <span class="h-5 border-l-2 border-z-split group-last/item:hidden" />
+      <span class="flex-1 border-l-2 border-z-split group-last/item:invisible" :class="ns.e('line')" />
+      <span class="h-5 border-l-2 border-z-split group-last/item:hidden" :class="ns.e('line')" />
     </div>
     <div
       class="row-start-1 flex min-w-0 flex-col pb-5 text-z leading-5 text-z-text wrap-anywhere group-last/item:pb-0"
-      :class="[content[timeline.mode], !center && (icon || $slots.dot) && 'pt-2']"
+      :class="[ns.e('wrapper'), content[timeline.mode], !center && (icon || $slots.dot) && 'pt-2']"
     >
-      <div v-if="showTime && placement === 'top'" class="text-z-sm tabular-nums text-z-text-tertiary">
+      <div v-if="showTime && placement === 'top'" class="text-z-sm tabular-nums text-z-text-tertiary" :class="ns.e('timestamp')">
         {{ timestamp }}
       </div>
-      <div>
+      <div :class="ns.e('content')">
         <slot />
       </div>
-      <div v-if="showTime && placement === 'bottom'" class="text-z-sm tabular-nums text-z-text-tertiary">
+      <div v-if="showTime && placement === 'bottom'" class="text-z-sm tabular-nums text-z-text-tertiary" :class="ns.e('timestamp')">
         {{ timestamp }}
       </div>
     </div>

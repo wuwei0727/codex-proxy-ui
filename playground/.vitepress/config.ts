@@ -195,7 +195,6 @@ export default defineConfig({
           text: '开发',
           items: [
             { text: 'API 参考', link: '/guide/api' },
-            { text: 'API 对齐清单', link: '/guide/api-alignment' },
             { text: '组件开发规范', link: '/guide/conventions' },
             { text: '源码联调', link: '/guide/development' },
           ],

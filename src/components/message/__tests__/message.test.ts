@@ -90,7 +90,7 @@ it('不同挂载容器独立合并和堆叠，同一容器可以用选择器或�
 })
 
 it('按实际高度堆叠，层级遵循打开顺序，按类型关闭后补位', async () => {
-  ZMessage.success({ message: 'First', offset: 24, zIndex: 9000 })
+  ZMessage.success({ message: 'First', offset: 24 })
   Object.defineProperty(messages()[0]!, 'offsetHeight', { value: 48 })
   ZMessage.info('Second')
   ZMessage.success({ message: 'Third', placement: 'bottom-right' })
@@ -118,8 +118,9 @@ it('找不到挂载目标或位置无效时回到默认位置，保留自定义�
     ],
   })
   const [item] = messages()
-  expect(item!.matches('.result.saved')).toBe(true)
-  expect(item!.querySelector('[aria-hidden=true] i')).not.toBeNull()
+  expect(item!.matches('.z-message.result.saved')).toBe(true)
+  expect(item!.querySelector('.z-message__icon[aria-hidden=true] i')).not.toBeNull()
+  expect(item!.querySelector('.z-message__content')?.textContent).toBe('Updated')
   expect(item!.style.top).toBe('16px')
 })
 

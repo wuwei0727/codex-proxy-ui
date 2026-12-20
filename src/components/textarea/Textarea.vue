@@ -6,6 +6,7 @@ import { nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
 
 defineOptions({ inheritAttrs: false })
@@ -32,7 +33,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ input: [value: string], change: [value: string], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
+const ns = useNamespace('textarea')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -117,7 +118,14 @@ defineExpose({
 </script>
 
 <template>
-  <div v-bind="rootAttrs" class="z-textarea min-w-0">
+  <div
+    v-bind="rootAttrs"
+    class="min-w-0"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', attrs.readonly === '' || Boolean(attrs.readonly)),
+    ]"
+  >
     <textarea
       :id="controlId"
       ref="textarea"
@@ -126,7 +134,7 @@ defineExpose({
       v-bind="controlAttrs"
       :value="model"
       class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal"
-      :class="[getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
+      :class="[ns.e('field'), getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
       :style="[inputStyle, { resize: disabled || autosize ? 'none' : resize }]"
       :rows="rows"
       :placeholder="placeholder"
@@ -142,7 +150,7 @@ defineExpose({
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event); validate('blur')"
     />
-    <span v-if="showWordLimit && maxlength != null" class="mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary">
+    <span v-if="showWordLimit && maxlength != null" class="mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary" :class="ns.e('count')">
       {{ model.length }} / {{ maxlength }}
     </span>
   </div>

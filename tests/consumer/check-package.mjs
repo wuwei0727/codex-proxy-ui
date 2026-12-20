@@ -19,6 +19,22 @@ async function loadEntry(specifier, entry) {
 
 async function checkComponents() {
   const root = await loadEntry('@codex-proxy/ui', 'index')
+  const { UIResolver } = await loadEntry('@codex-proxy/ui/vite', 'vite')
+  const resolve = UIResolver()
+  const custom = UIResolver({ prefix: 'acme-ui' })
+  const plain = UIResolver({ prefix: '' })
+  assert.throws(() => UIResolver({ prefix: '1bad' }), /组件前缀/)
+  for (const tag of [
+    'ZEmpty',
+    'AcmeUi',
+    'AcmeUiMessage',
+    'AcmeUiNotification',
+    'AcmeUiLoading',
+    'AcmeUiTourFooter',
+    'AcmeUiUnknown',
+  ])
+    assert.equal(custom(tag), undefined, tag)
+
   for (const { name } of readdirSync(components, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
     const module = await loadEntry(`@codex-proxy/ui/${name}`, `components/${name}/index`)
     const main = name === 'loading'
@@ -30,6 +46,14 @@ async function checkComponents() {
         assert.ok(!(key in root), key)
       else
         assert.equal(root[key], value, key)
+      if (/^Z[A-Z]/.test(key) && !['message', 'notification'].includes(name)) {
+        const component = key.slice(1)
+        const target = { name: component, from: `@codex-proxy/ui/${name}` }
+        assert.equal(module[component], value, key)
+        assert.deepEqual(resolve(key), target)
+        assert.deepEqual(custom(`AcmeUi${component}`), target)
+        assert.deepEqual(plain(component), target)
+      }
     }
   }
 }
@@ -43,7 +67,30 @@ async function checkTools() {
   assert.ok(statSync(styles).size > 0)
 }
 
-async function checkButtonBundle(source) {
+async function checkThemePrefix() {
+  const { default: ui } = await import('@codex-proxy/ui/vite')
+  const { output } = await build({
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [
+      ui({ themePrefix: 'acme' }),
+    ],
+    build: {
+      write: false,
+      rolldownOptions: {
+        input: fileURLToPath(import.meta.resolve('@codex-proxy/ui/styles.css')),
+      },
+    },
+  })
+  // 工具类选择器保留原名，声明中的变量引用应跟随消费方配置。
+  const css = output.find(file => file.type === 'asset' && file.fileName.endsWith('.css'))?.source
+  assert.ok(css?.includes('var(--acme-scrollbar-thumb-hover-bg)'))
+  assert.ok(!css.includes('var(--z-scrollbar-thumb-hover-bg)'))
+  assert.ok(css.includes('.z-scrollbar'))
+}
+
+async function checkButtonBundle(source, name = 'ZButton') {
   const input = 'virtual:button-consumer'
   const { output } = await build({
     root: fileURLToPath(new URL('../../', import.meta.url)),
@@ -56,7 +103,7 @@ async function checkButtonBundle(source) {
           ? input
           : undefined,
         load: id => id === input
-          ? `export { ZButton } from '${source}'`
+          ? `export { ${name} } from '${source}'`
           : undefined,
       },
     ],
@@ -73,7 +120,7 @@ async function checkButtonBundle(source) {
     .filter(id => id.startsWith(prefix))
     .map(id => id.slice(prefix.length))
   const entry = output.find(chunk => chunk.type === 'chunk' && chunk.isEntry)
-  assert.deepEqual(entry?.exports, ['ZButton'], source)
+  assert.deepEqual(entry?.exports, [name], source)
   assert.ok(modules.includes('button/Button.vue.js'), source)
   // 按钮可读取表单和全局配置的注入上下文，无需加载提供方的组件实现。
   assert.deepEqual(modules.filter(id => !id.startsWith('button/') && !id.endsWith('/context.js')), [])
@@ -81,8 +128,10 @@ async function checkButtonBundle(source) {
 
 async function main() {
   await checkTools()
+  await checkThemePrefix()
   await checkButtonBundle('@codex-proxy/ui/button')
   await checkButtonBundle('@codex-proxy/ui')
+  await checkButtonBundle('@codex-proxy/ui/button', 'Button')
   await checkComponents()
 }
 

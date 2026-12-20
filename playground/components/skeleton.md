@@ -58,3 +58,11 @@ import SkeletonListDemo from '../examples/SkeletonListDemo.vue'
 ### 事件、插槽与实例
 
 无自定义事件、插槽或公开方法
+
+## CSS 类名
+
+| 选择器                                                           | 位置                                                           |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| `.z-skeleton`                                                    | 由 `as` 指定的占位元素                                         |
+| `.z-skeleton--text`、`.z-skeleton--block`、`.z-skeleton--circle` | 占位元素的形状                                                 |
+| `.z-skeleton.is-animated`                                        | 开启 `animated` 时的占位元素，实际播放遵循系统减少动态效果设置 |

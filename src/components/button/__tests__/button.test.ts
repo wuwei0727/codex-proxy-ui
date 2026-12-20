@@ -26,13 +26,18 @@ it('replaces the icon while loading and blocks activation until enabled', async 
     slots: { loading: 'waiting', icon: 'plus', default: 'Save' },
   })
   expect(button.text()).toContain('waiting')
+  expect(button.get('.z-button__loading').text()).toBe('waiting')
+  expect(button.classes()).toContain('is-loading')
+  expect(button.get('.z-button__text').text()).toBe('Save')
   expect(button.text()).not.toContain('plus')
   expect(button.attributes('aria-busy')).toBe('true')
   await button.trigger('click')
   await button.setProps({ disabled: true, loading: false })
   await button.trigger('click')
   expect(button.emitted('click')).toBeUndefined()
-  expect(button.text()).toContain('plus')
+  expect(button.classes()).not.toContain('is-loading')
+  expect(button.classes()).toContain('is-disabled')
+  expect(button.get('.z-button__icon').text()).toBe('plus')
 })
 
 it('accepts icon components as defaults for both slots', async () => {
@@ -67,6 +72,8 @@ it('按钮组支持覆盖类型和大小，文字按钮与链接按钮保持不�
     },
   })
   const [text, link] = group.findAllComponents(Button)
+  expect(group.get('.z-button.z-button--text.z-button--primary.z-button--small').element).toBe(text!.element)
+  expect(group.get('.z-button--link.z-button--danger.z-button--large').element).toBe(link!.element)
   expect(text!.vm.size).toBe('small')
   expect(text!.vm.type).toBe('primary')
   expect(text!.classes()).toContain('bg-z-fill-tertiary')
@@ -75,6 +82,8 @@ it('按钮组支持覆盖类型和大小，文字按钮与链接按钮保持不�
   expect(link!.classes()).toContain('h-auto')
   await group.setProps({ size: 'large' })
   expect(text!.vm.size).toBe('large')
+  expect(text!.classes()).toContain('z-button--large')
+  expect(text!.classes()).not.toContain('z-button--small')
 })
 
 it('自定义标签在加载和禁用时阻止跳转并跳过焦点', async () => {

@@ -67,3 +67,20 @@ import TimelineHistoryDemo from '../examples/TimelineHistoryDemo.vue'
 | `hollow`         | 使用空心节点                                                     | `false`  |
 
 `dot` 插槽可替换整个节点，包括默认图标和节点背景
+
+## CSS 类名
+
+| 选择器                                                                                | 作用位置                                        |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `.z-timeline`、`.z-timeline.is-reverse`                                               | 事件列表 `ol` 及其倒序状态                      |
+| `.z-timeline--start`、`.z-timeline--end`                                              | 轴位于起始侧或结束侧的列表                      |
+| `.z-timeline--alternate`、`.z-timeline--alternate-reverse`                            | 两种交替布局的列表                              |
+| `.z-timeline-item`                                                                    | 单个事件 `li`                                   |
+| `.z-timeline-item--normal`、`.z-timeline-item--large`                                 | 事件根节点上的节点尺寸                          |
+| `.z-timeline-item--primary`、`.z-timeline-item--success`、`.z-timeline-item--warning` | 事件根节点上的主色、成功、警告类型              |
+| `.z-timeline-item--danger`、`.z-timeline-item--info`                                  | 事件根节点上的危险、信息类型                    |
+| `.z-timeline-item.is-hollow`、`.z-timeline-item.is-center`                            | 空心节点、节点与内容垂直居中                    |
+| `.z-timeline-item__axis`、`.z-timeline-item__line`                                    | 时间轴区域、连接线各段                          |
+| `.z-timeline-item__dot`、`.z-timeline-item__node`                                     | 节点容器、默认节点。使用 `dot` 插槽后仍保留容器 |
+| `.z-timeline-item__wrapper`、`.z-timeline-item__content`                              | 文字区域、事件正文                              |
+| `.z-timeline-item__timestamp`                                                         | 顶部或底部的时间戳                              |

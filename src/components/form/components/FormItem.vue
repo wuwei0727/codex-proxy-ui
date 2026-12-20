@@ -6,6 +6,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { computed, inject, onBeforeUnmount, onMounted, provide, reactive, shallowReactive, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { provideComponentSize, useComponentSize } from '../../../shared/composables/useComponentSize'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { useFormItemValidation } from '../composables/useFormItemValidation'
 import { formFieldKey, formKey } from '../context'
 
@@ -24,12 +25,13 @@ const props = withDefaults(defineProps<{
   validateStatus?: FormItemValidateState
 }>(), { required: undefined, showMessage: undefined })
 const slots = defineSlots<{ 'default': () => unknown, 'label'?: () => unknown, 'label-extra'?: () => unknown, 'extra'?: () => unknown }>()
+const ns = useNamespace('form-item')
 provideComponentSize(() => props.size, 'form')
 const componentSize = useComponentSize(() => props.size)
 const locale = useLocale()
 const form = inject(formKey, null)
 const validation = useFormItemValidation(props, form)
-const { propString, validateMessage, isRequired, isResetting, validate } = validation
+const { propString, validateState, validateMessage, isRequired, isResetting, validate } = validation
 const fieldId = `field-${useId()}`
 const labelId = `${fieldId}-label`
 const controls = shallowReactive(new Set<FormFieldControl>())
@@ -90,7 +92,7 @@ const context: FormItemContext = reactive({
   prop: computed(() => props.prop),
   propString,
   fieldValue: validation.fieldValue,
-  validateState: validation.validateState,
+  validateState,
   validateMessage,
   validate,
   resetField: validation.resetField,
@@ -119,7 +121,7 @@ provide(formFieldKey, {
   controlId: resolvedControlId,
   labelledBy: computed(() => hasLabel.value ? labelId : undefined),
   describedBy,
-  invalid: computed(() => validation.validateState.value === 'error'),
+  invalid: computed(() => validateState.value === 'error'),
   required: isRequired,
   isResetting,
   validate,
@@ -134,7 +136,11 @@ provide(formFieldKey, {
   <div
     ref="root"
     class="relative min-w-0"
-    :class="{ 'grid items-start gap-x-3': isHorizontal }"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.m(`label-${labelPosition}`),
+      ns.is('required', isRequired), ns.is(validateState, !!validateState),
+      { 'grid items-start gap-x-3': isHorizontal },
+    ]"
     :style="layoutStyle"
     :role="isGroup ? 'group' : undefined"
     :aria-labelledby="isGroup && hasLabel ? labelId : undefined"
@@ -151,7 +157,7 @@ provide(formFieldKey, {
           :id="labelId"
           :for="labelFor"
           class="flex min-w-0 items-center gap-1.5 font-medium text-z-text-secondary"
-          :class="[{ small: 'text-z-sm', default: 'text-z', large: 'text-z-lg' }[componentSize], isHorizontal ? 'leading-snug' : 'leading-none']"
+          :class="[ns.e('label'), { small: 'text-z-sm', default: 'text-z', large: 'text-z-lg' }[componentSize], isHorizontal ? 'leading-snug' : 'leading-none']"
         >
           <slot name="label">
             {{ label }}{{ form?.labelSuffix.value }}
@@ -159,7 +165,7 @@ provide(formFieldKey, {
           <span
             v-if="isRequired && !form?.hideRequiredAsterisk.value"
             class="font-bold text-z-error"
-            :class="{ 'order-first': form?.requireAsteriskPosition.value === 'left' }"
+            :class="[ns.e('asterisk'), { 'order-first': form?.requireAsteriskPosition.value === 'left' }]"
             aria-hidden="true"
           >
             *
@@ -168,21 +174,21 @@ provide(formFieldKey, {
         </component>
         <slot name="label-extra" />
       </div>
-      <div v-if="$slots.extra && !isHorizontal" class="inline-flex shrink-0 items-center">
+      <div v-if="$slots.extra && !isHorizontal" class="inline-flex shrink-0 items-center" :class="ns.e('extra')">
         <slot name="extra" />
       </div>
     </div>
-    <div class="relative min-w-0">
-      <div v-if="$slots.extra && isHorizontal" class="mb-2 flex justify-end">
+    <div class="relative min-w-0" :class="ns.e('content')">
+      <div v-if="$slots.extra && isHorizontal" class="mb-2 flex justify-end" :class="ns.e('extra')">
         <slot name="extra" />
       </div>
-      <p v-if="description" :id="descriptionId" class="mt-0 mb-2 text-xs leading-[1.35] font-emphasis text-z-text-quaternary">
+      <p v-if="description" :id="descriptionId" :class="ns.e('description')" class="mt-0 mb-2 text-xs leading-[1.35] font-emphasis text-z-text-quaternary">
         {{ description }}
       </p>
       <slot />
       <!-- 第一行错误沿用字段间距，多行才撑高布局。 -->
       <Transition name="z-zoom-in-top">
-        <p v-if="showError" :id="errorId" class="mt-1.25 mb-[calc(-1em-1.25*var(--spacing))] w-full text-xs leading-none wrap-anywhere font-normal text-z-error-text" aria-live="polite">
+        <p v-if="showError" :id="errorId" :class="ns.e('error')" class="mt-1.25 mb-[calc(-1em-1.25*var(--spacing))] w-full text-xs leading-none wrap-anywhere font-normal text-z-error-text" aria-live="polite">
           {{ validateMessage }}
         </p>
       </Transition>

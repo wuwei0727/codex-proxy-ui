@@ -85,3 +85,17 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 ### 插槽
 
 `default` 放置字段值，`label` 自定义标签并优先于同名属性
+
+## CSS 类名
+
+| 选择器                                                                         | 作用位置                                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `.z-descriptions`                                                              | 描述列表根容器                                                                  |
+| `.z-descriptions--small`、`.z-descriptions--default`、`.z-descriptions--large` | 根容器的实际尺寸                                                                |
+| `.z-descriptions--horizontal`、`.z-descriptions--vertical`                     | 根容器上的排列方向                                                              |
+| `.z-descriptions.is-bordered`                                                  | 启用边框的列表                                                                  |
+| `.z-descriptions__header`、`.z-descriptions__title`、`.z-descriptions__extra`  | 标题栏、标题、附加操作区                                                        |
+| `.z-descriptions__body`、`.z-descriptions__table`、`.z-descriptions__row`      | 滚动区、表格、表格行                                                            |
+| `.z-descriptions-item`                                                         | 字段值所在的 `td`，合并 `DescriptionsItem` 上的 `class`                         |
+| `.z-descriptions-item__label`                                                  | 标签，合并 `label-class-name`。横向无边框时落在 `span` 上，其余情况落在 `th` 上 |
+| `.z-descriptions-item__content`                                                | 字段值，合并 `class-name`。横向无边框时落在 `span` 上，其余情况落在 `td` 上     |

@@ -3,6 +3,7 @@ import type { ScrollbarDirection, ScrollbarPosition } from './types'
 import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 import { clamp } from 'es-toolkit'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 const props = withDefaults(
   defineProps<{
@@ -22,12 +23,11 @@ const props = withDefaults(
     target: undefined,
   },
 )
-
 const emit = defineEmits<{
   scroll: [payload: ScrollbarPosition]
   endReached: [direction: ScrollbarDirection]
 }>()
-
+const ns = useNamespace('scrollbar')
 const overflowTolerance = 1
 
 function cssLength(value?: string | number) {
@@ -101,12 +101,15 @@ const horizontalThumbStyle = computed(() => ({
   transform: `translateX(${horizontalThumbLeft.value}px)`,
 }))
 const rootClasses = computed(() => [
+  ns.b(),
+  ns.m('custom'),
   'relative min-h-0 overflow-hidden',
   props.maxHeight != null || props.height != null
     ? undefined
     : 'h-full',
 ])
 const wrapClasses = computed(() => [
+  ns.e('wrap'),
   'min-h-0 max-h-[inherit] overflow-auto outline-none z-scrollbar-hidden',
   props.maxHeight != null
     ? undefined
@@ -560,7 +563,7 @@ defineExpose({
 <template>
   <div ref="root" :class="rootClasses" :style="{ maxHeight: cssLength(maxHeight), height: cssLength(height) }">
     <div v-if="!target" ref="wrap" :class="wrapClasses" tabindex="0">
-      <div ref="view">
+      <div ref="view" :class="ns.e('view')">
         <slot />
       </div>
     </div>
@@ -569,11 +572,11 @@ defineExpose({
       v-show="canScrollY"
       ref="verticalTrack"
       class="absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-z-base ease-z-standard"
-      :class="[verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      :class="[ns.e('track'), ns.em('track', 'vertical'), verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
         class="w-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
-        :class="dragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
+        :class="[ns.e('thumb'), ns.is('dragging', dragging), dragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
         :style="thumbStyle"
         @pointerdown="handleThumbPointerDown"
       />
@@ -583,11 +586,11 @@ defineExpose({
       v-show="canScrollX"
       ref="horizontalTrack"
       class="absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-z-base ease-z-standard"
-      :class="[horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      :class="[ns.e('track'), ns.em('track', 'horizontal'), horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
         class="h-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
-        :class="horizontalDragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
+        :class="[ns.e('thumb'), ns.is('dragging', horizontalDragging), horizontalDragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
         :style="horizontalThumbStyle"
         @pointerdown="handleHorizontalThumbPointerDown"
       />

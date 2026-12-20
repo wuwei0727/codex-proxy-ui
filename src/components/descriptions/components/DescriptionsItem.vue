@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { DescriptionsItemProps } from '../types'
 
+// 外层单元格由 Descriptions 渲染，class 也由它合并。
+defineOptions({ inheritAttrs: false })
+
 withDefaults(defineProps<DescriptionsItemProps>(), {
   label: '',
   span: 1,

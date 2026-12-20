@@ -140,3 +140,19 @@ import TourControlledDemo from '../examples/TourControlledDemo.vue'
 | `close`   | 事件 | 通过关闭按钮或完成操作退出当前步骤，无参数。Esc 只触发外层关闭事件 |
 
 两个组件均无额外公开实例方法
+
+## CSS 类名
+
+引导层挂载到 `append-to` 指定的容器，默认在 `body` 下。`ZTour` 的 `class` 作用于整个引导层，`ZTourStep` 的 `class` 只作用于当前步骤的内容区
+
+| 选择器                                                               | 作用位置                                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `.z-tour`                                                            | 引导层根节点                                               |
+| `.z-tour--default`、`.z-tour--primary`                               | 根节点上的实际类型，步骤设置优先                           |
+| `.z-tour__mask`、`.z-tour__panel`、`.z-tour__arrow`                  | 遮罩、引导面板和指向目标的箭头                             |
+| `.z-tour__content`、`.z-tour-step`                                   | 面板内的滚动内容区，当前步骤挂载后同时带有这两个类名       |
+| `.z-tour-step__header`、`.z-tour-step__title`、`.z-tour-step__close` | 步骤头部、标题容器和关闭按钮                               |
+| `.z-tour-step__description`                                          | 步骤说明或默认插槽容器                                     |
+| `.z-tour__footer`、`.z-tour__indicators`、`.z-tour__actions`         | 页脚、指示器容器和按钮区                                   |
+| `.z-tour__indicator`、`.z-tour__indicator.is-active`                 | 内置指示点和其中的当前项                                   |
+| `.z-tour__prev`、`.z-tour__next`                                     | 上一步和下一步按钮，最后一步的完成按钮沿用 `.z-tour__next` |

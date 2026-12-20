@@ -2,6 +2,7 @@
 import type { Reaction } from './utils/reactions'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { brand, createTrack, reactions, rest } from './utils/reactions'
 
 const props = withDefaults(defineProps<{
@@ -12,6 +13,7 @@ const props = withDefaults(defineProps<{
   variant: 'random',
 })
 
+const ns = useNamespace('motion-icon')
 const preferredMotion = usePreferredReducedMotion()
 const icon = useTemplateRef<HTMLElement>('icon')
 const glyph = useTemplateRef<HTMLElement>('glyph')
@@ -98,10 +100,11 @@ onBeforeUnmount(resetMotion)
   <component
     :is="props.as"
     ref="icon"
+    :class="[ns.b(), ns.m(variant)]"
     @pointerenter="play('enter')"
     @pointerleave="play('leave')"
   >
-    <span ref="glyph" class="inline-flex items-center justify-center">
+    <span ref="glyph" class="inline-flex items-center justify-center" :class="ns.e('glyph')">
       <slot />
     </span>
   </component>

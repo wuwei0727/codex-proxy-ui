@@ -14,6 +14,9 @@ it('scrolls real content in both directions, reports edges, and exposes top and 
   })
   await nextTick()
   const wrap = bar.vm.wrapRef!
+  expect(bar.get('.z-scrollbar__wrap').element).toBe(wrap)
+  expect(bar.get('.z-scrollbar__view').text()).toBe('Content')
+  expect(bar.findAll('.z-scrollbar__track .z-scrollbar__thumb')).toHaveLength(2)
   expect(wrap.scrollHeight).toBeGreaterThan(wrap.clientHeight)
   await bar.vm.scrollToBottom()
   wrap.dispatchEvent(new Event('scroll'))
@@ -27,6 +30,16 @@ it('scrolls real content in both directions, reports edges, and exposes top and 
     { scrollTop: 0, scrollLeft: 0 },
   ])
   await expect.poll(() => bar.emitted('endReached')).toContainEqual(['top'])
+})
+
+it('原生滚动条工具类不会改变同名组件的样式', () => {
+  const bar = mount(Scrollbar, {
+    attachTo: document.body,
+    slots: { default: '<pre class="z-scrollbar">Logs</pre>' },
+  })
+  expect(bar.element.matches('.z-scrollbar.z-scrollbar--custom')).toBe(true)
+  expect(getComputedStyle(bar.element).scrollbarWidth).toBe('auto')
+  expect(getComputedStyle(bar.get('pre').element).scrollbarWidth).toBe('thin')
 })
 
 it('honors explicit visibility on both axes for overflowing content', async () => {

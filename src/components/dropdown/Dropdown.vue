@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<DropdownProps>(), {
   showTimeout: 150,
   hideTimeout: 150,
   teleported: true,
+  popperClass: undefined,
 })
 const emit = defineEmits<{
   command: [command: DropdownCommand]
@@ -27,7 +28,7 @@ const slots = defineSlots<{
 
 const open = shallowRef(false)
 const popover = useTemplateRef('popover')
-const { trigger, closeAndFocus } = useDropdownMenu(props, open, popover)
+const { ns, trigger, closeAndFocus } = useDropdownMenu(props, open, popover)
 
 // 默认插槽直接接收触发器属性，避免在按钮外增加第二个焦点。
 function DefaultTrigger() {
@@ -65,6 +66,8 @@ defineExpose({
 <template>
   <Popover
     ref="popover" v-model="open"
+    :class="[ns.b(), ns.is('open', open), ns.is('disabled', disabled)]"
+    :popper-class="[ns.e('panel'), popperClass]"
     :placement="placement ?? (slots.reference ? 'bottom-end' : 'bottom')"
     :trigger="props.trigger ?? (slots.reference ? 'click' : 'hover')"
     :disabled="disabled" :show-arrow="showArrow" :teleported="teleported"

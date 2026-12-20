@@ -6,6 +6,7 @@ import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import IconButton from '../icon-button/IconButton.vue'
@@ -43,7 +44,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ input: [value: string], change: [value: number | Value], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
-
+const ns = useNamespace('input-number')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -154,23 +155,29 @@ function handleKeydown(event: KeyboardEvent) {
 <template>
   <div
     v-bind="rootAttrs"
-    class="z-input-number inline-flex items-center"
+    class="inline-flex items-center"
     :data-size="componentSize"
-    :class="getInputClasses(componentSize, disabled, invalid, { inset: controls ? 'item' : 'text' })"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', readonly),
+      getInputClasses(componentSize, disabled, invalid, { inset: controls ? 'item' : 'text' }),
+    ]"
   >
     <IconButton
       v-if="controls"
+      text
       :aria-label="locale.inputNumber.decrease(controlLabel)"
       size="small"
       class="size-(--field-row)!"
+      :class="ns.e('decrease')"
       :disabled="!canDecrease"
       @click="stepBy(-1)"
     >
       <Minus class="size-3" :class="invalid && canDecrease && 'text-z-error'" />
     </IconButton>
 
-    <span class="inline-flex min-w-0 flex-1 items-baseline justify-center gap-1">
-      <span v-if="$slots.prefix" class="inline-flex shrink-0 self-center text-(--field-affix)">
+    <span class="inline-flex min-w-0 flex-1 items-baseline justify-center gap-1" :class="ns.e('wrapper')">
+      <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 self-center text-(--field-affix)">
         <slot name="prefix" />
       </span>
       <input
@@ -196,26 +203,28 @@ function handleKeydown(event: KeyboardEvent) {
         :disabled="disabled"
         :readonly="readonly"
         class="h-(--field-row) min-w-0 appearance-[textfield] border-0 bg-transparent p-0 font-mono tabular-nums text-z-text outline-none disabled:text-z-text-disabled [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
-        :class="[inputPlaceholderClass, componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center']"
+        :class="[ns.e('field'), inputPlaceholderClass, componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center']"
         @input="updateDraft"
         @keydown="handleKeydown"
         @change="commitDraft"
         @focus="emit('focus', $event)"
         @blur="commitDraft(); emit('blur', $event); validate('blur')"
       >
-      <span v-if="$slots.suffix" class="inline-flex shrink-0 self-center text-(--field-affix)">
+      <span v-if="$slots.suffix" :class="ns.e('suffix')" class="inline-flex shrink-0 self-center text-(--field-affix)">
         <slot name="suffix" />
       </span>
-      <span v-else-if="unit" class="shrink-0 text-[9px] font-emphasis text-(--field-affix)">
+      <span v-else-if="unit" class="shrink-0 text-[9px] font-emphasis text-(--field-affix)" :class="ns.e('unit')">
         {{ unit }}
       </span>
     </span>
 
     <IconButton
       v-if="controls"
+      text
       :aria-label="locale.inputNumber.increase(controlLabel)"
       size="small"
       class="size-(--field-row)!"
+      :class="ns.e('increase')"
       :disabled="!canIncrease"
       @click="stepBy(1)"
     >

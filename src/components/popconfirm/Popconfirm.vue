@@ -4,6 +4,7 @@ import { CircleHelp } from '@lucide/vue'
 import { useTimeoutFn } from '@vueuse/core'
 import { computed, nextTick, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import Button from '../button/Button.vue'
 import Tooltip from '../tooltip/Tooltip.vue'
 
@@ -12,7 +13,7 @@ const {
   confirmButtonText,
   cancelButtonText,
   confirmButtonType = 'primary',
-  cancelButtonType = 'text',
+  cancelButtonType = 'default',
   icon = CircleHelp,
   iconColor = '#f90',
   hideIcon,
@@ -26,13 +27,12 @@ const {
   enterable = true,
   ...options
 } = defineProps<PopconfirmProps>()
-
 const emit = defineEmits<{ confirm: [event: MouseEvent], cancel: [event: MouseEvent] }>()
 defineSlots<{
   reference?: () => unknown
   actions?: (props: { confirm: (event: MouseEvent) => void, cancel: (event: MouseEvent) => void }) => unknown
 }>()
-
+const ns = useNamespace('popconfirm')
 const locale = useLocale()
 const tooltip = useTemplateRef('tooltip')
 const content = useTemplateRef<HTMLElement>('content')
@@ -82,6 +82,7 @@ defineExpose({ popperRef, hide })
 <template>
   <Tooltip
     ref="tooltip" v-bind="options" role="dialog"
+    :class="ns.b()"
     :aria-label="options.ariaLabel ?? title" :visible="visible"
     :trigger="trigger" :effect="effect" :teleported="teleported" :show-arrow="showArrow" :enterable="enterable"
     :hide-after="hideAfter" :popper-style="{ width: panelWidth }"
@@ -90,17 +91,17 @@ defineExpose({ popperRef, hide })
   >
     <slot name="reference" />
     <template #content>
-      <div ref="content" tabindex="-1" class="grid gap-3 rounded-z-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-z-control-outline">
+      <div ref="content" tabindex="-1" :class="ns.e('content')" class="grid gap-3 rounded-z-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-z-control-outline">
         <div class="flex items-start gap-2">
-          <component :is="icon" v-if="!hideIcon && icon" class="mt-0.5 size-4 shrink-0" :style="{ color: iconColor }" aria-hidden="true" />
-          <span>{{ title }}</span>
+          <component :is="icon" v-if="!hideIcon && icon" :class="ns.e('icon')" class="mt-0.5 size-4 shrink-0" :style="{ color: iconColor }" aria-hidden="true" />
+          <span :class="ns.e('title')">{{ title }}</span>
         </div>
-        <div class="flex flex-wrap justify-end gap-1.5">
+        <div :class="ns.e('actions')" class="flex flex-wrap justify-end gap-1.5">
           <slot name="actions" :confirm="confirm" :cancel="cancel">
-            <Button size="small" :type="cancelButtonType === 'text' ? '' : cancelButtonType" :text="cancelButtonType === 'text'" @click="cancel">
+            <Button :class="ns.e('cancel')" size="small" :type="cancelButtonType" text @click="cancel">
               {{ cancelButtonText || locale.common.cancel }}
             </Button>
-            <Button size="small" :type="confirmButtonType === 'text' ? '' : confirmButtonType" :text="confirmButtonType === 'text'" @click="confirm">
+            <Button :class="ns.e('confirm')" size="small" :type="confirmButtonType" @click="confirm">
               {{ confirmButtonText || locale.common.confirm }}
             </Button>
           </slot>

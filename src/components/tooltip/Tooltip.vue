@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TooltipOptions } from './types'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import Popover from '../popover/Popover.vue'
 
 const props = withDefaults(defineProps<TooltipOptions>(), {
@@ -22,7 +23,7 @@ defineSlots<{
   default?: (props: { open: boolean, close: () => void, toggle: () => void, id: string }) => unknown
   content?: () => unknown
 }>()
-
+const ns = useNamespace('tooltip')
 const popover = useTemplateRef('popover')
 const local = shallowRef(false)
 const controlled = computed(() => props.visible != null && !props['onUpdate:visible'])
@@ -64,6 +65,7 @@ defineExpose({
   <Popover
     ref="popover"
     v-model="open"
+    :class="[ns.b(), ns.is('open', open), ns.is('disabled', disabled)]"
     :role="role"
     :persistent="persistent"
     :aria-label="ariaLabel"
@@ -90,7 +92,11 @@ defineExpose({
     <template #reference="reference">
       <slot v-bind="reference" />
     </template>
-    <div class="max-w-[min(24rem,calc(100vw-2rem))] rounded-z-lg px-2.5 py-1.5 text-z-xs wrap-anywhere" :class="[popperClass, effect === 'dark' && 'bg-z-bg-spotlight text-z-text-light-solid']" :style="popperStyle">
+    <div
+      class="max-w-[min(24rem,calc(100vw-2rem))] rounded-z-lg px-2.5 py-1.5 text-z-xs wrap-anywhere"
+      :class="[ns.e('content'), ns.em('content', effect), popperClass, effect === 'dark' && 'bg-z-bg-spotlight text-z-text-light-solid']"
+      :style="popperStyle"
+    >
       <slot name="content">
         {{ content }}
       </slot>

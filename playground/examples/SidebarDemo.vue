@@ -63,7 +63,7 @@ function handleSelect(index: string, indexPath: string[]) {
           </template>
           <template #footer>
             <div class="flex justify-end rounded-z bg-z-fill-quaternary p-1">
-              <ZIconButton :aria-label="collapse ? '展开侧边栏' : '收起侧边栏'" @click="collapse = !collapse">
+              <ZIconButton text :aria-label="collapse ? '展开侧边栏' : '收起侧边栏'" @click="collapse = !collapse">
                 <PanelLeftOpen v-if="collapse" />
                 <PanelLeftClose v-else />
               </ZIconButton>

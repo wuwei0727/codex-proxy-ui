@@ -1,5 +1,5 @@
 import type { ComponentPublicInstance, Ref } from 'vue'
-import type { ButtonBaseProps, ButtonVariant } from '../../components/button/types'
+import type { ButtonBaseProps } from '../../components/button/types'
 import { computed, inject } from 'vue'
 import { buttonGroupKey } from '../../components/button/context'
 import { configProviderKey } from '../../components/config-provider/context'
@@ -7,6 +7,7 @@ import { formKey } from '../../components/form/context'
 import { buttonColor, buttonSurface } from '../styles/button'
 import { useComponentSize } from './useComponentSize'
 import { useFormDisabled } from './useFormDisabled'
+import { useNamespace } from './useNamespace'
 
 export type ButtonTarget = HTMLElement | ComponentPublicInstance
 
@@ -16,6 +17,7 @@ export function useButtonControl(
   button: Readonly<Ref<ButtonTarget | null>>,
   iconOnly = false,
 ) {
+  const ns = useNamespace(iconOnly ? 'icon-button' : 'button')
   const form = inject(formKey, null)
   const group = inject(buttonGroupKey, null)
   const config = iconOnly
@@ -26,23 +28,19 @@ export function useButtonControl(
   const buttonType = computed(() => props.type || group?.type || buttonConfig.value?.type || '')
   const disabled = useFormDisabled(props)
   const blocked = computed(() => disabled.value || props.loading)
-  const type = computed(() => buttonType.value === 'text'
-    ? 'primary'
-    : buttonType.value || 'default')
-  const variant = computed<ButtonVariant>(() => {
-    if (props.link || buttonType.value === 'text')
+  const type = computed(() => buttonType.value || 'default')
+  const variant = computed(() => {
+    if (props.link)
       return 'link'
     if (props.text)
       return 'text'
     if (props.plain)
       return 'plain'
-    if (props.variant)
-      return props.variant
     if (props.text === undefined && buttonConfig.value?.text)
       return 'text'
     if (props.plain === undefined && buttonConfig.value?.plain)
       return 'plain'
-    return iconOnly ? 'text' : 'solid'
+    return 'solid'
   })
 
   const element = computed<HTMLElement | null>(() => {
@@ -77,6 +75,15 @@ export function useButtonControl(
   }))
 
   const surface = computed(() => [
+    ns.b(),
+    ns.m(type.value),
+    ns.m(variant.value),
+    size.value !== 'default' && ns.m(size.value),
+    ns.is('disabled', !!disabled.value),
+    ns.is('loading', props.loading),
+    ns.is('circle', props.circle),
+    ns.is('round', props.round ?? buttonConfig.value?.round),
+    ns.is('dashed', props.dashed ?? buttonConfig.value?.dashed),
     'touch-manipulation leading-none outline-none duration-z-fast ease-z-standard',
     'focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
     (props.dashed ?? buttonConfig.value?.dashed)
@@ -101,6 +108,7 @@ export function useButtonControl(
     blur: () => element.value?.blur(),
   }
   return {
+    ns,
     size,
     variant,
     attributes,

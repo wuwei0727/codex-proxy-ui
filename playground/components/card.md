@@ -91,3 +91,15 @@ import CardHeaderDemo from '../examples/CardHeaderDemo.vue'
 ### 事件与实例
 
 无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                                          | 位置                                                       |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `.z-card`                                                                       | 由 `as` 指定的卡片根节点                                   |
+| `.z-card--padding-none`、`.z-card--padding-compact`、`.z-card--padding-default` | 根节点的内边距                                             |
+| `.z-card--shadow-always`、`.z-card--shadow-hover`、`.z-card--shadow-never`      | 根节点的阴影策略，包含从全局配置继承的值                   |
+| `.z-card__header`                                                               | 头部容器，与 `header-class` 合并                           |
+| `.z-card__title`、`.z-card__description`、`.z-card__actions`                    | 内置头部的标题、说明和操作区。`header` 插槽会替换这三部分  |
+| `.z-card__body`                                                                 | 正文容器，与 `body-class` 合并。仅传默认插槽时不生成此容器 |
+| `.z-card__footer`                                                               | 底部容器，与 `footer-class` 合并                           |

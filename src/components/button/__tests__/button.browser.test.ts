@@ -8,6 +8,26 @@ import IconButton from '../../icon-button/IconButton.vue'
 import Button from '../Button.vue'
 import '../../../styles/index.css'
 
+it('普通按钮和图标按钮默认实心，text 外观只在悬停时显示底色', async () => {
+  applyTheme(document.documentElement, createTheme())
+  for (const component of [Button, IconButton] as const) {
+    const button = mount(component, {
+      attachTo: document.body,
+      props: { icon: Pin },
+      attrs: { 'aria-label': 'Pin' },
+    })
+    const background = () => getComputedStyle(button.element).backgroundColor
+    const transparent = 'rgba(0, 0, 0, 0)'
+    expect(background()).not.toBe(transparent)
+    await button.setProps({ text: true })
+    await expect.poll(background).toBe(transparent)
+    await page.getByRole('button', { name: 'Pin' }).hover()
+    await expect.poll(background).not.toBe(transparent)
+    await page.getByRole('button', { name: 'Pin' }).unhover()
+    button.unmount()
+  }
+})
+
 it('按下时过渡覆盖按钮实际使用的独立缩放和位移属性', async () => {
   applyTheme(document.documentElement, createTheme())
   mount(Button, {
@@ -62,4 +82,26 @@ it('图标在文字右侧，链接悬停无下划线，圆形按钮等宽高', a
   await button.setProps({ circle: true, link: false })
   expect(element.clientWidth).toBe(element.clientHeight)
   expect(getComputedStyle(element).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+})
+
+it('通过实例类和文字类只覆盖指定按钮的文字间距', () => {
+  const style = document.createElement('style')
+  style.textContent = '.account-action .z-button__text { letter-spacing: 3px }'
+  document.head.append(style)
+  try {
+    const options = {
+      attachTo: document.body,
+      slots: { default: 'Save' },
+    }
+    const save = mount(Button, {
+      ...options,
+      attrs: { class: 'account-action' },
+    })
+    const other = mount(Button, options)
+    expect(getComputedStyle(save.get('.z-button__text').element).letterSpacing).toBe('3px')
+    expect(getComputedStyle(other.get('.z-button__text').element).letterSpacing).not.toBe('3px')
+  }
+  finally {
+    style.remove()
+  }
 })

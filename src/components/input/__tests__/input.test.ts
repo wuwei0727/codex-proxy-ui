@@ -26,12 +26,18 @@ it('toggles password visibility and clears the field with focus restored', async
   const field = mount(Input, {
     attachTo: document.body,
     props: { modelValue: 'draft', showPassword: true, clearable: true },
+    attrs: { class: 'account-secret', name: 'secret' },
     slots: { prefix: 'Prefix', suffix: 'Suffix' },
   })
   const input = field.get('input')
   expect(input.element.type).toBe('password')
+  expect(field.classes()).toEqual(expect.arrayContaining(['z-input', 'account-secret']))
+  expect(field.get('.z-input__wrapper .z-input__field').element).toBe(input.element)
+  expect(input.attributes('name')).toBe('secret')
+  expect(input.classes()).not.toContain('account-secret')
   await field.get('button[aria-label^="Show"]').trigger('click')
   expect(input.element.type).toBe('text')
+  expect(field.get('.z-input__password-toggle').attributes('aria-pressed')).toBe('true')
   await field.get('button[aria-label^="Clear"]').trigger('click')
   expect(field.emitted('clear')).toHaveLength(1)
   expect(field.emitted('update:modelValue')).toEqual([
@@ -41,6 +47,7 @@ it('toggles password visibility and clears the field with focus restored', async
   await field.setProps({ modelValue: 'saved', disabled: true })
   expect(field.find('button[aria-label^="Clear"]').exists()).toBe(false)
   expect(input.element.disabled).toBe(true)
+  expect(field.classes()).toContain('is-disabled')
 })
 
 it('counts native maxlength units and keeps icon slots and password privacy', async () => {

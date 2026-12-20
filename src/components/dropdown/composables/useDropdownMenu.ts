@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { PopoverInstance } from '../../popover/types'
 import type { DropdownProps } from '../types'
 import { computed, nextTick, provide, shallowRef, useId, useSlots } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { isComposingKey } from '../../../shared/utils/keyboard'
 import { dropdownMenuKey } from '../context'
 
@@ -13,6 +14,7 @@ const triggerKeys = [
 ]
 
 export function useDropdownMenu(props: Readonly<DropdownProps>, open: Ref<boolean>, popover: Readonly<Ref<PopoverInstance | null>>) {
+  const ns = useNamespace('dropdown')
   const slots = useSlots()
   const menu = shallowRef<HTMLElement | null>(null)
   const triggerId = useId()
@@ -49,6 +51,7 @@ export function useDropdownMenu(props: Readonly<DropdownProps>, open: Ref<boolea
       ? { 'disabled': true, 'aria-disabled': true }
       : {}),
     'id': triggerId,
+    'class': ns.e('trigger'),
     'aria-haspopup': 'menu' as const,
     'aria-expanded': open.value,
     'aria-controls': open.value ? menuId : undefined,
@@ -135,5 +138,5 @@ export function useDropdownMenu(props: Readonly<DropdownProps>, open: Ref<boolea
     menu,
     navigate,
   })
-  return { trigger, closeAndFocus }
+  return { ns, trigger, closeAndFocus }
 }

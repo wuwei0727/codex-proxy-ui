@@ -94,7 +94,7 @@ const current = computed(() => demos.find(demo => demo.value === selected.value)
                 <BookOpen :size="15" aria-hidden="true" />
                 {{ current.name }}
               </a>
-              <ZIconButton size="small" aria-label="重置示例" @click="revision++">
+              <ZIconButton text size="small" aria-label="重置示例" @click="revision++">
                 <RotateCcw />
               </ZIconButton>
             </header>

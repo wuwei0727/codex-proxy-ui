@@ -104,3 +104,17 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 ### 实例
 
 `focus()`、`blur()`
+
+## CSS 类名
+
+| 选择器                                                                         | 位置                                   |
+| ------------------------------------------------------------------------------ | -------------------------------------- |
+| `.z-input-number`                                                              | 数字输入框根节点                       |
+| `.z-input-number--small`、`.z-input-number--default`、`.z-input-number--large` | 根节点的实际尺寸                       |
+| `.z-input-number.is-disabled`、`.z-input-number.is-invalid`                    | 根节点的禁用、校验失败状态             |
+| `.z-input-number.is-readonly`                                                  | 根节点的只读状态                       |
+| `.z-input-number__decrease`、`.z-input-number__increase`                       | 减小、增大按钮                         |
+| `.z-input-number__wrapper`                                                     | 数值及附加内容的容器                   |
+| `.z-input-number__field`                                                       | 原生 `input`，包括格式化时使用的文本框 |
+| `.z-input-number__prefix`、`.z-input-number__suffix`                           | 前缀、后缀容器                         |
+| `.z-input-number__unit`                                                        | 未提供后缀插槽时显示的单位             |

@@ -1,5 +1,7 @@
 import type { WatermarkFontType, WatermarkProps } from '../types'
 
+export const defaultWatermarkContent = 'Codex Proxy UI'
+
 function measureLines(ctx: CanvasRenderingContext2D, content: string | string[], font: WatermarkFontType) {
   const lines = Array.isArray(content)
     ? content
@@ -36,7 +38,7 @@ export function watermarkTile(props: WatermarkProps, image: HTMLImageElement | u
   if (!ctx)
     return
   const font = props.font ?? {}
-  const text = measureLines(ctx, props.content ?? 'Element Plus', font)
+  const text = measureLines(ctx, props.content ?? defaultWatermarkContent, font)
   if (!image && !text.lines.some(Boolean))
     return
   const width = props.width ?? (image ? 120 : text.width)

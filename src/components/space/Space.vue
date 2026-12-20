@@ -2,6 +2,7 @@
 import type { VNode } from 'vue'
 import type { SpaceProps } from './types'
 import { cloneVNode, computed, h, isVNode } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { flattenSlotNodes } from '../../shared/utils/slotNodes'
 
 const props = withDefaults(defineProps<SpaceProps>(), {
@@ -10,6 +11,7 @@ const props = withDefaults(defineProps<SpaceProps>(), {
   fillRatio: 100,
 })
 const slots = defineSlots<{ default?: () => VNode[] }>()
+const ns = useNamespace('space')
 const layout = computed(() => {
   const { size, direction, fill, wrap, alignment } = props
   const horizontal = direction === 'horizontal'
@@ -48,12 +50,18 @@ function Items() {
         : String(props.spacer)
       parts.push(h('span', {
         key: `spacer-${index}`,
+        class: ns.e('spacer'),
         style: [itemStyle, props.direction === 'vertical' && { width: '100%' }],
       }, [spacer]))
     }
     parts.push(h('div', {
       key,
-      class: [`${props.prefixCls || 'z-space'}__item`, 'flex min-w-0 items-center'],
+      class: [
+        props.prefixCls
+          ? `${props.prefixCls}__item`
+          : ns.e('item'),
+        'flex min-w-0 items-center',
+      ],
       style: itemStyle,
     }, [node]))
   })
@@ -62,7 +70,7 @@ function Items() {
 </script>
 
 <template>
-  <div class="inline-flex max-w-full align-top empty:hidden" :class="{ 'flex-col': direction === 'vertical' }" :style="layout">
+  <div class="inline-flex max-w-full align-top empty:hidden" :class="[ns.b(), ns.m(direction), { 'flex-col': direction === 'vertical' }]" :style="layout">
     <Items />
   </div>
 </template>

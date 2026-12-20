@@ -1,8 +1,9 @@
-import type { ButtonBaseProps, ButtonType, ButtonVariant } from '../../components/button/types'
+import type { ButtonBaseProps, ButtonType } from '../../components/button/types'
 import { textColors } from './text'
 
 const solidShadow = 'shadow-z-button enabled:active:shadow-z-button-active'
-type SemanticType = Exclude<ButtonType, '' | 'text' | 'default'>
+type ButtonVariant = 'solid' | 'plain' | 'text' | 'link'
+type SemanticType = Exclude<ButtonType, '' | 'default'>
 const semanticClasses: Record<SemanticType, Record<ButtonVariant, string>> = {
   primary: {
     solid: 'bg-(--z-button-primary-bg) text-(--z-button-primary-color) hover:bg-(--z-button-primary-hover-bg) active:bg-(--z-button-primary-active-bg)',

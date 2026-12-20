@@ -14,11 +14,14 @@ it('updates a single overlay and restores the preexisting busy and overflow stat
   value.value = true
   await nextTick()
   const overlay = host.get('[role=status]').element
+  expect(overlay.matches('.z-loading')).toBe(true)
+  expect(overlay.querySelector('.z-loading__panel .z-loading__spinner')).not.toBeNull()
+  expect(overlay.classList.contains('z-loading--preserve-content')).toBe(false)
   expect(host.attributes('aria-busy')).toBe('true')
   value.value = { loading: true, text: 'Fetching', preserveContent: true }
   await nextTick()
   expect(host.get('[role=status]').element).toBe(overlay)
-  expect(overlay.textContent).toBe('Fetching')
+  expect(host.get('.z-loading--preserve-content .z-loading__text').text()).toBe('Fetching')
   value.value = false
   await nextTick()
   expect(host.find('[role=status]').exists()).toBe(false)

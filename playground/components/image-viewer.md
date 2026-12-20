@@ -91,3 +91,17 @@ import ImageViewerToolbarDemo from '../examples/ImageViewerToolbarDemo.vue'
 | `toolbar`                           | 替换工具栏，接收 `{ actions, prev, next, reset, activeIndex, setActiveItem }` |
 
 调用 `actions(action, options?)` 执行 `zoomIn`、`zoomOut`、`clockwise` 或 `anticlockwise`。可选参数为 `zoomRate`、`rotateDeg` 和 `enableTransition`。调用 `reset()` 在适应窗口和原始尺寸间切换
+
+## CSS 类名
+
+| 选择器                                                                               | 作用位置                                                            |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `.z-image-viewer`                                                                    | 查看器根节点，合并传入的 `class`。启用 `teleported` 时挂载到 `body` |
+| `.z-image-viewer.is-loading`、`.z-image-viewer.is-error`、`.z-image-viewer.is-empty` | 正在加载、加载失败、列表为空时的根节点                              |
+| `.z-image-viewer.is-original`                                                        | 按原始尺寸显示时的根节点                                            |
+| `.z-image-viewer__mask`                                                              | 启用 `hide-on-click-modal` 后接收背景点击的按钮                     |
+| `.z-image-viewer__canvas`、`.z-image-viewer__img`                                    | 图片展示区和原生 `img` 元素                                         |
+| `.z-image-viewer__status`                                                            | 加载、失败或空列表的提示容器                                        |
+| `.z-image-viewer__close`、`.z-image-viewer__prev`、`.z-image-viewer__next`           | 关闭、上一张和下一张按钮                                            |
+| `.z-image-viewer__progress`、`.z-image-viewer__toolbar`                              | 进度和工具栏容器，使用对应插槽时仍保留                              |
+| `.z-image-viewer__scale`                                                             | 内置工具栏中的缩放比例                                              |

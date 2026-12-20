@@ -79,3 +79,12 @@ import TextClampDemo from '../examples/TextClampDemo.vue'
 ### 插槽、事件与实例
 
 `default` 提供文本内容，无自定义事件或公开方法
+
+## CSS 类名
+
+| 选择器                                                                                                             | 位置                                                           |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `.z-text`                                                                                                          | 由 `tag` 指定的文本根节点                                      |
+| `.z-text--default`、`.z-text--primary`、`.z-text--success`、`.z-text--info`、`.z-text--warning`、`.z-text--danger` | 根节点的语义颜色，省略 `type` 时不添加这组类名                 |
+| `.z-text--small`、`.z-text--large`                                                                                 | 根节点的非默认尺寸，包含继承的尺寸                             |
+| `.z-text.is-truncated`、`.z-text.is-line-clamp`                                                                    | 根节点的单行省略或多行截断状态，同时设置时仅有 `.is-truncated` |

@@ -4,6 +4,7 @@ import type { ImageProps } from './types'
 import { omit } from 'es-toolkit'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import ImageViewer from '../image-viewer/ImageViewer.vue'
 import Skeleton from '../skeleton/Skeleton.vue'
 import { useImageSource } from './composables/useImageSource'
@@ -35,7 +36,7 @@ defineSlots<Omit<ImageViewerSlots, 'default'> & {
   error?: () => unknown
   viewer?: () => unknown
 }>()
-
+const ns = useNamespace('image')
 const locale = useLocale()
 const container = useTemplateRef<HTMLElement>('container')
 const image = useTemplateRef<HTMLImageElement>('image')
@@ -85,18 +86,25 @@ defineExpose({ showPreview })
   <div
     ref="container"
     v-bind="{ class: $attrs.class, style: $attrs.style }"
+    :class="[
+      ns.b(),
+      ns.m(fit),
+      ns.is('loading', status === 'loading'),
+      ns.is('error', status === 'error'),
+      ns.is('previewable', canPreview),
+    ]"
     class="relative inline-block overflow-hidden align-middle"
     :aria-busy="status === 'loading' || undefined"
   >
     <slot v-if="status === 'error'" name="error">
-      <span class="flex size-full items-center justify-center gap-1 rounded-z bg-z-fill-alter p-2 text-z-xs text-z-text-secondary" role="img" :aria-label="alt || locale.image.error">{{ locale.image.error }}</span>
+      <span :class="ns.e('error')" class="flex size-full items-center justify-center gap-1 rounded-z bg-z-fill-alter p-2 text-z-xs text-z-text-secondary" role="img" :aria-label="alt || locale.image.error">{{ locale.image.error }}</span>
     </slot>
     <template v-else>
       <component
         :is="canPreview ? 'button' : 'span'"
         v-if="shouldLoad"
         class="block size-full rounded-[inherit]"
-        :class="canPreview && 'cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-z-control-outline'"
+        :class="[ns.e('wrapper'), canPreview && 'cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-z-control-outline']"
         :type="canPreview ? 'button' : undefined"
         :disabled="canPreview ? status !== 'loaded' : undefined"
         :aria-haspopup="canPreview ? 'dialog' : undefined"
@@ -112,13 +120,13 @@ defineExpose({ showPreview })
           :src="src"
           :alt="alt"
           class="size-full"
-          :class="{ invisible: status === 'loading' }"
+          :class="[ns.e('img'), { invisible: status === 'loading' }]"
           :style="{ objectFit: fit || undefined }"
           @load="handleImageEvent"
           @error="handleImageEvent"
         >
       </component>
-      <div v-if="status === 'loading'" class="absolute inset-0 grid place-items-center">
+      <div v-if="status === 'loading'" :class="ns.e('placeholder')" class="absolute inset-0 grid place-items-center">
         <slot name="placeholder">
           <Skeleton class="size-full" aria-hidden="true" />
         </slot>
@@ -127,6 +135,7 @@ defineExpose({ showPreview })
   </div>
   <ImageViewer
     v-if="preview"
+    :class="ns.e('viewer')"
     :url-list="previewSrcList"
     :initial-index="initialIndex"
     :infinite="infinite"

@@ -1,10 +1,11 @@
-import type { ComponentSize } from '../../shared/types'
+import type { ComponentClass, ComponentSize } from '../../shared/types'
 import type { TreeEmits, TreeInstance, TreeKey, TreeProps, TreeSlots } from '../tree/types'
 
 export type TreeSelectValue = TreeKey | TreeKey[] | null | undefined
 
 export interface TreeSelectProps extends TreeProps {
   size?: ComponentSize
+  popperClass?: ComponentClass
   valueKey?: string
   placeholder?: string
   multiple?: boolean

@@ -8,6 +8,7 @@ import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 export interface SegmentedOption {
   label: string
@@ -32,7 +33,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ change: [value: string] }>()
-
+const ns = useNamespace('segmented')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -169,8 +170,12 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     :id="controlId"
     ref="root"
     tabindex="-1"
-    class="z-segmented relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
-    :class="[rootClasses[componentSize], invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)']"
+    class="relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid), ns.m(display),
+      rootClasses[componentSize],
+      invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)',
+    ]"
     :style="gridStyle"
     role="radiogroup"
     :aria-label="ariaLabel"
@@ -183,6 +188,7 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     <span
       v-if="indicatorStyle && activeIndex >= 0"
       class="pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-segmented-selected shadow-z-segmented-selected transition-[transform,width] duration-z-base ease-z-enter"
+      :class="ns.e('indicator')"
       :style="indicatorStyle"
     />
     <button
@@ -191,6 +197,9 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
       ref="option"
       class="relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
       :class="[
+        ns.e('option'),
+        ns.is('checked', model === option.value),
+        ns.is('disabled', disabled || option.disabled),
         optionClasses[componentSize],
         model === option.value ? 'text-z-text' : 'text-z-text-secondary hover:text-z-text',
         disabled || option.disabled ? 'cursor-not-allowed opacity-60 hover:text-z-text-secondary' : undefined,
@@ -205,8 +214,8 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
       @click="selectOption(index)"
       @keydown="handleKeydown($event, index)"
     >
-      <component :is="option.icon" v-if="option.icon" class="size-3.5 shrink-0" />
-      <span v-if="display === 'label'" class="whitespace-nowrap">{{ option.label }}</span>
+      <component :is="option.icon" v-if="option.icon" class="size-3.5 shrink-0" :class="ns.e('icon')" />
+      <span v-if="display === 'label'" class="whitespace-nowrap" :class="ns.e('label')">{{ option.label }}</span>
     </button>
   </div>
 </template>

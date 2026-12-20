@@ -4,10 +4,12 @@ import type { TourProps, TourStepProps } from './types'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, provide, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useModalFocus } from '../../shared/composables/useModalFocus'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
 import { lockBodyScroll, unlockBodyScroll } from '../../shared/utils/bodyScrollLock'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import { flattenSlotNodes } from '../../shared/utils/slotNodes'
+import { getThemeVarName } from '../../theme/namespace'
 import TourFooter from './components/TourFooter.vue'
 import TourStep from './components/TourStep.vue'
 import { useTourPosition } from './composables/useTourPosition'
@@ -38,10 +40,13 @@ const slots = defineSlots<{
   indicators?: (scope: { current: number, total: number }) => VNode[]
 }>()
 
+const ns = useNamespace('tour')
+const stepNs = useNamespace('tour-step')
 const inner = shallowRef(0)
 const current = computed(() => props.current ?? inner.value)
 const total = shallowRef(0)
 const step = shallowRef<Readonly<TourStepProps>>()
+const stepClass = shallowRef<string>()
 const panel = useTemplateRef('panel')
 const titleId = `z-tour-title-${useId()}`
 const descriptionId = `z-tour-description-${useId()}`
@@ -102,7 +107,9 @@ provide(tourKey, {
 function ActiveStep() {
   const steps = flattenSlotNodes(slots.default()).filter(node => node.type === TourStep)
   total.value = steps.length
-  return steps[current.value] ?? null
+  const active = steps[current.value]
+  stepClass.value = active?.props?.class
+  return active ?? null
 }
 
 const { rememberFocus, focusInitial, restoreFocus, handleKeydown } = useModalFocus(panel, {
@@ -168,16 +175,16 @@ watch(() => open.value && !!mask.value, (locked, _, onCleanup) => {
 <template>
   <Teleport :to="appendTo">
     <Transition name="z-fade" appear>
-      <div v-if="modelValue" v-bind="$attrs" class="pointer-events-none fixed inset-0" :style="{ zIndex }">
+      <div v-if="modelValue" v-bind="$attrs" :class="[ns.b(), ns.m(step?.type ?? type)]" class="pointer-events-none fixed inset-0" :style="{ zIndex }">
         <div
           v-if="step && mask" aria-hidden="true" class="absolute inset-0"
-          :class="{ 'pointer-events-auto': moving || !targetAreaClickable }"
+          :class="[ns.e('mask'), { 'pointer-events-auto': moving || !targetAreaClickable }]"
           :style="typeof mask === 'object' ? mask.style : undefined"
         >
           <svg class="size-full">
             <path
               :d="path" fill-rule="evenodd" class="pointer-events-auto"
-              :fill="typeof mask === 'object' && mask.color || 'var(--z-color-bg-mask)'"
+              :fill="typeof mask === 'object' && mask.color || `var(${getThemeVarName('color-bg-mask')})`"
             />
           </svg>
         </div>
@@ -187,11 +194,11 @@ watch(() => open.value && !!mask.value, (locked, _, onCleanup) => {
             :aria-modal="mask ? true : undefined" :aria-labelledby="titleId" :aria-describedby="descriptionId"
             :data-z-placement="side"
             class="pointer-events-auto absolute w-88 max-w-[calc(100vw-1rem)] rounded-z-lg text-z shadow-z-popover outline-none"
-            :class="primary ? 'bg-(--z-button-primary-bg) text-(--z-button-primary-color)' : 'bg-z-bg-elevated text-z-text'"
+            :class="[ns.e('panel'), primary ? 'bg-(--z-button-primary-bg) text-(--z-button-primary-color)' : 'bg-z-bg-elevated text-z-text']"
             :style="[position, step?.contentStyle ?? contentStyle]"
           >
-            <span v-if="arrow" class="pointer-events-none absolute size-2 rotate-45 bg-inherit" :class="{ 'transition-[left,top] duration-z-base ease-z-enter motion-reduce:transition-none': moving }" :style="arrowStyle" />
-            <div class="relative max-h-[calc(100dvh-1rem)] overflow-auto overscroll-contain p-4 wrap-anywhere" aria-live="polite">
+            <span v-if="arrow" class="pointer-events-none absolute size-2 rotate-45 bg-inherit" :class="[ns.e('arrow'), { 'transition-[left,top] duration-z-base ease-z-enter motion-reduce:transition-none': moving }]" :style="arrowStyle" />
+            <div :class="[ns.e('content'), step && stepNs.b(), stepClass]" class="relative max-h-[calc(100dvh-1rem)] overflow-auto overscroll-contain p-4 wrap-anywhere" aria-live="polite">
               <ActiveStep :key="current" />
               <TourFooter v-if="step" :step="step" :current="current" :total="total" :primary="primary" @advance="advance">
                 <template v-if="slots.indicators" #default>

@@ -66,6 +66,7 @@ it('手风琴只折叠兄弟，支持字段映射、初始展开与动态当前�
       ...base,
       props: {
         label: (row, node) => `${node.level} ${row.label}`,
+        class: row => ({ fruit: row.id === 2 }),
       },
       defaultExpandedKeys: [1],
       accordion: true,
@@ -75,6 +76,7 @@ it('手风琴只折叠兄弟，支持字段映射、初始展开与动态当前�
     },
   })
   expect(tree.text()).toContain('3 Apple')
+  expect(tree.get('.z-tree__children .z-tree__node.fruit .z-tree__label').text()).toBe('3 Apple')
   await tree.findAll('button').at(-1)!.trigger('click')
   expect(tree.text()).not.toContain('Apple')
   expect(tree.text()).toContain('2 Grape')
@@ -99,6 +101,8 @@ it('父子勾选可逆，禁用叶子保留原状态，校验完整的勾选事�
   expect(tree.get('[role=treeitem]').attributes('aria-checked')).toBe('mixed')
   const items = tree.findAll('[role=treeitem]')
   await items[3]!.trigger('click')
+  expect(items[1]!.classes()).toContain('is-checked')
+  expect(items[0]!.classes()).toContain('is-indeterminate')
   expect(tree.vm.getCheckedKeys()).toEqual([1, 2, 3])
   expect(tree.vm.getCheckedKeys(true)).toEqual([2, 3])
   expect(tree.vm.getHalfCheckedKeys()).toEqual([0])

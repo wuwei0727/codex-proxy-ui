@@ -23,7 +23,7 @@ const slots = defineSlots<{
   loading?: () => unknown
   default?: () => unknown
 }>()
-const { dimensions, shape, variant, attributes, surface, style, exposed, buttonConfig } = useButton(props, emit, useTemplateRef<ButtonTarget>('button'))
+const { ns, dimensions, shape, variant, attributes, surface, style, exposed, buttonConfig } = useButton(props, emit, useTemplateRef<ButtonTarget>('button'))
 
 const shouldAddSpace = computed(() => {
   if (!(props.autoInsertSpace ?? buttonConfig.value?.autoInsertSpace))
@@ -43,17 +43,17 @@ defineExpose({ ...exposed, shouldAddSpace })
     :class="[surface, dimensions.font, shape, variant === 'link' ? 'gap-1' : dimensions.gap, { 'flex-row-reverse': iconPosition === 'right' }]"
     :style="style"
   >
-    <span v-if="loading" class="inline-grid shrink-0 place-items-center">
+    <span v-if="loading" :class="ns.e('loading')" class="inline-grid shrink-0 place-items-center">
       <slot name="loading">
         <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" :size="dimensions.icon" aria-hidden="true" />
       </slot>
     </span>
-    <span v-else-if="slots.icon || icon" class="inline-grid shrink-0 place-items-center">
+    <span v-else-if="slots.icon || icon" :class="ns.e('icon')" class="inline-grid shrink-0 place-items-center">
       <slot name="icon">
         <component :is="icon" :size="dimensions.icon" aria-hidden="true" />
       </slot>
     </span>
-    <span v-if="slots.default" class="inline-flex min-w-0 items-center justify-center gap-2" :class="{ 'me-[-0.3em] tracking-[0.3em]': shouldAddSpace }">
+    <span v-if="slots.default" class="inline-flex min-w-0 items-center justify-center gap-2" :class="[ns.e('text'), { 'me-[-0.3em] tracking-[0.3em]': shouldAddSpace }]">
       <slot />
     </span>
   </component>

@@ -59,6 +59,8 @@ it('确认通过前保持原值并阻止重复切换，拒绝后恢复可操作'
   await input.setValue(true)
   expect(input.element.checked).toBe(false)
   expect(input.element.disabled).toBe(true)
+  expect(field.get('label.z-switch').classes()).toEqual(expect.arrayContaining(['is-disabled', 'is-loading']))
+  expect(field.get('label.z-switch').classes()).not.toContain('is-checked')
   input.element.click()
   expect(field.emitted('change')).toBeUndefined()
   approve(true)
@@ -68,6 +70,7 @@ it('确认通过前保持原值并阻止重复切换，拒绝后恢复可操作'
     [true],
   ])
   expect(input.element.disabled).toBe(false)
+  expect(field.get('label.z-switch').classes()).not.toContain('is-loading')
   await field.setProps({
     modelValue: true,
     beforeChange: () => Promise.reject(new Error('cancelled')),
@@ -75,6 +78,7 @@ it('确认通过前保持原值并阻止重复切换，拒绝后恢复可操作'
   await input.setValue(false)
   await field.vm.$nextTick()
   expect(input.element.checked).toBe(true)
+  expect(field.get('label.z-switch').classes()).toContain('is-checked')
   expect(field.emitted('change')).toHaveLength(1)
   await field.setProps({
     beforeChange: () => false,

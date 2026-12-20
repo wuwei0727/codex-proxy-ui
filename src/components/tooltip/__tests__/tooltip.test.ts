@@ -58,7 +58,7 @@ it('单向受控时由父层决定显隐，双向绑定等待父层接受变更'
 it('外部锚点切换时转移描述和触发事件，保留原有描述和业务点击', async () => {
   const host = mount({
     render: () => h('section', [
-      h('button', { 'aria-describedby': 'help' }),
+      h('button', { 'aria-describedby': 'help', 'class': 'anchor' }),
       h('button'),
     ]),
   }, { attachTo: document.body })
@@ -67,18 +67,24 @@ it('外部锚点切换时转移描述和触发事件，保留原有描述和业�
   host.element.addEventListener('click', onClick)
   const tip = mount(Tooltip, {
     attachTo: document.body,
+    attrs: { class: 'hint' },
     props: {
       virtualTriggering: true,
       virtualRef: first!.element,
       trigger: 'click',
       content: 'Info',
+      popperClass: 'description',
+      effect: 'dark',
     },
   })
   await nextTick()
   await first!.trigger('click')
   expect(onClick).toHaveBeenCalledOnce()
   const panel = document.body.querySelector('[role=tooltip]')!
-  expect(panel.textContent).toBe('Info')
+  expect(tip.classes()).toEqual(expect.arrayContaining(['z-popover', 'z-tooltip', 'hint']))
+  expect(first!.classes()).toEqual(['anchor'])
+  expect(panel.matches('.z-popover__panel.is-open')).toBe(true)
+  expect(panel.querySelector('.z-tooltip__content.z-tooltip__content--dark.description')?.textContent).toBe('Info')
   expect(first!.attributes('aria-describedby')).toBe(`help ${panel.id}`)
   await tip.setProps({ virtualRef: second!.element })
   expect(first!.attributes('aria-describedby')).toBe('help')

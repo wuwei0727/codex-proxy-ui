@@ -7,8 +7,8 @@ it('pages within bounds and distinguishes user changes from external updates', a
     props: { total: 61, pageSize: 20, currentPage: 1 },
   })
   const [previous, next] = [
-    pager.get('nav > button:first-child'),
-    pager.get('nav > button:last-child'),
+    pager.get('.z-pagination__pager .z-pagination__prev'),
+    pager.get('.z-pagination__pager .z-pagination__next'),
   ]
   expect(previous.attributes('disabled')).toBeDefined()
   await next.trigger('click')
@@ -18,10 +18,11 @@ it('pages within bounds and distinguishes user changes from external updates', a
   expect(pager.emitted('currentChange')).toEqual([
     [2],
   ])
-  expect(pager.get('[aria-current=page]').text()).toBe('1')
+  const activePage = () => pager.get('.z-pagination__pages:not([inert]) .z-pagination__page.is-active[aria-current=page]')
+  expect(activePage().text()).toBe('1')
   await pager.setProps({ currentPage: 4 })
   expect(next.attributes('disabled')).toBeDefined()
-  expect(pager.get('[aria-current=page]').text()).toBe('4')
+  expect(activePage().text()).toBe('4')
   expect(pager.emitted('currentChange')).toHaveLength(1)
 })
 
@@ -64,13 +65,14 @@ it('changes page size, handles disabled controls and hides a single page when re
       pageSize: 10,
       currentPage: 4,
       pageSizes: [10, 50],
+      popperClass: 'sizes-panel',
     },
     global: {
       stubs: { teleport: true },
     },
   })
   await pager.get('[role=combobox]').trigger('click')
-  await pager.findAll('[role=option]').find(option => option.text().includes('50'))!.trigger('click')
+  await pager.findAll('.sizes-panel [role=option]').find(option => option.text().includes('50'))!.trigger('click')
   expect(pager.emitted('sizeChange')).toEqual([
     [50],
   ])

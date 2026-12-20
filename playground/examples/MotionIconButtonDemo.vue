@@ -8,7 +8,7 @@ const enabled = shallowRef(true)
 
 <template>
   <div class="flex items-center gap-3">
-    <ZIconButton aria-label="接收通知" :pressed="enabled" @click="enabled = !enabled">
+    <ZIconButton text aria-label="接收通知" :pressed="enabled" @click="enabled = !enabled">
       <ZMotionIcon class="inline-flex" aria-hidden="true">
         <Bell v-if="enabled" />
         <BellOff v-else />

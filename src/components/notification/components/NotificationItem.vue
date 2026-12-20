@@ -6,6 +6,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
 import { useElementHover, useEventListener, useFocusWithin, usePreferredReducedMotion, useRafFn, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, provide, ref, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { getThemeVarName } from '../../../theme/namespace'
 import IconButton from '../../icon-button/IconButton.vue'
 import ProgressBar from '../../progress/Progress.vue'
@@ -19,6 +20,7 @@ const props = defineProps<{
   locale?: MaybeRefOrGetter<UiLocale>
 }>()
 const emit = defineEmits<{ dismiss: [], resize: [], leaving: [], destroy: [] }>()
+const ns = useNamespace('notification')
 const locale = useLocale(() => toValue(props.locale))
 provide(localeKey, locale)
 const icons = {
@@ -157,17 +159,18 @@ onBeforeUnmount(pauseTimer)
       role="alert"
       aria-atomic="true"
       class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] flex-wrap items-start gap-x-3 gap-y-2.5 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z"
-      :class="[position.endsWith('left') ? 'z-notice-left left-4' : 'right-4', options.customClass]"
+      :class="[ns.b(), ns.m(type), ns.m(position), position.endsWith('left') ? 'z-notice-left left-4' : 'right-4', options.customClass]"
       :style="style"
     >
       <div
         ref="action"
+        :class="ns.e('body')"
         class="flex min-w-0 flex-1 items-start gap-3"
         :role="options.onClick ? 'button' : undefined" :tabindex="options.onClick ? 0 : undefined"
       >
-        <span v-if="icon" class="relative grid size-8.5 shrink-0 place-items-center rounded-z" :class="tones[type || 'info']">
+        <span v-if="icon" class="relative grid size-8.5 shrink-0 place-items-center rounded-z" :class="[ns.e('icon'), tones[type || 'info']]">
           <component :is="icon" :size="18" aria-hidden="true" />
-          <svg v-if="iconCountdown" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
+          <svg v-if="iconCountdown" :class="ns.e('countdown')" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
             <rect
               width="100%" height="100%" class="[rx:var(--z-border-radius)]"
               stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -176,20 +179,20 @@ onBeforeUnmount(pauseTimer)
           </svg>
         </span>
         <div class="grid min-w-0 flex-1 gap-1 wrap-anywhere">
-          <p v-if="title" class="m-0 text-z leading-[1.15] font-bold text-z-text">
+          <p v-if="title" :class="ns.e('title')" class="m-0 text-z leading-[1.15] font-bold text-z-text">
             {{ title }}
           </p>
-          <div v-if="options.message" class="text-xs leading-tight font-semibold whitespace-pre-line text-z-text-secondary">
+          <div v-if="options.message" :class="ns.e('content')" class="text-xs leading-tight font-semibold whitespace-pre-line text-z-text-secondary">
             <!-- eslint-disable-next-line vue/no-v-html -- 仅由调用方显式开启，普通消息按文本渲染 -->
             <div v-if="options.dangerouslyUseHTMLString && typeof options.message === 'string'" v-html="options.message" />
             <MessageContent v-else />
           </div>
         </div>
       </div>
-      <IconButton v-if="options.showClose !== false" size="small" :aria-label="locale.notification.close(title)" @click.stop="emit('dismiss')">
+      <IconButton v-if="options.showClose !== false" text :class="ns.e('close')" size="small" :aria-label="locale.notification.close(title)" @click.stop="emit('dismiss')">
         <component :is="options.closeIcon ?? X" :size="16" class="text-z-text-quaternary" />
       </IconButton>
-      <div v-if="showProgress && !iconCountdown" aria-hidden="true" class="min-w-0 basis-full [--z-motion-fast:0ms]">
+      <div v-if="showProgress && !iconCountdown" :class="ns.e('progress')" aria-hidden="true" class="min-w-0 basis-full [--z-motion-fast:0ms]">
         <ProgressBar
           v-bind="progress"
           :percentage="percentage"

@@ -90,3 +90,16 @@ import StepsSimpleDemo from '../examples/StepsSimpleDemo.vue'
 `status`、`finish-status`、`process-status` 均支持 `wait`、`process`、`finish`、`success`、`error`。当前步骤标记为 `aria-current="step"`，读屏状态文本跟随语言配置
 
 `title`、`description`、`icon` 插槽分别替换对应内容。未指定图标时，成功与错误显示状态图标，其余状态显示步骤编号
+
+## CSS 类名
+
+| 选择器                                                           | 作用位置                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| `.z-steps`                                                       | 步骤列表 `ol`                                        |
+| `.z-steps--horizontal`、`.z-steps--vertical`、`.z-steps--simple` | 水平、垂直、简洁布局。简洁模式优先于 `direction`     |
+| `.z-step`、`.z-step.is-active`                                   | 单步 `li`、当前步骤。当前步骤由 `active` 决定        |
+| `.z-step.is-wait`、`.z-step.is-process`、`.z-step.is-finish`     | 等待、进行中、已完成的步骤                           |
+| `.z-step.is-success`、`.z-step.is-error`                         | 成功、出错的步骤。单步 `status` 可覆盖自动推导的状态 |
+| `.z-step__line`、`.z-step__arrow`                                | 普通布局的连接线、简洁布局的箭头                     |
+| `.z-step__icon`                                                  | 编号或图标容器                                       |
+| `.z-step__content`、`.z-step__title`、`.z-step__description`     | 文字区域、标题、说明                                 |

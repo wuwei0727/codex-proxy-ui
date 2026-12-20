@@ -73,3 +73,16 @@ import SegmentedIconDemo from '../examples/SegmentedIconDemo.vue'
 ### 实例
 
 `focus()` 聚焦当前可通过 Tab 访问的选项
+
+## CSS 类名
+
+| 选择器                                                                | 位置                       |
+| --------------------------------------------------------------------- | -------------------------- |
+| `.z-segmented`                                                        | 分段选择根节点             |
+| `.z-segmented--small`、`.z-segmented--default`、`.z-segmented--large` | 根节点的实际尺寸           |
+| `.z-segmented.is-disabled`、`.z-segmented.is-invalid`                 | 根节点的禁用、校验失败状态 |
+| `.z-segmented--label`、`.z-segmented--icon`                           | 根节点的文字、纯图标模式   |
+| `.z-segmented__indicator`                                             | 跟随选中项移动的指示器     |
+| `.z-segmented__option`                                                | 选项按钮                   |
+| `.z-segmented__option.is-checked`、`.z-segmented__option.is-disabled` | 选中、禁用的选项           |
+| `.z-segmented__icon`、`.z-segmented__label`                           | 选项图标、文字             |

@@ -6,6 +6,7 @@ import { omit, pick } from 'es-toolkit'
 import { computed, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import IconButton from '../icon-button/IconButton.vue'
 import { useTabIndicator } from './composables/useTabIndicator'
 import { useTabs } from './composables/useTabs'
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>()
 defineSlots<{ 'default': () => unknown, 'actions'?: () => unknown, 'add-icon'?: () => unknown }>()
 
+const ns = useNamespace('tabs')
 const locale = useLocale()
 const { items, current, select } = useTabs(props, (name) => {
   emit('update:modelValue', name)
@@ -131,13 +133,16 @@ defineExpose({
   <div
     v-bind="omit($attrs, labelAttrs)"
     class="flex min-h-0 min-w-0 gap-3"
-    :class="[position[tabPosition], type === 'border-card' && 'rounded-z-card bg-(--z-card-bg) p-3 shadow-z-card']"
+    :class="[
+      ns.b(), ns.m(tabPosition), ns.m(type), ns.m(size),
+      position[tabPosition], type === 'border-card' && 'rounded-z-card bg-(--z-card-bg) p-3 shadow-z-card',
+    ]"
   >
-    <div class="flex min-h-0 min-w-0 items-start gap-3" :class="vertical ? 'max-w-full flex-col' : 'shrink-0'">
+    <div class="flex min-h-0 min-w-0 items-start gap-3" :class="[ns.e('header'), vertical ? 'max-w-full flex-col' : 'shrink-0']">
       <div
         ref="track"
         class="min-h-0 min-w-0 max-w-full overflow-auto rounded-z scrollbar-none [&::-webkit-scrollbar]:hidden"
-        :class="[type && 'bg-(--z-segmented-track-bg)', stretch && !vertical && 'flex-1']"
+        :class="[ns.e('track'), type && 'bg-(--z-segmented-track-bg)', stretch && !vertical && 'flex-1']"
       >
         <div
           ref="list"
@@ -146,6 +151,7 @@ defineExpose({
           :aria-orientation="vertical ? 'vertical' : 'horizontal'"
           class="relative grid min-w-full w-max p-0.75"
           :class="[
+            ns.e('nav'),
             !type && 'gap-1',
             vertical ? 'grid-flow-row auto-rows-fr' : ['grid-flow-col', stretch ? 'auto-cols-fr' : 'auto-cols-max', height[size]],
           ]"
@@ -154,7 +160,7 @@ defineExpose({
             v-if="indicator && current"
             aria-hidden="true"
             class="pointer-events-none absolute top-0 left-0 rounded-z transition-[transform,width,height] duration-z-base ease-z-enter motion-reduce:transition-none"
-            :class="type ? 'bg-z-segmented-selected shadow-z-segmented-selected' : 'bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected'"
+            :class="[ns.e('indicator'), type ? 'bg-z-segmented-selected shadow-z-segmented-selected' : 'bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected']"
             :style="indicator"
           />
           <div v-for="pane in items" :key="pane.id" ref="tabItems" class="relative flex items-stretch">
@@ -168,6 +174,9 @@ defineExpose({
               :disabled="pane.props.disabled"
               class="relative inline-flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis whitespace-nowrap outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
               :class="[
+                ns.e('item'),
+                ns.is('active', current?.id === pane.id),
+                ns.is('disabled', pane.props.disabled),
                 padding[size],
                 vertical && height[size],
                 pane.props.disabled ? 'cursor-not-allowed text-z-text-disabled' : current?.id === pane.id
@@ -186,6 +195,7 @@ defineExpose({
               :aria-label="locale.common.close"
               :aria-labelledby="`close-${pane.id} tab-${pane.id}`"
               tabindex="-1"
+              :class="ns.e('close')"
               class="me-1 grid size-5 self-center place-items-center rounded-full text-z-text-secondary hover:bg-z-bg-text-hover hover:text-z-text"
               @click.stop="remove(pane.paneName)"
             >
@@ -194,7 +204,7 @@ defineExpose({
           </div>
         </div>
       </div>
-      <IconButton v-if="addable || editable" :aria-label="locale.tabs.add" :tabindex="tabindex" @click="add">
+      <IconButton v-if="addable || editable" text :class="ns.e('add')" :aria-label="locale.tabs.add" :tabindex="tabindex" @click="add">
         <slot name="add-icon">
           <Plus aria-hidden="true" />
         </slot>

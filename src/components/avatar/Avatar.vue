@@ -4,6 +4,7 @@ import type { ComponentSize } from '../../shared/types'
 import { UserRound } from '@lucide/vue'
 import { computed, shallowRef, watch } from 'vue'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 const props = withDefaults(defineProps<{
   size?: ComponentSize | number
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ error: [event: Event] }>()
 defineSlots<{ default?: () => unknown }>()
 
+const ns = useNamespace('avatar')
 const componentSize = useComponentSize(() => typeof props.size === 'number'
   ? undefined
   : props.size)
@@ -41,14 +43,17 @@ function onError(event: Event) {
 <template>
   <span
     class="inline-flex shrink-0 items-center justify-center overflow-hidden bg-z-primary-container align-middle font-bold text-z-primary-on-container"
-    :class="[sizes[componentSize], shape === 'square' ? 'rounded-z' : 'rounded-full']"
+    :class="[
+      ns.b(), ns.m(shape), typeof size !== 'number' && ns.m(componentSize),
+      sizes[componentSize], shape === 'square' ? 'rounded-z' : 'rounded-full',
+    ]"
     :style="dimensions"
     :role="!hasImage && alt ? 'img' : undefined"
     :aria-label="!hasImage && alt ? alt : undefined"
   >
-    <img v-if="hasImage" :src="src" :srcset="srcSet" :alt="alt" class="size-full" :style="{ objectFit: fit }" @error="onError">
+    <img v-if="hasImage" :src="src" :srcset="srcSet" :alt="alt" class="size-full" :class="ns.e('image')" :style="{ objectFit: fit }" @error="onError">
     <slot v-else>
-      <component :is="icon ?? UserRound" class="size-1/2" aria-hidden="true" />
+      <component :is="icon ?? UserRound" class="size-1/2" :class="ns.e('icon')" aria-hidden="true" />
     </slot>
   </span>
 </template>

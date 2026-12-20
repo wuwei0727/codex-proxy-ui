@@ -68,22 +68,34 @@ import TooltipPlacementDemo from '../examples/TooltipPlacementDemo.vue'
 
 ## API
 
-| 属性                               | 说明                                                                  | 默认值              |
-| ---------------------------------- | --------------------------------------------------------------------- | ------------------- |
-| `content`                          | 提示内容，`content` 插槽优先                                          | —                   |
-| `visible / v-model:visible`        | 单向控制或双向绑定显隐，不传时组件管理                                | `null`              |
-| `virtual-triggering / virtual-ref` | 启用外部触发，指定元素或虚拟坐标                                      | `false` / —         |
-| `placement / offset`               | 方向和偏移量，沿用 [Popover](./popover.md)                            | `bottom` / `12`     |
-| `trigger`                          | `hover`、`focus`、`click`、`contextmenu` 或其数组，兼容 `hover-click` | `hover`             |
-| `effect`                           | `light` 或 `dark`                                                     | `light`             |
-| `show-after / hide-after`          | 悬停打开和移出关闭的延迟，单位毫秒                                    | `0` / `200`         |
-| `auto-close`                       | 显示后自动关闭的毫秒数，0 表示不自动关闭                              | `0`                 |
-| `disabled`                         | 禁止显示                                                              | `false`             |
-| `show-arrow / enterable`           | 显示箭头、允许鼠标移入提示                                            | `true`              |
-| `teleported / append-to / z-index` | 传送浮层、目标元素或选择器、层级                                      | `true` / `body` / — |
-| `persistent`                       | 关闭后保留内容节点                                                    | `false`             |
-| `transition`                       | Vue 过渡名称                                                          | `z-slide-fade`      |
-| `popper-class / popper-style`      | 提示内容的样式类和内联样式                                            | —                   |
-| `role / aria-label`                | 浮层的无障碍角色与名称                                                | `tooltip` / —       |
+| 属性                               | 说明                                              | 默认值              |
+| ---------------------------------- | ------------------------------------------------- | ------------------- |
+| `content`                          | 提示内容，`content` 插槽优先                      | —                   |
+| `visible / v-model:visible`        | 单向控制或双向绑定显隐，不传时组件管理            | `null`              |
+| `virtual-triggering / virtual-ref` | 启用外部触发，指定元素或虚拟坐标                  | `false` / —         |
+| `placement / offset`               | 方向和偏移量，沿用 [Popover](./popover.md)        | `bottom` / `12`     |
+| `trigger`                          | `hover`、`focus`、`click`、`contextmenu` 或其数组 | `hover`             |
+| `effect`                           | `light` 或 `dark`                                 | `light`             |
+| `show-after / hide-after`          | 悬停打开和移出关闭的延迟，单位毫秒                | `0` / `200`         |
+| `auto-close`                       | 显示后自动关闭的毫秒数，0 表示不自动关闭          | `0`                 |
+| `disabled`                         | 禁止显示                                          | `false`             |
+| `show-arrow / enterable`           | 显示箭头、允许鼠标移入提示                        | `true`              |
+| `teleported / append-to / z-index` | 传送浮层、目标元素或选择器、层级                  | `true` / `body` / — |
+| `persistent`                       | 关闭后保留内容节点                                | `false`             |
+| `transition`                       | Vue 过渡名称                                      | `z-slide-fade`      |
+| `popper-class / popper-style`      | 提示内容的样式类和内联样式                        | —                   |
+| `role / aria-label`                | 浮层的无障碍角色与名称                            | `tooltip` / —       |
 
 默认插槽接收 `open`、`close`、`toggle`、`id`。通过 `update:visible` 请求显隐变更，显隐事件为 `before-show`、`show`、`before-hide`、`hide`。实例提供 `show()`、`hide()`、`updatePopper()` 和 `popperRef`
+
+## CSS 类名
+
+提示内容默认挂载到 `body`。需要单独调整某条提示时，用 `popper-class` 标记内容区。虚拟触发不会向外部锚点添加类名
+
+| 选择器                                                    | 作用位置                         |
+| --------------------------------------------------------- | -------------------------------- |
+| `.z-tooltip`                                              | 触发区根节点，合并传入的 `class` |
+| `.z-tooltip.is-open`、`.z-tooltip.is-disabled`            | 展开、禁用时的根节点             |
+| `.z-tooltip__content`                                     | 提示内容区，合并 `popper-class`  |
+| `.z-tooltip__content--light`、`.z-tooltip__content--dark` | 内容区上的 `effect` 主题         |
+| `.z-popover__panel`、`.z-popover__arrow`                  | 提示所在的浮层面板和箭头         |

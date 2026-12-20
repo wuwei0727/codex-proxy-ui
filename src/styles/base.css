@@ -90,33 +90,36 @@
   }
 }
 
+/* 原生滚动条工具类不应作用于同名组件，也不向其中的内容传递滚动条颜色。 */
 @utility z-scrollbar {
-  scrollbar-color: var(--z-scrollbar-thumb-bg) transparent;
-  scrollbar-width: thin;
+  &:where(:not(.z-scrollbar--custom)) {
+    scrollbar-color: var(--z-scrollbar-thumb-bg) transparent;
+    scrollbar-width: thin;
 
-  &::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
+    &::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
 
-  &::-webkit-scrollbar-thumb {
-    background: var(--z-scrollbar-thumb-bg);
-    border: 3px solid transparent;
-    border-radius: 999px;
-    background-clip: content-box;
-  }
+    &::-webkit-scrollbar-thumb {
+      background: var(--z-scrollbar-thumb-bg);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
 
-  &::-webkit-scrollbar-thumb:hover {
-    background: var(--z-scrollbar-thumb-hover-bg);
-    border: 3px solid transparent;
-    background-clip: content-box;
-  }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--z-scrollbar-thumb-hover-bg);
+      border: 3px solid transparent;
+      background-clip: content-box;
+    }
 
-  &::-webkit-scrollbar-corner {
-    background: transparent;
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
   }
 }

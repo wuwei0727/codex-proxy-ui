@@ -23,7 +23,7 @@ function showReminder() {
     <ZButton @click="showReminder">
       显示提醒
     </ZButton>
-    <ZButton @click="message.info({ message: '已恢复上次编辑的内容', placement: 'bottom', plain: true })">
+    <ZButton @click="message.info({ message: '已恢复上次编辑的内容', placement: 'bottom' })">
       追加消息
     </ZButton>
     <ZButton text @click="message.closeAll()">

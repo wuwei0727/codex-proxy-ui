@@ -8,7 +8,11 @@ const reference = () => h('button', 'Remove')
 it('打开时标识确认面板并移入焦点，取消和 Esc 归还焦点', async () => {
   const host = mount(Popconfirm, {
     attachTo: document.body,
-    props: { title: 'Remove this item?', teleported: false, hideAfter: 0 },
+    props: {
+      title: 'Remove this item?',
+      teleported: false,
+      hideAfter: 0,
+    },
     slots: { reference },
   })
   await nextTick()
@@ -20,12 +24,14 @@ it('打开时标识确认面板并移入焦点，取消和 Esc 归还焦点', as
   await nextTick()
   const dialog = host.get('[role=dialog]')
   expect(dialog.attributes('aria-label')).toBe('Remove this item?')
-  expect(dialog.element.contains(document.activeElement)).toBe(true)
+  expect(dialog.get('.z-popconfirm__content').element).toBe(document.activeElement)
   expect(trigger.attributes('aria-controls')).toBe(dialog.attributes('id'))
   expect(trigger.attributes('aria-expanded')).toBe('true')
-  const [cancel, confirm] = dialog.findAll('button')
+  const [cancel, confirm] = dialog.findAll('.z-popconfirm__actions button')
   expect(cancel!.text()).toBe('Cancel')
+  expect(cancel!.classes()).toContain('z-button--text')
   expect(confirm!.text()).toBe('Confirm')
+  expect(confirm!.classes()).toContain('z-button--primary')
   await cancel!.trigger('click')
   expect(host.emitted('cancel')).toEqual([
     [
@@ -148,10 +154,12 @@ it('外部触发与持久面板保留插槽内容，实例方法关闭', async (
   await nextTick()
   await trigger.trigger('click')
   const input = host.get('input')
+  expect(host.classes()).toEqual(expect.arrayContaining(['z-popconfirm', 'is-open']))
   expect(input.isVisible()).toBe(true)
   await input.setValue('test')
   host.vm.hide()
   await nextTick()
+  expect(host.get('.z-popover__panel').classes()).not.toContain('is-open')
   expect(input.isVisible()).toBe(false)
   await trigger.trigger('click')
   expect(host.get('input').element.value).toBe('test')

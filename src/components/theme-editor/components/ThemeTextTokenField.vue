@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { isSafeShadowValue } from '../../../theme/core/normalize'
 import Input from '../../input/Input.vue'
 import { useEditorLocale } from '../composables/useEditorLocale'
@@ -16,6 +17,7 @@ const emit = defineEmits<{
   change: [value: string]
   reset: []
 }>()
+const ns = useNamespace('theme-editor')
 const messages = useEditorLocale()
 const input = shallowRef<string>()
 const invalid = shallowRef(false)
@@ -34,7 +36,7 @@ function finish() {
 </script>
 
 <template>
-  <div class="grid gap-2 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
+  <div :class="[ns.e('field'), ns.em('field', 'text'), ns.is('overridden', overridden), ns.is('invalid', invalid)]" class="grid gap-2 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
     <ThemeTokenLabel :label="label" :token="token" :overridden="overridden" @reset="emit('reset')" />
     <Input
       :model-value="input ?? value"
@@ -44,7 +46,7 @@ function finish() {
       @update:model-value="update"
       @blur="finish"
     />
-    <span v-if="invalid" role="alert" class="text-z-xs text-z-error">
+    <span v-if="invalid" :class="ns.e('error')" role="alert" class="text-z-xs text-z-error">
       {{ messages.invalidShadow }}
     </span>
   </div>

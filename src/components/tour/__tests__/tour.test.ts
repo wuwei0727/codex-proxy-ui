@@ -80,9 +80,11 @@ it('受控步骤等调用方写回，单步可显式关闭遮罩并覆盖样式'
     },
     slots: {
       default: () => [
-        h(ZTourStep, { title: 'One' }),
+        h(ZTourStep, { title: 'One', class: 'first' }),
         h(ZTourStep, {
           title: 'Two',
+          class: 'second',
+          type: 'primary',
           showClose: true,
           mask: false,
           contentStyle: { width: '280px' },
@@ -93,6 +95,9 @@ it('受控步骤等调用方写回，单步可显式关闭遮罩并覆盖样式'
   })
   await nextTick()
   expect(tour.get('[role="dialog"]').attributes('aria-modal')).toBe('true')
+  expect(tour.get('.z-tour-step.first .z-tour-step__title').text()).toBe('One')
+  const indicators = () => tour.findAll('.z-tour__indicator')
+  expect(indicators()[0]!.classes()).toContain('is-active')
   await tour.get('button').trigger('click')
   expect(tour.emitted('update:current')).toEqual([
     [1],
@@ -104,8 +109,12 @@ it('受控步骤等调用方写回，单步可显式关闭遮罩并覆盖样式'
     [1],
   ])
   expect(tour.get('[role="dialog"]').attributes('aria-modal')).toBeUndefined()
+  expect(tour.find('.z-tour-step.first').exists()).toBe(false)
+  expect(tour.get('.z-tour--primary .z-tour-step.second .z-tour-step__title').text()).toBe('Two')
+  expect(indicators()[0]!.classes()).not.toContain('is-active')
+  expect(indicators()[1]!.classes()).toContain('is-active')
   expect(tour.get('[role="dialog"]').attributes('style')).toContain('280px')
-  await tour.findAll('button')[1]!.trigger('click')
+  await tour.get('.z-tour__prev').trigger('click')
   expect(prev).toHaveBeenCalledOnce()
   await tour.get('button[aria-label="Close"]').trigger('click')
   expect(tour.emitted('close')).toEqual([

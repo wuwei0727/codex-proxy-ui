@@ -11,12 +11,20 @@ const slots = {
 it('toggles from its reference and honors disabled', async () => {
   const popover = mount(Popover, {
     attachTo: document.body,
-    props: { teleported: false, role: 'dialog' },
+    attrs: { class: 'details' },
+    props: {
+      teleported: false,
+      role: 'dialog',
+      arrowSurfaceClass: 'surface',
+      popperClass: { info: true },
+    },
     slots,
   })
   await nextTick()
   await popover.get('button').trigger('click')
-  expect(popover.get('[role=dialog]').text()).toBe('Panel body')
+  expect(popover.classes()).toEqual(expect.arrayContaining(['z-popover', 'details']))
+  expect(popover.get('.z-popover__panel.is-open.info[role=dialog]').text()).toBe('Panel body')
+  expect(popover.get('.z-popover__arrow').classes()).toContain('surface')
   expect(popover.emitted('open')).toHaveLength(1)
   await popover.get('button').trigger('click')
   await nextTick()

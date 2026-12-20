@@ -77,7 +77,7 @@ const count = shallowRef(0)
 </template>
 ```
 
-组件无需全局注册，模板中可写 `ZButton` 或 `z-button`。也可以从组件子路径导入
+组件无需全局注册，模板中可写 `ZButton` 或 `z-button`。组件同时导出原名 `Button`，也支持[自定义组件前缀和自动导入](playground/guide/installation.md#component-prefix)。可以从组件子路径导入
 
 ```ts
 import { ZButton } from '@codex-proxy/ui/button'
@@ -92,12 +92,12 @@ import { ZButton } from '@codex-proxy/ui/button'
 | 主题 | 指南与示例 |
 | --- | --- |
 | [安装指南](playground/guide/installation.md) | 按需导入、Tailwind CSS 4 接入与过渡动画 |
+| [覆盖组件样式](playground/guide/installation.md#component-styles) | 组件类名、局部覆盖和传送到页面主体的浮层 |
 | [组件目录](playground/components/index.md) | [日期选择](https://zyycn.github.io/codex-proxy-ui/components/date-picker) · [分页](https://zyycn.github.io/codex-proxy-ui/components/pagination) · [弹窗](https://zyycn.github.io/codex-proxy-ui/components/dialog) · [通知](https://zyycn.github.io/codex-proxy-ui/components/notification) · [Markdown](https://zyycn.github.io/codex-proxy-ui/components/markdown) |
 | [主题定制](playground/guide/theme.md) | 自定义主色、圆角、控件尺寸和组件变量 |
 | [主题编辑器](https://zyycn.github.io/codex-proxy-ui/theme-editor/) | 实时预览页面和组件，复制或下载主题代码 |
 | [国际化](playground/guide/i18n.md) | 配置语言包、通知与自定义文案 |
 | [API 参考](playground/guide/api.md) | 导入路径、可复用方法与组件尺寸 |
-| [API 对齐清单](playground/guide/api-alignment.md) | 逐项查看 Element Plus 的对应接口、项目扩展与差异 |
 | [组件开发规范](playground/guide/conventions.md) | 交互、样式、文档与测试约定 |
 | [源码联调](playground/guide/development.md) | 在应用中使用组件源码与热更新 |
 

@@ -9,11 +9,13 @@ it.each(['brand', 'random'] as const)('animates the %s glyph on pointer entry an
     slots: { default: 'Brand' },
   })
   expect(icon.element.tagName).toBe('I')
-  expect(icon.text()).toBe('Brand')
+  expect(icon.classes()).toContain(`z-motion-icon--${variant}`)
+  const glyph = icon.get<HTMLSpanElement>('.z-motion-icon__glyph')
+  expect(glyph.text()).toBe('Brand')
   await icon.trigger('pointerenter', { pointerType: 'mouse' })
-  await expect.poll(() => icon.element.style.transform || icon.get('span').element.style.transform).not.toBe('')
+  await expect.poll(() => icon.element.style.transform || glyph.element.style.transform).not.toBe('')
   await icon.trigger('pointerleave', { pointerType: 'mouse' })
-  await expect.poll(() => [icon.element.style.transform, icon.get('span').element.style.transform]).toEqual(['', ''])
+  await expect.poll(() => [icon.element.style.transform, glyph.element.style.transform]).toEqual(['', ''])
 })
 
 it('keeps the brand pose when re-entering during the return animation', async () => {
@@ -21,7 +23,7 @@ it('keeps the brand pose when re-entering during the return animation', async ()
     attachTo: document.body,
     props: { variant: 'brand' },
   })
-  const glyph = icon.get<HTMLSpanElement>(':scope > span').element
+  const glyph = icon.get<HTMLSpanElement>('.z-motion-icon__glyph').element
   await icon.trigger('pointerenter')
   await expect.poll(() => glyph.style.willChange).toBe('')
   const pose = new DOMMatrix(glyph.style.transform)
@@ -52,7 +54,7 @@ it('respects the reduced-motion preference on pointer entry and exit', async () 
     await icon.trigger('pointerenter', { pointerType: 'mouse' })
     await new Promise(requestAnimationFrame)
     expect(icon.element.style.transform).toBe('')
-    expect(icon.get('span').element.style.transform).toBe('')
+    expect(icon.get<HTMLSpanElement>('.z-motion-icon__glyph').element.style.transform).toBe('')
     await icon.trigger('pointerleave', { pointerType: 'mouse' })
     expect(icon.element.style.transform).toBe('')
     expect(preference).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')

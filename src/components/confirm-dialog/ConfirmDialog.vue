@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useLocale } from '../../locale/context'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import Button from '../button/Button.vue'
 import Dialog from '../dialog/Dialog.vue'
 
@@ -20,7 +21,6 @@ const props = withDefaults(
     confirmDisabled: false,
   },
 )
-
 const emit = defineEmits<{
   confirm: []
   cancel: []
@@ -29,7 +29,7 @@ const emit = defineEmits<{
   close: []
   closed: []
 }>()
-
+const ns = useNamespace('confirm-dialog')
 const locale = useLocale()
 
 const open = defineModel<boolean>({ default: false })
@@ -50,6 +50,7 @@ function handleConfirm() {
 <template>
   <Dialog
     v-model="open"
+    :class="[ns.b(), ns.is('destructive', destructive), ns.is('loading', loading)]"
     :title="title"
     :description="description"
     width="28rem"
@@ -65,16 +66,17 @@ function handleConfirm() {
     @closed="emit('closed')"
   >
     <template v-if="$slots.default" #default>
-      <div class="text-z-lg leading-[1.55] font-emphasis text-z-text-secondary">
+      <div :class="ns.e('content')" class="text-z-lg leading-[1.55] font-emphasis text-z-text-secondary">
         <slot />
       </div>
     </template>
 
     <template #footer="{ close }">
-      <Button :disabled="loading" @click="handleCancel(close)">
+      <Button :class="ns.e('cancel')" :disabled="loading" @click="handleCancel(close)">
         {{ cancelText ?? locale.common.cancel }}
       </Button>
       <Button
+        :class="ns.e('confirm')"
         :type="destructive ? 'danger' : 'primary'" :plain="destructive"
         :loading="loading"
         :disabled="confirmDisabled"

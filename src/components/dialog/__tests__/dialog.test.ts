@@ -53,6 +53,7 @@ it('can disable the backdrop action and hide the close button', async () => {
 it('使用指定挂载点、分区类和关闭图标', async () => {
   const target = document.createElement('div')
   const dialog = mount(Dialog, {
+    attrs: { class: 'settings' },
     props: {
       modelValue: true,
       title: 'Title',
@@ -67,10 +68,15 @@ it('使用指定挂载点、分区类和关闭图标', async () => {
     slots: { default: 'Body', footer: 'OK' },
   })
   await nextTick()
-  expect(target.querySelector<HTMLElement>('.mask')?.style.zIndex).toBe('2800')
-  expect(target.querySelector('.mask .heading button')?.textContent).toBe('exit')
-  expect(target.querySelector('.content')?.textContent).toContain('Body')
-  expect(target.querySelector('.actions')?.textContent).toBe('OK')
+  expect(target.querySelector<HTMLElement>('.z-dialog__overlay.mask')?.style.zIndex).toBe('2800')
+  const panel = target.querySelector('.z-dialog.settings[role=dialog]')!
+  expect(panel.matches('.is-open.is-draggable')).toBe(true)
+  expect(panel.querySelector('.z-dialog__header.heading button.z-dialog__close')?.textContent).toBe('exit')
+  expect(panel.querySelector('.z-dialog__body.content')?.textContent).toContain('Body')
+  expect(panel.querySelector('.z-dialog__footer.actions')?.textContent).toBe('OK')
+  await dialog.setProps({ fullscreen: true })
+  expect(panel.classList.contains('is-fullscreen')).toBe(true)
+  expect(panel.classList.contains('is-draggable')).toBe(false)
   dialog.unmount()
   expect(target.childElementCount).toBe(0)
 })

@@ -12,6 +12,7 @@ import {
   TableProperties,
 } from '@lucide/vue'
 import { computed } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { supportsThemeTokenAlpha } from '../../../theme'
 import { useEditorLocale } from '../composables/useEditorLocale'
 import { tokenSearch } from '../utils/tokenSearch'
@@ -32,6 +33,7 @@ const emit = defineEmits<{
   resetComponentNumber: [key: keyof ThemeComponentOverrides]
 }>()
 
+const ns = useNamespace('theme-editor')
 const messages = useEditorLocale()
 
 interface ComponentOption {
@@ -225,7 +227,7 @@ function numericTokenValue(name: ThemeTokenName) {
 </script>
 
 <template>
-  <div class="grid gap-4">
+  <div class="grid gap-4" :class="ns.e('component-panel')">
     <section v-if="!searching" aria-labelledby="component-catalog-title">
       <div class="mb-2 flex items-center gap-2 px-1">
         <AppWindow class="size-3.5 text-z-primary-text" />
@@ -233,14 +235,14 @@ function numericTokenValue(name: ThemeTokenName) {
           {{ messages.kindLabel }}
         </h3>
       </div>
-      <div class="grid grid-cols-2 gap-2" role="listbox" :aria-label="messages.componentTokenComponentFamily">
+      <div class="grid grid-cols-2 gap-2" role="listbox" :class="ns.e('components')" :aria-label="messages.componentTokenComponentFamily">
         <button
           v-for="option in components"
           :key="option.id"
           type="button"
           role="option"
           class="flex min-h-14 items-center gap-2.5 rounded-z-lg px-3 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
-          :class="component === option.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover'"
+          :class="[ns.e('component'), ns.is('selected', component === option.id), component === option.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover']"
           :aria-selected="component === option.id"
           @click="component = option.id"
         >
@@ -253,7 +255,7 @@ function numericTokenValue(name: ThemeTokenName) {
       </div>
     </section>
 
-    <section v-for="group in visibleGroups" :key="group.id" class="grid gap-2" :aria-label="`${group.label} Component Token`">
+    <section v-for="group in visibleGroups" :key="group.id" :class="ns.e('group')" class="grid gap-2" :aria-label="`${group.label} Component Token`">
       <h3 v-if="searching" class="px-1 text-z font-heavy text-z-text">
         {{ group.label }}
       </h3>
@@ -290,7 +292,7 @@ function numericTokenValue(name: ThemeTokenName) {
         />
       </template>
     </section>
-    <div v-if="visibleGroups.length === 0" class="rounded-z-lg bg-z-fill-quaternary px-3 py-6 text-center text-z-xs font-emphasis text-z-text-quaternary">
+    <div v-if="visibleGroups.length === 0" :class="ns.e('empty')" class="rounded-z-lg bg-z-fill-quaternary px-3 py-6 text-center text-z-xs font-emphasis text-z-text-quaternary">
       {{ messages.noMatchingToken }}
     </div>
   </div>

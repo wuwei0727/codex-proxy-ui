@@ -6,7 +6,8 @@ import type { FormItemContext, FormItemProp, FormLabelPosition, FormRules, FormV
 import { cloneDeep } from 'es-toolkit'
 import { get, set } from 'es-toolkit/compat'
 import { computed, nextTick, provide, shallowReactive, watch } from 'vue'
-import { provideComponentSize } from '../../shared/composables/useComponentSize'
+import { provideComponentSize, useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { formKey } from './context'
 
 const props = withDefaults(defineProps<{
@@ -35,6 +36,8 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{ validate: [prop: FormItemProp, isValid: boolean, message: string] }>()
 defineSlots<{ default: () => unknown }>()
+const ns = useNamespace('form')
+const componentSize = useComponentSize(() => props.size)
 provideComponentSize(() => props.size, 'form')
 const fields = shallowReactive<FormItemContext[]>([])
 const initialValues = new Map<string, unknown>()
@@ -183,7 +186,11 @@ defineExpose(instance)
 </script>
 
 <template>
-  <form class="grid min-w-0 gap-4.5" @submit.prevent>
+  <form
+    class="grid min-w-0 gap-4.5"
+    :class="[ns.b(), ns.m(componentSize), ns.m(`label-${labelPosition}`), ns.is('disabled', disabled)]"
+    @submit.prevent
+  >
     <slot />
   </form>
 </template>

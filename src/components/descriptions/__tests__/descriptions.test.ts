@@ -9,7 +9,12 @@ it('按列组织循环和条件项，内联标签宽度可覆盖整组，尾项�
     props: { title: '详情', extra: '只读', labelWidth: 70 },
     slots: {
       default: () => [
-        h(Item, { label: '名称', labelClassName: 'title', className: 'value' }, () => '生产'),
+        h(Item, {
+          label: '名称',
+          class: 'name',
+          labelClassName: 'title',
+          className: 'value',
+        }, () => '生产'),
         h(Fragment, [
           h(Item, { label: '范围', labelWidth: '6rem', align: 'right' }, () => '本地'),
         ]),
@@ -24,8 +29,9 @@ it('按列组织循环和条件项，内联标签宽度可覆盖整组，尾项�
   const rows = description.findAll('tr')
   expect(rows).toHaveLength(2)
   expect(rows[1]!.get('td').element.colSpan).toBe(3)
-  expect(description.get<HTMLElement>('span.title').element.style.width).toBe('70px')
-  expect(description.get('span.value').text()).toBe('生产')
+  const name = description.get('td.z-descriptions-item.name')
+  expect(name.get<HTMLElement>('span.z-descriptions-item__label.title').element.style.width).toBe('70px')
+  expect(name.get('span.z-descriptions-item__content.value').text()).toBe('生产')
   const scope = rows[0]!.findAll('td')[1]!
   expect(scope.element.style.textAlign).toBe('right')
   expect(scope.get('span').element.style.width).toBe('6rem')
@@ -68,6 +74,8 @@ it('有边框时标签和内容独立对齐，切换为纵向后跨行项保留�
   expect(description.get('td').element.rowSpan).toBe(2)
   expect(description.findAll('td').map(item => item.element.colSpan)).toEqual([1, 3, 3])
   await description.setProps({ direction: 'vertical' })
+  expect(description.get('.z-descriptions--vertical th.z-descriptions-item__label').text()).toBe('请求方')
+  expect(description.get('td.z-descriptions-item.z-descriptions-item__content').text()).toBe('客户端')
   expect(description.findAll('tr')).toHaveLength(4)
   expect(description.get('td').element.rowSpan).toBe(3)
   expect(description.findAll('td').map(item => item.element.colSpan)).toEqual([1, 2, 2])
