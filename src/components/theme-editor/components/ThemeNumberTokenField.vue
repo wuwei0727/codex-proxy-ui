@@ -28,6 +28,7 @@ const ns = useNamespace('theme-editor')
       <ThemeTokenLabel :label="label" :token="token" :overridden="overridden" @reset="emit('reset')" />
       <InputNumber
         size="small"
+        align="right"
         :model-value="value"
         :aria-label="label"
         :min="min"

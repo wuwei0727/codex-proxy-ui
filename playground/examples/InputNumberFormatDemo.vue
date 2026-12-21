@@ -10,6 +10,8 @@ const currency = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
   <ZInputNumber
     v-model="budget"
     aria-label="每月预算"
+    align="right"
+    :controls="false"
     placeholder="不限"
     :min="0"
     :precision="2"

@@ -7,7 +7,7 @@ import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
 import { useFormField } from '../../shared/composables/useFormField'
 import { useNamespace } from '../../shared/composables/useNamespace'
-import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
+import { getInputClasses, inputFieldClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import IconButton from '../icon-button/IconButton.vue'
 import { addStep, nearestStep } from './utils/value'
@@ -28,6 +28,7 @@ const props = withDefaults(
     disabled?: boolean
     readonly?: boolean
     controls?: boolean
+    align?: 'left' | 'center' | 'right'
     precision?: number
     size?: ComponentSize
     validateEvent?: boolean
@@ -40,6 +41,7 @@ const props = withDefaults(
     unit: undefined,
     disabled: undefined,
     controls: true,
+    align: 'center',
   },
 )
 const emit = defineEmits<{ input: [value: string], change: [value: number | Value], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
@@ -156,7 +158,7 @@ function handleKeydown(event: KeyboardEvent) {
   <div
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
-      ns.is('readonly', readonly),
+      ns.is('readonly', readonly), ns.is('without-controls', !controls), ns.is(align, true),
       getInputClasses(componentSize, disabled, invalid, { inset: controls ? 'item' : 'text' }),
     ]"
     v-bind="rootAttrs"
@@ -201,7 +203,7 @@ function handleKeydown(event: KeyboardEvent) {
         :step="step"
         :disabled="disabled"
         :readonly="readonly"
-        :class="[ns.e('field'), inputPlaceholderClass, componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center']"
+        :class="[ns.e('field'), inputFieldClass]"
         @input="updateDraft"
         @keydown="handleKeydown"
         @change="commitDraft"

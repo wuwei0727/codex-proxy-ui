@@ -48,7 +48,9 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 ## 可空数值和格式化
 
-将 `v-model` 声明为 `number | null`，传入 `:value-on-clear="null"`，即可清空预算。用 `prefix` 和 `suffix` 插槽展示货币与周期，输入框内只编辑金额
+设置 `align="right"` 让金额靠右显示。`prefix` 和 `suffix` 插槽中的货币符号与周期位置保持不变。隐藏步进按钮后，输入区沿用普通输入框的字体和字重
+
+将 `v-model` 声明为 `number | null`，传入 `:value-on-clear="null"`，即可清空预算
 
 `formatter` 格式化已提交的数值，`parser` 在提交前移除分隔符。编辑过程中保留原始输入，便于继续输入负号、小数和指数。试着把金额改成 0，再清空并移开焦点，观察“每月预算 0 元”和“不限预算”的区别
 
@@ -82,6 +84,7 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 | `parser`              | 从输入文本提取数值文本                       | `(value: string) => string`        | —           |
 | `placeholder`         | 空值占位文本                                 | `string`                           | —           |
 | `controls`            | 显示步进按钮                                 | `boolean`                          | `true`      |
+| `align`               | 输入框内的文字对齐方式                       | `'left' \| 'center' \| 'right'`    | `'center'`  |
 | `disabled / readonly` | 禁止编辑和步进                               | `boolean`                          | `false`     |
 | `unit`                | 省略 `suffix` 插槽时显示的单位               | `string`                           | —           |
 | `size`                | 组件尺寸                                     | `'small' \| 'default' \| 'large'`  | `'default'` |
@@ -116,14 +119,16 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 ## CSS 类名
 
-| 选择器                                                                         | 位置                                   |
-| ------------------------------------------------------------------------------ | -------------------------------------- |
-| `.z-input-number`                                                              | 数字输入框根节点                       |
-| `.z-input-number--small`、`.z-input-number--default`、`.z-input-number--large` | 根节点的实际尺寸                       |
-| `.z-input-number.is-disabled`、`.z-input-number.is-invalid`                    | 根节点的禁用、校验失败状态             |
-| `.z-input-number.is-readonly`                                                  | 根节点的只读状态                       |
-| `.z-input-number__decrease`、`.z-input-number__increase`                       | 减小、增大按钮                         |
-| `.z-input-number__wrapper`                                                     | 数值及附加内容的容器                   |
-| `.z-input-number__field`                                                       | 原生 `input`，包括格式化时使用的文本框 |
-| `.z-input-number__prefix`、`.z-input-number__suffix`                           | 前缀、后缀容器                         |
-| `.z-input-number__unit`                                                        | 未提供后缀插槽时显示的单位             |
+| 选择器                                                                             | 位置                                   |
+| ---------------------------------------------------------------------------------- | -------------------------------------- |
+| `.z-input-number`                                                                  | 数字输入框根节点                       |
+| `.z-input-number--small`、`.z-input-number--default`、`.z-input-number--large`     | 根节点的实际尺寸                       |
+| `.z-input-number.is-disabled`、`.z-input-number.is-invalid`                        | 根节点的禁用、校验失败状态             |
+| `.z-input-number.is-readonly`                                                      | 根节点的只读状态                       |
+| `.z-input-number.is-without-controls`                                              | 隐藏步进按钮时的根节点                 |
+| `.z-input-number.is-left`、`.z-input-number.is-center`、`.z-input-number.is-right` | 根节点的文字对齐状态                   |
+| `.z-input-number__decrease`、`.z-input-number__increase`                           | 减小、增大按钮                         |
+| `.z-input-number__wrapper`                                                         | 数值及附加内容的容器                   |
+| `.z-input-number__field`                                                           | 原生 `input`，包括格式化时使用的文本框 |
+| `.z-input-number__prefix`、`.z-input-number__suffix`                               | 前缀、后缀容器                         |
+| `.z-input-number__unit`                                                            | 未提供后缀插槽时显示的单位             |
