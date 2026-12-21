@@ -183,12 +183,11 @@ watch(open, async (value) => {
       :class="[ns.e('panel'), ns.is('dragging', dragging)]"
       role="dialog"
       :aria-label="locale.table.columns"
-      class="w-60 max-w-full overflow-hidden rounded-z-lg"
       @keydown.esc.stop.prevent="closeAndFocus"
       @keydown.tab="handleTab"
       @focusout="handleFocusOut"
     >
-      <div class="flex items-center justify-between gap-3 bg-z-popover-header-bg px-3 py-2.5" :class="ns.e('header')">
+      <div :class="ns.e('header')">
         <span class="text-z-sm font-bold text-z-text">{{ locale.table.columns }}</span>
         <span class="text-z-xs text-z-text-secondary">{{ visibleCount }} / {{ options.length }}</span>
       </div>
@@ -202,7 +201,6 @@ watch(open, async (value) => {
         <div
           ref="list"
           :class="ns.e('list')"
-          class="grid gap-0.5 p-2 [&_[data-column-handle]:is(:hover,:active)]:bg-transparent"
           role="list"
           :aria-label="locale.table.columnList"
           @pointermove="updateHoveredColumn"
@@ -216,7 +214,6 @@ watch(open, async (value) => {
             :data-column-key="option.key"
             :data-reorderable="option.reorderable"
             :data-highlighted="hoveredColumnKey === option.key"
-            class="flex min-h-9 items-center rounded-z pr-1 data-[highlighted=true]:bg-z-bg-text-hover"
           >
             <Checkbox
               :model-value="option.visible"

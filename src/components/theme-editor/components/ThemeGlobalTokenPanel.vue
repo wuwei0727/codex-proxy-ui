@@ -210,7 +210,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
 </script>
 
 <template>
-  <div class="grid gap-4" :class="ns.e('global-panel')">
+  <div :class="ns.e('global-panel')">
     <div class="grid gap-2 rounded-z-lg bg-z-bg-container p-2">
       <Segmented
         :model-value="draft.mode"
@@ -227,13 +227,12 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
       <h3 class="m-0 px-1 text-z font-heavy text-z-text">
         {{ messages.title }}
       </h3>
-      <div class="grid grid-cols-2 gap-2" role="radiogroup" :class="ns.e('presets')" :aria-label="messages.title">
+      <div role="radiogroup" :class="ns.e('presets')" :aria-label="messages.title">
         <button
           v-for="preset in localizedPresets"
           :key="preset.id"
           type="button"
           role="radio"
-          class="relative flex min-h-20 flex-col items-stretch justify-between gap-2 rounded-z-lg p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           :class="[ns.e('preset'), ns.is('selected', draft.color === preset.id), draft.color === preset.id ? 'bg-z-option-card-selected shadow-z-tertiary' : 'bg-z-option-card hover:bg-z-option-card-hover']"
           :aria-checked="draft.color === preset.id"
           :aria-label="`${preset.label}: ${preset.description}`"
@@ -307,7 +306,7 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
         v-if="derivedTokens.length > 0"
         :open="derivedOpen"
         :class="ns.e('derived')"
-        class="group rounded-z-lg bg-z-bg-container shadow-z-tertiary"
+        class="group"
         @toggle="derivedOpen = ($event.target as HTMLDetailsElement).open"
       >
         <summary
@@ -350,7 +349,6 @@ function seedOverridden(key: keyof ThemeSeedOverrides) {
     <div
       v-if="noResults"
       :class="ns.e('empty')"
-      class="rounded-z-lg bg-z-fill-quaternary px-3 py-6 text-center text-z-xs font-emphasis text-z-text-quaternary"
     >
       {{ messages.noMatchingToken }}
     </div>

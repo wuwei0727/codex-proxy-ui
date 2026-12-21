@@ -83,22 +83,21 @@ watch([
       role="alert"
       aria-atomic="true"
       :data-z-placement="state.placement"
-      class="fixed flex w-max max-w-[min(36rem,calc(100vw-2rem))] items-center rounded-z bg-z-bg-elevated py-1 ps-3.5 text-z text-z-text shadow-z-popover transition-[top,bottom,transform,opacity] duration-z-base ease-z-enter"
       :class="[ns.b(), ns.m(state.type), horizontal, state.showClose ? 'pe-1' : 'pe-3.5', state.customClass]"
       :style="style"
     >
-      <span aria-hidden="true" :class="[ns.e('icon'), textColors[tone]]" class="inline-flex shrink-0">
+      <span aria-hidden="true" :class="[ns.e('icon'), textColors[tone]]">
         <component :is="state.icon ?? icons[state.type]" :size="16" />
       </span>
-      <div :id="`${id}-content`" :class="ns.e('content')" class="ms-2 min-w-0 py-1.5 leading-5 font-medium whitespace-pre-line wrap-anywhere">
+      <div :id="`${id}-content`" :class="ns.e('content')">
         <!-- eslint-disable-next-line vue/no-v-html -- 仅用于调用方明确指定的可信 HTML -->
         <div v-if="state.dangerouslyUseHTMLString && typeof state.message === 'string'" v-html="state.message" />
         <MessageContent v-else />
       </div>
-      <Badge v-if="state.repeatNum > 1" :value="state.repeatNum" :type="tone" :class="ns.e('badge')" class="ms-2 shrink-0" />
+      <Badge v-if="state.repeatNum > 1" :value="state.repeatNum" :type="tone" :class="ns.e('badge')" />
       <IconButton
         v-if="state.showClose" :icon="X" size="small" link :aria-label="locale.common.close"
-        :class="ns.e('close')" class="ms-1"
+        :class="ns.e('close')"
         :aria-describedby="`${id}-content`" @click.stop="emit('dismiss')"
       />
     </div>

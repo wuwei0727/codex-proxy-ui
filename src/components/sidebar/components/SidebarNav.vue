@@ -122,11 +122,10 @@ defineExpose({ open, close, updateActiveIndex })
   <Scrollbar class="my-6 w-full flex-1">
     <div class="px-4">
       <!-- 焦点环位于按钮内侧，避免被滚动区和折叠边界裁切 -->
-      <nav class="relative grid gap-3" :class="[ns.e('nav'), collapse ? 'mx-auto w-11.5' : 'w-full']" :aria-label="navigationLabel">
+      <nav :class="[ns.e('nav'), collapse ? 'mx-auto w-11.5' : 'w-full']" :aria-label="navigationLabel">
         <span
           v-if="indicatorStyle"
           :class="ns.e('indicator')"
-          class="pointer-events-none absolute left-0 top-0 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected transition-[transform,width,height] duration-z-slow ease-z-enter"
           :style="indicatorStyle"
           aria-hidden="true"
         >
@@ -146,7 +145,6 @@ defineExpose({ open, close, updateActiveIndex })
           <div
             v-if="item.children?.length"
             :id="`${submenuId}-${index}`"
-            class="grid transition-[grid-template-rows] duration-z-slow ease-z-enter"
             :class="[ns.e('submenu'), isExpanded(item) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]']"
             :inert="!isExpanded(item)"
             :aria-hidden="!isExpanded(item) || undefined"

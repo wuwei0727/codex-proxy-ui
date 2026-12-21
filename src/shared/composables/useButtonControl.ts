@@ -4,7 +4,7 @@ import { computed, inject } from 'vue'
 import { buttonGroupKey } from '../../components/button/context'
 import { configProviderKey } from '../../components/config-provider/context'
 import { formKey } from '../../components/form/context'
-import { buttonColor, buttonSurface } from '../styles/button'
+import { buttonColor } from '../styles/button'
 import { useComponentSize } from './useComponentSize'
 import { useFormDisabled } from './useFormDisabled'
 import { useNamespace } from './useNamespace'
@@ -84,16 +84,8 @@ export function useButtonControl(
     ns.is('circle', props.circle),
     ns.is('round', props.round ?? buttonConfig.value?.round),
     ns.is('dashed', props.dashed ?? buttonConfig.value?.dashed),
-    'touch-manipulation leading-none outline-none duration-z-fast ease-z-standard',
-    'focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-    (props.dashed ?? buttonConfig.value?.dashed)
-      ? 'border border-dashed border-current'
-      : 'border-0',
-    props.circle || (props.round ?? buttonConfig.value?.round)
-      ? 'rounded-full'
-      : iconOnly ? 'rounded-z' : 'rounded-z-sm',
-    blocked.value ? 'cursor-not-allowed' : 'cursor-pointer',
-    buttonSurface(type.value, variant.value, !!blocked.value, props, iconOnly),
+    ns.is('bg', variant.value === 'text' && props.bg),
+    ns.is('custom', !!props.color),
   ])
   const style = computed(() => props.color
     ? buttonColor(props.color, !!props.dark)
@@ -110,7 +102,6 @@ export function useButtonControl(
   return {
     ns,
     size,
-    variant,
     attributes,
     surface,
     style,

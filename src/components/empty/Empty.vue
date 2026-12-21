@@ -40,7 +40,6 @@ const surfaceClasses: Record<EmptySurface, string> = {
 
 <template>
   <div
-    class="grid justify-items-center text-center"
     :class="[
       ns.b(), ns.m(size), ns.m(surface),
       surfaceClasses[surface],
@@ -49,23 +48,21 @@ const surfaceClasses: Record<EmptySurface, string> = {
   >
     <slot name="icon">
       <span
-        class="inline-flex items-center justify-center rounded-z bg-z-fill-tertiary text-z-text-quaternary"
         :class="[ns.e('icon'), size === 'small' ? 'size-8' : 'size-10']"
       >
         <component :is="resolvedIcon" :size="size === 'small' ? 16 : 18" />
       </span>
     </slot>
-    <p class="m-0 text-z leading-[1.15] font-heavy text-z-text" :class="ns.e('title')">
+    <p :class="ns.e('title')">
       {{ resolvedTitle }}
     </p>
     <p
       v-if="description"
-      class="m-0 max-w-72 text-xs leading-[1.45] font-semibold text-z-text-secondary"
       :class="ns.e('description')"
     >
       {{ description }}
     </p>
-    <div v-if="$slots.action" class="mt-1" :class="ns.e('action')">
+    <div v-if="$slots.action" :class="ns.e('action')">
       <slot name="action" />
     </div>
   </div>

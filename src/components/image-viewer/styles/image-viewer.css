@@ -1,0 +1,31 @@
+.z-image-viewer {
+  @apply fixed inset-0 grid place-items-center overflow-hidden overscroll-none bg-z-bg-mask text-z-text outline-none backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none;
+}
+
+.z-image-viewer__mask {
+  @apply absolute inset-0 cursor-default border-0 bg-transparent;
+}
+
+.z-image-viewer__canvas {
+  @apply pointer-events-none absolute inset-0 flex items-center justify-center;
+}
+
+.z-image-viewer__img {
+  @apply pointer-events-auto shrink-0 cursor-grab touch-none select-none active:cursor-grabbing;
+}
+
+.z-image-viewer__status {
+  @apply pointer-events-auto absolute text-z-sm;
+}
+
+.z-image-viewer__progress {
+  @apply absolute top-4 rounded-full bg-z-bg-elevated px-3 py-1.5 text-z-sm tabular-nums shadow-z-popover;
+}
+
+.z-image-viewer__toolbar {
+  @apply absolute bottom-5 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover;
+}
+
+.z-image-viewer__scale {
+  @apply min-w-12 text-center text-z-sm tabular-nums;
+}

@@ -175,9 +175,9 @@ watch(() => open.value && !!mask.value, (locked, _, onCleanup) => {
 <template>
   <Teleport :to="appendTo">
     <Transition name="z-fade" appear>
-      <div v-if="modelValue" v-bind="$attrs" :class="[ns.b(), ns.m(step?.type ?? type)]" class="pointer-events-none fixed inset-0" :style="{ zIndex }">
+      <div v-if="modelValue" :class="[ns.b(), ns.m(step?.type ?? type)]" v-bind="$attrs" :style="{ zIndex }">
         <div
-          v-if="step && mask" aria-hidden="true" class="absolute inset-0"
+          v-if="step && mask" aria-hidden="true"
           :class="[ns.e('mask'), { 'pointer-events-auto': moving || !targetAreaClickable }]"
           :style="typeof mask === 'object' ? mask.style : undefined"
         >
@@ -193,12 +193,11 @@ watch(() => open.value && !!mask.value, (locked, _, onCleanup) => {
             v-show="step" ref="panel" role="dialog" tabindex="-1" data-z-overlay
             :aria-modal="mask ? true : undefined" :aria-labelledby="titleId" :aria-describedby="descriptionId"
             :data-z-placement="side"
-            class="pointer-events-auto absolute w-88 max-w-[calc(100vw-1rem)] rounded-z-lg text-z shadow-z-popover outline-none"
             :class="[ns.e('panel'), primary ? 'bg-(--z-button-primary-bg) text-(--z-button-primary-color)' : 'bg-z-bg-elevated text-z-text']"
             :style="[position, step?.contentStyle ?? contentStyle]"
           >
-            <span v-if="arrow" class="pointer-events-none absolute size-2 rotate-45 bg-inherit" :class="[ns.e('arrow'), { 'transition-[left,top] duration-z-base ease-z-enter motion-reduce:transition-none': moving }]" :style="arrowStyle" />
-            <div :class="[ns.e('content'), step && stepNs.b(), stepClass]" class="relative max-h-[calc(100dvh-1rem)] overflow-auto overscroll-contain p-4 wrap-anywhere" aria-live="polite">
+            <span v-if="arrow" :class="[ns.e('arrow'), { 'transition-[left,top] duration-z-base ease-z-enter motion-reduce:transition-none': moving }]" :style="arrowStyle" />
+            <div :class="[ns.e('content'), step && stepNs.b(), stepClass]" aria-live="polite">
               <ActiveStep :key="current" />
               <TourFooter v-if="step" :step="step" :current="current" :total="total" :primary="primary" @advance="advance">
                 <template v-if="slots.indicators" #default>

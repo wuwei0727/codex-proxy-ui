@@ -6,9 +6,10 @@ import type { Select, SelectEmits, SelectProps } from '@codex-proxy/ui/select'
 import type { TabsProps, ZTabs } from '@codex-proxy/ui/tabs'
 import type { UploadInstance, UploadProps, ZUpload } from '@codex-proxy/ui/upload'
 import { defineTableColumns } from '@codex-proxy/ui/table'
-import { UIResolver } from '@codex-proxy/ui/vite'
+import CodexProxyUI, { UIResolver } from '@codex-proxy/ui/vite'
 
 // 使用发布包的声明。每个反例只改变一处输入，类型被意外放宽时编译也应失败。
+export const ui = CodexProxyUI({ classPrefix: 'desk-ui', themePrefix: 'brand' })
 export const resolveComponent: (tag: string) => { name: string, from: string } | undefined = UIResolver({ prefix: 'X' })
 export const empty: InstanceType<typeof ZEmpty>['$props'] = { surface: 'none' } satisfies InstanceType<typeof Empty>['$props']
 // @ts-expect-error 原名导出保留组件属性约束

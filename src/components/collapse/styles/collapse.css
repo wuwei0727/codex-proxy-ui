@@ -1,0 +1,27 @@
+.z-collapse {
+  @apply grid min-w-0 grid-cols-1 gap-2;
+}
+
+.z-collapse-item {
+  @apply min-w-0 rounded-z bg-z-fill-quaternary;
+}
+
+.z-collapse-item__header {
+  @apply flex min-h-z-control w-full min-w-0 cursor-pointer items-center gap-2 rounded-z border-0 bg-transparent px-3 py-1.5 text-start text-z-text outline-none transition-colors duration-z-fast ease-z-standard enabled:hover:bg-z-fill-tertiary enabled:aria-expanded:text-z-primary-text focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled motion-reduce:transition-none;
+}
+
+.z-collapse-item__title {
+  @apply min-w-0 flex-1 font-emphasis wrap-anywhere;
+}
+
+.z-collapse-item__icon {
+  @apply inline-flex shrink-0 items-center;
+}
+
+.z-collapse-item__panel {
+  @apply grid transition-[grid-template-rows] duration-z-base motion-reduce:transition-none;
+}
+
+.z-collapse-item__content {
+  @apply pe-3 pb-3 wrap-anywhere text-z-text-secondary;
+}

@@ -45,12 +45,10 @@ defineExpose({
 <template>
   <aside
     :class="[ns.b(), ns.is('collapsed', collapse)]"
-    class="relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-e-(--z-layout-sider-border-radius) bg-(--z-layout-sider-bg) bg-(image:--z-layout-sider-bg-image) shadow-z-layout-sider transition-[width,flex-basis] duration-z-slow ease-z-enter"
     :style="{ width: collapse ? collapseWidth : width, flexBasis: collapse ? collapseWidth : width }"
   >
     <div
       v-if="$slots['brand-icon'] || $slots.brand"
-      class="mx-4 mt-6 grid h-12 shrink-0 items-center"
       :class="[
         ns.e('header'),
         $slots['brand-icon'] ? 'grid-cols-[44px_minmax(0,1fr)]' : 'grid-cols-1',
@@ -60,7 +58,6 @@ defineExpose({
       <slot name="brand-icon" :collapse="collapse" />
       <span
         v-if="$slots.brand"
-        class="grid min-w-33 content-center overflow-hidden whitespace-nowrap transition-[opacity,translate] duration-z-base ease-z-enter"
         :class="[ns.e('brand'), collapse ? 'pointer-events-none -translate-x-1.5 opacity-0' : 'translate-x-0 opacity-100']"
         :inert="collapse"
         :aria-hidden="collapse || undefined"
@@ -82,7 +79,7 @@ defineExpose({
       @close="(index, path) => emit('close', index, path)"
     />
 
-    <div v-if="$slots.footer" class="mx-4 mb-6 shrink-0" :class="[ns.e('footer'), collapse ? 'min-w-11 self-center' : 'self-stretch']">
+    <div v-if="$slots.footer" :class="[ns.e('footer'), collapse ? 'min-w-11 self-center' : 'self-stretch']">
       <slot name="footer" :collapse="collapse" />
     </div>
   </aside>

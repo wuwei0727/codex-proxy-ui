@@ -155,19 +155,20 @@ async function keydown(event: KeyboardEvent) {
 
 <template>
   <Popover
-    v-bind="rootAttrs" v-model="open"
+    v-model="open"
     :class="[
       ns.b(), ns.m(componentSize), ns.m(type),
       ns.is('range', range), ns.is('open', open), ns.is('disabled', disabled), ns.is('readonly', readonly), ns.is('invalid', invalid),
     ]"
+    v-bind="rootAttrs"
     :data-type="type" :disabled="blocked" :placement="placement" :offset="10" :teleported="teleported"
     @open="restoringFocus = false" @close="restoringFocus = true" @closed="restoringFocus = false"
   >
     <template #reference="{ id }">
-      <div ref="inputRoot" class="relative inline-flex w-full items-center gap-2" :class="[ns.e('trigger'), inputClasses]">
-        <component :is="prefixIcon || (time ? Clock : CalendarDays)" class="size-4 shrink-0 text-(--field-affix)" :class="ns.e('icon')" />
+      <div ref="inputRoot" :class="[ns.e('trigger'), inputClasses]">
+        <component :is="prefixIcon || (time ? Clock : CalendarDays)" :class="ns.e('icon')" />
         <template v-for="(placeholder, index) in fields" :key="index">
-          <span v-if="index" :class="ns.e('separator')" class="shrink-0 text-z-xs text-(--field-affix-state,var(--z-color-text-tertiary))"><slot name="range-separator">{{ rangeSeparator }}</slot></span>
+          <span v-if="index" :class="ns.e('separator')"><slot name="range-separator">{{ rangeSeparator }}</slot></span>
           <input
             :id="index === 0 ? controlId : controlId ? `${controlId}-end` : undefined"
             ref="inputs"
@@ -199,9 +200,9 @@ async function keydown(event: KeyboardEvent) {
         </button>
       </div>
     </template>
-    <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" class="relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto" :class="[ns.e('panel'), popperClass]" :style="popperStyle">
+    <div ref="panel" role="dialog" tabindex="-1" :aria-label="controlLabel" :class="[ns.e('panel'), popperClass]" :style="popperStyle">
       <div class="flex flex-wrap">
-        <div v-if="shortcuts.length" :class="ns.e('shortcuts')" class="flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3">
+        <div v-if="shortcuts.length" :class="ns.e('shortcuts')">
           <Button v-for="(item, index) in shortcuts" :key="index" :class="ns.e('shortcut')" text size="small" class="justify-start! sm:h-7!" :disabled="disabled" @click="shortcut(item)">
             {{ item.text }}
           </Button>
@@ -243,7 +244,7 @@ async function keydown(event: KeyboardEvent) {
           </DatePickerCalendar>
         </div>
       </div>
-      <div v-if="time" :class="ns.e('time')" class="flex flex-wrap gap-3 px-3 py-2">
+      <div v-if="time" :class="ns.e('time')">
         <DatePickerTimeField
           v-for="(_, index) in fields" :key="index"
           :value="(draft[index] ?? (selecting ? draft[0] : undefined))?.format('HH:mm:ss') ?? ''"
@@ -252,7 +253,7 @@ async function keydown(event: KeyboardEvent) {
           :align-end="index === 1" @change="updateTime($event, index)"
         />
       </div>
-      <div v-if="needsConfirm && showFooter" :class="ns.e('footer')" class="flex justify-end p-2">
+      <div v-if="needsConfirm && showFooter" :class="ns.e('footer')">
         <Button v-if="showConfirm" :class="ns.e('confirm')" size="small" :disabled="disabled || !canConfirm" @click="confirm">
           {{ locale.common.confirm }}
         </Button>

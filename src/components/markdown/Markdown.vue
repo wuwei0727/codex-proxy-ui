@@ -35,7 +35,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="host" class="min-w-0" :class="ns.b()">
+  <div ref="host" :class="ns.b()">
     <MarkdownCodeCopy v-for="block in blocks" :key="block.slot + block.text" v-bind="block" />
   </div>
 </template>

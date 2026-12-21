@@ -176,12 +176,11 @@ defineExpose({
 <template>
   <Popover
     v-model="open"
-    v-bind="rootAttrs"
-    class="min-w-0"
     :class="[
       ns.b(), ns.m(size), ns.is('disabled', disabled), ns.is('invalid', invalid),
       ns.is('open', open), ns.is('multiple', multiple), ns.is('filterable', filterable),
     ]"
+    v-bind="rootAttrs"
     placement="bottom-start"
     :trigger="[]"
     :show-arrow="false"
@@ -192,13 +191,13 @@ defineExpose({
     <template #reference>
       <div
         ref="control"
-        class="group/field relative flex w-full items-center gap-2 text-left font-emphasis leading-none"
         :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open, inset: hasTags ? 'item' : 'text', trailing: true })]"
+        class="group/field"
       >
-        <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)">
+        <span v-if="$slots.prefix" :class="ns.e('prefix')">
           <slot name="prefix" />
         </span>
-        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1" :class="ns.e('selection')">
+        <div :class="ns.e('selection')">
           <template v-if="hasTags">
             <Tag
               v-for="item in shown"
@@ -245,25 +244,22 @@ defineExpose({
             :disabled="disabled"
             :readonly="!filterable"
             :placeholder="hasTags ? undefined : label || (placeholder ?? locale.select.placeholder)"
-            class="w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0"
             :class="[ns.e('trigger'), inputFieldClass, !filterable && !disabled && 'cursor-pointer', label && !open && !disabled && 'placeholder:font-emphasis! placeholder:text-z-text!']"
             @keydown="handleKeydown"
             @focus="emit('focus', $event)"
             @blur="emit('blur', $event); validate('blur')"
           >
         </div>
-        <span class="relative inline-grid size-(--field-row) shrink-0 place-items-center" :class="[ns.e('indicator'), !disabled && 'cursor-pointer']">
+        <span :class="[ns.e('indicator'), !disabled && 'cursor-pointer']">
           <ChevronDown
             :size="16"
             aria-hidden="true"
-            class="transition-transform duration-z-base ease-z-enter motion-reduce:transition-none"
             :class="[ns.e('icon'), open ? 'rotate-180 text-(--field-affix-state,var(--z-color-primary-text))' : 'text-(--field-affix)', canClear && !open && 'group-focus-within/field:opacity-0 group-hover/field:opacity-0']"
           />
           <button
             v-if="canClear && !open"
             type="button"
             :aria-label="locale.select.clear"
-            class="pointer-events-none absolute inset-0 opacity-0 group-focus-within/field:pointer-events-auto group-focus-within/field:opacity-100 group-hover/field:pointer-events-auto group-hover/field:opacity-100"
             :class="[ns.e('clear'), clearButtonClass]"
             @mousedown.prevent
             @click.stop="clear"
@@ -275,7 +271,6 @@ defineExpose({
     </template>
     <Scrollbar
       max-height="min(18rem, 50dvh)"
-      class="max-w-[calc(100vw-1.5rem)] rounded-z-lg"
       :class="ns.e('dropdown')"
       :style="{ width: width ? `${width}px` : undefined }"
     >
@@ -284,7 +279,6 @@ defineExpose({
         ref="tree"
         :aria-labelledby="controlId"
         tabindex="-1"
-        class="p-1"
         :class="ns.e('tree')"
         :props="props.props"
         :icon="icon"

@@ -39,7 +39,9 @@ it('只在传送到页面主体的面板上合并并更新实例类名', async (
   })
   await field.get('[role=combobox]').trigger('click')
   const panel = document.querySelector('.z-select__dropdown.account-picker.compact')!
+  expect(panel.classList[0]).toBe('z-select__dropdown')
   expect(panel.querySelectorAll('.z-select__option')).toHaveLength(2)
+  expect(panel.querySelector('[role=option]')?.classList[0]).toBe('z-select__option')
   expect(field.element.contains(panel)).toBe(false)
   expect(field.classes()).not.toContain('account-picker')
   await field.setProps({ popperClass: 'group-picker' })

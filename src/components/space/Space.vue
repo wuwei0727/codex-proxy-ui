@@ -70,7 +70,7 @@ function Items() {
 </script>
 
 <template>
-  <div class="inline-flex max-w-full align-top empty:hidden" :class="[ns.b(), ns.m(direction), { 'flex-col': direction === 'vertical' }]" :style="layout">
+  <div :class="[ns.b(), ns.m(direction), { 'flex-col': direction === 'vertical' }]" :style="layout">
     <Items />
   </div>
 </template>

@@ -31,9 +31,8 @@ const cellClass = computed(() => [
   { small: 'px-2 py-1', default: 'px-3 py-2', large: 'px-4 py-3' }[size.value],
 ])
 const labelClass = computed(() => [
-  ...cellClass.value,
   itemNs.e('label'),
-  'font-emphasis text-z-text-secondary',
+  ...cellClass.value,
   props.border ? 'bg-z-fill-secondary' : 'pb-0 text-z-sm',
 ])
 
@@ -45,26 +44,25 @@ function rows() {
 
 <template>
   <div
-    class="min-w-0 text-z-text"
     :class="[
       ns.b(), ns.m(direction), ns.m(size), ns.is('bordered', border),
       { small: 'text-z-sm', default: 'text-z', large: 'text-z-lg' }[size],
     ]"
   >
-    <div v-if="title || extra || $slots.title || $slots.extra" class="mb-3 flex flex-wrap items-center justify-between gap-2" :class="ns.e('header')">
-      <div v-if="title || $slots.title" :id="id" class="font-semibold" :class="ns.e('title')">
+    <div v-if="title || extra || $slots.title || $slots.extra" :class="ns.e('header')">
+      <div v-if="title || $slots.title" :id="id" :class="ns.e('title')">
         <slot name="title">
           {{ title }}
         </slot>
       </div>
-      <div v-if="extra || $slots.extra" class="ms-auto text-z-text-secondary" :class="ns.e('extra')">
+      <div v-if="extra || $slots.extra" :class="ns.e('extra')">
         <slot name="extra">
           {{ extra }}
         </slot>
       </div>
     </div>
-    <div class="@container min-w-0 overflow-x-auto" :class="ns.e('body')">
-      <table class="w-full" :class="[ns.e('table'), border ? 'border-separate border-spacing-1' : 'border-collapse']" :aria-labelledby="title || $slots.title ? id : undefined">
+    <div :class="ns.e('body')">
+      <table :class="[ns.e('table'), border ? 'border-separate border-spacing-1' : 'border-collapse']" :aria-labelledby="title || $slots.title ? id : undefined">
         <tbody>
           <template v-for="(row, rowIndex) in rows()" :key="rowIndex">
             <tr v-if="vertical" :class="ns.e('row')">
@@ -95,7 +93,6 @@ function rows() {
                 >
                   <span
                     v-if="!separate"
-                    class="me-2 inline-block font-emphasis text-z-text-secondary"
                     :class="[itemNs.e('label'), item.labelClassName]" :style="item.inlineLabelStyle"
                   >
                     <component :is="item.label" />

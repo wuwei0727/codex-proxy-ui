@@ -90,7 +90,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="container" class="relative" :class="ns.b()">
+  <div ref="container" :class="ns.b()">
     <slot />
   </div>
 </template>

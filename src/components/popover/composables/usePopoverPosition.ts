@@ -6,7 +6,7 @@ import { fitFloatingPanel, supportsAnchorPosition, viewportPadding } from '../..
 import { choosePopoverPosition, popoverArrowPosition } from '../../../shared/utils/popoverPosition'
 
 export function usePopoverPosition(
-  props: Readonly<{ placement: PopoverPlacement, offset: number, showArrow: boolean }>,
+  props: Readonly<{ placement: PopoverPlacement, fallbackPlacements?: PopoverPlacement[], offset: number, showArrow: boolean }>,
   open: Ref<boolean>,
   reference: Ref<PopoverReference | null>,
   popoverRef: Ref<HTMLElement | null>,
@@ -51,6 +51,7 @@ export function usePopoverPosition(
     const { width: panelWidth, height: panelHeight } = popoverRef.value.getBoundingClientRect()
     const position = choosePopoverPosition({
       placement: props.placement,
+      fallbackPlacements: props.fallbackPlacements,
       triggerRect,
       panelWidth,
       panelHeight,
@@ -79,6 +80,7 @@ export function usePopoverPosition(
       open,
       popoverRef,
       () => props.placement,
+      () => props.fallbackPlacements,
       () => props.offset,
       () => props.showArrow,
       reference,

@@ -112,9 +112,38 @@ export default defineConfig({
 
 切换前缀后需要同步修改模板标签。迁移期间可同时配置 `[UIResolver(), UIResolver({ prefix: 'X' })]`。解析器只处理公开组件，手动导入、`ZMessage`、`ZNotification`、`vLoading` 和[主题变量前缀](./theme.md#自定义主题前缀)各自独立
 
+## 自定义类名前缀 {#class-prefix}
+
+组件类名前缀默认为 `z`。要让 `ZText` 渲染为 `.desk-ui-text`，在 `vite.config.ts` 中配置 `classPrefix`
+
+```ts
+import CodexProxyUI from '@codex-proxy/ui/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    CodexProxyUI({ classPrefix: 'desk-ui' }),
+  ],
+})
+```
+
+前缀以小写字母开头，可包含小写字母、数字和分隔单词的连字符。按上文在 `main.ts` 引入样式，重新构建后，组件、`vLoading`、`ZMessage` 和 `ZNotification` 的类名与样式一起生效。使用默认配置时无需改动项目
+
+三个前缀可以分别设置。下表以弹窗为例
+
+| 配置                                       | 默认结果            | 自定义结果              |
+| ------------------------------------------ | ------------------- | ----------------------- |
+| `UIResolver({ prefix: 'X' })`              | `<ZDialog>`         | `<XDialog>`             |
+| `CodexProxyUI({ classPrefix: 'desk-ui' })` | `.z-dialog__body`   | `.desk-ui-dialog__body` |
+| `CodexProxyUI({ themePrefix: 'brand' })`   | `--z-color-primary` | `--brand-color-primary` |
+
+同时改类名和变量时，使用 `CodexProxyUI({ classPrefix: 'desk-ui', themePrefix: 'brand' })`。业务样式和测试中的组件选择器需要手动同步，例如 `.desk-ui-dialog.is-open`。状态类 `is-open`、工具类 `bg-z-primary` 和过渡名 `z-fade` 保持原名
+
 ## 覆盖组件样式 {#component-styles}
 
-全站换色、字体和圆角优先使用[主题变量](./theme.md)。只调整某个组件时，查看对应组件页的「CSS 类名」。这些选择器与模板标签、主题变量前缀相互独立。即使把按钮写成 `<XButton>`，选择器仍是 `.z-button`
+全站换色、字体和圆角优先使用[主题变量](./theme.md)。只调整某个组件时，查看对应组件页的「CSS 类名」。按 F12 打开浏览器开发者工具，选中目标元素后，先看 `class` 中的组件名和部位名，例如 `.z-dialog__body` 对应弹窗正文
+
+以下示例使用默认[类名前缀](#class-prefix)。组件的固定样式放在 `components` 层，业务的 Tailwind 工具类在 `utilities` 层生效。例如 `<ZDialog header-class="p-0">` 可以去掉头部内边距
 
 | 选择器     | 示例                   | 作用           |
 | ---------- | ---------------------- | -------------- |

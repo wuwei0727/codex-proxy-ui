@@ -94,7 +94,6 @@ defineExpose({
       <slot v-bind="reference" />
     </template>
     <div
-      class="max-w-[min(24rem,calc(100vw-2rem))] rounded-z-lg px-2.5 py-1.5 text-z-xs wrap-anywhere"
       :class="[ns.e('content'), ns.em('content', effect), popperClass, effect === 'dark' && 'bg-z-bg-spotlight text-z-text-light-solid']"
       :style="popperStyle"
     >

@@ -1,0 +1,111 @@
+.z-theme-editor {
+  @apply @container flex min-h-125 min-w-0 w-full flex-col leading-normal;
+}
+
+.z-theme-editor__status {
+  @apply inline-flex items-center gap-1.5 text-z-sm font-heavy;
+}
+
+.z-theme-editor__actions {
+  @apply flex max-w-[100cqw] flex-wrap items-center justify-end gap-2 @max-[400px]:gap-1 @max-[400px]:[&>button]:px-2;
+}
+
+.z-theme-editor__body {
+  @apply isolate mt-5 flex min-h-0 flex-1 flex-col;
+}
+
+.z-theme-editor__field--color {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-z-lg bg-z-fill-quaternary px-3 py-3;
+}
+
+.z-theme-editor__value {
+  @apply min-w-17 font-mono text-[10px] tabular-nums text-z-text-secondary;
+}
+
+.z-theme-editor__component-panel {
+  @apply grid gap-4;
+}
+
+.z-theme-editor__components {
+  @apply grid grid-cols-2 gap-2;
+}
+
+.z-theme-editor__component {
+  @apply flex min-h-14 items-center gap-2.5 rounded-z-lg px-3 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-theme-editor__group {
+  @apply grid gap-2;
+}
+
+.z-theme-editor__empty {
+  @apply rounded-z-lg bg-z-fill-quaternary px-3 py-6 text-center text-z-xs font-emphasis text-z-text-quaternary;
+}
+
+.z-theme-editor__global-panel {
+  @apply grid gap-4;
+}
+
+.z-theme-editor__presets {
+  @apply grid grid-cols-2 gap-2;
+}
+
+.z-theme-editor__preset {
+  @apply relative flex min-h-20 flex-col items-stretch justify-between gap-2 rounded-z-lg p-2.5 text-left outline-none transition-[background-color,box-shadow] duration-z-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-theme-editor__derived {
+  @apply rounded-z-lg bg-z-bg-container shadow-z-tertiary;
+}
+
+.z-theme-editor__field--number {
+  @apply grid gap-3 rounded-z-lg bg-z-fill-quaternary px-3 py-3;
+}
+
+.z-theme-editor__preview {
+  @apply @container/preview h-full grid-rows-[auto_minmax(0,1fr)] gap-3;
+}
+
+.z-theme-editor__controls {
+  @apply flex items-center gap-1 @min-[540px]/preview:ml-3;
+}
+
+.z-theme-editor__viewport {
+  @apply relative min-h-0 touch-none overflow-clip rounded-z-lg bg-z-bg-layout bg-[radial-gradient(circle,color-mix(in_srgb,var(--z-color-text-quaternary)_24%,transparent)_1px,transparent_1px)] bg-size-[18px_18px] select-none;
+}
+
+.z-theme-editor__stage {
+  @apply pointer-events-none absolute z-0 overflow-clip shadow-z-secondary;
+}
+
+.z-theme-editor__board {
+  @apply relative isolate overflow-hidden bg-z-bg-layout p-6 empty:invisible;
+}
+
+.z-theme-editor__preview-host {
+  @apply block h-full min-h-0 w-full min-w-0;
+}
+
+.z-theme-editor__preview-scope {
+  @apply h-full min-h-0 w-full min-w-0 font-sans text-z-text;
+}
+
+.z-theme-editor__scene {
+  @apply block h-11 w-full overflow-hidden rounded-z-sm;
+}
+
+.z-theme-editor__field--text {
+  @apply grid gap-2 rounded-z-lg bg-z-fill-quaternary px-3 py-3;
+}
+
+.z-theme-editor__error {
+  @apply text-z-xs text-z-error;
+}
+
+.z-theme-editor__label {
+  @apply flex min-w-0 items-center justify-between gap-1;
+}
+
+.z-theme-editor__token {
+  @apply mt-1 block truncate font-mono text-[10px] text-z-text-quaternary;
+}

@@ -1,0 +1,49 @@
+.z-switch {
+  @apply relative inline-flex items-center;
+}
+
+.z-switch__input {
+  @apply sr-only;
+}
+
+.z-switch__track {
+  @apply @container relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-[background-color,box-shadow] duration-z-base ease-z-enter;
+  @apply peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container;
+}
+
+.z-switch__thumb {
+  @apply absolute top-0.5 left-0.5 z-10 size-(--thumb) translate-x-0 rounded-full bg-z-white shadow-z-tertiary transition-transform duration-z-base ease-z-enter will-change-[translate];
+  @apply grid place-items-center;
+}
+
+.z-switch__loading {
+  @apply size-3/4 animate-spin text-z-primary motion-reduce:animate-none;
+}
+
+.z-switch__label {
+  @apply font-emphasis text-z-text;
+}
+
+.z-switch__inline-text {
+  @apply pointer-events-none absolute inset-0 flex min-w-0 select-none items-center justify-center overflow-hidden text-[10px] leading-none font-heavy transition-[padding,color] duration-z-base ease-z-enter;
+}
+
+.z-switch__inactive-text,
+.z-switch__active-text {
+  @apply leading-none font-emphasis transition-colors duration-z-fast ease-z-standard;
+}
+
+.z-switch__inactive-text,
+.z-switch.is-checked > .z-switch__active-text {
+  @apply text-z-primary-text;
+}
+
+.z-switch__active-text,
+.z-switch.is-checked > .z-switch__inactive-text {
+  @apply text-z-text-secondary;
+}
+
+/* 按轨道内容宽度平移，避免非整数缩放时滑块在收尾帧跳动 */
+.z-switch.is-checked > .z-switch__track > .z-switch__thumb {
+  @apply translate-x-[calc(100cqi-var(--thumb))];
+}

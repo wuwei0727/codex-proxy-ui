@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import type { CSSProperties, StyleValue } from 'vue'
 import type { ComponentClass } from '../../shared/types'
 import type { PopoverArrowSurfaceClass, PopoverExpose, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
@@ -17,7 +17,9 @@ defineOptions({
 const props = withDefaults(
   defineProps<{
     placement?: PopoverPlacement
+    fallbackPlacements?: PopoverPlacement[]
     popperClass?: ComponentClass
+    popperStyle?: StyleValue
     trigger?: PopoverTrigger
     offset?: number
     disabled?: boolean
@@ -91,7 +93,6 @@ const popoverClasses = computed(() => [
   ns.e('panel'),
   props.popperClass,
   ns.is('open', open.value),
-  'fixed overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover',
   props.animatePosition
     ? 'transition-[left,top] duration-z-base ease-z-enter'
     : undefined,
@@ -313,7 +314,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="rootRef"
-    :class="[ns.b(), virtualTriggering ? 'contents' : 'relative inline-flex max-w-full overflow-visible']"
+    :class="[ns.b(), virtualTriggering && 'contents']"
     :data-z-popover-trigger="virtualTriggering ? undefined : ''"
     v-bind="attrs"
     :aria-label="undefined"
@@ -342,11 +343,10 @@ onBeforeUnmount(() => {
           data-z-overlay
           :data-z-placement="popoverPlacement"
           :class="popoverClasses"
-          :style="[popoverStyle, { zIndex }, leavePosition]"
+          :style="[popoverStyle, { zIndex }, leavePosition, popperStyle]"
         >
           <span
             v-if="showArrow"
-            class="pointer-events-none absolute size-2 rotate-45"
             :class="[
               ns.e('arrow'),
               popoverArrowSurfaceClass,
@@ -362,11 +362,3 @@ onBeforeUnmount(() => {
     </Teleport>
   </div>
 </template>
-
-<style scoped>
-@layer components {
-  :where([data-z-popover-trigger]) {
-    width: fit-content;
-  }
-}
-</style>

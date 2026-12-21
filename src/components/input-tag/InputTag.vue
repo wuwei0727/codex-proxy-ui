@@ -171,19 +171,19 @@ defineExpose({ focus, commit, clear })
 <template>
   <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 点击控件留白将焦点交给原生输入框，键盘直接访问输入框 -->
   <div
-    v-bind="rootAttrs"
-    class="group/input relative inline-flex w-full items-center gap-2"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
       ns.is('readonly', readonly), ns.is('full', full),
       getInputClasses(componentSize, disabled, invalid, { inset: model.length && !$slots.prefix ? 'item' : 'text', trailing: Boolean(clearable && editable && (model.length || draft)) }),
     ]"
+    v-bind="rootAttrs"
+    class="group/input"
     @mousedown="focusFromSurface"
     @focusin="handleFocus"
     @focusout="handleFocus"
   >
-    <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)"><slot name="prefix" /></span>
-    <div ref="list" class="flex min-w-0 flex-1 items-center gap-1" :class="[ns.e('list'), collapseTags ? 'flex-nowrap' : 'flex-wrap']">
+    <span v-if="$slots.prefix" :class="ns.e('prefix')"><slot name="prefix" /></span>
+    <div ref="list" :class="[ns.e('list'), collapseTags ? 'flex-nowrap' : 'flex-wrap']">
       <Tag
         v-for="(tag, index) in visible"
         :key="index"
@@ -215,7 +215,6 @@ defineExpose({ focus, commit, clear })
         ref="input"
         v-model="draft"
         type="text"
-        class="h-(--field-row) min-w-0 flex-[1_1_5ch] border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
         :class="[ns.e('field'), inputPlaceholderClass]"
         :disabled="disabled"
         :readonly="readonly || full"
@@ -243,12 +242,11 @@ defineExpose({ focus, commit, clear })
         <span class="w-[5ch]" />
       </div>
     </div>
-    <span v-if="$slots.suffix" :class="ns.e('suffix')" class="inline-flex shrink-0 text-(--field-affix)"><slot name="suffix" /></span>
+    <span v-if="$slots.suffix" :class="ns.e('suffix')"><slot name="suffix" /></span>
     <button
       v-if="clearable && editable && (model.length || draft)"
       type="button"
       :class="[ns.e('clear'), clearButtonClass]"
-      class="pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100"
       :aria-label="locale.input.clear"
       @mousedown.prevent
       @click="clear"

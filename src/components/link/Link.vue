@@ -34,7 +34,6 @@ const hover = {
     :href="disabled ? undefined : href" :target="target"
     :aria-disabled="disabled || undefined"
     :tabindex="disabled ? -1 : undefined"
-    class="inline-flex items-center gap-1.5 rounded-z-sm align-middle font-emphasis underline-offset-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-z-control-outline"
     :class="[
       ns.b(), ns.m(type), ns.is('disabled', disabled),
       disabled ? 'cursor-not-allowed text-z-text-disabled no-underline' : [
@@ -44,7 +43,7 @@ const hover = {
     ]"
     @click="disabled ? $event.preventDefault() : emit('click', $event)"
   >
-    <component :is="icon" v-if="icon" class="size-[1em]" :class="ns.e('icon')" aria-hidden="true" />
+    <component :is="icon" v-if="icon" :class="ns.e('icon')" aria-hidden="true" />
     <slot />
     <slot name="icon" />
   </a>

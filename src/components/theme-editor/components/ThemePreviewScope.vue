@@ -55,13 +55,11 @@ onMounted(() => {
 <template>
   <div
     ref="host"
-    class="block h-full min-h-0 w-full min-w-0"
     data-theme-preview-shadow-host
     :class="ns.e('preview-host')"
   >
     <Teleport v-if="contentRoot" :to="contentRoot">
       <div
-        class="h-full min-h-0 w-full min-w-0 font-sans text-z-text"
         :data-theme="theme"
         :class="ns.e('preview-scope')"
         :style="style"

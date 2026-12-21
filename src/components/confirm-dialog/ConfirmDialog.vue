@@ -66,7 +66,7 @@ function handleConfirm() {
     @closed="emit('closed')"
   >
     <template v-if="$slots.default" #default>
-      <div :class="ns.e('content')" class="text-z-lg leading-[1.55] font-emphasis text-z-text-secondary">
+      <div :class="ns.e('content')">
         <slot />
       </div>
     </template>

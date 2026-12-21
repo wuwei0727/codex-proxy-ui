@@ -197,7 +197,6 @@ defineExpose({ setActiveItem })
         aria-modal="true"
         :aria-label="locale.image.preview"
         tabindex="-1"
-        class="fixed inset-0 grid place-items-center overflow-hidden overscroll-none bg-z-bg-mask text-z-text outline-none backdrop-filter-(--z-modal-mask-filter) [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
         :class="[
           ns.b(),
           ns.is('loading', !!src && status === 'loading'),
@@ -215,10 +214,9 @@ defineExpose({ setActiveItem })
           type="button"
           tabindex="-1"
           :aria-label="locale.dialog.close"
-          class="absolute inset-0 cursor-default border-0 bg-transparent"
           @click="close"
         />
-        <div :class="ns.e('canvas')" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div :class="ns.e('canvas')">
           <img
             v-if="src && status !== 'error'"
             :key="src"
@@ -227,7 +225,6 @@ defineExpose({ setActiveItem })
             :src="src"
             :alt="`${locale.image.preview} ${activeIndex + 1} / ${total}`"
             draggable="false"
-            class="pointer-events-auto shrink-0 cursor-grab touch-none select-none active:cursor-grabbing"
             :class="[
               ns.e('img'),
               originalSize ? 'max-w-none' : 'max-h-full max-w-full',
@@ -241,7 +238,7 @@ defineExpose({ setActiveItem })
             @pointermove="move"
             @lostpointercapture="endDrag"
           >
-          <div v-if="!ready" role="status" :class="ns.e('status')" class="pointer-events-auto absolute text-z-sm">
+          <div v-if="!ready" role="status" :class="ns.e('status')">
             <slot v-if="src && status === 'loading'" name="viewer-placeholder" :active-index="activeIndex" :src="src">
               <span class="block rounded-z bg-z-bg-elevated px-3 py-2 shadow-z-popover">{{ locale.common.loading }}</span>
             </slot>
@@ -267,17 +264,17 @@ defineExpose({ setActiveItem })
             </IconButton>
           </div>
         </template>
-        <div v-if="total && (showProgress || $slots.progress)" :class="ns.e('progress')" aria-live="polite" class="absolute top-4 rounded-full bg-z-bg-elevated px-3 py-1.5 text-z-sm tabular-nums shadow-z-popover">
+        <div v-if="total && (showProgress || $slots.progress)" :class="ns.e('progress')" aria-live="polite">
           <slot name="progress" :active-index="activeIndex" :total="total">
             {{ activeIndex + 1 }} / {{ total }}
           </slot>
         </div>
-        <div v-if="total" :class="ns.e('toolbar')" class="absolute bottom-5 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover">
+        <div v-if="total" :class="ns.e('toolbar')">
           <slot name="toolbar" :actions="actions" :prev="prev" :next="next" :reset="toggleMode" :active-index="activeIndex" :set-active-item="setActiveItem">
             <IconButton text :aria-label="locale.image.zoomOut" :disabled="!ready || scale <= minimum" @click="actions('zoomOut')">
               <ZoomOut />
             </IconButton>
-            <span :class="ns.e('scale')" class="min-w-12 text-center text-z-sm tabular-nums" aria-live="polite">{{ Math.round(scale * 100) }}%</span>
+            <span :class="ns.e('scale')" aria-live="polite">{{ Math.round(scale * 100) }}%</span>
             <IconButton text :aria-label="locale.image.zoomIn" :disabled="!ready || scale >= maximum" @click="actions('zoomIn')">
               <ZoomIn />
             </IconButton>

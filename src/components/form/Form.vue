@@ -187,7 +187,6 @@ defineExpose(instance)
 
 <template>
   <form
-    class="grid min-w-0 gap-4.5"
     :class="[ns.b(), ns.m(componentSize), ns.m(`label-${labelPosition}`), ns.is('disabled', disabled)]"
     @submit.prevent
   >

@@ -200,8 +200,8 @@ watch(() => props.view, value => mode.value = value)
 </script>
 
 <template>
-  <section class="w-72 max-w-full shrink-0 p-3" :class="ns.e('calendar')">
-    <div class="mb-3 flex items-center justify-between gap-1" :class="ns.e('header')">
+  <section :class="ns.e('calendar')">
+    <div :class="ns.e('header')">
       <button type="button" :class="[ns.e('prev-year'), actionClass]" :aria-label="locale.datePicker.previousYear" @click="navigate(-1, true)">
         <slot name="prev-year">
           <ChevronsLeft :size="16" />
@@ -212,7 +212,7 @@ watch(() => props.view, value => mode.value = value)
           <ChevronLeft :size="16" />
         </slot>
       </button>
-      <div class="flex flex-1 items-center justify-center gap-1 font-emphasis" aria-live="polite" :class="ns.e('title')">
+      <div aria-live="polite" :class="ns.e('title')">
         <span v-if="mode === 'year'">{{ decade }} – {{ decade + 9 }}</span>
         <template v-else>
           <button type="button" class="rounded-z-sm border-0 bg-transparent px-1 text-z-text outline-none hover:text-z-primary focus-visible:ring-2 focus-visible:ring-z-control-outline" :aria-label="locale.datePicker.chooseYear" @click="changeView('year')">
@@ -235,15 +235,14 @@ watch(() => props.view, value => mode.value = value)
       </button>
     </div>
     <div ref="grid" role="grid" :class="ns.e('grid')" :aria-label="mode === 'year' ? `${decade} – ${decade + 9}` : date.format('YYYY MMMM')" :aria-multiselectable="range || selected.length > 1">
-      <div v-if="mode === 'date'" role="row" :class="ns.e('weekdays')" class="mb-1 grid text-center text-z-xs text-z-text-tertiary" :style="{ gridTemplateColumns: `repeat(${showWeekNumber ? 8 : 7}, minmax(0, 1fr))` }">
+      <div v-if="mode === 'date'" role="row" :class="ns.e('weekdays')" :style="{ gridTemplateColumns: `repeat(${showWeekNumber ? 8 : 7}, minmax(0, 1fr))` }">
         <span v-if="showWeekNumber" role="columnheader" class="py-1">{{ locale.datePicker.week }}</span>
         <span v-for="(day, index) in weekdays" :key="index" role="columnheader" class="py-1">{{ day }}</span>
       </div>
-      <div v-for="(row, index) in rows" :key="index" role="row" class="grid" :class="[ns.e('row'), mode === 'date' ? 'py-0.5' : 'py-1.5']" :style="{ gridTemplateColumns: `repeat(${columns + (mode === 'date' && showWeekNumber ? 1 : 0)}, minmax(0, 1fr))` }">
-        <span v-if="mode === 'date' && showWeekNumber" role="rowheader" :class="ns.e('week-number')" class="flex items-center justify-center text-z-xs text-z-text-quaternary">{{ row[0]?.dayjs.week() }}</span>
+      <div v-for="(row, index) in rows" :key="index" role="row" :class="[ns.e('row'), mode === 'date' ? 'py-0.5' : 'py-1.5']" :style="{ gridTemplateColumns: `repeat(${columns + (mode === 'date' && showWeekNumber ? 1 : 0)}, minmax(0, 1fr))` }">
+        <span v-if="mode === 'date' && showWeekNumber" role="rowheader" :class="ns.e('week-number')">{{ row[0]?.dayjs.week() }}</span>
         <div
           v-for="cell in row" :key="cell.timestamp" role="gridcell" :aria-selected="cell.isSelected || cell.inRange" :aria-disabled="cell.disabled"
-          class="relative flex items-center justify-center"
           :class="[
             ns.e('cell'),
             ns.is('selected', cell.isSelected),
@@ -265,7 +264,6 @@ watch(() => props.view, value => mode.value = value)
             :disabled="cell.disabled"
             :aria-label="cell.dayjs.format(mode === 'date' ? 'YYYY-MM-DD' : mode === 'month' ? 'YYYY-MM' : mode === 'year' ? 'YYYY' : 'YYYY-[Q]Q')"
             :aria-current="cell.type === 'today' ? 'date' : undefined"
-            class="relative inline-flex items-center justify-center rounded-z-sm border-0 bg-transparent p-0 text-z-xs tabular-nums outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled"
             :class="[
               ns.e('cell-button'),
               mode === 'date' ? 'size-8' : 'h-10 w-full',

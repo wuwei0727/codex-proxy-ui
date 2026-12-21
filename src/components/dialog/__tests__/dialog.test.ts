@@ -71,6 +71,8 @@ it('使用指定挂载点、分区类和关闭图标', async () => {
   expect(target.querySelector<HTMLElement>('.z-dialog__overlay.mask')?.style.zIndex).toBe('2800')
   const panel = target.querySelector('.z-dialog.settings[role=dialog]')!
   expect(panel.matches('.is-open.is-draggable')).toBe(true)
+  expect(panel.classList[0]).toBe('z-dialog')
+  expect(panel.querySelector('.content')?.classList[0]).toBe('z-dialog__body')
   expect(panel.querySelector('.z-dialog__header.heading button.z-dialog__close')?.textContent).toBe('exit')
   expect(panel.querySelector('.z-dialog__body.content')?.textContent).toContain('Body')
   expect(panel.querySelector('.z-dialog__footer.actions')?.textContent).toBe('OK')

@@ -8,7 +8,7 @@ const ns = useNamespace('theme-editor')
 </script>
 
 <template>
-  <svg :class="ns.e('scene')" class="block h-11 w-full overflow-hidden rounded-z-sm" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg :class="ns.e('scene')" viewBox="0 0 160 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g v-if="color === 'relay-blue'" style="--scene-paper: #FFFFFF; --scene-ink: #111A29">
       <path fill="var(--scene-ink)" d="M0 0h160v44H0z" />
       <path fill="currentColor" opacity=".3" d="M0 34q25-4 56-1t58-1q25-2 46 0v12H0z" />

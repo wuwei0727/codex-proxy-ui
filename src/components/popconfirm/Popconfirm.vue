@@ -92,12 +92,12 @@ defineExpose({ popperRef, hide })
   >
     <slot name="reference" />
     <template #content>
-      <div ref="content" tabindex="-1" :class="ns.e('content')" class="grid gap-3 rounded-z-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-z-control-outline">
+      <div ref="content" tabindex="-1" :class="ns.e('content')">
         <div class="flex items-start gap-2">
-          <component :is="icon" v-if="!hideIcon && icon" :class="ns.e('icon')" class="mt-0.5 size-4 shrink-0" :style="{ color: iconColor }" aria-hidden="true" />
+          <component :is="icon" v-if="!hideIcon && icon" :class="ns.e('icon')" :style="{ color: iconColor }" aria-hidden="true" />
           <span :class="ns.e('title')">{{ title }}</span>
         </div>
-        <div :class="ns.e('actions')" class="flex flex-wrap justify-end gap-1.5">
+        <div :class="ns.e('actions')">
           <slot name="actions" :confirm="confirm" :cancel="cancel">
             <Button :class="ns.e('cancel')" size="small" :type="cancelButtonType" text @click="cancel">
               {{ cancelButtonText || locale.common.cancel }}

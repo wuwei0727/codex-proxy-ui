@@ -1,0 +1,31 @@
+.z-timeline {
+  @apply m-0 min-w-0 list-none p-0;
+}
+
+.z-timeline-item {
+  @apply grid min-w-0 gap-x-2;
+}
+
+.z-timeline-item__axis {
+  @apply row-start-1 flex flex-col items-center;
+}
+
+.z-timeline-item__line {
+  @apply border-l-2 border-z-split;
+}
+
+.z-timeline-item__dot {
+  @apply grid place-items-center;
+}
+
+.z-timeline-item__node {
+  @apply grid place-items-center;
+}
+
+.z-timeline-item__wrapper {
+  @apply row-start-1 flex min-w-0 flex-col pb-5 text-z leading-5 text-z-text wrap-anywhere group-last/item:pb-0;
+}
+
+.z-timeline-item__timestamp {
+  @apply text-z-sm tabular-nums text-z-text-tertiary;
+}

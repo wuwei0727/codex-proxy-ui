@@ -14,6 +14,7 @@ interface PopoverPosition {
 
 export function choosePopoverPosition(options: {
   placement: PopoverPlacement
+  fallbackPlacements?: PopoverPlacement[]
   triggerRect: DOMRect
   panelWidth: number
   panelHeight: number
@@ -21,7 +22,9 @@ export function choosePopoverPosition(options: {
   showArrow: boolean
   viewportPadding: number
 }): PopoverPosition {
-  const placements = placementCandidates(options.placement)
+  const placements = options.fallbackPlacements
+    ? [options.placement, ...options.fallbackPlacements]
+    : placementCandidates(options.placement)
 
   for (const placement of placements) {
     const point = popoverPoint(placement, options)

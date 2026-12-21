@@ -105,14 +105,13 @@ const previewOptions = computed(() => ([
 </script>
 
 <template>
-  <div :class="[ns.b(), ns.is('dirty', dirty)]" class="@container flex min-h-125 min-w-0 w-full flex-col leading-normal">
+  <div :class="[ns.b(), ns.is('dirty', dirty)]">
     <PageHeader :class="ns.e('header')" :title="title ?? messages.themeEditor">
       <template v-if="description || $slots.status" #description>
         <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span v-if="description">{{ description }}</span>
           <span
             v-if="$slots.status"
-            class="inline-flex items-center gap-1.5 text-z-sm font-heavy"
             :class="[ns.e('status'), dirty ? 'text-z-primary-text' : 'text-z-text-tertiary']"
           >
             <span class="size-1.5 rounded-full bg-current" />
@@ -122,7 +121,7 @@ const previewOptions = computed(() => ([
       </template>
 
       <template #actions>
-        <div class="flex max-w-[100cqw] flex-wrap items-center justify-end gap-2 @max-[400px]:gap-1 @max-[400px]:[&>button]:px-2" :class="ns.e('actions')">
+        <div :class="ns.e('actions')">
           <Button size="small" class="@min-[760px]:hidden" @click="mobilePreviewOpen = !mobilePreviewOpen">
             <template #icon>
               <Pencil v-if="mobilePreviewOpen" class="size-3.5" />
@@ -149,7 +148,6 @@ const previewOptions = computed(() => ([
 
     <section
       :class="ns.e('body')"
-      class="isolate mt-5 flex min-h-0 flex-1 flex-col"
       :aria-label="messages.themeEditor"
     >
       <div
@@ -158,8 +156,8 @@ const previewOptions = computed(() => ([
         <Card
           as="aside"
           padding="none"
-          class="h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 py-3 @min-[760px]:grid"
           :class="[ns.e('panel'), mobilePreviewOpen ? 'hidden' : 'grid']"
+          class="h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 py-3 @min-[760px]:grid"
           :aria-label="messages.themeTokenEditingPanel"
         >
           <div class="grid gap-3 px-3">

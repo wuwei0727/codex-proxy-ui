@@ -20,7 +20,7 @@ function Items() {
 </script>
 
 <template>
-  <ol class="m-0 min-w-0 list-none p-0" :class="[ns.b(), ns.m(mode), ns.is('reverse', reverse)]">
+  <ol :class="[ns.b(), ns.m(mode), ns.is('reverse', reverse)]">
     <Items />
   </ol>
 </template>

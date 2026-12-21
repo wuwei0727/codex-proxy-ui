@@ -34,9 +34,9 @@ function activate(event: KeyboardEvent) {
 </script>
 
 <template>
-  <Divider v-if="divided" :class="ns.e('divider')" class="my-1! px-2" />
+  <Divider v-if="divided" :class="ns.e('divider')" class="my-1!" />
   <MenuItem
-    v-bind="$attrs" :class="[ns.b(), ns.is('divided', divided)]"
+    :class="[ns.b(), ns.is('divided', divided)]" v-bind="$attrs"
     :disabled="disabled" :aria-disabled="disabled"
     @click="emit('click', $event)" @keydown.self="activate"
   >

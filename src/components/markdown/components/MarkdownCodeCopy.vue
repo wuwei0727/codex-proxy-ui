@@ -60,8 +60,8 @@ async function copy() {
 <template>
   <IconButton
     text
-    size="small" class="size-6! pointer-coarse:size-8!"
-    :class="[ns.e('copy'), ns.is('copied', state === 'copied'), ns.is('failed', state === 'copyFailed')]"
+    size="small"
+    :class="[ns.e('copy'), ns.is('copied', state === 'copied'), ns.is('failed', state === 'copyFailed')]" class="size-6! pointer-coarse:size-8!"
     :aria-label="label" :type="state === 'copyFailed' ? 'danger' : 'default'" @click="copy"
   >
     <Check v-if="state === 'copied'" :size="12" />

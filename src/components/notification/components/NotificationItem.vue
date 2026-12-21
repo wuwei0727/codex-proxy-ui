@@ -158,19 +158,17 @@ onBeforeUnmount(pauseTimer)
       ref="root"
       role="alert"
       aria-atomic="true"
-      class="z-notice fixed flex w-90 max-w-[calc(100vw-2rem)] flex-wrap items-start gap-x-3 gap-y-2.5 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z"
-      :class="[ns.b(), ns.m(type), ns.m(position), position.endsWith('left') ? 'z-notice-left left-4' : 'right-4', options.customClass]"
+      :class="[ns.b(), ns.m(type), ns.m(position), position.endsWith('left') ? 'left-4' : 'right-4', options.customClass]"
       :style="style"
     >
       <div
         ref="action"
         :class="ns.e('body')"
-        class="flex min-w-0 flex-1 items-start gap-3"
         :role="options.onClick ? 'button' : undefined" :tabindex="options.onClick ? 0 : undefined"
       >
-        <span v-if="icon" class="relative grid size-8.5 shrink-0 place-items-center rounded-z" :class="[ns.e('icon'), tones[type || 'info']]">
+        <span v-if="icon" :class="[ns.e('icon'), tones[type || 'info']]">
           <component :is="icon" :size="18" aria-hidden="true" />
-          <svg v-if="iconCountdown" :class="ns.e('countdown')" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full overflow-visible" fill="none">
+          <svg v-if="iconCountdown" :class="ns.e('countdown')" aria-hidden="true" fill="none">
             <rect
               width="100%" height="100%" class="[rx:var(--z-border-radius)]"
               stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -179,10 +177,10 @@ onBeforeUnmount(pauseTimer)
           </svg>
         </span>
         <div class="grid min-w-0 flex-1 gap-1 wrap-anywhere">
-          <p v-if="title" :class="ns.e('title')" class="m-0 text-z leading-[1.15] font-bold text-z-text">
+          <p v-if="title" :class="ns.e('title')">
             {{ title }}
           </p>
-          <div v-if="options.message" :class="ns.e('content')" class="text-xs leading-tight font-semibold whitespace-pre-line text-z-text-secondary">
+          <div v-if="options.message" :class="ns.e('content')">
             <!-- eslint-disable-next-line vue/no-v-html -- 仅由调用方显式开启，普通消息按文本渲染 -->
             <div v-if="options.dangerouslyUseHTMLString && typeof options.message === 'string'" v-html="options.message" />
             <MessageContent v-else />
@@ -192,7 +190,7 @@ onBeforeUnmount(pauseTimer)
       <IconButton v-if="options.showClose !== false" text :class="ns.e('close')" size="small" :aria-label="locale.notification.close(title)" @click.stop="emit('dismiss')">
         <component :is="options.closeIcon ?? X" :size="16" class="text-z-text-quaternary" />
       </IconButton>
-      <div v-if="showProgress && !iconCountdown" :class="ns.e('progress')" aria-hidden="true" class="min-w-0 basis-full [--z-motion-fast:0ms]">
+      <div v-if="showProgress && !iconCountdown" :class="ns.e('progress')" aria-hidden="true">
         <ProgressBar
           v-bind="progress"
           :percentage="percentage"
@@ -207,7 +205,7 @@ onBeforeUnmount(pauseTimer)
 </template>
 
 <style scoped>
-.z-notice {
+.z-notification {
   transition-property: top, bottom, transform, opacity;
   transition-duration: var(--z-motion-base);
   transition-timing-function: var(--z-ease-enter);
@@ -221,7 +219,7 @@ onBeforeUnmount(pauseTimer)
   transform: translateX(calc(100% + 1rem));
 }
 
-.z-notice-left.z-notification-enter-from {
+:is(.z-notification--top-left, .z-notification--bottom-left).z-notification-enter-from {
   transform: translateX(calc(-100% - 1rem));
 }
 

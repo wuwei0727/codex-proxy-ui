@@ -23,7 +23,7 @@ const ns = useNamespace('theme-editor')
 </script>
 
 <template>
-  <div :class="[ns.e('field'), ns.em('field', 'number'), ns.is('overridden', overridden)]" class="grid gap-3 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
+  <div :class="[ns.e('field'), ns.em('field', 'number'), ns.is('overridden', overridden)]">
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <ThemeTokenLabel :label="label" :token="token" :overridden="overridden" @reset="emit('reset')" />
       <InputNumber

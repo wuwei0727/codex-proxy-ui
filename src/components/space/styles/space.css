@@ -1,0 +1,3 @@
+.z-space {
+  @apply inline-flex max-w-full align-top empty:hidden;
+}

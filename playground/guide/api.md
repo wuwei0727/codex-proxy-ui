@@ -15,7 +15,7 @@
 | `@codex-proxy/ui/styles.css`   | 完整组件样式与公共动画                                                 |
 | `@codex-proxy/ui/tailwind.css` | Tailwind CSS 4 的主题工具类                                            |
 
-[`UIResolver(options?: UIResolverOptions)`](./installation.md#component-prefix) 配合 `unplugin-vue-components` 使用。`prefix` 默认为 `'Z'`，空字符串使用原名。自定义的标签名仅用于模板自动导入，例如 `XEmpty` 对应 `@codex-proxy/ui/empty` 的 `Empty` 导出。Vite 插件的 `CodexProxyUIOptions.themePrefix` 单独控制 CSS 变量
+[`UIResolver(options?: UIResolverOptions)`](./installation.md#component-prefix) 配合 `unplugin-vue-components` 使用。`prefix` 默认为 `'Z'`，空字符串使用原名。自定义的标签名仅用于模板自动导入，例如 `XEmpty` 对应 `@codex-proxy/ui/empty` 的 `Empty` 导出。Vite 插件 `CodexProxyUI` 的 [`classPrefix`](./installation.md#class-prefix) 控制组件类名，[`themePrefix`](./theme.md#自定义主题前缀) 控制 CSS 变量名
 
 ## 可复用方法
 

@@ -326,8 +326,9 @@ function normalizedInputColor() {
 
 <template>
   <Popover
-    v-bind="rootAttrs" v-model="open" class="p-0.75"
+    v-model="open"
     :class="[ns.b(), ns.m(componentSize), ns.is('open', open), ns.is('disabled', disabled), ns.is('invalid', invalid)]"
+    v-bind="rootAttrs"
     placement="bottom-start" :disabled="disabled" :popper-class="popperClass"
   >
     <template #reference>
@@ -337,7 +338,7 @@ function normalizedInputColor() {
         ref="trigger"
         type="button"
         :class="[ns.e('trigger'), { small: 'size-7', default: 'size-8', large: 'size-10' }[componentSize], invalid && !disabled && 'ring-2 ring-z-error ring-offset-1']"
-        class="group inline-flex items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-opacity duration-z-fast ease-z-standard hover:opacity-90 focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:opacity-60"
+        class="group"
         :disabled="disabled"
         :aria-label="controlLabel"
         :aria-describedby="describedBy"
@@ -349,21 +350,19 @@ function normalizedInputColor() {
         @blur="emit('blur', $event); !open && validate('blur')"
       >
         <span
-          class="relative flex size-full items-center justify-center overflow-hidden rounded-sm"
           :style="triggerSwatchStyle"
           :class="ns.e('swatch')"
         >
-          <ChevronDown :class="ns.e('arrow')" class="relative size-3.5 text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.65)]" />
+          <ChevronDown :class="ns.e('arrow')" />
         </span>
       </button>
     </template>
 
-    <div class="grid w-76 max-w-full grid-cols-[minmax(0,1fr)] gap-3 p-3" role="dialog" :class="ns.e('panel')" :aria-label="controlLabel">
+    <div role="dialog" :class="ns.e('panel')" :aria-label="controlLabel">
       <div class="grid h-43 grid-cols-[1fr_14px] gap-2">
         <div
           ref="svPanel"
           :class="ns.e('sv')"
-          class="base-color-picker__sv relative touch-none overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           :style="{ backgroundColor: hueColor }"
           role="slider"
           tabindex="0"
@@ -377,7 +376,6 @@ function normalizedInputColor() {
           @keydown="handleSaturationBrightnessKeydown"
         >
           <span
-            class="absolute z-1 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080]"
             :style="svCursorStyle"
             :class="ns.e('sv-cursor')"
           />
@@ -386,7 +384,6 @@ function normalizedInputColor() {
         <div
           ref="hueSlider"
           :class="ns.e('hue')"
-          class="base-color-picker__hue relative touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           role="slider"
           tabindex="0"
           :aria-label="locale.colorPicker.hue"
@@ -399,7 +396,6 @@ function normalizedInputColor() {
           @keydown="handleHueKeydown"
         >
           <span
-            class="absolute left-1/2 h-1.5 w-4.5 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-white shadow-[0_0_0_1px_#64748b,0_1px_2px_#0000004d]"
             :style="hueThumbStyle"
             :class="ns.e('hue-thumb')"
           />
@@ -410,7 +406,6 @@ function normalizedInputColor() {
         <div
           ref="alphaSlider"
           :class="ns.e('alpha')"
-          class="base-color-picker__alpha relative h-3 touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
           :style="alphaTrackStyle"
           role="slider"
           tabindex="0"
@@ -425,22 +420,20 @@ function normalizedInputColor() {
           @keydown="handleAlphaKeydown"
         >
           <span
-            class="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080]"
             :style="alphaThumbStyle"
             :class="ns.e('alpha-thumb')"
           />
         </div>
-        <span class="text-right font-mono text-z-xs tabular-nums text-z-text-secondary" :class="ns.e('alpha-value')">
+        <span :class="ns.e('alpha-value')">
           {{ Math.round(alpha * 100) }}%
         </span>
       </div>
 
-      <div v-if="predefine.length > 0" class="flex flex-wrap gap-2" role="radiogroup" :class="ns.e('presets')" :aria-label="locale.colorPicker.presets">
+      <div v-if="predefine.length > 0" role="radiogroup" :class="ns.e('presets')" :aria-label="locale.colorPicker.presets">
         <button
           v-for="color in predefine"
           :key="color"
           type="button"
-          class="relative flex size-6.5 items-center justify-center rounded-sm border-0 outline-none transition-[scale] duration-z-fast ease-z-standard motion-safe:hover:scale-105 focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container"
           :style="{ backgroundColor: color }"
           role="radio"
           :aria-label="color"
@@ -456,12 +449,12 @@ function normalizedInputColor() {
         </button>
       </div>
 
-      <div class="flex items-start gap-2" :class="ns.e('footer')">
+      <div :class="ns.e('footer')">
         <div class="min-w-0 flex-1">
           <Input
             v-model="customInput"
             :class="ns.e('input')"
-            class="rounded-z bg-z-fill-tertiary!"
+            class="bg-z-fill-tertiary!"
             :aria-label="showAlpha ? locale.colorPicker.rgba : locale.colorPicker.hex"
             :placeholder="showAlpha ? 'rgba(96, 165, 250, 1)' : '#2563EB'"
             autocomplete="off"
@@ -475,7 +468,6 @@ function normalizedInputColor() {
             v-if="inputError"
             :id="inputErrorId"
             :class="ns.e('error')"
-            class="mt-1.5 mb-0 text-xs font-emphasis text-z-error-text"
             aria-live="polite"
           >
             {{ inputError }}
@@ -490,22 +482,22 @@ function normalizedInputColor() {
 </template>
 
 <style scoped>
-.base-color-picker__sv::before,
-.base-color-picker__sv::after {
+.z-color-picker__sv::before,
+.z-color-picker__sv::after {
   position: absolute;
   inset: 0;
   content: '';
 }
 
-.base-color-picker__sv::before {
+.z-color-picker__sv::before {
   background: linear-gradient(to right, #fff, transparent);
 }
 
-.base-color-picker__sv::after {
+.z-color-picker__sv::after {
   background: linear-gradient(to top, #000, transparent);
 }
 
-.base-color-picker__hue {
+.z-color-picker__hue {
   background: linear-gradient(
     to bottom,
     #f00 0%,

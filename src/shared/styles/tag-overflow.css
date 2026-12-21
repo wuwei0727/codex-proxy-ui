@@ -1,0 +1,7 @@
+.z-tag-overflow__trigger {
+  @apply inline-flex items-center cursor-pointer rounded-z border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed;
+}
+
+.z-tag-overflow__panel {
+  @apply max-w-[min(20rem,calc(100vw-2rem))] p-2;
+}

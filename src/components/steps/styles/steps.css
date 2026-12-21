@@ -1,0 +1,31 @@
+.z-steps {
+  @apply m-0 flex min-w-0 list-none p-0;
+}
+
+.z-step {
+  @apply relative flex min-w-0 gap-2 text-z leading-5;
+}
+
+.z-step__line {
+  @apply absolute overflow-hidden rounded-full bg-z-split group-last/step:hidden;
+}
+
+.z-step__icon {
+  @apply inline-grid shrink-0 place-items-center font-emphasis tabular-nums transition-colors duration-z-base ease-z-enter motion-reduce:transition-none;
+}
+
+.z-step__content {
+  @apply min-w-0 wrap-anywhere;
+}
+
+.z-step__title {
+  @apply font-emphasis;
+}
+
+.z-step__description {
+  @apply mt-0.5 text-z-sm leading-snug text-z-text-secondary;
+}
+
+.z-step__arrow {
+  @apply ms-auto size-4 shrink-0 text-z-text-tertiary group-last/step:hidden;
+}

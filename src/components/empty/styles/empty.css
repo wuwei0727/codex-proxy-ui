@@ -1,0 +1,19 @@
+.z-empty {
+  @apply grid justify-items-center text-center;
+}
+
+.z-empty__icon {
+  @apply inline-flex items-center justify-center rounded-z bg-z-fill-tertiary text-z-text-quaternary;
+}
+
+.z-empty__title {
+  @apply m-0 text-z leading-[1.15] font-heavy text-z-text;
+}
+
+.z-empty__description {
+  @apply m-0 max-w-72 text-xs leading-[1.45] font-semibold text-z-text-secondary;
+}
+
+.z-empty__action {
+  @apply mt-1;
+}

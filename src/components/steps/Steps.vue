@@ -41,7 +41,6 @@ watch(() => props.active, (active, previous) => emit('change', active, previous)
 <template>
   <ol
     ref="list"
-    class="m-0 flex min-w-0 list-none p-0"
     :class="[
       ns.b(), ns.m(simple ? 'simple' : direction),
       simple ? 'items-center gap-2 rounded-z bg-z-fill-tertiary px-3 py-2' : direction === 'vertical' ? 'flex-col' : 'overflow-x-auto',

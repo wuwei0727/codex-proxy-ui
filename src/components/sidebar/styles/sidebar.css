@@ -1,0 +1,55 @@
+.z-sidebar {
+  @apply relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-e-(--z-layout-sider-border-radius) bg-(--z-layout-sider-bg) bg-(image:--z-layout-sider-bg-image) shadow-z-layout-sider transition-[width,flex-basis] duration-z-slow ease-z-enter;
+}
+
+.z-sidebar__header {
+  @apply mx-4 mt-6 grid h-12 shrink-0 items-center;
+}
+
+.z-sidebar__brand {
+  @apply grid min-w-33 content-center overflow-hidden whitespace-nowrap transition-[opacity,translate] duration-z-base ease-z-enter;
+}
+
+.z-sidebar__footer {
+  @apply mx-4 mb-6 shrink-0;
+}
+
+.z-sidebar__item {
+  @apply relative inline-flex w-full cursor-pointer items-center rounded-z border-0 bg-transparent font-emphasis transition-colors duration-z-fast ease-z-standard outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled;
+}
+
+.z-sidebar__item:enabled.is-active {
+  @apply text-z-text hover:delay-(--z-motion-slow);
+}
+
+.z-sidebar__item:enabled:not(.is-active) {
+  @apply text-z-text-secondary hover:bg-z-menu-item-hover-bg hover:text-z-text;
+}
+
+.z-sidebar__icon {
+  @apply shrink-0;
+}
+
+.z-sidebar__label {
+  @apply min-w-0 overflow-hidden whitespace-nowrap text-left;
+}
+
+.z-sidebar__arrow {
+  @apply size-4 shrink-0 transition-transform duration-z-base ease-z-enter;
+}
+
+.z-sidebar__tooltip {
+  @apply block px-3 py-2 text-z-sm whitespace-nowrap;
+}
+
+.z-sidebar__nav {
+  @apply relative grid gap-3;
+}
+
+.z-sidebar__indicator {
+  @apply pointer-events-none absolute left-0 top-0 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected transition-[transform,width,height] duration-z-slow ease-z-enter;
+}
+
+.z-sidebar__submenu {
+  @apply grid transition-[grid-template-rows] duration-z-slow ease-z-enter;
+}

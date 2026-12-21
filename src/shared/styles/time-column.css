@@ -1,0 +1,7 @@
+.z-time-column {
+  @apply relative h-35 min-w-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-z-sm py-14 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline;
+}
+
+.z-time-column__option {
+  @apply block h-7 w-full snap-center rounded-z-sm border-0 bg-transparent text-center text-z-xs text-z-text-secondary tabular-nums enabled:hover:bg-z-fill-tertiary aria-selected:font-bold aria-selected:text-z-primary disabled:cursor-not-allowed disabled:snap-none disabled:text-z-text-disabled;
+}

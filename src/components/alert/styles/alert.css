@@ -1,0 +1,15 @@
+.z-alert {
+  @apply flex min-w-0 items-center gap-2.5 rounded-z px-3.5 py-3 text-z-sm;
+}
+
+.z-alert__icon {
+  @apply mt-0.5 shrink-0;
+}
+
+.z-alert__content {
+  @apply grid min-w-0 gap-1 leading-5 wrap-anywhere;
+}
+
+.z-alert__title {
+  @apply font-bold;
+}

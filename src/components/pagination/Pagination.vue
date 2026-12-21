@@ -133,41 +133,22 @@ function goToPage(target: number) {
   if (!props.disabled && next !== currentPage.value)
     setCurrentPage(next)
 }
-
-const pageSizeClasses = {
-  small: 'h-z-control-sm min-w-z-control-sm text-xs',
-  default: 'h-z-control min-w-z-control text-z',
-  large: 'h-z-control-lg min-w-z-control-lg text-z-lg',
-}
-
-function paginationPageClass(page: number) {
-  return [
-    ns.e('page'),
-    ns.is('active', page === currentPage.value),
-    pageSizeClasses[componentSize.value],
-    'inline-flex shrink-0 items-center justify-center rounded-z border-0 px-2 font-bold leading-none whitespace-nowrap transition-colors duration-z-fast ease-z-standard outline-none',
-    page === currentPage.value
-      ? 'cursor-default bg-(--z-pagination-active-bg) text-(--z-pagination-active-color)'
-      : 'cursor-pointer bg-z-fill-quaternary text-z-text hover:bg-z-bg-text-hover focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-  ]
-}
 </script>
 
 <template>
   <footer
     v-if="!hideOnSinglePage || totalPages > 1"
     :class="[ns.b(), ns.m(componentSize), ns.is('disabled', disabled)]"
-    class="@container/pagination mt-2 min-h-10 min-w-0 shrink-0 px-0 py-1"
   >
     <div
       ref="controls"
       class="grid min-w-0 items-center gap-2 @min-[36rem]/pagination:gap-3"
       :class="showPageSize ? 'grid-cols-[auto_minmax(0,1fr)] @min-[36rem]/pagination:grid-cols-[minmax(0,1fr)_auto_auto]' : 'grid-cols-1 @min-[36rem]/pagination:grid-cols-[minmax(0,1fr)_auto]'"
     >
-      <span ref="totalLabel" class="hidden min-w-0 truncate text-z-sm font-emphasis text-z-text-secondary @min-[36rem]/pagination:block" :class="ns.e('total')">
+      <span ref="totalLabel" :class="ns.e('total')">
         {{ locale.pagination.total(pagination.total) }}
       </span>
-      <div ref="sizeControl" class="w-28 shrink-0" :class="[ns.e('sizes'), showPageSize ? undefined : 'pointer-events-none invisible fixed']">
+      <div ref="sizeControl" :class="[ns.e('sizes'), showPageSize ? undefined : 'pointer-events-none invisible fixed']">
         <Select
           v-if="showPageSize"
           :model-value="pagination.pageSize"
@@ -185,7 +166,6 @@ function paginationPageClass(page: number) {
         ref="pager"
         :class="ns.e('pager')"
         :aria-label="locale.pagination.label"
-        class="flex shrink-0 items-center justify-self-end gap-2"
       >
         <IconButton
           :class="ns.e('prev')"
@@ -200,7 +180,6 @@ function paginationPageClass(page: number) {
         <div
           v-for="(items, variant) in [[currentPage], adjacentPagerItems, compactPagerItems, pagerItems]"
           :key="variant"
-          class="shrink-0"
           :class="[ns.e('pages'), variant === activePagerVariant ? undefined : 'pointer-events-none invisible fixed size-0 overflow-hidden']"
           :inert="variant !== activePagerVariant || undefined"
         >
@@ -228,7 +207,7 @@ function paginationPageClass(page: number) {
                 <button
                   v-else
                   type="button"
-                  :class="paginationPageClass(item)"
+                  :class="[ns.e('page'), ns.is('active', item === currentPage)]"
                   :disabled="disabled || item === currentPage"
                   :aria-current="item === currentPage ? 'page' : undefined"
                   @click="goToPage(item)"

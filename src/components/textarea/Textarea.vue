@@ -119,12 +119,11 @@ defineExpose({
 
 <template>
   <div
-    v-bind="rootAttrs"
-    class="min-w-0"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
       ns.is('readonly', attrs.readonly === '' || Boolean(attrs.readonly)),
     ]"
+    v-bind="rootAttrs"
   >
     <textarea
       :id="controlId"
@@ -133,8 +132,8 @@ defineExpose({
       :maxlength="maxlength"
       v-bind="controlAttrs"
       :value="model"
-      class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal"
       :class="[ns.e('field'), getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
+      class="z-scrollbar"
       :style="[inputStyle, { resize: disabled || autosize ? 'none' : resize }]"
       :rows="rows"
       :placeholder="placeholder"
@@ -150,7 +149,7 @@ defineExpose({
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event); validate('blur')"
     />
-    <span v-if="showWordLimit && maxlength != null" class="mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary" :class="ns.e('count')">
+    <span v-if="showWordLimit && maxlength != null" :class="ns.e('count')">
       {{ model.length }} / {{ maxlength }}
     </span>
   </div>

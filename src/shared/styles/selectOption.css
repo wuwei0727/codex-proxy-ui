@@ -1,0 +1,28 @@
+.z-option {
+  @apply flex min-h-8.5 w-full shrink-0 touch-manipulation items-center gap-2 rounded-z-sm border-0 px-3 py-1 text-left text-z font-emphasis leading-snug outline-none;
+  @apply cursor-pointer bg-transparent text-z-text transition-colors duration-z-fast ease-z-standard;
+}
+
+.z-option--small {
+  @apply min-h-8 px-2.5 text-xs;
+}
+
+.z-option--large {
+  @apply min-h-10 px-3.5 text-z-lg;
+}
+
+.z-option--active {
+  @apply bg-z-bg-text-hover;
+}
+
+.z-option:not(.z-option--selected, .z-option--disabled) {
+  @apply hover:bg-z-bg-text-hover;
+}
+
+.z-option--selected {
+  @apply bg-z-control-item-bg-active text-z-primary-text;
+}
+
+.z-option--disabled {
+  @apply cursor-not-allowed text-z-text-disabled;
+}

@@ -37,10 +37,10 @@ async function deleteTag(event: MouseEvent, option: SelectTag<Value>) {
 </script>
 
 <template>
-  <div v-if="$slots.tag" class="contents [&_button]:pointer-events-auto" :class="ns.e('tags')">
+  <div v-if="$slots.tag" :class="ns.e('tags')" class="[&_button]:pointer-events-auto">
     <slot name="tag" :data="options" :select-disabled="!!disabled" :delete-tag="deleteTag" />
   </div>
-  <div v-else class="contents" :class="ns.e('tags')">
+  <div v-else :class="ns.e('tags')">
     <Tag
       v-for="option in visible"
       :key="option.value"
@@ -48,7 +48,6 @@ async function deleteTag(event: MouseEvent, option: SelectTag<Value>) {
       :closable="!disabled && !option.disabled"
       :disabled="disabled"
       :close-label="locale.select.remove(option.label)"
-      class="min-w-0 [&_button]:pointer-events-auto"
       :class="[ns.e('tag'), inputTagClass]"
       @close="deleteTag($event, option)"
     >

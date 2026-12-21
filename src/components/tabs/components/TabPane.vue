@@ -45,7 +45,6 @@ watch(active, (value) => {
     :hidden="!active"
     :tabindex="active ? 0 : -1"
     :class="[ns.b(), ns.is('active', active), ns.is('disabled', disabled)]"
-    class="min-h-0 min-w-0 flex-1 rounded-z outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
   >
     <slot v-if="!lazy || visited" />
   </div>

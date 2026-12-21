@@ -26,12 +26,6 @@ defineSlots<{
 
 const { ns, size: componentSize, attributes, surface, style, exposed } = useButtonControl(props, emit, useTemplateRef<ButtonTarget>('button'), true)
 
-const sizeClasses: Record<ComponentSize, string> = {
-  small: 'size-z-control-sm',
-  default: 'size-z-control',
-  large: 'size-z-control-lg',
-}
-
 const iconSizes: Record<ComponentSize, number> = {
   small: 14,
   default: 16,
@@ -52,8 +46,7 @@ defineExpose(exposed)
 <template>
   <component
     :is="tag" ref="button" v-bind="attributes"
-    class="inline-grid shrink-0 place-items-center no-underline transition-[background-color,box-shadow,color,opacity,scale] motion-safe:enabled:active:scale-[0.96]"
-    :class="[surface, ns.is('pressed', pressed), sizeClasses[componentSize], { 'bg-z-bg-text-active text-z-text': pressed && !attributes['aria-disabled'] }]"
+    :class="[surface, ns.is('pressed', pressed)]"
     :style="style"
     :aria-label="ariaLabel"
     :aria-pressed="pressed"
@@ -61,13 +54,12 @@ defineExpose(exposed)
     <span
       v-if="loading"
       :class="ns.e('loading')"
-      class="inline-grid place-items-center [&>svg]:block [&>svg]:origin-center [&>svg]:transform-view [&>svg]:will-change-transform"
     >
       <slot name="loading">
         <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
       </slot>
     </span>
-    <span v-else :class="ns.e('icon')" class="inline-grid place-items-center">
+    <span v-else :class="ns.e('icon')">
       <slot>
         <component :is="icon" v-if="icon" aria-hidden="true" />
       </slot>

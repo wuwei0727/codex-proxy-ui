@@ -1,0 +1,19 @@
+.z-message {
+  @apply fixed flex w-max max-w-[min(36rem,calc(100vw-2rem))] items-center rounded-z bg-z-bg-elevated py-1 ps-3.5 text-z text-z-text shadow-z-popover transition-[top,bottom,transform,opacity] duration-z-base ease-z-enter;
+}
+
+.z-message__icon {
+  @apply inline-flex shrink-0;
+}
+
+.z-message__content {
+  @apply ms-2 min-w-0 py-1.5 leading-5 font-medium whitespace-pre-line wrap-anywhere;
+}
+
+.z-message__badge {
+  @apply ms-2 shrink-0;
+}
+
+.z-message__close {
+  @apply ms-1;
+}

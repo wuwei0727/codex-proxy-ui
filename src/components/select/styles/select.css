@@ -1,0 +1,80 @@
+.z-select {
+  @apply relative inline-block min-w-0 text-left;
+}
+
+.z-select__wrapper {
+  @apply relative flex w-full items-center gap-2 text-left font-emphasis leading-none;
+}
+
+button.z-select__trigger {
+  @apply absolute inset-0 size-full cursor-pointer rounded-z border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed;
+}
+
+.z-select__prefix {
+  @apply pointer-events-none inline-flex shrink-0 text-(--field-affix);
+}
+
+.z-select__selection {
+  @apply pointer-events-none relative flex min-w-0 flex-1 flex-wrap items-center gap-1;
+}
+
+.z-select__label,
+.z-select__placeholder {
+  @apply min-w-0 truncate;
+}
+
+input.z-select__trigger {
+  @apply pointer-events-auto w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0;
+}
+
+.z-select__description {
+  @apply min-w-0 flex-1 truncate font-normal;
+}
+
+.z-select__indicator {
+  @apply relative inline-grid size-(--field-row) shrink-0 place-items-center;
+}
+
+.z-select__icon {
+  @apply pointer-events-none transition-transform duration-z-base ease-z-enter;
+}
+
+.z-select__clear {
+  @apply pointer-events-none absolute inset-0 opacity-0 group-focus-within/select:pointer-events-auto group-focus-within/select:opacity-100 group-hover/select:pointer-events-auto group-hover/select:opacity-100;
+}
+
+.z-select__dropdown {
+  @apply fixed z-50 rounded-z-lg border-0 bg-z-bg-elevated shadow-z-popover;
+}
+
+.z-select__list {
+  @apply flex flex-col gap-1 p-1;
+}
+
+.z-select__empty {
+  @apply shrink-0;
+}
+
+.z-select__loading {
+  @apply m-0 px-3 py-2 text-center text-z text-z-text-secondary;
+}
+
+.z-select__group-label {
+  @apply truncate px-3 pt-1.5 pb-1 text-z-xs font-emphasis text-z-text-tertiary;
+}
+
+.z-select__option-label {
+  @apply min-w-0 wrap-anywhere;
+}
+
+.z-select__option-description {
+  @apply min-w-0 flex-1 font-normal wrap-anywhere;
+}
+
+.z-select__tags {
+  @apply contents;
+}
+
+.z-select__tag {
+  @apply min-w-0 [&_button]:pointer-events-auto;
+}

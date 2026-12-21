@@ -41,18 +41,18 @@ function close(event: MouseEvent) {
 
 <template>
   <div
-    v-if="visible" role="alert" class="flex min-w-0 items-center gap-2.5 rounded-z px-3.5 py-3 text-z-sm"
+    v-if="visible" role="alert"
     :class="[ns.b(), ns.m(type), ns.is('center', center), ns.is('closable', closable), statusSurface[type === 'error' ? 'danger' : type]]"
   >
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2.5" :class="{ 'justify-center': center }">
       <div class="flex min-w-0 items-start gap-2" :class="{ 'flex-1': !center }">
-        <span v-if="showIcon" class="mt-0.5 shrink-0" :class="ns.e('icon')" aria-hidden="true">
+        <span v-if="showIcon" :class="ns.e('icon')" aria-hidden="true">
           <slot name="icon">
             <component :is="icons[type]" :size="16" />
           </slot>
         </span>
-        <div class="grid min-w-0 gap-1 leading-5 wrap-anywhere" :class="ns.e('content')">
-          <div v-if="title || $slots.title" class="font-bold" :class="ns.e('title')">
+        <div :class="ns.e('content')">
+          <div v-if="title || $slots.title" :class="ns.e('title')">
             <slot name="title">
               {{ title }}
             </slot>

@@ -80,7 +80,6 @@ function updateModel(event: Event) {
     :aria-invalid="invalid || undefined"
     :aria-required="ariaRequired"
     :aria-valuetext="valueText"
-    class="w-full"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
       { small: 'h-4 [--thumb:12px]', default: 'h-5 [--thumb:14px]', large: 'h-6 [--thumb:18px]' }[componentSize],

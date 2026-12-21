@@ -1,0 +1,79 @@
+.z-date-picker__trigger {
+  @apply relative inline-flex w-full items-center gap-2;
+}
+
+.z-date-picker__icon {
+  @apply size-4 shrink-0 text-(--field-affix);
+}
+
+.z-date-picker__separator {
+  @apply shrink-0 text-z-xs text-(--field-affix-state,var(--z-color-text-tertiary));
+}
+
+.z-date-picker__panel {
+  @apply relative max-h-[min(36rem,80vh)] max-w-[calc(100vw-1rem)] overflow-auto;
+}
+
+.z-date-picker__shortcuts {
+  @apply flex w-full flex-wrap gap-1 p-2 sm:w-28 sm:flex-col sm:py-3;
+}
+
+.z-date-picker__time {
+  @apply flex flex-wrap gap-3 px-3 py-2;
+}
+
+.z-date-picker__footer {
+  @apply flex justify-end p-2;
+}
+
+.z-date-picker__calendar {
+  @apply w-72 max-w-full shrink-0 p-3;
+}
+
+.z-date-picker__header {
+  @apply mb-3 flex items-center justify-between gap-1;
+}
+
+.z-date-picker__title {
+  @apply flex flex-1 items-center justify-center gap-1 font-emphasis;
+}
+
+.z-date-picker__weekdays {
+  @apply mb-1 grid text-center text-z-xs text-z-text-tertiary;
+}
+
+.z-date-picker__row {
+  @apply grid;
+}
+
+.z-date-picker__week-number {
+  @apply flex items-center justify-center text-z-xs text-z-text-quaternary;
+}
+
+.z-date-picker__cell {
+  @apply relative flex items-center justify-center;
+}
+
+.z-date-picker__cell-button {
+  @apply relative inline-flex items-center justify-center rounded-z-sm border-0 bg-transparent p-0 text-z-xs tabular-nums outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled;
+}
+
+.z-date-picker__time-field {
+  @apply relative flex flex-1 items-center gap-2;
+}
+
+.z-date-picker__time-input {
+  @apply tabular-nums;
+}
+
+.z-date-picker__time-trigger {
+  @apply inline-grid size-(--field-row) shrink-0 place-items-center rounded-z-sm border-0 bg-transparent text-z-text-secondary outline-none hover:text-z-primary focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-date-picker__time-panel {
+  @apply absolute bottom-full z-10 mb-1 w-44 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover;
+}
+
+.z-date-picker__time-footer {
+  @apply mt-1 flex justify-end gap-1;
+}

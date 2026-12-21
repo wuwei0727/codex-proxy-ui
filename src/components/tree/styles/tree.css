@@ -1,0 +1,19 @@
+.z-tree {
+  @apply flex min-w-0 flex-col text-left outline-none;
+}
+
+.z-tree__node {
+  @apply min-w-0;
+}
+
+.z-tree__toggle {
+  @apply inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-z-sm border-0 bg-transparent p-0 text-z-text-tertiary hover:bg-z-fill-secondary hover:text-z-text;
+}
+
+.z-tree__label {
+  @apply min-w-0 flex-1 wrap-anywhere;
+}
+
+.z-tree__children {
+  @apply grid min-w-0 grid-rows-[1fr];
+}

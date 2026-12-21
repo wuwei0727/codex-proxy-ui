@@ -1,13 +1,6 @@
 import type { ResolvedTableColumn, TableRow } from '../types'
 import { minimumTableWidth } from '../utils/columns'
 
-// 空态遮罩和滚动条沿用表头高度，单元格内容沿用行高，切换密度时保持对齐
-export const tableSizeClasses = {
-  small: '[--table-header-height:2rem] [--table-row-height:var(--z-table-row-height-sm)] [--table-row-gap:4px]',
-  default: '[--table-header-height:2.5rem] [--table-row-height:var(--z-table-row-height)] [--table-row-gap:6px]',
-  large: '[--table-header-height:3rem] [--table-row-height:var(--z-table-row-height-lg)] [--table-row-gap:6px]',
-}
-
 export function tableStyle<Row extends TableRow>(columns: ResolvedTableColumn<Row>[]) {
   // 全部列都固定时按总宽度展示，避免浏览器再次均分剩余空间。
   if (columns.every(column => column.fixedWidth))

@@ -157,15 +157,14 @@ defineExpose({ focus })
 
 <template>
   <Scrollbar ref="scrollbar" max-height="15rem" class="flex min-h-0 flex-col" @end-reached="loadMore">
-    <div ref="grid" :class="ns.e('grid')" role="grid" tabindex="-1" :aria-label="label" :aria-rowcount="Math.ceil(options.length / columns)" :aria-colcount="columns" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,3rem),1fr))] gap-1 p-1.5" @keydown="keydown">
-      <div v-for="(row, index) in rows" :key="row[0]!.value" role="row" :class="ns.e('row')" :aria-rowindex="index + 1" class="col-span-full grid grid-cols-subgrid">
-        <div v-for="option in row" :key="option.value" role="gridcell" :class="ns.e('cell')" :aria-selected="value === option.value" class="min-w-0">
+    <div ref="grid" :class="ns.e('grid')" role="grid" tabindex="-1" :aria-label="label" :aria-rowcount="Math.ceil(options.length / columns)" :aria-colcount="columns" @keydown="keydown">
+      <div v-for="(row, index) in rows" :key="row[0]!.value" role="row" :class="ns.e('row')" :aria-rowindex="index + 1">
+        <div v-for="option in row" :key="option.value" role="gridcell" :class="ns.e('cell')" :aria-selected="value === option.value">
           <Popover trigger="hover" placement="top" role="tooltip" :disabled="option.disabled" class="w-full">
             <template #reference>
               <button
                 type="button" :aria-label="option.label" :data-value="option.value" :disabled="option.disabled"
                 :tabindex="active === option.value ? 0 : -1"
-                class="relative flex size-10 w-full items-center justify-center rounded-z-sm border-0 outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
                 :class="[
                   ns.e('option'),
                   ns.is('selected', value === option.value),
@@ -175,10 +174,10 @@ defineExpose({ focus })
                 @focus="active = option.value" @click="emit('select', option.value)"
               >
                 <IconPickerGlyph :icon="option.icon" />
-                <Check v-if="value === option.value" :class="ns.e('check')" class="absolute right-0.5 bottom-0.5 size-2.5" aria-hidden="true" />
+                <Check v-if="value === option.value" :class="ns.e('check')" aria-hidden="true" />
               </button>
             </template>
-            <span class="block max-w-48 px-2 py-1 text-z-xs" :class="ns.e('tooltip')">{{ option.label }}</span>
+            <span :class="ns.e('tooltip')">{{ option.label }}</span>
           </Popover>
         </div>
       </div>

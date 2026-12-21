@@ -76,7 +76,7 @@ defineExpose({ activeNames, setActiveNames })
 </script>
 
 <template>
-  <div ref="root" class="grid min-w-0 grid-cols-1 gap-2" :class="[ns.b(), ns.is('accordion', accordion)]" data-collapse>
+  <div ref="root" :class="[ns.b(), ns.is('accordion', accordion)]" data-collapse>
     <slot />
   </div>
 </template>

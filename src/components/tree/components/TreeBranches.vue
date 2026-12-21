@@ -26,7 +26,7 @@ function deactivate(branch: Element) {
       leave-to-class="grid-rows-[0fr]! opacity-0"
       @before-leave="deactivate"
     >
-      <div v-if="children.length" class="grid min-w-0 grid-rows-[1fr]" :class="ns.e('children')">
+      <div v-if="children.length" :class="ns.e('children')">
         <div class="flex min-h-0 min-w-0 flex-col overflow-clip">
           <TreeBranches v-slot="row" :branches="children" :animate="animate">
             <slot v-bind="row" />

@@ -121,15 +121,3 @@ export function useChoiceGroup<Value extends ChoiceValue | object>(
     handleFocusOut,
   }
 }
-
-export function choiceButtonClasses(size: ComponentSize, checked: boolean, invalid: boolean | undefined, disabled: boolean) {
-  return [
-    'rounded-z font-emphasis transition-colors duration-z-fast has-focus-visible:ring-2 has-focus-visible:ring-z-control-outline',
-    { small: 'min-h-z-control-sm px-2', default: 'min-h-z-control px-3', large: 'min-h-z-control-lg px-4' }[size],
-    invalid
-      ? checked ? 'bg-z-error text-z-white' : 'bg-z-error-container text-z-error'
-      : checked
-        ? 'bg-z-primary text-z-text-light-solid'
-        : ['bg-z-fill-quaternary text-z-text', !disabled && 'hover:bg-z-fill-secondary'],
-  ]
-}

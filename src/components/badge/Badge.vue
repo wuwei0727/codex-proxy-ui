@@ -32,11 +32,10 @@ const hasValue = computed(() => props.value != null && props.value !== '' && (pr
 </script>
 
 <template>
-  <span class="relative inline-flex max-w-full align-middle" :class="[ns.b(), ns.m(type), ns.is('dot', isDot)]">
+  <span :class="[ns.b(), ns.m(type), ns.is('dot', isDot)]">
     <slot />
     <span
       v-if="!hidden && (isDot || hasValue)"
-      class="pointer-events-none inline-flex items-center justify-center rounded-full text-z-xs leading-none font-bold whitespace-nowrap text-z-text-light-solid"
       :class="[
         ns.e('content'), badgeClass, tones[type], isDot ? 'size-2' : 'min-h-5 min-w-5 px-1.5',
         { 'absolute inset-e-0 top-0 translate-x-1/2 -translate-y-1/2': $slots.default },

@@ -1,0 +1,20 @@
+.z-checkbox {
+  @apply select-none leading-none font-emphasis;
+}
+
+.z-checkbox__input {
+  @apply sr-only;
+}
+
+.z-checkbox__box {
+  @apply relative inline-flex shrink-0 items-center justify-center rounded-z-sm border-0 transition-[background-color,box-shadow,color] duration-z-fast ease-z-standard;
+  @apply peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container;
+}
+
+.z-checkbox__label {
+  @apply min-w-0 leading-none font-emphasis;
+}
+
+.z-checkbox-group {
+  @apply flex min-w-0 flex-wrap items-center;
+}

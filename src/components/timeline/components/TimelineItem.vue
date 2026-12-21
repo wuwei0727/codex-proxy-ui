@@ -43,19 +43,17 @@ const showTime = computed(() => !props.hideTimestamp && Boolean(props.timestamp)
 
 <template>
   <li
-    class="group/item grid min-w-0 gap-x-2"
     :class="[ns.b(), ns.m(size), ns.m(type), ns.is('hollow', hollow), ns.is('center', center), columns[timeline.mode]]"
+    class="group/item"
   >
     <div
-      class="row-start-1 flex flex-col items-center"
       :class="[ns.e('axis'), timeline.mode === 'start' ? 'col-start-1' : 'col-start-2']"
     >
-      <span class="border-l-2 border-z-split group-first/item:invisible" :class="[ns.e('line'), center && 'flex-1']" />
-      <div class="grid place-items-center" :class="[ns.e('dot'), icon || $slots.dot ? 'min-h-9' : 'min-h-5']">
+      <span :class="[ns.e('line'), center && 'flex-1']" class="group-first/item:invisible" />
+      <div :class="[ns.e('dot'), icon || $slots.dot ? 'min-h-9' : 'min-h-5']">
         <slot name="dot">
           <span
             aria-hidden="true"
-            class="grid place-items-center"
             :class="[
               ns.e('node'),
               icon ? ['rounded-z', size === 'large' ? 'size-7' : 'size-6'] : ['rounded-full', size === 'large' ? 'size-3.5' : 'size-2.5'],
@@ -67,20 +65,19 @@ const showTime = computed(() => !props.hideTimestamp && Boolean(props.timestamp)
           </span>
         </slot>
       </div>
-      <span class="flex-1 border-l-2 border-z-split group-last/item:invisible" :class="ns.e('line')" />
-      <span class="h-5 border-l-2 border-z-split group-last/item:hidden" :class="ns.e('line')" />
+      <span :class="ns.e('line')" class="flex-1 group-last/item:invisible" />
+      <span :class="ns.e('line')" class="h-5 group-last/item:hidden" />
     </div>
     <div
-      class="row-start-1 flex min-w-0 flex-col pb-5 text-z leading-5 text-z-text wrap-anywhere group-last/item:pb-0"
       :class="[ns.e('wrapper'), content[timeline.mode], !center && (icon || $slots.dot) && 'pt-2']"
     >
-      <div v-if="showTime && placement === 'top'" class="text-z-sm tabular-nums text-z-text-tertiary" :class="ns.e('timestamp')">
+      <div v-if="showTime && placement === 'top'" :class="ns.e('timestamp')">
         {{ timestamp }}
       </div>
       <div :class="ns.e('content')">
         <slot />
       </div>
-      <div v-if="showTime && placement === 'bottom'" class="text-z-sm tabular-nums text-z-text-tertiary" :class="ns.e('timestamp')">
+      <div v-if="showTime && placement === 'bottom'" :class="ns.e('timestamp')">
         {{ timestamp }}
       </div>
     </div>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ButtonTarget } from '../../shared/composables/useButtonControl'
+import type { ComponentSize } from '../../shared/types'
 import type { ButtonProps } from './types'
 import { LoaderCircle } from '@lucide/vue'
 import { computed, Text, useTemplateRef } from 'vue'
-import { useButton } from './composables/useButton'
+import { useButtonControl } from '../../shared/composables/useButtonControl'
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   disabled: undefined,
@@ -23,7 +24,13 @@ const slots = defineSlots<{
   loading?: () => unknown
   default?: () => unknown
 }>()
-const { ns, dimensions, shape, variant, attributes, surface, style, exposed, buttonConfig } = useButton(props, emit, useTemplateRef<ButtonTarget>('button'))
+const { ns, size: componentSize, attributes, surface, style, exposed, buttonConfig } = useButtonControl(props, emit, useTemplateRef<ButtonTarget>('button'))
+
+const iconSizes: Record<ComponentSize, number> = {
+  small: 14,
+  default: 15,
+  large: 17,
+}
 
 const shouldAddSpace = computed(() => {
   if (!(props.autoInsertSpace ?? buttonConfig.value?.autoInsertSpace))
@@ -39,21 +46,20 @@ defineExpose({ ...exposed, shouldAddSpace })
 <template>
   <component
     :is="tag" ref="button" v-bind="attributes"
-    class="inline-flex shrink-0 items-center justify-center font-bold no-underline transition-[background-color,box-shadow,color,opacity,scale,translate] motion-safe:enabled:active:translate-y-px motion-safe:enabled:active:scale-[0.985]"
-    :class="[surface, dimensions.font, shape, variant === 'link' ? 'gap-1' : dimensions.gap, { 'flex-row-reverse': iconPosition === 'right' }]"
+    :class="[surface, ns.is('square', square), ns.is('icon-right', iconPosition === 'right')]"
     :style="style"
   >
-    <span v-if="loading" :class="ns.e('loading')" class="inline-grid shrink-0 place-items-center">
+    <span v-if="loading" :class="ns.e('loading')">
       <slot name="loading">
-        <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" :size="dimensions.icon" aria-hidden="true" />
+        <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" :size="iconSizes[componentSize]" aria-hidden="true" />
       </slot>
     </span>
-    <span v-else-if="slots.icon || icon" :class="ns.e('icon')" class="inline-grid shrink-0 place-items-center">
+    <span v-else-if="slots.icon || icon" :class="ns.e('icon')">
       <slot name="icon">
-        <component :is="icon" :size="dimensions.icon" aria-hidden="true" />
+        <component :is="icon" :size="iconSizes[componentSize]" aria-hidden="true" />
       </slot>
     </span>
-    <span v-if="slots.default" class="inline-flex min-w-0 items-center justify-center gap-2" :class="[ns.e('text'), { 'me-[-0.3em] tracking-[0.3em]': shouldAddSpace }]">
+    <span v-if="slots.default" :class="[ns.e('text'), ns.is('spaced', shouldAddSpace)]">
       <slot />
     </span>
   </component>

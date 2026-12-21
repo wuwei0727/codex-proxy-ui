@@ -52,6 +52,31 @@ it.each(['default', 'soft'] as const)('%s 弹窗的遮罩和面板整体淡入�
   }
 })
 
+it('弹窗保持语义层级，业务工具类可以覆盖头部间距和全屏圆角', async () => {
+  const dialog = mount(Dialog, {
+    attachTo: document.body,
+    attrs: { class: 'rounded-full' },
+    props: {
+      title: 'Settings',
+      modelValue: true,
+      headerClass: 'p-0',
+      fullscreen: true,
+    },
+    slots: { default: 'Body', footer: 'Actions' },
+  })
+  await dialog.vm.$nextTick()
+  const panel = page.getByRole('dialog').element()
+  const header = panel.querySelector('.z-dialog__header')!
+  expect(header.querySelector('.z-dialog__heading > .z-dialog__title')?.textContent).toBe('Settings')
+  expect(panel.querySelector('.z-dialog__body .z-dialog__content')?.textContent).toBe('Body')
+  expect(panel.querySelector('.z-dialog__body + .z-dialog__footer')?.textContent).toBe('Actions')
+  expect(getComputedStyle(header).paddingTop).toBe('0px')
+  expect(getComputedStyle(panel).borderTopLeftRadius).not.toBe('0px')
+  await dialog.setProps({ headerClass: undefined })
+  expect(getComputedStyle(header).paddingTop).not.toBe('0px')
+  expect(getComputedStyle(header).paddingBottom).toBe('0px')
+})
+
 it.each([
   [960, 720, 0],
   [375, 320, 0],

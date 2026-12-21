@@ -1,0 +1,11 @@
+.z-textarea {
+  @apply min-w-0;
+}
+
+.z-textarea__field {
+  @apply w-full font-emphasis leading-(--field-row) placeholder:font-normal;
+}
+
+.z-textarea__count {
+  @apply mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary;
+}

@@ -1,0 +1,31 @@
+.z-tabs {
+  @apply flex min-h-0 min-w-0 gap-3;
+}
+
+.z-tabs__header {
+  @apply flex min-h-0 min-w-0 items-start gap-3;
+}
+
+.z-tabs__track {
+  @apply min-h-0 min-w-0 max-w-full overflow-auto rounded-z scrollbar-none [&::-webkit-scrollbar]:hidden;
+}
+
+.z-tabs__nav {
+  @apply relative grid min-w-full w-max p-0.75;
+}
+
+.z-tabs__indicator {
+  @apply pointer-events-none absolute top-0 left-0 rounded-z transition-[transform,width,height] duration-z-base ease-z-enter motion-reduce:transition-none;
+}
+
+.z-tabs__item {
+  @apply relative inline-flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis whitespace-nowrap outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-tabs__close {
+  @apply me-1 grid size-5 self-center place-items-center rounded-full text-z-text-secondary hover:bg-z-bg-text-hover hover:text-z-text;
+}
+
+.z-tab-pane {
+  @apply min-h-0 min-w-0 flex-1 rounded-z outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}

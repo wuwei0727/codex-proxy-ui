@@ -40,6 +40,8 @@ export default defineConfig(({ mode }) => ({
 
 源码模式需要 Tailwind CSS 4，请按[样式说明](./installation.md#样式边界)配置。使用已安装的组件库时，直接引入 `styles.css` 即可
 
+如果 VS Code 在 `@apply` 处提示 `Unknown at rule`，安装 Tailwind CSS IntelliSense 扩展，将组件样式文件的语言模式切换为 Tailwind CSS。单独打开组件库时，可以在工作区设置中为 `files.associations` 添加 `"**/src/**/*.css": "tailwindcss"`。在应用仓库中联调时，将匹配范围限定到组件库的源码目录
+
 ## 检查源码类型
 
 默认使用已安装版本的类型声明。要检查本地源码，请单独配置 `tsconfig`，在 `paths` 中将组件库的导入路径指向本地源码，并将 `vue` 指向应用的 `./node_modules/vue`

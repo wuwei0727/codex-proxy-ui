@@ -1,0 +1,45 @@
+.z-progress {
+  @apply min-w-0 items-center text-z-xs tabular-nums text-z-text-secondary;
+}
+
+.z-progress__fill {
+  @apply duration-z-fast ease-linear motion-reduce:transition-none;
+}
+
+.z-progress--line {
+  @apply flex;
+
+  & > .z-progress__track {
+    @apply relative min-w-0 flex-1 overflow-hidden bg-z-progress-remaining;
+  }
+
+  & > .z-progress__text {
+    @apply ps-2;
+  }
+}
+
+.z-progress__track > .z-progress__fill {
+  @apply @container h-full transition-[width,background-color];
+}
+
+.z-progress__fill > .z-progress__text {
+  @apply flex h-full min-w-max items-center justify-end px-2 whitespace-nowrap text-z-text-light-solid;
+  @apply @max-[calc(5ch+1rem)]:relative @max-[calc(5ch+1rem)]:inset-s-full @max-[calc(5ch+1rem)]:text-z-text;
+}
+
+.z-progress--circle,
+.z-progress--dashboard {
+  @apply relative inline-grid shrink-0 place-items-center align-middle;
+
+  & > .z-progress__text {
+    @apply absolute inset-0 grid place-items-center font-emphasis;
+  }
+}
+
+circle.z-progress__track {
+  @apply stroke-z-progress-remaining;
+}
+
+circle.z-progress__fill {
+  @apply transition-[stroke-dashoffset,stroke,opacity];
+}

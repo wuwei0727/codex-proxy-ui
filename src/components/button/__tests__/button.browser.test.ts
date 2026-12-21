@@ -105,3 +105,35 @@ it('通过实例类和文字类只覆盖指定按钮的文字间距', () => {
     style.remove()
   }
 })
+
+it('尺寸和外观随状态更新，调用方的工具类可以覆盖组件默认值', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const button = mount(Button, {
+    attachTo: document.body,
+    props: {
+      type: 'primary',
+      text: true,
+      bg: true,
+      dashed: true,
+      square: true,
+    },
+    slots: { default: 'OK' },
+  })
+  const style = getComputedStyle(button.element)
+  expect(style.borderStyle).toBe('dashed')
+  expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+  expect(button.element.clientHeight).toBe(button.element.clientWidth)
+  const height = button.element.clientHeight
+  await button.setProps({ link: true, square: false, dashed: false })
+  await expect.poll(() => style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+  expect(style.borderWidth).toBe('0px')
+  expect(button.element.clientHeight).toBeLessThan(height)
+  const custom = mount(Button, {
+    attachTo: document.body,
+    attrs: { class: 'px-0 rounded-none' },
+    props: { round: true },
+  })
+  expect(custom.element.classList[0]).toBe('z-button')
+  expect(getComputedStyle(custom.element).paddingLeft).toBe('0px')
+  expect(getComputedStyle(custom.element).borderRadius).toBe('0px')
+})

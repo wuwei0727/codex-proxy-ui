@@ -104,7 +104,7 @@ onBeforeUnmount(resetMotion)
     @pointerenter="play('enter')"
     @pointerleave="play('leave')"
   >
-    <span ref="glyph" class="inline-flex items-center justify-center" :class="ns.e('glyph')">
+    <span ref="glyph" :class="ns.e('glyph')">
       <slot />
     </span>
   </component>

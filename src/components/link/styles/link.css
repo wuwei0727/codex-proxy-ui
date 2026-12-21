@@ -1,0 +1,7 @@
+.z-link {
+  @apply inline-flex items-center gap-1.5 rounded-z-sm align-middle font-emphasis underline-offset-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-link__icon {
+  @apply size-[1em];
+}

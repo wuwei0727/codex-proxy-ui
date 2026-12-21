@@ -135,7 +135,6 @@ provide(formFieldKey, {
 <template>
   <div
     ref="root"
-    class="relative min-w-0"
     :class="[
       ns.b(), ns.m(componentSize), ns.m(`label-${labelPosition}`),
       ns.is('required', isRequired), ns.is(validateState, !!validateState),
@@ -156,7 +155,6 @@ provide(formFieldKey, {
           :is="labelFor ? 'label' : 'span'"
           :id="labelId"
           :for="labelFor"
-          class="flex min-w-0 items-center gap-1.5 font-medium text-z-text-secondary"
           :class="[ns.e('label'), { small: 'text-z-sm', default: 'text-z', large: 'text-z-lg' }[componentSize], isHorizontal ? 'leading-snug' : 'leading-none']"
         >
           <slot name="label">
@@ -164,7 +162,6 @@ provide(formFieldKey, {
           </slot>
           <span
             v-if="isRequired && !form?.hideRequiredAsterisk.value"
-            class="font-bold text-z-error"
             :class="[ns.e('asterisk'), { 'order-first': form?.requireAsteriskPosition.value === 'left' }]"
             aria-hidden="true"
           >
@@ -174,21 +171,21 @@ provide(formFieldKey, {
         </component>
         <slot name="label-extra" />
       </div>
-      <div v-if="$slots.extra && !isHorizontal" class="inline-flex shrink-0 items-center" :class="ns.e('extra')">
+      <div v-if="$slots.extra && !isHorizontal" :class="ns.e('extra')" class="inline-flex shrink-0 items-center">
         <slot name="extra" />
       </div>
     </div>
-    <div class="relative min-w-0" :class="ns.e('content')">
-      <div v-if="$slots.extra && isHorizontal" class="mb-2 flex justify-end" :class="ns.e('extra')">
+    <div :class="ns.e('content')">
+      <div v-if="$slots.extra && isHorizontal" :class="ns.e('extra')" class="mb-2 flex justify-end">
         <slot name="extra" />
       </div>
-      <p v-if="description" :id="descriptionId" :class="ns.e('description')" class="mt-0 mb-2 text-xs leading-[1.35] font-emphasis text-z-text-quaternary">
+      <p v-if="description" :id="descriptionId" :class="ns.e('description')">
         {{ description }}
       </p>
       <slot />
       <!-- 第一行错误沿用字段间距，多行才撑高布局。 -->
       <Transition name="z-zoom-in-top">
-        <p v-if="showError" :id="errorId" :class="ns.e('error')" class="mt-1.25 mb-[calc(-1em-1.25*var(--spacing))] w-full text-xs leading-none wrap-anywhere font-normal text-z-error-text" aria-live="polite">
+        <p v-if="showError" :id="errorId" :class="ns.e('error')" aria-live="polite">
           {{ validateMessage }}
         </p>
       </Transition>

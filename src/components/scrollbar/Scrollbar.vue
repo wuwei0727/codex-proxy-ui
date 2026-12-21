@@ -103,14 +103,13 @@ const horizontalThumbStyle = computed(() => ({
 const rootClasses = computed(() => [
   ns.b(),
   ns.m('custom'),
-  'relative min-h-0 overflow-hidden',
   props.maxHeight != null || props.height != null
     ? undefined
     : 'h-full',
 ])
 const wrapClasses = computed(() => [
   ns.e('wrap'),
-  'min-h-0 max-h-[inherit] overflow-auto outline-none z-scrollbar-hidden',
+  'z-scrollbar-hidden',
   props.maxHeight != null
     ? undefined
     : 'h-full',
@@ -571,12 +570,11 @@ defineExpose({
     <div
       v-show="canScrollY"
       ref="verticalTrack"
-      class="absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-z-base ease-z-standard"
       :class="[ns.e('track'), ns.em('track', 'vertical'), verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="w-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
         :class="[ns.e('thumb'), ns.is('dragging', dragging), dragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
+        class="w-1.5"
         :style="thumbStyle"
         @pointerdown="handleThumbPointerDown"
       />
@@ -585,12 +583,11 @@ defineExpose({
     <div
       v-show="canScrollX"
       ref="horizontalTrack"
-      class="absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-z-base ease-z-standard"
       :class="[ns.e('track'), ns.em('track', 'horizontal'), horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="h-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
         :class="[ns.e('thumb'), ns.is('dragging', horizontalDragging), horizontalDragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
+        class="h-1.5"
         :style="horizontalThumbStyle"
         @pointerdown="handleHorizontalThumbPointerDown"
       />

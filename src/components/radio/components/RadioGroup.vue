@@ -40,13 +40,12 @@ defineExpose({ focus, blur })
 <template>
   <div
     ref="root"
-    v-bind="groupAttrs"
-    class="flex min-w-0 flex-wrap items-center"
     :class="[
       ns.b(), ns.m(context.size.value), context.button.value && ns.m('button'),
       ns.is('disabled', context.disabled.value), ns.is('invalid', context.invalid.value),
       context.button.value ? 'gap-1' : 'gap-x-4 gap-y-3',
     ]"
+    v-bind="groupAttrs"
     @focus.self="focus"
     @focusout="handleFocusOut"
   >

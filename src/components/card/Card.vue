@@ -56,7 +56,6 @@ const contentClasses = computed(() => [
 <template>
   <component
     :is="props.as"
-    class="overflow-hidden rounded-z-card bg-(--z-card-bg) bg-(image:--z-card-bg-image)"
     :class="[
       ns.b(), ns.m(`padding-${padding}`), ns.m(`shadow-${shadow}`),
       paddingClasses[padding], { always: 'shadow-z-card', hover: 'transition-shadow hover:shadow-z-card', never: 'shadow-none' }[shadow],
@@ -64,13 +63,12 @@ const contentClasses = computed(() => [
     ]"
   >
     <template v-if="hasHeader || $slots.body || bodyClass || bodyStyle">
-      <header v-if="hasHeader" class="shrink-0" :class="[ns.e('header'), headerClass]">
+      <header v-if="hasHeader" :class="[ns.e('header'), headerClass]">
         <slot name="header">
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <div class="min-w-0 pt-0.5">
               <h2
                 v-if="props.header || $slots.title"
-                class="m-0 text-xl leading-[1.15] font-heavy text-z-text text-balance"
                 :class="ns.e('title')"
               >
                 <slot name="title">
@@ -79,7 +77,6 @@ const contentClasses = computed(() => [
               </h2>
               <p
                 v-if="props.description || $slots.description"
-                class="mt-1.75 mb-0 text-z leading-[1.3] font-emphasis text-z-text-secondary text-pretty"
                 :class="ns.e('description')"
               >
                 <slot name="description">
@@ -87,7 +84,7 @@ const contentClasses = computed(() => [
                 </slot>
               </p>
             </div>
-            <div v-if="$slots.actions" class="max-w-full shrink-0" :class="ns.e('actions')">
+            <div v-if="$slots.actions" :class="ns.e('actions')">
               <slot name="actions" />
             </div>
           </div>
@@ -102,7 +99,7 @@ const contentClasses = computed(() => [
     </template>
 
     <slot v-else />
-    <footer v-if="$slots.footer || footer" class="mt-4 shrink-0" :class="[ns.e('footer'), footerClass]">
+    <footer v-if="$slots.footer || footer" :class="[ns.e('footer'), footerClass]">
       <slot name="footer">
         {{ footer }}
       </slot>

@@ -103,22 +103,20 @@ onClickOutside(root, apply)
 </script>
 
 <template>
-  <div ref="root" class="relative flex min-w-32! flex-1 items-center gap-2" :class="[ns.e('time-field'), ns.is('open', open), ns.is('disabled', disabled), getInputClasses('small', disabled, false, { open, trailing: true })]" @focusout="leave">
+  <div ref="root" :class="[ns.e('time-field'), ns.is('open', open), ns.is('disabled', disabled), getInputClasses('small', disabled, false, { open, trailing: true })]" class="min-w-32!" @focusout="leave">
     <input
-      ref="input" v-model="text" class="tabular-nums" :class="[ns.e('time-input'), inputFieldClass]" :aria-label="label" :aria-expanded="open" :aria-controls="open ? id : undefined"
+      ref="input" v-model="text" :class="[ns.e('time-input'), inputFieldClass]" :aria-label="label" :aria-expanded="open" :aria-controls="open ? id : undefined"
       aria-haspopup="dialog" :placeholder="label" :disabled="disabled" :readonly="locked || !editable" autocomplete="off" maxlength="8"
       @click="openField" @focus="openField" @keydown="onInputKeydown"
     >
     <button
       type="button" :disabled="disabled || locked" :class="ns.e('time-trigger')" :aria-label="label" :aria-expanded="open" :aria-controls="open ? id : undefined" aria-haspopup="dialog"
-      class="inline-grid size-(--field-row) shrink-0 place-items-center rounded-z-sm border-0 bg-transparent text-z-text-secondary outline-none hover:text-z-primary focus-visible:ring-2 focus-visible:ring-z-control-outline"
       @click="open ? confirm() : focusWheel()"
     >
       <Clock :size="14" />
     </button>
     <div
-      v-if="open" :id="id" ref="panel" role="dialog" :aria-label="label"
-      class="absolute bottom-full z-10 mb-1 w-44 rounded-z-lg bg-z-bg-elevated p-1.5 shadow-z-popover" :class="[ns.e('time-panel'), alignEnd ? 'inset-e-0' : 'inset-s-0']"
+      v-if="open" :id="id" ref="panel" role="dialog" :aria-label="label" :class="[ns.e('time-panel'), alignEnd ? 'inset-e-0' : 'inset-s-0']"
     >
       <div class="relative flex">
         <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-z-sm bg-z-control-item-bg-active" />
@@ -127,7 +125,7 @@ onClickOutside(root, apply)
           :count="unit === 'hour' ? 24 : 60" :value="parts[index]!" @select="select(index, $event)" @keydown.enter.prevent="confirm"
         />
       </div>
-      <div class="mt-1 flex justify-end gap-1" :class="ns.e('time-footer')">
+      <div :class="ns.e('time-footer')">
         <Button text size="small" :disabled="disabled || locked" @click="cancel">
           {{ locale.common.cancel }}
         </Button>

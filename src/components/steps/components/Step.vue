@@ -59,7 +59,6 @@ const text = {
 <template>
   <li
     ref="step"
-    class="group/step relative flex min-w-0 gap-2 text-z leading-5"
     :style="{ flexBasis: basis }"
     :class="[
       ns.b(), ns.is('active', current), ns.is(state, true),
@@ -67,12 +66,12 @@ const text = {
       group.simple ? 'items-center' : vertical ? 'items-start pb-5 last:pb-0' : 'min-w-16 flex-col',
       center && 'items-center text-center',
     ]"
+    class="group/step"
     :aria-current="current ? 'step' : undefined"
   >
     <span
       v-if="!group.simple"
       aria-hidden="true"
-      class="absolute overflow-hidden rounded-full bg-z-split group-last/step:hidden"
       :class="[
         ns.e('line'),
         vertical
@@ -91,7 +90,6 @@ const text = {
     </span>
     <span
       aria-hidden="true"
-      class="inline-grid shrink-0 place-items-center font-emphasis tabular-nums transition-colors duration-z-base ease-z-enter motion-reduce:transition-none"
       :class="[ns.e('icon'), marker[state], group.simple ? 'size-5 rounded-z-sm text-z-sm' : 'size-8 rounded-z']"
     >
       <slot name="icon">
@@ -103,19 +101,19 @@ const text = {
         </template>
       </slot>
     </span>
-    <div class="min-w-0 wrap-anywhere" :class="[ns.e('content'), vertical && 'pt-1.5', !center && !group.simple && 'pe-3']">
-      <div class="font-emphasis" :class="[ns.e('title'), text[state]]">
+    <div :class="[ns.e('content'), vertical && 'pt-1.5', !center && !group.simple && 'pe-3']">
+      <div :class="[ns.e('title'), text[state]]">
         <span class="sr-only">{{ locale.steps[state] }}</span>
         <slot name="title">
           {{ title }}
         </slot>
       </div>
-      <div v-if="!group.simple && (description || $slots.description)" class="mt-0.5 text-z-sm leading-snug text-z-text-secondary" :class="ns.e('description')">
+      <div v-if="!group.simple && (description || $slots.description)" :class="ns.e('description')">
         <slot name="description">
           {{ description }}
         </slot>
       </div>
     </div>
-    <ChevronRight v-if="group.simple" aria-hidden="true" class="ms-auto size-4 shrink-0 text-z-text-tertiary group-last/step:hidden" :class="ns.e('arrow')" />
+    <ChevronRight v-if="group.simple" aria-hidden="true" :class="ns.e('arrow')" />
   </li>
 </template>

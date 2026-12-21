@@ -14,8 +14,7 @@ src/
 │   │   ├── types.ts               # 公开类型
 │   │   ├── context.ts             # 按钮组注入合同
 │   │   ├── components/ButtonGroup.vue
-│   │   ├── composables/useButton.ts
-│   │   ├── styles/button.ts
+│   │   ├── styles/button.css
 │   │   └── __tests__/
 │   ├── table/
 │   │   ├── Table.vue
@@ -23,7 +22,7 @@ src/
 │   │   ├── types.ts
 │   │   ├── components/TableColumnSettings.vue
 │   │   ├── composables/           # 选择、调宽、列偏好、溢出提示与动画
-│   │   ├── styles/table.ts
+│   │   ├── styles/                # table.css 和 table.ts
 │   │   ├── utils/                 # 列定义解析、动画工具
 │   │   └── __tests__/
 │   ├── link/                      # Link.vue、index.ts、types.ts 和测试
@@ -44,7 +43,7 @@ src/
 ├── theme/                         # 主题算法与运行时
 ├── locale/                        # 语言包、全局配置与组件文案
 ├── styles/                        # 全局基线、令牌、Tailwind 入口
-├── build/                         # 组件入口映射与主题前缀转换
+├── build/                         # 组件入口映射、类名与主题变量前缀转换
 └── vite.ts                        # Vite 接入与源码联调
 
 playground/
@@ -74,7 +73,7 @@ export { notification as ZNotification } from './service'
 
 `UIResolver` 依据这份映射将模板名转换成组件原名和子路径，应用更换前缀时无需重新生成库入口。只有 `/vite` 使用映射，浏览器按需导入组件。服务、指令和工具函数沿用各自的静态导出名
 
-组件、指令和命令式服务共用 `src/shared/composables/useNamespace.ts` 生成公开 CSS 类名。选择器前缀 `z-` 独立于模板解析和主题变量前缀。类名与实际节点的约定见[组件开发规范](../playground/guide/conventions.md#组件类名)，使用示例见[覆盖组件样式](../playground/guide/installation.md#component-styles)
+组件、指令和命令式服务共用 `src/shared/composables/useNamespace.ts` 生成公开 CSS 类名。Vite 插件通过 [`classPrefix`](../playground/guide/installation.md#class-prefix) 同步设置组件类名和库内 CSS 选择器的前缀，默认为 `z`。模板解析和主题变量前缀各自独立。类名与实际节点的约定见[组件开发规范](../playground/guide/conventions.md#组件类名)，使用示例见[覆盖组件样式](../playground/guide/installation.md#component-styles)
 
 主组件使用 PascalCase 文件名，直接放在小写连字符命名的组件目录下。辅助目录按需创建，不建空目录或转发层
 

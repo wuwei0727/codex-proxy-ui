@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { searchForWorkspaceRoot } from 'vite'
 import { camelize, capitalize } from 'vue'
 import { componentEntries, defaultComponentPrefix } from './build/component-entries'
-import { themePrefixStyles } from './build/theme-prefix'
+import { prefixStyles } from './build/style-prefix'
+import { defaultClassPrefix } from './shared/composables/useNamespace'
 import { defaultThemePrefix } from './theme/namespace'
 
 export interface UIResolverOptions {
@@ -33,11 +34,19 @@ export function UIResolver({ prefix = defaultComponentPrefix }: UIResolverOption
 export interface CodexProxyUIOptions {
   /** 本地 UI 仓库目录；省略时使用已安装的编译产物。 */
   source?: URL
+  /** 组件类名前缀，默认为 z，不含末尾的连字符。 */
+  classPrefix?: string
   /** CSS 变量前缀，与组件导出名及 utility 类名独立 */
   themePrefix?: string
 }
 
-export default function CodexProxyUI({ source, themePrefix = defaultThemePrefix }: CodexProxyUIOptions = {}) {
+export default function CodexProxyUI({
+  source,
+  classPrefix = defaultClassPrefix,
+  themePrefix = defaultThemePrefix,
+}: CodexProxyUIOptions = {}) {
+  if (typeof classPrefix !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(classPrefix))
+    throw new Error('组件类名前缀须以小写字母开头，只能包含小写字母、数字和分隔单词的连字符')
   if (!/^[a-z][a-z0-9-]*$/.test(themePrefix))
     throw new Error('主题前缀必须以小写字母开头，只能包含小写字母、数字和连字符')
 
@@ -46,14 +55,24 @@ export default function CodexProxyUI({ source, themePrefix = defaultThemePrefix 
     // 配置类型只暴露读取的字段，供文档站与应用共用。
     async config(this: void, config: { root?: string, server?: { fs?: { allow?: string[] } }, css?: { postcss?: CSSOptions['postcss'] } }) {
       const dedupe = ['vue', '@lucide/vue']
-      const customPrefix = themePrefix !== defaultThemePrefix
+      const customPrefix = themePrefix !== defaultThemePrefix || classPrefix !== defaultClassPrefix
       const shared = {
         define: {
+          __CODEX_PROXY_UI_CLASS_PREFIX__: JSON.stringify(classPrefix),
           __CODEX_PROXY_UI_THEME_PREFIX__: JSON.stringify(themePrefix),
         },
         ...(customPrefix
           ? {
-              css: { postcss: await themePrefixStyles(themePrefix, resolve(config.root ?? process.cwd()), config.css?.postcss) } as Pick<CSSOptions, 'postcss'>,
+              css: {
+                postcss: await prefixStyles(
+                  { classPrefix, themePrefix, source },
+                  resolve(config.root ?? process.cwd()),
+                  config.css?.postcss,
+                ),
+              } as Pick<CSSOptions, 'postcss'>,
+              ssr: {
+                noExternal: ['@codex-proxy/ui'],
+              },
               // 预构建不能固化库内默认前缀，源码和编译产物都由当前项目替换构建常量
               optimizeDeps: {
                 exclude: ['@codex-proxy/ui'],

@@ -177,8 +177,8 @@ defineExpose({ ...methods, handleKeydown, focus })
     tabindex="0"
     :aria-multiselectable="multiSelect || undefined"
     :aria-activedescendant="activeId"
-    class="group/tree flex min-w-0 flex-col text-left outline-none"
     :class="[ns.b(), ns.m(componentSize)]"
+    class="group/tree"
     @keydown.self="handleKeydown"
     @mousedown="onMouseDown"
   >
@@ -192,7 +192,6 @@ defineExpose({ ...methods, handleKeydown, focus })
         :aria-selected="isSelected(node)"
         :aria-disabled="node.disabled || undefined"
         :aria-checked="showCheckbox ? (node.indeterminate ? 'mixed' : node.checked) : undefined"
-        class="min-w-0"
         :class="[rowClasses(node, index), index > 0 && 'mt-1']"
         :style="{ paddingInlineStart: `${(node.level - 1) * indent + 4}px` }"
         @mouseenter="activateOption(node)"
@@ -206,7 +205,6 @@ defineExpose({ ...methods, handleKeydown, focus })
           tabindex="-1"
           :aria-expanded="node.expanded"
           :aria-label="node.label"
-          class="inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-z-sm border-0 bg-transparent p-0 text-z-text-tertiary hover:bg-z-fill-secondary hover:text-z-text"
           :class="ns.e('toggle')"
           @click.stop="expand(node, true)"
         >
@@ -224,7 +222,7 @@ defineExpose({ ...methods, handleKeydown, focus })
           :indeterminate="node.indeterminate"
           @update:model-value="check(node)"
         />
-        <span class="min-w-0 flex-1 wrap-anywhere" :class="ns.e('label')">
+        <span :class="ns.e('label')">
           <slot :node="node" :data="node.data">{{ node.label }}</slot>
         </span>
       </div>

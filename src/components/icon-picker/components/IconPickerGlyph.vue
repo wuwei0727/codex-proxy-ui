@@ -17,7 +17,7 @@ function removeNativeTitle({ el }: VNode) {
 </script>
 
 <template>
-  <span aria-hidden="true" :class="ns.e('icon')" class="pointer-events-none grid size-4 shrink-0 place-items-center">
+  <span aria-hidden="true" :class="ns.e('icon')">
     <component :is="icon" class="size-full" @vue:mounted="removeNativeTitle" />
   </span>
 </template>

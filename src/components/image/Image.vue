@@ -85,7 +85,6 @@ defineExpose({ showPreview })
 <template>
   <div
     ref="container"
-    v-bind="{ class: $attrs.class, style: $attrs.style }"
     :class="[
       ns.b(),
       ns.m(fit),
@@ -93,17 +92,16 @@ defineExpose({ showPreview })
       ns.is('error', status === 'error'),
       ns.is('previewable', canPreview),
     ]"
-    class="relative inline-block overflow-hidden align-middle"
+    v-bind="{ class: $attrs.class, style: $attrs.style }"
     :aria-busy="status === 'loading' || undefined"
   >
     <slot v-if="status === 'error'" name="error">
-      <span :class="ns.e('error')" class="flex size-full items-center justify-center gap-1 rounded-z bg-z-fill-alter p-2 text-z-xs text-z-text-secondary" role="img" :aria-label="alt || locale.image.error">{{ locale.image.error }}</span>
+      <span :class="ns.e('error')" role="img" :aria-label="alt || locale.image.error">{{ locale.image.error }}</span>
     </slot>
     <template v-else>
       <component
         :is="canPreview ? 'button' : 'span'"
         v-if="shouldLoad"
-        class="block size-full rounded-[inherit]"
         :class="[ns.e('wrapper'), canPreview && 'cursor-zoom-in border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-z-control-outline']"
         :type="canPreview ? 'button' : undefined"
         :disabled="canPreview ? status !== 'loaded' : undefined"
@@ -119,14 +117,13 @@ defineExpose({ showPreview })
           :crossorigin="crossorigin"
           :src="src"
           :alt="alt"
-          class="size-full"
           :class="[ns.e('img'), { invisible: status === 'loading' }]"
           :style="{ objectFit: fit || undefined }"
           @load="handleImageEvent"
           @error="handleImageEvent"
         >
       </component>
-      <div v-if="status === 'loading'" :class="ns.e('placeholder')" class="absolute inset-0 grid place-items-center">
+      <div v-if="status === 'loading'" :class="ns.e('placeholder')">
         <slot name="placeholder">
           <Skeleton class="size-full" aria-hidden="true" />
         </slot>

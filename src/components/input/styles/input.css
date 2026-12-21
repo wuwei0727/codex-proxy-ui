@@ -1,0 +1,23 @@
+.z-input {
+  @apply min-w-0;
+}
+
+.z-input__wrapper {
+  @apply relative inline-flex w-full items-center gap-2;
+}
+
+.z-input__prefix {
+  @apply inline-flex shrink-0 text-(--field-affix);
+}
+
+.z-input__count {
+  @apply shrink-0 text-z-xs tabular-nums text-z-text-secondary;
+}
+
+.z-input__suffix {
+  @apply inline-flex shrink-0 text-(--field-affix);
+}
+
+.z-input__clear {
+  @apply pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100;
+}

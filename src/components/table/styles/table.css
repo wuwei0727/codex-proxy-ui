@@ -1,0 +1,117 @@
+.z-table {
+  @apply @container/table isolate flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden;
+}
+
+/* 空态遮罩和滚动条沿用表头高度，单元格内容沿用行高 */
+.z-table--default {
+  --table-header-height: 2.5rem;
+  --table-row-height: var(--z-table-row-height);
+  --table-row-gap: 6px;
+}
+
+.z-table--small {
+  --table-header-height: 2rem;
+  --table-row-height: var(--z-table-row-height-sm);
+  --table-row-gap: 4px;
+}
+
+.z-table--large {
+  --table-header-height: 3rem;
+  --table-row-height: var(--z-table-row-height-lg);
+  --table-row-gap: 6px;
+}
+
+.z-table__table {
+  @apply table-fixed border-separate border-spacing-0 text-left;
+}
+
+.z-table__header {
+  @apply sticky top-0 z-30 rounded-z bg-(--z-table-header-bg) shadow-[0_10px_16px_-18px_var(--z-color-shadow)];
+}
+
+.z-table__header-cell {
+  @apply whitespace-nowrap;
+}
+
+.z-table__sort {
+  @apply inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text;
+}
+
+.z-table__resize-handle {
+  @apply absolute inset-y-0 inset-e-0 z-1 w-1.5 cursor-col-resize touch-none select-none hover:bg-z-primary focus-visible:bg-z-primary focus-visible:outline-none;
+}
+
+.z-table__cell,
+.z-table__expanded-panel {
+  @apply border-transparent bg-clip-padding;
+  border-block-width: calc(var(--table-row-gap) / 2);
+}
+
+.z-table__expanded-panel {
+  @apply rounded-z bg-z-fill-quaternary;
+}
+
+.z-table__cell {
+  @apply min-w-0 bg-(--z-table-row-bg) transition-[background-color] duration-z-fast ease-z-standard;
+}
+
+.z-table__cell-inner {
+  @apply grid min-h-[calc(var(--table-row-height)-var(--table-row-gap))] content-center;
+}
+
+.z-table__row:first-child > .z-table__cell {
+  border-top-width: var(--table-row-gap);
+}
+
+/* 展开行也使用 tr，按数据行索引设置条纹 */
+.z-table__row--striped > .z-table__cell {
+  @apply bg-(--z-table-row-stripe-bg);
+}
+
+.z-table__row.is-selected > .z-table__cell {
+  @apply bg-(--z-table-row-selected-bg);
+}
+
+.z-table__row {
+  @apply h-(--table-row-height) hover:[&>td]:bg-(--z-table-row-hover-bg);
+
+  &.is-selected {
+    @apply hover:[&>td]:bg-(--z-table-row-selected-hover-bg);
+  }
+}
+
+.z-table__footer {
+  @apply sticky bottom-0 z-20;
+}
+
+.z-table__footer-cell {
+  @apply bg-(--z-table-header-bg);
+}
+
+.z-table__tooltip {
+  @apply max-h-[min(20rem,60dvh)] max-w-[min(24rem,calc(100vw-2rem))] overflow-auto px-3 py-2 text-z-sm whitespace-pre-wrap wrap-anywhere;
+}
+
+.z-table__empty {
+  @apply grid min-h-0 flex-1 place-items-center overflow-hidden px-4;
+}
+
+.z-table__loading {
+  @apply absolute inset-x-0 bottom-0 z-50 grid place-items-center rounded-[inherit] bg-z-bg-container/82 backdrop-blur-xs;
+}
+
+.z-table-column-settings__panel {
+  @apply w-60 max-w-full overflow-hidden rounded-z-lg;
+}
+
+.z-table-column-settings__header {
+  @apply flex items-center justify-between gap-3 bg-z-popover-header-bg px-3 py-2.5;
+}
+
+.z-table-column-settings__list {
+  @apply grid gap-0.5 p-2 [&_[data-column-handle]:is(:hover,:active)]:bg-transparent;
+}
+
+.z-table-column-settings__item {
+  @apply flex min-h-9 items-center rounded-z pr-1 data-[highlighted=true]:bg-z-bg-text-hover;
+}

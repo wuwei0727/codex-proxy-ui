@@ -36,7 +36,7 @@ function finish() {
 </script>
 
 <template>
-  <div :class="[ns.e('field'), ns.em('field', 'text'), ns.is('overridden', overridden), ns.is('invalid', invalid)]" class="grid gap-2 rounded-z-lg bg-z-fill-quaternary px-3 py-3">
+  <div :class="[ns.e('field'), ns.em('field', 'text'), ns.is('overridden', overridden), ns.is('invalid', invalid)]">
     <ThemeTokenLabel :label="label" :token="token" :overridden="overridden" @reset="emit('reset')" />
     <Input
       :model-value="input ?? value"
@@ -46,7 +46,7 @@ function finish() {
       @update:model-value="update"
       @blur="finish"
     />
-    <span v-if="invalid" :class="ns.e('error')" role="alert" class="text-z-xs text-z-error">
+    <span v-if="invalid" :class="ns.e('error')" role="alert">
       {{ messages.invalidShadow }}
     </span>
   </div>

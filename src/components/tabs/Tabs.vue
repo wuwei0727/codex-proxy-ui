@@ -131,17 +131,15 @@ defineExpose({
 
 <template>
   <div
-    v-bind="omit($attrs, labelAttrs)"
-    class="flex min-h-0 min-w-0 gap-3"
     :class="[
       ns.b(), ns.m(tabPosition), ns.m(type), ns.m(size),
       position[tabPosition], type === 'border-card' && 'rounded-z-card bg-(--z-card-bg) p-3 shadow-z-card',
     ]"
+    v-bind="omit($attrs, labelAttrs)"
   >
-    <div class="flex min-h-0 min-w-0 items-start gap-3" :class="[ns.e('header'), vertical ? 'max-w-full flex-col' : 'shrink-0']">
+    <div :class="[ns.e('header'), vertical ? 'max-w-full flex-col' : 'shrink-0']">
       <div
         ref="track"
-        class="min-h-0 min-w-0 max-w-full overflow-auto rounded-z scrollbar-none [&::-webkit-scrollbar]:hidden"
         :class="[ns.e('track'), type && 'bg-(--z-segmented-track-bg)', stretch && !vertical && 'flex-1']"
       >
         <div
@@ -149,7 +147,6 @@ defineExpose({
           role="tablist"
           v-bind="pick($attrs, labelAttrs)"
           :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-          class="relative grid min-w-full w-max p-0.75"
           :class="[
             ns.e('nav'),
             !type && 'gap-1',
@@ -159,7 +156,6 @@ defineExpose({
           <span
             v-if="indicator && current"
             aria-hidden="true"
-            class="pointer-events-none absolute top-0 left-0 rounded-z transition-[transform,width,height] duration-z-base ease-z-enter motion-reduce:transition-none"
             :class="[ns.e('indicator'), type ? 'bg-z-segmented-selected shadow-z-segmented-selected' : 'bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected']"
             :style="indicator"
           />
@@ -172,7 +168,6 @@ defineExpose({
               :aria-selected="current?.id === pane.id"
               :tabindex="current?.id === pane.id ? tabindex : -1"
               :disabled="pane.props.disabled"
-              class="relative inline-flex flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis whitespace-nowrap outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
               :class="[
                 ns.e('item'),
                 ns.is('active', current?.id === pane.id),
@@ -196,7 +191,6 @@ defineExpose({
               :aria-labelledby="`close-${pane.id} tab-${pane.id}`"
               tabindex="-1"
               :class="ns.e('close')"
-              class="me-1 grid size-5 self-center place-items-center rounded-full text-z-text-secondary hover:bg-z-bg-text-hover hover:text-z-text"
               @click.stop="remove(pane.paneName)"
             >
               <X class="size-3.5" aria-hidden="true" />

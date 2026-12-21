@@ -1,0 +1,23 @@
+.z-input-number {
+  @apply inline-flex items-center;
+}
+
+.z-input-number__wrapper {
+  @apply inline-flex min-w-0 flex-1 items-baseline justify-center gap-1;
+}
+
+.z-input-number__prefix {
+  @apply inline-flex shrink-0 self-center text-(--field-affix);
+}
+
+.z-input-number__field {
+  @apply h-(--field-row) min-w-0 border-0 bg-transparent p-0 font-mono tabular-nums text-z-text outline-none disabled:text-z-text-disabled;
+}
+
+.z-input-number__suffix {
+  @apply inline-flex shrink-0 self-center text-(--field-affix);
+}
+
+.z-input-number__unit {
+  @apply shrink-0 text-[9px] font-emphasis text-(--field-affix);
+}

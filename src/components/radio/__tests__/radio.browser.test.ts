@@ -33,3 +33,23 @@ it('原生单选框通过方向键跳过禁用项并循环选择', async () => {
     [1],
   ])
 })
+
+it('按钮式单选框按控件高度展示，尺寸切换后仍保留选中态', async () => {
+  const group = mount(RadioGroup, {
+    attachTo: document.body,
+    attrs: { style: '--z-control-height: 38px; --z-control-height-sm: 30px' },
+    props: {
+      type: 'button',
+      modelValue: 1,
+      options: [
+        { value: 1, label: '本地' },
+      ],
+    },
+  })
+  const option = group.get('.z-radio--button').element
+  expect(option.classList[0]).toBe('z-radio')
+  expect(getComputedStyle(option).minHeight).toBe('38px')
+  await group.setProps({ size: 'small' })
+  expect(getComputedStyle(option).minHeight).toBe('30px')
+  expect(option.classList.contains('is-checked')).toBe(true)
+})

@@ -1,16 +1,20 @@
 <script setup lang="ts" generic="Value extends string | number">
+import type { TagProps } from '../../components/tag/types'
 import { useEventListener } from '@vueuse/core'
-import { nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import Popover from '../../components/popover/Popover.vue'
 import Scrollbar from '../../components/scrollbar/Scrollbar.vue'
 import Tag from '../../components/tag/Tag.vue'
 import { useNamespace } from '../composables/useNamespace'
-import { inputTagClass } from '../styles/input'
+import { getInputTagClass } from '../styles/input'
 
 const props = withDefaults(defineProps<{
   items: { value: Value, label: string, disabled?: boolean }[]
   size: 'small' | 'default'
   tooltip: boolean
+  tagType?: TagProps['type']
+  tagEffect?: TagProps['effect']
+  maxHeight?: string | number
   moreLabel: string
   panelLabel: string
   closeLabel?: (label: string) => string
@@ -21,6 +25,13 @@ const props = withDefaults(defineProps<{
 }>(), { teleported: true })
 
 const emit = defineEmits<{ remove: [value: Value], focusControl: [] }>()
+const tagProps = computed(() => ({
+  type: props.tagType,
+  effect: props.tagEffect,
+  size: props.size,
+  disabled: props.disabled,
+  class: getInputTagClass(props.tagType, props.tagEffect),
+}))
 const ns = useNamespace('tag-overflow')
 const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
@@ -89,28 +100,26 @@ watch(() => [
         :aria-expanded="open"
         :aria-controls="open ? panelId : undefined"
         aria-haspopup="dialog"
-        class="inline-flex items-center cursor-pointer rounded-z border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed"
         @keydown.esc="close"
         @keydown.enter.prevent="focusHidden"
         @keydown.space.prevent="focusHidden"
         @keydown.down.prevent="focusHidden"
       >
-        <Tag :size="size" :disabled="disabled" :class="inputTagClass" class="tabular-nums">
+        <Tag v-bind="tagProps" class="tabular-nums">
           +{{ items.length }}
         </Tag>
       </button>
     </template>
-    <div :id="panelId" ref="panel" role="dialog" tabindex="-1" :aria-label="panelLabel" :class="ns.e('panel')" class="max-w-[min(20rem,calc(100vw-2rem))] p-2">
-      <Scrollbar max-height="12rem">
+    <div :id="panelId" ref="panel" role="dialog" tabindex="-1" :aria-label="panelLabel" :class="ns.e('panel')">
+      <Scrollbar :max-height="maxHeight ?? '12rem'">
         <div class="flex flex-wrap gap-1">
           <Tag
             v-for="option in items"
             :key="option.value"
-            :class="[ns.e('tag'), inputTagClass]"
-            :size="size"
+            v-bind="tagProps"
+            :class="ns.e('tag')"
             :closable="!disabled && !readonly && !option.disabled"
             :close-label="closeLabel?.(option.label)"
-            :disabled="disabled"
             @close="remove(option.value, $event)"
           >
             <span class="block max-w-56 wrap-anywhere">{{ option.label }}</span>
@@ -119,7 +128,7 @@ watch(() => [
       </Scrollbar>
     </div>
   </Popover>
-  <Tag v-else-if="items.length" class="shrink-0 tabular-nums" :size="size" :class="[ns.b(), inputTagClass]" :disabled="disabled">
+  <Tag v-else-if="items.length" v-bind="tagProps" :class="ns.b()" class="shrink-0 tabular-nums">
     +{{ items.length }}
   </Tag>
 </template>

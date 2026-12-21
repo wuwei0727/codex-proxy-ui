@@ -156,15 +156,15 @@ defineExpose({
 
 <template>
   <Popover
-    v-bind="rootAttrs" v-model="open"
+    v-model="open"
     :class="[ns.b(), ns.m(size), ns.is('open', open), ns.is('disabled', disabled), ns.is('invalid', invalid)]"
+    v-bind="rootAttrs"
     placement="bottom-start" :show-arrow="false" :disabled="disabled"
   >
     <template #reference="{ id }">
-      <div class="group/icon-picker relative flex w-full items-center gap-2" :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open })]">
+      <div :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open })]" class="group/icon-picker">
         <button
           :id="controlId" ref="trigger" :class="ns.e('trigger')" v-bind="controlAttrs" type="button" :disabled="disabled"
-          class="absolute inset-0 size-full cursor-pointer rounded-z border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
           :aria-expanded="open" :aria-controls="open ? id : undefined" aria-haspopup="dialog"
           :aria-describedby="describedBy" :aria-invalid="invalid || undefined" :aria-required="ariaRequired"
           @click="openingEdge = undefined" @keydown="triggerKeydown" @focus="emit('focus', $event)" @blur="blur"
@@ -172,16 +172,16 @@ defineExpose({
           <span class="sr-only">{{ label }}</span>
         </button>
         <IconPickerGlyph :icon="selected?.icon ?? Shapes" :class="disabled ? 'text-z-text-disabled' : 'text-z-text-secondary'" />
-        <span class="pointer-events-none min-w-0 flex-1 truncate text-left" :class="[ns.e('label'), selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
+        <span :class="[ns.e('label'), selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
         <span class="pointer-events-none relative inline-grid size-(--field-row) shrink-0 place-items-center">
-          <ChevronDown class="size-4 text-(--field-affix) transition-transform duration-z-base ease-z-enter" :class="[ns.e('arrow'), open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
-          <button v-if="canClear && !open" type="button" :aria-label="clearLabel ?? locale.iconPicker.clear" :class="[ns.e('clear'), clearButtonClass]" class="pointer-events-none absolute inset-0 opacity-0 group-hover/icon-picker:pointer-events-auto group-hover/icon-picker:opacity-100 group-focus-within/icon-picker:pointer-events-auto group-focus-within/icon-picker:opacity-100" @mousedown.prevent @click.stop="clear">
+          <ChevronDown :class="[ns.e('arrow'), open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
+          <button v-if="canClear && !open" type="button" :aria-label="clearLabel ?? locale.iconPicker.clear" :class="[ns.e('clear'), clearButtonClass]" @mousedown.prevent @click.stop="clear">
             <X :size="14" aria-hidden="true" />
           </button>
         </span>
       </div>
     </template>
-    <div ref="panel" :class="ns.e('panel')" role="dialog" :aria-label="controlLabel" :style="{ width: `${triggerWidth}px` }" class="flex max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] flex-col">
+    <div ref="panel" :class="ns.e('panel')" role="dialog" :aria-label="controlLabel" :style="{ width: `${triggerWidth}px` }">
       <div class="shrink-0 p-2 pb-1">
         <Input ref="search" v-model="query" :class="ns.e('search')" size="small" :disabled="disabled" :aria-label="locale.iconPicker.search" :placeholder="locale.iconPicker.search" :validate-event="false" autocomplete="off" @keydown="searchKeydown">
           <template #prefix>

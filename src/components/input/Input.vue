@@ -144,15 +144,14 @@ function syncAutofill(event: AnimationEvent) {
 
 <template>
   <div
-    v-bind="rootAttrs"
-    class="min-w-0"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
       ns.is('readonly', attrs.readonly === '' || Boolean(attrs.readonly)),
     ]"
+    v-bind="rootAttrs"
   >
-    <span class="group/input relative inline-flex w-full items-center gap-2" :class="[ns.e('wrapper'), containerClasses]">
-      <span v-if="$slots.prefix || prefixIcon" :class="ns.e('prefix')" class="inline-flex shrink-0 text-(--field-affix)">
+    <span :class="[ns.e('wrapper'), containerClasses]" class="group/input">
+      <span v-if="$slots.prefix || prefixIcon" :class="ns.e('prefix')">
         <slot name="prefix">
           <component :is="prefixIcon" :size="16" aria-hidden="true" />
         </slot>
@@ -181,10 +180,10 @@ function syncAutofill(event: AnimationEvent) {
         @focus="emit('focus', $event)"
         @blur="emit('blur', $event); validate('blur')"
       >
-      <span v-if="showWordLimit && maxlength != null && type === 'text' && !showPassword" class="shrink-0 text-z-xs tabular-nums text-z-text-secondary" :class="ns.e('count')">
+      <span v-if="showWordLimit && maxlength != null && type === 'text' && !showPassword" :class="ns.e('count')">
         {{ model.length }} / {{ maxlength }}
       </span>
-      <span v-if="$slots.suffix || suffixIcon" :class="ns.e('suffix')" class="inline-flex shrink-0 text-(--field-affix)">
+      <span v-if="$slots.suffix || suffixIcon" :class="ns.e('suffix')">
         <slot name="suffix">
           <component :is="suffixIcon" :size="16" aria-hidden="true" />
         </slot>
@@ -194,7 +193,6 @@ function syncAutofill(event: AnimationEvent) {
         type="button"
         :aria-label="locale.input.clear"
         :class="[ns.e('clear'), clearButtonClass]"
-        class="pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100"
         @mousedown.prevent
         @click="clear"
       >

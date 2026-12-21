@@ -16,7 +16,7 @@ import { useTableExpandMotion } from './composables/useTableExpandMotion'
 import { useTableOverflow } from './composables/useTableOverflow'
 import { useTableResize } from './composables/useTableResize'
 import { useTableSelection } from './composables/useTableSelection'
-import { alignClass, cellContentClass, columnStyle, stickyStyle, tableSizeClasses, tableStyle } from './styles/table'
+import { alignClass, cellContentClass, columnStyle, stickyStyle, tableStyle } from './styles/table'
 import { cellAttributes, sumColumn } from './utils/cells'
 import { cellDisplayValue, cellValue, columnSortKey } from './utils/columns'
 
@@ -175,14 +175,6 @@ const bodyTextClass = computed(() => (componentSize.value === 'small'
   : componentSize.value === 'large'
     ? 'text-z-lg'
     : 'text-z'))
-const bodyCellFrameClass = computed(() =>
-  componentSize.value === 'small'
-    ? 'border-y-2 border-transparent bg-clip-padding'
-    : 'border-y-[3px] border-transparent bg-clip-padding',
-)
-const firstRowTopGapClass = computed(() => (componentSize.value === 'small'
-  ? 'border-t-4'
-  : 'border-t-[6px]'))
 
 function getRowKey(row: Row, index: number) {
   if (typeof props.rowKey === 'function')
@@ -212,26 +204,15 @@ function isRowExpanded(row: Row, index: number) {
   return props.expandedRowKeys.includes(getRowKey(row, index))
 }
 
-function rowBackgroundClass(row: Row, index: number) {
-  if (isRowSelected(row, index))
-    return 'bg-(--z-table-row-selected-bg)'
-  if (props.stripe && index % 2 === 1)
-    return 'bg-(--z-table-row-stripe-bg)'
-  return 'bg-(--z-table-row-bg)'
-}
-
 function rowClass(row: Row, index: number) {
   const selected = isRowSelected(row, index)
   return [
     ns.e('row'),
     ns.is('selected', selected),
-    'h-(--table-row-height)',
+    props.stripe && index % 2 === 1 && ns.em('row', 'striped'),
     typeof props.rowClassName === 'function'
       ? props.rowClassName({ row, rowIndex: index })
       : props.rowClassName,
-    selected
-      ? 'hover:[&>td]:bg-(--z-table-row-selected-hover-bg)'
-      : 'hover:[&>td]:bg-(--z-table-row-hover-bg)',
   ]
 }
 
@@ -289,10 +270,9 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
 
 <template>
   <div
-    class="@container/table isolate flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('bordered', border), ns.is('striped', stripe),
-      ns.is('loading', loading), ns.is('empty', !hasRows && !loading), tableSizeClasses[componentSize],
+      ns.is('loading', loading), ns.is('empty', !hasRows && !loading),
     ]"
     :aria-busy="loading || undefined"
   >
@@ -308,16 +288,15 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
         @scroll="handleTableScroll"
       >
         <!-- 首末列使用对称留白，并容纳覆盖式滚动条，显隐时不跳动 -->
-        <table ref="table" class="table-fixed border-separate border-spacing-0 text-left" :class="ns.e('table')" :style="resolvedTableStyle">
+        <table ref="table" :class="ns.e('table')" :style="resolvedTableStyle">
           <colgroup>
             <col v-for="column in computedColumns" :key="column.key" :style="columnStyle(column, computedColumns)">
           </colgroup>
-          <thead class="sticky top-0 z-30 rounded-z bg-(--z-table-header-bg) shadow-[0_10px_16px_-18px_var(--z-color-shadow)]" :class="ns.e('header')">
+          <thead :class="ns.e('header')">
             <tr class="h-(--table-header-height) font-bold text-z-text-secondary" :class="{ small: 'text-z-xs', default: 'text-z-sm', large: 'text-z' }[componentSize]">
               <th
                 v-for="(column, columnIndex) in computedColumns"
                 :key="column.key"
-                class="whitespace-nowrap"
                 :class="[
                   ns.e('header-cell'),
                   ns.is('sortable', !!column.sortable),
@@ -337,7 +316,6 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                     v-if="column.sortable"
                     type="button"
                     :class="ns.e('sort')"
-                    class="inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text"
                     :aria-label="sortButtonLabel(column)"
                     @click="toggleColumnSort(column)"
                   >
@@ -389,7 +367,6 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                   :aria-valuenow="column.fixedWidth ? column.basisWidth : flexibleWidths[columnIndex] ?? column.basisWidth"
                   :aria-valuemin="column.minWidth ?? 30"
                   tabindex="0"
-                  class="absolute inset-y-0 inset-e-0 z-1 w-1.5 cursor-col-resize touch-none select-none hover:bg-z-primary focus-visible:bg-z-primary focus-visible:outline-none"
                   @pointerdown="resize.start($event, column)"
                   @pointermove="resize.move"
                   @pointerup="resize.finish"
@@ -405,24 +382,20 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 <template v-for="(column, columnIndex) in computedColumns" :key="column.key">
                   <td
                     v-if="cellOptions?.[index]?.[columnIndex]?.rowspan !== 0 && cellOptions?.[index]?.[columnIndex]?.colspan !== 0"
-                    v-bind="cellOptions?.[index]?.[columnIndex]"
-                    class="min-w-0 transition-[background-color] duration-z-fast ease-z-standard"
                     :class="[
                       ns.e('cell'),
                       cellLayoutClasses[columnIndex],
                       border && 'border-e border-e-z-split shadow-[inset_0_-1px_var(--z-color-split)]',
                       bodyTextClass,
-                      bodyCellFrameClass,
                       column.contentClass,
-                      index === 0 ? firstRowTopGapClass : undefined,
                       stickyClass(column),
-                      rowBackgroundClass(row, index),
                     ]"
+                    v-bind="cellOptions?.[index]?.[columnIndex]"
                     :style="stickyStyle(column)"
                     @click="handleCellClick($event, row, column)"
                     @dblclick="handleCellClick($event, row, column)"
                   >
-                    <div class="grid min-h-[calc(var(--table-row-height)-var(--table-row-gap))] content-center" :data-column-motion="column.sticky ? undefined : column.key">
+                    <div :class="ns.e('cell-inner')" :data-column-motion="column.sticky ? undefined : column.key">
                       <div
                         :class="[ns.e('cell-content'), cellContentClass(column), { truncate: tooltips[columnIndex] && !slots[column.key] }]"
                         :data-overflow-tooltip="tooltips[columnIndex] ? columnIndex : undefined"
@@ -458,7 +431,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 <tr v-if="isRowExpanded(row, index)" :class="ns.e('expanded-row')">
                   <td :colspan="computedColumns.length" class="p-0">
                     <div data-expanded-content :class="ns.e('expanded-content')">
-                      <div class="rounded-z border-y-transparent bg-z-fill-quaternary bg-clip-padding" :class="bodyCellFrameClass">
+                      <div :class="ns.e('expanded-panel')">
                         <slot name="expanded" :row="row" :index="index" />
                       </div>
                     </div>
@@ -467,12 +440,11 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
               </Transition>
             </template>
           </tbody>
-          <tfoot v-if="summary" class="sticky bottom-0 z-20" :class="ns.e('footer')">
+          <tfoot v-if="summary" :class="ns.e('footer')">
             <tr class="h-(--table-row-height) font-bold">
               <td
                 v-for="(column, index) in computedColumns"
                 :key="column.key"
-                class="bg-(--z-table-header-bg)"
                 :class="[ns.e('footer-cell'), cellLayoutClasses[index], bodyTextClass, column.contentClass, stickyClass(column), border && 'border-e border-z-split']"
                 :style="stickyStyle(column)"
               >
@@ -495,13 +467,12 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
         @update:model-value="!$event && closeTooltip()"
       >
         <template #reference />
-        <div ref="tooltipContent" class="max-h-[min(20rem,60dvh)] max-w-[min(24rem,calc(100vw-2rem))] overflow-auto px-3 py-2 text-z-sm whitespace-pre-wrap wrap-anywhere" :class="ns.e('tooltip')">
+        <div ref="tooltipContent" :class="ns.e('tooltip')">
           {{ overflowText }}
         </div>
       </Popover>
       <div
         v-if="!hasRows"
-        class="grid min-h-0 flex-1 place-items-center overflow-hidden px-4"
         :class="[ns.e('empty'), showHeaderWhenEmpty ? 'absolute inset-x-0 top-(--table-header-height) bottom-0' : undefined]"
       >
         <slot v-if="!loading" name="empty">
@@ -511,7 +482,6 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
       <!-- 加载反馈属于表格自身，独立使用和服务端渲染都不依赖宿主注册指令。 -->
       <div
         v-if="loading"
-        class="absolute inset-x-0 bottom-0 z-50 grid place-items-center rounded-[inherit] bg-z-bg-container/82 backdrop-blur-xs"
         :class="[ns.e('loading'), !hasRows && showHeaderWhenEmpty ? 'top-(--table-header-height)' : 'top-0']"
         role="status"
         aria-live="polite"

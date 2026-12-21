@@ -170,7 +170,6 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     :id="controlId"
     ref="root"
     tabindex="-1"
-    class="relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid), ns.m(display),
       rootClasses[componentSize],
@@ -187,7 +186,6 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
   >
     <span
       v-if="indicatorStyle && activeIndex >= 0"
-      class="pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-segmented-selected shadow-z-segmented-selected transition-[transform,width] duration-z-base ease-z-enter"
       :class="ns.e('indicator')"
       :style="indicatorStyle"
     />
@@ -195,7 +193,6 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
       v-for="(option, index) in options"
       :key="option.value"
       ref="option"
-      class="relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
       :class="[
         ns.e('option'),
         ns.is('checked', model === option.value),
@@ -214,8 +211,8 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
       @click="selectOption(index)"
       @keydown="handleKeydown($event, index)"
     >
-      <component :is="option.icon" v-if="option.icon" class="size-3.5 shrink-0" :class="ns.e('icon')" />
-      <span v-if="display === 'label'" class="whitespace-nowrap" :class="ns.e('label')">{{ option.label }}</span>
+      <component :is="option.icon" v-if="option.icon" :class="ns.e('icon')" />
+      <span v-if="display === 'label'" :class="ns.e('label')">{{ option.label }}</span>
     </button>
   </div>
 </template>

@@ -50,23 +50,22 @@ function NextLabel() {
 </script>
 
 <template>
-  <footer :class="ns.e('footer')" class="mt-4 flex flex-wrap items-center justify-between gap-3">
-    <div :class="ns.e('indicators')" class="flex min-w-0 flex-wrap items-center gap-1.5">
+  <footer :class="ns.e('footer')">
+    <div :class="ns.e('indicators')">
       <slot>
         <span
-          v-for="n in total" :key="n" aria-hidden="true" class="h-1.5 rounded-full transition-[width,opacity] duration-z-base ease-z-enter motion-reduce:transition-none"
+          v-for="n in total" :key="n" aria-hidden="true"
           :class="[ns.e('indicator'), ns.is('active', n === current + 1), n === current + 1 ? 'w-4' : 'w-1.5 opacity-30', primary ? 'bg-current' : 'bg-z-primary']"
         />
       </slot>
     </div>
     <div
-      class="ms-auto flex flex-wrap items-center gap-2"
       :class="[ns.e('actions'), { '[--z-button-secondary-bg:var(--z-color-bg-elevated)] [--z-button-secondary-hover-bg:var(--z-color-bg-container)] [--z-button-secondary-active-bg:var(--z-color-bg-layout)]': primary }]"
     >
       <Button v-if="current > 0" :class="ns.e('prev')" size="small" :type="primary ? 'primary' : 'default'" v-bind="buttonAttrs(step.prevButtonProps)" @click="emit('advance', -1)">
         <PreviousLabel />
       </Button>
-      <Button ref="next" :class="ns.e('next')" size="small" class="overflow-clip whitespace-nowrap" :type="primary ? 'default' : 'primary'" v-bind="buttonAttrs(step.nextButtonProps)" @click="emit('advance', 1)">
+      <Button ref="next" :class="ns.e('next')" size="small" :type="primary ? 'default' : 'primary'" v-bind="buttonAttrs(step.nextButtonProps)" @click="emit('advance', 1)">
         <NextLabel />
       </Button>
     </div>

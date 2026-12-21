@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
 import { readdirSync, statSync } from 'node:fs'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { build, normalizePath } from 'vite'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 const dist = new URL('../../dist/', import.meta.url)
 const components = new URL('../../src/components/', import.meta.url)
@@ -89,6 +92,79 @@ async function checkThemePrefix() {
   assert.ok(css?.includes('var(--acme-scrollbar-thumb-hover-bg)'))
   assert.ok(!css.includes('var(--z-scrollbar-thumb-hover-bg)'))
   assert.ok(css.includes('.z-scrollbar'))
+  assert.ok(css.includes('.z-text{'))
+  assert.ok(css.includes('var(--acme-button-primary-bg)'))
+  assert.ok(!css.includes('var(--z-button-primary-bg)'))
+}
+
+async function checkClassPrefix() {
+  const { default: ui } = await import('@codex-proxy/ui/vite')
+  for (const classPrefix of [
+    '',
+    '2ui',
+    'Ui',
+    'ui-',
+    'my--ui',
+    'ui_test',
+  ])
+    assert.throws(() => ui({ classPrefix }), /组件类名前缀/)
+
+  const input = 'virtual:class-consumer'
+  const pageStyles = 'virtual:page.css'
+  const { output } = await build({
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [
+      ui({ classPrefix: 'desk-ui' }),
+      {
+        name: 'class-consumer',
+        resolveId: id => id === input || id === pageStyles
+          ? id
+          : undefined,
+        load(id) {
+          if (id === input)
+            return `import '@codex-proxy/ui/styles.css'; import '${pageStyles}'; export { ZText } from '@codex-proxy/ui/text'`
+          if (id === pageStyles)
+            return '.z-dialog__title { opacity: 0.9 }'
+        },
+      },
+    ],
+    build: {
+      write: false,
+      rolldownOptions: {
+        input,
+        preserveEntrySignatures: 'strict',
+        external: ['vue'],
+        output: {
+          paths: {
+            vue: import.meta.resolve('vue'),
+          },
+        },
+      },
+    },
+  })
+  // 直接渲染构建后的组件，避免只检查 Vite 配置而漏掉 DOM 与样式不一致的问题。
+  const entry = output.find(file => file.type === 'chunk' && file.isEntry)
+  const { ZText } = await import(`data:text/javascript;base64,${Buffer.from(entry.code).toString('base64')}`)
+  const html = await renderToString(createSSRApp(() => h(ZText, { type: 'primary', truncated: true })))
+  assert.match(html, /class="desk-ui-text desk-ui-text--primary is-truncated"/)
+
+  const css = output.find(file => file.type === 'asset' && file.fileName.endsWith('.css'))?.source
+  for (const selector of [
+    'desk-ui-text--primary',
+    'desk-ui-dialog__title',
+    'desk-ui-loading',
+    'desk-ui-message',
+    'desk-ui-notification',
+    'desk-ui-scrollbar--custom',
+    'z-scrollbar',
+    'z-10',
+  ])
+    assert.ok(css.includes(`.${selector}{`) || css.includes(`.${selector}:`), selector)
+  assert.ok(!css.includes('.z-text{'))
+  assert.ok(css.includes('var(--z-button-primary-bg)'))
+  assert.ok(css.includes('.z-dialog__title{opacity:'))
 }
 
 async function checkButtonBundle(source, name = 'ZButton') {
@@ -137,6 +213,7 @@ async function main() {
   checkTemplateRefs()
   await checkTools()
   await checkThemePrefix()
+  await checkClassPrefix()
   await checkButtonBundle('@codex-proxy/ui/button')
   await checkButtonBundle('@codex-proxy/ui')
   await checkButtonBundle('@codex-proxy/ui/button', 'Button')

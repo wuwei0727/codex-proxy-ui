@@ -154,30 +154,29 @@ function handleKeydown(event: KeyboardEvent) {
 
 <template>
   <div
-    v-bind="rootAttrs"
-    class="inline-flex items-center"
-    :data-size="componentSize"
     :class="[
       ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
       ns.is('readonly', readonly),
       getInputClasses(componentSize, disabled, invalid, { inset: controls ? 'item' : 'text' }),
     ]"
+    v-bind="rootAttrs"
+    :data-size="componentSize"
   >
     <IconButton
       v-if="controls"
       text
       :aria-label="locale.inputNumber.decrease(controlLabel)"
       size="small"
-      class="size-(--field-row)!"
       :class="ns.e('decrease')"
+      class="size-(--field-row)!"
       :disabled="!canDecrease"
       @click="stepBy(-1)"
     >
       <Minus class="size-3" :class="invalid && canDecrease && 'text-z-error'" />
     </IconButton>
 
-    <span class="inline-flex min-w-0 flex-1 items-baseline justify-center gap-1" :class="ns.e('wrapper')">
-      <span v-if="$slots.prefix" :class="ns.e('prefix')" class="inline-flex shrink-0 self-center text-(--field-affix)">
+    <span :class="ns.e('wrapper')">
+      <span v-if="$slots.prefix" :class="ns.e('prefix')">
         <slot name="prefix" />
       </span>
       <input
@@ -202,7 +201,6 @@ function handleKeydown(event: KeyboardEvent) {
         :step="step"
         :disabled="disabled"
         :readonly="readonly"
-        class="h-(--field-row) min-w-0 appearance-[textfield] border-0 bg-transparent p-0 font-mono tabular-nums text-z-text outline-none disabled:text-z-text-disabled [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
         :class="[ns.e('field'), inputPlaceholderClass, componentSize === 'small' ? 'w-9 text-right font-bold' : 'w-full text-center']"
         @input="updateDraft"
         @keydown="handleKeydown"
@@ -210,10 +208,10 @@ function handleKeydown(event: KeyboardEvent) {
         @focus="emit('focus', $event)"
         @blur="commitDraft(); emit('blur', $event); validate('blur')"
       >
-      <span v-if="$slots.suffix" :class="ns.e('suffix')" class="inline-flex shrink-0 self-center text-(--field-affix)">
+      <span v-if="$slots.suffix" :class="ns.e('suffix')">
         <slot name="suffix" />
       </span>
-      <span v-else-if="unit" class="shrink-0 text-[9px] font-emphasis text-(--field-affix)" :class="ns.e('unit')">
+      <span v-else-if="unit" :class="ns.e('unit')">
         {{ unit }}
       </span>
     </span>
@@ -223,8 +221,8 @@ function handleKeydown(event: KeyboardEvent) {
       text
       :aria-label="locale.inputNumber.increase(controlLabel)"
       size="small"
-      class="size-(--field-row)!"
       :class="ns.e('increase')"
+      class="size-(--field-row)!"
       :disabled="!canIncrease"
       @click="stepBy(1)"
     >

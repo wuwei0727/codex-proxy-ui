@@ -25,19 +25,18 @@ onBeforeUnmount(tour.register(props, () => emit('close')))
 </script>
 
 <template>
-  <header :class="ns.e('header')" class="flex min-h-6 items-start justify-between gap-3">
-    <div :id="tour.titleId" :class="ns.e('title')" class="min-w-0 font-bold text-z-lg leading-6">
+  <header :class="ns.e('header')">
+    <div :id="tour.titleId" :class="ns.e('title')">
       <slot name="header">
         {{ title }}
       </slot>
     </div>
     <IconButton
-      v-if="showClose ?? tour.props.showClose" text size="small"
-      class="-me-1.5 -mt-1" :class="[ns.e('close'), { 'text-current! hover:bg-current/10!': primary }]"
+      v-if="showClose ?? tour.props.showClose" text size="small" :class="[ns.e('close'), { 'text-current! hover:bg-current/10!': primary }]"
       :icon="closeIcon ?? tour.props.closeIcon ?? X" :aria-label="locale.common.close" @click="tour.close"
     />
   </header>
-  <div :id="tour.descriptionId" class="mt-1.5 leading-relaxed empty:hidden" :class="[ns.e('description'), { 'text-z-text-secondary': !primary }]">
+  <div :id="tour.descriptionId" :class="[ns.e('description'), { 'text-z-text-secondary': !primary }]">
     <slot>{{ description }}</slot>
   </div>
 </template>

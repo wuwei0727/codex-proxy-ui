@@ -127,20 +127,20 @@ useEventListener(panel, 'keydown', keydown)
 
 <template>
   <Popover
-    v-bind="rootAttrs" v-model="open"
+    v-model="open"
     :class="[ns.b(), ns.m(componentSize), ns.is('open', open), ns.is('disabled', disabled), ns.is('readonly', readonly), ns.is('invalid', invalid)]"
+    v-bind="rootAttrs"
     :disabled="blocked" :trigger="[]" :placement="placement" :offset="10" :teleported="teleported"
     @close="handleClose"
   >
     <template #reference="{ id }">
       <div
-        ref="inputRoot" class="relative inline-flex w-full items-center gap-2"
+        ref="inputRoot"
         :class="[ns.e('trigger'), getInputClasses(componentSize, disabled, invalid, { open, trailing: canClear })]"
       >
-        <component :is="prefixIcon || Clock" class="size-4 shrink-0 text-(--field-affix)" :class="ns.e('icon')" aria-hidden="true" />
+        <component :is="prefixIcon || Clock" :class="ns.e('icon')" aria-hidden="true" />
         <input
-          :id="controlId" ref="input" v-bind="controlAttrs" :value="draft ?? displayed"
-          class="tabular-nums" :class="[ns.e('input'), inputFieldClass]" :size="format.length + 1" :placeholder="placeholder"
+          :id="controlId" ref="input" v-bind="controlAttrs" :value="draft ?? displayed" :class="[ns.e('input'), inputFieldClass]" :size="format.length + 1" :placeholder="placeholder"
           :disabled="disabled" :readonly="readonly || !editable" :required="required"
           :aria-required="ariaRequired" :aria-invalid="invalid || undefined" :aria-describedby="describedBy"
           :aria-label="controlLabel" :aria-controls="open ? id : undefined" :aria-expanded="open"
@@ -157,18 +157,18 @@ useEventListener(panel, 'keydown', keydown)
       </div>
     </template>
     <div
-      ref="panel" role="dialog" :aria-label="controlLabel" class="w-48 max-w-[calc(100vw-1rem)] p-2" :class="[ns.e('panel'), popperClass]" :style="popperStyle"
+      ref="panel" role="dialog" :aria-label="controlLabel" :class="[ns.e('panel'), popperClass]" :style="popperStyle"
       @mousedown.prevent @focusout="leave"
     >
-      <div class="relative flex" :class="ns.e('columns')">
-        <div aria-hidden="true" :class="ns.e('indicator')" class="pointer-events-none absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-z-sm bg-z-control-item-bg-active" />
+      <div :class="ns.e('columns')">
+        <div aria-hidden="true" :class="ns.e('indicator')" />
         <TimeColumn
           v-for="column in columns" :key="column.unit" :class="ns.e('column')" :label="labels.of(column.unit)!"
           :count="column.count" :value="column.value" :disabled-values="column.disabled"
           @select="select(column.unit, $event)"
         />
       </div>
-      <div class="mt-1 flex justify-end gap-1" :class="ns.e('footer')">
+      <div :class="ns.e('footer')">
         <Button text size="small" :class="ns.e('cancel')" @click="handleClose">
           {{ locale.common.cancel }}
         </Button>
