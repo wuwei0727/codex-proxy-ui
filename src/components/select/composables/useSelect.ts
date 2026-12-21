@@ -8,14 +8,16 @@ import { useLocale } from '../../../locale/context'
 import { useComponentSize } from '../../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../../shared/composables/useFormDisabled'
 import { onModalClose } from '../../../shared/composables/useModal'
-import { isComposingKey } from '../../../shared/utils/keyboard'
+import { focusableElements } from '../../../shared/utils/focusable'
+import { getListJumpIndex, isComposingKey } from '../../../shared/utils/keyboard'
+import { scrollOptionIntoView } from '../../../shared/utils/scrollOptionIntoView'
 import { useSelectOptions } from './useSelectOptions'
 import { useSelectPosition } from './useSelectPosition'
 
 interface SelectElements extends SelectPositionElements {
   rootRef: Ref<HTMLElement | null>
-  triggerRef: Ref<HTMLButtonElement | HTMLInputElement | null>
   popoverRef: Ref<HTMLElement | null>
+  triggerRef: Ref<HTMLButtonElement | HTMLInputElement | null>
   scrollbarRef: Ref<InstanceType<typeof Scrollbar> | null>
 }
 
@@ -65,21 +67,8 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     const wrap = scrollbarRef.value?.wrapRef
     if (!open.value || !wrap)
       return
-    if (activeIndex.value < 0) {
-      wrap.scrollTop = 0
-      return
-    }
     const option = listboxRef.value?.querySelector(`[id="${optionId(activeIndex.value)}"]`)
-    if (!option)
-      return
-
-    // 只滚动菜单自身，避免键盘定位选项时带动弹窗或页面滚动。
-    const wrapRect = wrap.getBoundingClientRect()
-    const optionRect = option.getBoundingClientRect()
-    if (optionRect.top < wrapRect.top)
-      wrap.scrollTop -= wrapRect.top - optionRect.top
-    else if (optionRect.bottom > wrapRect.bottom)
-      wrap.scrollTop += optionRect.bottom - wrapRect.bottom
+    scrollOptionIntoView(wrap, option)
   }
 
   async function openMenu() {
@@ -175,7 +164,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function handleEscape(event: KeyboardEvent) {
-    if (!open.value)
+    if (!open.value || event.defaultPrevented || isComposingKey(event))
       return
 
     // 先关闭下拉层，避免同一次按键继续关闭外层弹窗。
@@ -185,9 +174,45 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     triggerRef.value?.focus()
   }
 
+  function handleTab(event: KeyboardEvent) {
+    const panel = popoverRef.value
+    if (!open.value || !panel || event.defaultPrevented)
+      return
+    // Tab 可进入面板里的重试等操作，避免跳到 Teleport 挂载点之后的页面控件。
+    const actions = focusableElements(panel).filter(el => el !== scrollbarRef.value?.wrapRef)
+    const trigger = triggerRef.value
+    const fromTrigger = event.target === trigger
+    const index = actions.indexOf(event.target as HTMLElement)
+    const next = actions[index + (event.shiftKey
+      ? -1
+      : 1)]
+    if (next) {
+      event.preventDefault()
+      next.focus()
+      return
+    }
+    if (!fromTrigger) {
+      event.preventDefault()
+      trigger?.focus()
+    }
+    if (fromTrigger || !event.shiftKey)
+      closeMenu()
+  }
+
   function handleTriggerKeydown(event: KeyboardEvent) {
     if (disabled.value || isComposingKey(event))
       return
+
+    if (open.value) {
+      const items = displayed.value
+      const index = getListJumpIndex(event.key, activeIndex.value, items.length, i => isOptionDisabled(items[i]!.option))
+      if (index !== undefined) {
+        event.preventDefault()
+        event.stopPropagation()
+        handleOptionFocus(index)
+        return
+      }
+    }
 
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -223,7 +248,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     if (event.key === 'Escape')
       handleEscape(event)
     if (event.key === 'Tab')
-      closeMenu()
+      handleTab(event)
   }
 
   watch(
@@ -301,6 +326,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     handleTriggerKeydown,
     removeOption,
     handleOptionFocus,
+    handleTab,
     chooseOption,
     handleEscape,
   }

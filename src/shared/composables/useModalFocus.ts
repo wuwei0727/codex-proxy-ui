@@ -2,24 +2,8 @@ import type { Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { nextTick, onBeforeUnmount } from 'vue'
 import { getModalFocusTarget, rememberModalFocus } from '../utils/dialogFocus'
+import { focusableElements } from '../utils/focusable'
 import { useEscapeLayer } from './useEscapeLayer'
-
-const focusableSelector = 'a[href],button,input,select,textarea,[tabindex]'
-
-function focusableElements(root: ParentNode): HTMLElement[] {
-  const elements: HTMLElement[] = []
-  for (const element of root.children) {
-    if (element instanceof HTMLElement && (element.hidden || element.inert))
-      continue
-    if (element instanceof HTMLElement && element.matches(focusableSelector)
-      && element.tabIndex >= 0 && !element.matches(':disabled')
-      && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden') {
-      elements.push(element)
-    }
-    elements.push(...focusableElements(element.shadowRoot ?? element))
-  }
-  return elements
-}
 
 export function useModalFocus(panel: Readonly<Ref<HTMLElement | null>>, options: {
   isOpen: () => boolean

@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import type { Component, StyleValue } from 'vue'
 import type { ComponentClass, ComponentSize } from '../../shared/types'
 import type { ScrollbarDirection, ScrollbarPosition } from '../scrollbar/types'
 
@@ -27,6 +27,9 @@ export interface SelectProps<Multiple extends boolean = false, Value extends Sel
   validateEvent?: boolean
   size?: ComponentSize
   popperClass?: ComponentClass
+  popperStyle?: StyleValue
+  teleported?: boolean
+  appendTo?: string | HTMLElement
   disabled?: boolean
   placeholder?: string
   loadingText?: string
@@ -71,6 +74,9 @@ export interface SelectEmits<Multiple extends boolean = false, Value extends Sel
 }
 
 export interface SelectSlots<Value extends SelectOptionValue = string> {
+  header?: () => unknown
+  footer?: () => unknown
+  loading?: () => unknown
   prefix?: () => unknown
   option?: (props: { option: SelectOption<Value>, index: number, selected: boolean, disabled: boolean }) => unknown
   label?: (props: { label: string, value: Value, index: number }) => unknown

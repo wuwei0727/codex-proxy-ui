@@ -26,6 +26,8 @@ const props = withDefaults(
     disabled: undefined,
     debounce: 300,
     popperClass: '',
+    teleported: true,
+    appendTo: 'body',
     reserveKeyword: true,
     maxCollapseTags: 1,
   },
@@ -41,6 +43,8 @@ const rootRef = useTemplateRef<HTMLElement>('rootRef')
 const triggerRef = useTemplateRef<HTMLButtonElement | HTMLInputElement>('triggerRef')
 const controlRef = useTemplateRef<HTMLElement>('controlRef')
 const popoverRef = useTemplateRef<HTMLElement>('popoverRef')
+const headerRef = useTemplateRef<HTMLElement>('headerRef')
+const footerRef = useTemplateRef<HTMLElement>('footerRef')
 const listboxRef = useTemplateRef<HTMLElement>('listboxRef')
 const scrollbarRef = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbarRef')
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
@@ -67,6 +71,7 @@ const {
   handleTriggerKeydown,
   removeOption,
   handleOptionFocus,
+  handleTab,
   chooseOption,
   handleEscape,
 } = useSelect(props, model, {
@@ -74,6 +79,8 @@ const {
   triggerRef,
   controlRef,
   popoverRef,
+  headerRef,
+  footerRef,
   listboxRef,
   scrollbarRef,
 }, {
@@ -136,6 +143,12 @@ function setQuery(value: string) {
 const query = computed({
   get: () => search.value,
   set: setQuery,
+})
+useEventListener(popoverRef, 'keydown', (event) => {
+  if (event.key === 'Escape')
+    handleEscape(event)
+  else if (event.key === 'Tab')
+    handleTab(event)
 })
 useEventListener(controlRef, 'click', (event) => {
   if (!props.filterable || disabled.value || !(event.target instanceof Element) || event.target.closest('button, [data-z-popover-trigger]'))
@@ -221,6 +234,7 @@ defineExpose({
           :disabled="disabled"
           :collapse="collapseTags"
           :tooltip="collapseTagsTooltip"
+          :popper="{ teleported, appendTo, popperClass, popperStyle }"
           :limit="maxCollapseTags"
           :menu-open="open"
           @remove="removeOption"
@@ -292,7 +306,7 @@ defineExpose({
       </span>
     </div>
 
-    <Teleport to="body">
+    <Teleport :to="appendTo" :disabled="!teleported">
       <Transition name="z-slide-fade">
         <div
           v-if="open"
@@ -300,8 +314,11 @@ defineExpose({
           data-z-overlay
           :data-z-placement="popoverPlacement"
           :class="[ns.e('dropdown'), popperClass]"
-          :style="[popoverStyle, { zIndex }]"
+          :style="[popoverStyle, { zIndex }, popperStyle]"
         >
+          <div v-if="$slots.header" ref="headerRef" :class="ns.e('header')">
+            <slot name="header" />
+          </div>
           <Scrollbar ref="scrollbarRef" :max-height="popoverMaxHeight" class="rounded-z-lg" @scroll="emit('popupScroll', $event)" @end-reached="emit('endReached', $event)">
             <div
               :id="`${selectId}-listbox`"
@@ -313,7 +330,8 @@ defineExpose({
               :aria-busy="loading || undefined"
             >
               <div v-if="sections.length === 0" :class="ns.e('empty')">
-                <slot name="empty" :search="search">
+                <slot v-if="loading && $slots.loading" name="loading" />
+                <slot v-else name="empty" :search="search">
                   <p v-if="loading" role="status" :class="ns.e('loading')">
                     {{ loadingText ?? locale.common.loading }}
                   </p>
@@ -346,7 +364,6 @@ defineExpose({
                   @focus="handleOptionFocus(index)"
                   @mousedown.prevent
                   @click="chooseOption(option, index)"
-                  @keydown.esc="handleEscape"
                 >
                   <slot name="option" :option="option" :index="index" :selected="selectedValues.includes(option.value)" :disabled="isOptionDisabled(option)">
                     <span :class="[ns.e('option-label'), option.description ? 'max-w-1/2 shrink-0' : 'flex-1']">{{ option.label }}</span>
@@ -361,6 +378,9 @@ defineExpose({
               </div>
             </div>
           </Scrollbar>
+          <div v-if="$slots.footer" ref="footerRef" :class="ns.e('footer')">
+            <slot name="footer" />
+          </div>
         </div>
       </Transition>
     </Teleport>

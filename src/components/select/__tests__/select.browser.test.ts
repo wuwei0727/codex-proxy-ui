@@ -1,7 +1,7 @@
 import type { ThemeColorId, ThemeScheme } from '../../../theme'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { applyTheme, createTheme, resolveThemeProfile, themeColorPresets, themePresets } from '../../../theme'
 import { compositeOnBackground, contrastRatio } from '../../../theme/core/color'
 import Select from '../Select.vue'
@@ -235,4 +235,21 @@ it.each(['top', 'bottom'] as const)('选择菜单在 %s 显示时从输入框向
   const start = gap()
   await expect.poll(() => getComputedStyle(panel).opacity).toBe('1')
   expect(gap()).toBeGreaterThan(start)
+})
+
+it('按 Tab 可以访问空状态操作，Escape 回到触发器', async () => {
+  mount(Select, {
+    attachTo: container,
+    props: { options: [], modelValue: undefined, filterable: true },
+    slots: { empty: '<button>重试</button>', footer: '<button>更多</button>' },
+  })
+  const input = page.getByRole('combobox')
+  await input.click()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(page.getByRole('button', { name: '重试' })).toHaveFocus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(page.getByRole('button', { name: '更多' })).toHaveFocus()
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Escape}')
+  await expect.element(input).toHaveFocus()
+  await expect.element(input).toHaveAttribute('aria-expanded', 'false')
 })

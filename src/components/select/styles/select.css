@@ -51,6 +51,11 @@ input.z-select__trigger {
   @apply flex flex-col gap-1 p-1;
 }
 
+.z-select__header,
+.z-select__footer {
+  @apply px-3 py-2 text-z-sm text-z-text-secondary;
+}
+
 .z-select__empty {
   @apply shrink-0;
 }

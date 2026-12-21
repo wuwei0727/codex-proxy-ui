@@ -8,6 +8,66 @@ const options = [
   { value: 'b', label: '第二项', description: '第二项说明' },
 ]
 
+it.each([false, true])('首尾和翻页定位跳过禁用项，回车才提交（搜索 %s）', async (filterable) => {
+  const field = mount(Select, {
+    props: {
+      modelValue: undefined,
+      filterable,
+      options: Array.from({ length: 24 }, (_, i) => ({
+        label: String(i),
+        value: String(i),
+        disabled: [0, 11, 12, 23].includes(i),
+      })),
+      teleported: false,
+    },
+  })
+  const trigger = field.get('[role=combobox]')
+  await trigger.trigger('keydown', { key: 'End' })
+  expect(trigger.attributes('aria-expanded')).toBe('false')
+  await trigger.trigger('keydown', { key: 'ArrowDown' })
+  for (const [key, index] of [
+    ['End', 22],
+    ['PageUp', 10],
+    ['Home', 1],
+    ['PageDown', 13],
+  ] as const) {
+    await trigger.trigger('keydown', { key })
+    expect(field.get('[role=option].is-active').text()).toBe(String(index))
+  }
+  await trigger.trigger('keydown', { key: 'Home', isComposing: true })
+  expect(field.emitted('change')).toBeUndefined()
+  await trigger.trigger('keydown', { key: 'Enter' })
+  expect(field.emitted('change')).toEqual([
+    ['13'],
+  ])
+})
+
+it('面板支持指定容器、局部挂载和独立的加载插槽', async () => {
+  const target = document.createElement('div')
+  const field = mount(Select, {
+    props: {
+      modelValue: undefined,
+      options: [],
+      appendTo: target,
+      loading: true,
+      popperStyle: { color: 'red' },
+    },
+    slots: {
+      header: '标题',
+      footer: '页脚',
+      loading: '查询中',
+      empty: '没有结果',
+    },
+  })
+  await field.vm.open()
+  const panel = target.querySelector<HTMLElement>('.z-select__dropdown')!
+  expect(panel.style.color).toBe('red')
+  expect(panel.textContent).toBe('标题查询中页脚')
+  await field.setProps({ teleported: false, loading: false })
+  expect(target.contains(panel)).toBe(false)
+  expect(field.get('.z-select__dropdown').text()).toBe('标题没有结果页脚')
+})
+
 it('单选框随选中值切换占位文本和标签，筛选模式使用输入框原生占位', async () => {
   const field = mount(Select, {
     attrs: { class: 'account-filter' },
@@ -508,4 +568,39 @@ it('远程分页追加保留键盘定位，替换结果时保留已选标签且�
   expect(field.emitted('change')?.at(-1)).toEqual([
     ['a', 'b', 'new'],
   ])
+})
+
+it('折叠标签提示与下拉面板使用相同的挂载和样式设置', async () => {
+  const target = document.createElement('div')
+  const field = mount(Select, {
+    props: {
+      options,
+      modelValue: ['a', 'b'],
+      multiple: true,
+      collapseTags: true,
+      collapseTagsTooltip: true,
+      appendTo: target,
+      popperClass: 'custom-tags',
+      popperStyle: { color: 'red' },
+    },
+  })
+  await nextTick()
+  await field.get('.z-tag-overflow__trigger').trigger('click')
+  const panel = target.querySelector<HTMLElement>('.custom-tags')!
+  expect(panel.style.color).toBe('red')
+  expect(panel.textContent).toContain('第二项')
+})
+
+it('未提供加载插槽时沿用空状态插槽中的加载提示', async () => {
+  const field = mount(Select, {
+    props: {
+      modelValue: undefined,
+      options: [],
+      loading: true,
+      teleported: false,
+    },
+    slots: { empty: '<span role="status">正在加载资源</span>' },
+  })
+  await field.vm.open()
+  expect(field.get('[role=status]').text()).toBe('正在加载资源')
 })

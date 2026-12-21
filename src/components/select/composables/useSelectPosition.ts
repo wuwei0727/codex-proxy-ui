@@ -1,15 +1,18 @@
 import type { CSSProperties, Ref } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
 import { ref, shallowRef } from 'vue'
 import { useFloatingPositionUpdates } from '../../../shared/composables/useFloatingPositionUpdates'
 import { fitFloatingPanel, supportsAnchorPosition, viewportPadding } from '../../../shared/utils/floatingPosition'
 
 export interface SelectPositionElements {
+  headerRef: Ref<HTMLElement | null>
+  footerRef: Ref<HTMLElement | null>
   controlRef: Ref<HTMLElement | null>
   listboxRef: Ref<HTMLElement | null>
 }
 
 export function useSelectPosition(open: Ref<boolean>, selectId: string, elements: SelectPositionElements) {
-  const { controlRef, listboxRef } = elements
+  const { controlRef, listboxRef, headerRef, footerRef } = elements
   const popoverStyle = shallowRef<CSSProperties>({})
   const popoverMaxHeight = ref('244px')
   const popoverPlacement = ref<'top' | 'bottom'>('bottom')
@@ -20,7 +23,8 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
 
     const rect = controlRef.value.getBoundingClientRect()
     const gap = 6
-    const menuHeight = Math.min(listboxRef.value.scrollHeight, 244)
+    const fixedHeight = (headerRef.value?.offsetHeight ?? 0) + (footerRef.value?.offsetHeight ?? 0)
+    const menuHeight = Math.min(listboxRef.value.scrollHeight, 244) + fixedHeight
     const belowSpace = window.innerHeight - rect.bottom - gap - viewportPadding
     const aboveSpace = rect.top - gap - viewportPadding
     const placeAbove = belowSpace < menuHeight && aboveSpace > belowSpace
@@ -35,7 +39,7 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
       height: maxHeight,
     })
     popoverPlacement.value = placeAbove ? 'top' : 'bottom'
-    popoverMaxHeight.value = `${maxHeight}px`
+    popoverMaxHeight.value = `${Math.max(0, maxHeight - fixedHeight)}px`
     popoverStyle.value = {
       ...style,
       width: supportsAnchorPosition
@@ -45,6 +49,7 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
   }
 
   useFloatingPositionUpdates(open, controlRef, listboxRef, updatePopoverPosition)
+  useResizeObserver([headerRef, footerRef], updatePopoverPosition)
 
   return {
     popoverStyle,

@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Value extends string | number">
+import type { PopoverProps } from '../../popover/types'
 import type { SelectSlots, SelectTag } from '../types'
 import { computed, nextTick } from 'vue'
 import { useLocale } from '../../../locale/context'
@@ -13,6 +14,7 @@ const props = defineProps<{
   disabled?: boolean
   collapse?: boolean
   tooltip?: boolean
+  popper: Pick<PopoverProps, 'teleported' | 'appendTo' | 'popperClass' | 'popperStyle'>
   limit: number
   menuOpen: boolean
 }>()
@@ -57,6 +59,7 @@ async function deleteTag(event: MouseEvent, option: SelectTag<Value>) {
     </Tag>
     <TagOverflow
       v-if="hidden.length"
+      v-bind="popper"
       :items="hidden"
       :size="size"
       :tooltip="Boolean(tooltip)"

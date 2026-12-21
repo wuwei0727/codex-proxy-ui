@@ -32,7 +32,7 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 
 ## 筛选选项 {#filterable}
 
-设置 `filterable` 后，可直接在选择框内输入关键词，按名称或说明筛选选项。用方向键定位，按回车选中。
+设置 `filterable` 后，可直接在选择框内输入关键词，按名称或说明筛选选项。用方向键定位，按回车选中。展开后按 Home 或 End 定位到首尾可选项，按 Page Up 或 Page Down 每次移动十项，跳过禁用项。
 
 <DemoExample>
 
@@ -52,7 +52,7 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 
 输入「华」查看三个结果，再输入「华东」缩小范围。等候选项出现后按 Enter 即可选中首个可用项。输入「西」可以查看空结果。
 
-启用 `filterable` 和 `remote` 后，组件默认等待 300 毫秒再调用 `remote-method`。示例用定时器模拟接口并取消上次待处理的查询。接入真实接口时应中止过期请求或校验请求顺序，避免旧结果覆盖新关键词。
+启用 `filterable` 和 `remote` 后，组件默认等待 300 毫秒再调用 `remote-method`。示例在 `query-change` 时立即清空旧选项并取消上次查询，避免等待期间按回车选中旧结果。接入真实接口时应中止过期请求或校验请求顺序，避免旧结果覆盖新关键词。
 
 <DemoExample>
 
@@ -155,6 +155,9 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 | `v-model`                                              | Value 为 string 或 number；单选空值 undefined，多选空值 []，0 是有效值 | `Value \| undefined` 或 `Value[]`                     | 必填                    |
 | `options`                                              | 普通选项或分组，所有选项的 value 需唯一                                | `(SelectOption<Value> \| SelectOptionGroup<Value>)[]` | 必填                    |
 | `size`                                                 | 组件尺寸                                                               | `'small' \| 'default' \| 'large'`                     | `'default'`             |
+| `popper-style`                                         | 下拉面板内联样式                                                       | `StyleValue`                                          | —                       |
+| `teleported`                                           | 将下拉面板移到指定容器                                                 | `boolean`                                             | `true`                  |
+| `append-to`                                            | 下拉面板挂载位置                                                       | `string \| HTMLElement`                               | `'body'`                |
 | `popper-class`                                         | 添加到下拉面板的类名                                                   | `string \| object \| array \| boolean`                | `''`                    |
 | `multiple`                                             | 开启多选                                                               | `boolean`                                             | `false`                 |
 | `disabled / loading / filterable / clearable / remote` | 禁用、加载、搜索、清空、外部筛选                                       | `boolean`                                             | `false`                 |
@@ -192,13 +195,15 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 
 ### 插槽
 
-| 名称     | 说明                                                                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix` | 选择框前缀                                                                                                                                                                                        |
-| `option` | 接收 `{ option, index, selected, disabled }`，自定义选项。索引按筛选结果计算，跳过分组标题                                                                                                        |
-| `label`  | 接收 `{ label, value, index }`，自定义单选内容或多选标签文字。索引按原选项顺序计算，列表外的选中值为 `-1`                                                                                         |
-| `tag`    | 接收 `{ data, selectDisabled, deleteTag }`，替换多选标签区。通过 `item.currentLabel`、`item.isDisabled` 读取名称和禁用状态，调用 `deleteTag($event, item)` 移除标签。此时内置折叠和溢出提示不生效 |
-| `empty`  | 接收 `{ search }`，自定义无匹配选项时的内容                                                                                                                                                       |
+| 名称               | 说明                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix`           | 选择框前缀                                                                                                                                                                                        |
+| `option`           | 接收 `{ option, index, selected, disabled }`，自定义选项。索引按筛选结果计算，跳过分组标题                                                                                                        |
+| `label`            | 接收 `{ label, value, index }`，自定义单选内容或多选标签文字。索引按原选项顺序计算，列表外的选中值为 `-1`                                                                                         |
+| `tag`              | 接收 `{ data, selectDisabled, deleteTag }`，替换多选标签区。通过 `item.currentLabel`、`item.isDisabled` 读取名称和禁用状态，调用 `deleteTag($event, item)` 移除标签。此时内置折叠和溢出提示不生效 |
+| `header`、`footer` | 列表上方、下方的固定内容                                                                                                                                                                          |
+| `loading`          | 加载时优先显示，未提供时依次使用 `empty` 和内置加载文案                                                                                                                                           |
+| `empty`            | 接收 `{ search }`，自定义无匹配选项时的内容，未提供 `loading` 插槽时也用于加载状态                                                                                                                |
 
 ### 实例
 
@@ -212,7 +217,7 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 
 ## CSS 类名
 
-下拉面板挂载在选择器根节点之外。可用 `.z-select__dropdown .z-select__option.is-selected` 定位已选项
+折叠标签提示沿用下拉面板的挂载位置、类名和内联样式。下拉面板默认挂载到 `body`，关闭 `teleported` 后保留在组件内。可用 `.z-select__dropdown .z-select__option.is-selected` 定位已选项
 
 | 选择器                                                           | 位置                               |
 | ---------------------------------------------------------------- | ---------------------------------- |
@@ -232,7 +237,8 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 | `.z-select__trigger::placeholder`                                | 可筛选时原生输入框的占位文本       |
 | `.z-select__label`、`.z-select__description`                     | 选择框内的单选标签与说明           |
 | `.z-select__tags`、`.z-select__tag`                              | 多选标签区、内置的可见标签         |
-| `.z-select__dropdown`                                            | 挂载到 `body` 的下拉面板           |
+| `.z-select__dropdown`                                            | 下拉面板                           |
+| `.z-select__header`、`.z-select__footer`                         | 提供对应插槽时的面板顶部和底部     |
 | `.z-select__list`                                                | 面板内的选项列表                   |
 | `.z-select__group`、`.z-select__group-label`                     | 选项分组、分组标题                 |
 | `.z-select__option`                                              | 选项按钮                           |

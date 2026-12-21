@@ -1,5 +1,7 @@
 <script setup lang="ts" generic="Value extends string | number">
+import type { StyleValue } from 'vue'
 import type { TagProps } from '../../components/tag/types'
+import type { ComponentClass } from '../types'
 import { useEventListener } from '@vueuse/core'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import Popover from '../../components/popover/Popover.vue'
@@ -22,6 +24,9 @@ const props = withDefaults(defineProps<{
   readonly?: boolean
   blocked?: boolean
   teleported?: boolean
+  appendTo?: string | HTMLElement
+  popperClass?: ComponentClass
+  popperStyle?: StyleValue
 }>(), { teleported: true })
 
 const emit = defineEmits<{ remove: [value: Value], focusControl: [] }>()
@@ -87,6 +92,9 @@ watch(() => [
     placement="bottom"
     :disabled="disabled || blocked"
     :teleported="teleported"
+    :append-to="appendTo"
+    :popper-class="popperClass"
+    :popper-style="popperStyle"
     :class="[ns.b(), ns.is('open', open)]"
     class="pointer-events-auto shrink-0"
   >
