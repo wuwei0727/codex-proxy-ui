@@ -9,7 +9,7 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 
 ## 基础用法
 
-可以单独使用，也可以放入 [Dropdown](./dropdown.md)。
+可以单独使用，也可以放入 [Dropdown](./dropdown.md)。在导航中使用时，参见 [Menu 导航菜单](./menu.md#menu-item)。
 
 点击“添加星标”切换标记。点击“归档”模拟保存，等待时 `loading` 显示加载图标并阻止重复操作。归档后星标操作保持禁用，移回收件箱后恢复
 
@@ -49,7 +49,7 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 
 ## MenuItem API {#api}
 
-`ZMenuItem` 的按需导入路径为 `@codex-proxy/ui/menu-item`。
+`ZMenuItem` 的按需导入路径为 `@codex-proxy/ui/menu`。
 
 ### 属性
 

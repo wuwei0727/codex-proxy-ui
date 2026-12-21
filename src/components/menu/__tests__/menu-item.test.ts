@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
-import MenuItem from '../MenuItem.vue'
+import MenuItem from '../components/MenuItem.vue'
 
 it('独立按钮可执行操作，加载与禁用状态均阻止点击', async () => {
   const item = mount(MenuItem, {

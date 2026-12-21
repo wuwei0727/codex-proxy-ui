@@ -186,7 +186,15 @@ export default defineConfig({
             },
             { text: 'Dropdown 下拉菜单', link: '/components/dropdown' },
             { text: 'MenuItem 菜单项', link: '/components/menu-item' },
-            { text: 'Sidebar 侧边栏', link: '/components/sidebar' },
+            {
+              text: 'Menu 导航菜单',
+              link: '/components/menu',
+              items: [
+                { text: '基础用法', link: '/components/menu#basic' },
+                { text: '分组与收起', link: '/components/menu#collapse' },
+                { text: '横向导航与分组', link: '/components/menu#horizontal' },
+              ],
+            },
             { text: 'PageHeader 页头', link: '/components/page-header' },
             { text: 'Steps 步骤条', link: '/components/steps' },
             { text: 'Tabs 标签页', link: '/components/tabs' },

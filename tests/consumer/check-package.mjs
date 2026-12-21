@@ -62,6 +62,27 @@ async function checkComponents() {
   }
 }
 
+async function checkServerRendering() {
+  const { ZAnchor, ZAnchorLink, ZAutocomplete, ZBacktop } = await import('@codex-proxy/ui')
+  const { ZMenu, ZMenuItem, ZSubMenu } = await import('@codex-proxy/ui/menu')
+  const app = createSSRApp(() => h('main', [
+    h(ZMenu, {}, () => h(ZSubMenu, { index: 'settings' }, {
+      title: () => '设置',
+      default: () => h(ZMenuItem, { index: 'city' }, () => '城市'),
+    })),
+    h(ZAnchor, { container: '#content' }, () => h(ZAnchorLink, { href: '#city', title: '城市' })),
+    h(ZAutocomplete, { modelValue: '南京' }),
+    h(ZBacktop, { target: '#content' }),
+  ]))
+  const html = await renderToString(app)
+  assert.match(html, /href="#city"/)
+  assert.match(html, /value="南京"/)
+  assert.doesNotMatch(html, /z-backtop/)
+  assert.match(html, /z-menu--vertical/)
+  assert.match(html, /z-sub-menu__title/)
+  assert.match(html, /z-menu__item/)
+}
+
 async function checkTools() {
   assert.equal(typeof (await loadEntry('@codex-proxy/ui/theme', 'theme/index')).createTheme, 'function')
   assert.ok((await loadEntry('@codex-proxy/ui/locale', 'locale/index')).zhHans)
@@ -152,6 +173,12 @@ async function checkClassPrefix() {
 
   const css = output.find(file => file.type === 'asset' && file.fileName.endsWith('.css'))?.source
   for (const selector of [
+    'desk-ui-anchor__link',
+    'desk-ui-autocomplete__item',
+    'desk-ui-backtop',
+    'desk-ui-menu__item',
+    'desk-ui-sub-menu__title',
+    'desk-ui-menu-item-group__title',
     'desk-ui-row',
     'desk-ui-col--md',
     'desk-ui-container',
@@ -164,7 +191,7 @@ async function checkClassPrefix() {
     'desk-ui-notification',
     'desk-ui-scrollbar--custom',
     'z-scrollbar',
-    'z-10',
+    'z-20',
   ])
     assert.ok(css.includes(`.${selector}{`) || css.includes(`.${selector}:`), selector)
   assert.ok(!css.includes('.z-text{'))
@@ -223,6 +250,7 @@ async function main() {
   await checkButtonBundle('@codex-proxy/ui')
   await checkButtonBundle('@codex-proxy/ui/button', 'Button')
   await checkComponents()
+  await checkServerRendering()
 }
 
 main().catch((error) => {

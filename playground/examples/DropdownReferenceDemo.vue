@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ZButton } from '@codex-proxy/ui/button'
 import { ZDropdown } from '@codex-proxy/ui/dropdown'
-import { ZMenuItem } from '@codex-proxy/ui/menu-item'
+import { ZMenuItem } from '@codex-proxy/ui/menu'
 import { shallowRef } from 'vue'
 
 const action = shallowRef('尚未操作')

@@ -46,7 +46,8 @@
 @import '../components/link/styles/link.css' layer(components);
 @import '../components/loading/styles/loading.css' layer(components);
 @import '../components/markdown/styles/root.css' layer(components);
-@import '../components/menu-item/styles/menu-item.css' layer(components);
+@import '../components/menu/styles/menu-item.css' layer(components);
+@import '../components/menu/styles/menu.css' layer(components);
 @import '../components/message/styles/message.css' layer(components);
 @import '../components/motion-icon/styles/motion-icon.css' layer(components);
 @import '../components/notification/styles/notification.css' layer(components);
@@ -60,7 +61,6 @@
 @import '../components/scrollbar/styles/scrollbar.css' layer(components);
 @import '../components/segmented/styles/segmented.css' layer(components);
 @import '../components/select/styles/select.css' layer(components);
-@import '../components/sidebar/styles/sidebar.css' layer(components);
 @import '../components/skeleton/styles/skeleton.css' layer(components);
 @import '../components/slider/styles/slider.css' layer(components);
 @import '../components/space/styles/space.css' layer(components);

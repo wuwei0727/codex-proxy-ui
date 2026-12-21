@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ThemeTokens } from '@codex-proxy/ui/theme'
 import type { ThemeEditorPreview } from '@codex-proxy/ui/theme-editor'
-import { ZAvatar, ZIconButton, ZSidebar } from '@codex-proxy/ui'
+import { ZAside, ZAvatar, ZIconButton, ZMenu, ZMenuItem, ZScrollbar } from '@codex-proxy/ui'
 import { Boxes, ChartNoAxesCombined, FileClock, KeyRound, Orbit, Palette, PanelLeftClose, Puzzle, Settings, Users } from '@lucide/vue'
 import ComponentPreview from './ComponentPreview.vue'
 import UsageOverview from './UsageOverview.vue'
@@ -22,17 +22,27 @@ const items = [
 
 <template>
   <div class="vp-raw absolute inset-0 flex bg-z-bg-layout text-z text-z-text">
-    <ZSidebar width="224px" :items="items" :default-active="scene === 'page' ? 'usage' : 'projects'" navigation-label="示例页面">
-      <template #brand-icon>
+    <ZAside width="224px" class="flex relative h-full min-h-0 flex-col overflow-hidden rounded-e-(--z-layout-sider-border-radius) bg-(--z-layout-sider-bg) bg-(image:--z-layout-sider-bg-image) shadow-z-layout-sider motion-safe:transition-[width] duration-z-slow ease-z-enter">
+      <div class="mx-4 mt-6 flex h-12 shrink-0 items-center gap-3">
         <span class="grid size-11 place-items-center rounded-z bg-(--z-brand-mark-bg) text-(--z-brand-mark-color)">
           <Orbit :size="26" />
         </span>
-      </template>
-      <template #brand>
-        <strong class="text-base font-extrabold">Codex Proxy</strong>
-        <span class="text-z-xs text-z-text-tertiary">工作空间</span>
-      </template>
-      <template #footer>
+        <div class="grid">
+          <strong class="text-base font-extrabold">Codex Proxy</strong>
+          <span class="text-z-xs text-z-text-tertiary">工作空间</span>
+        </div>
+      </div>
+      <ZScrollbar class="my-6 min-h-0 flex-1">
+        <ZMenu :default-active="scene === 'page' ? 'usage' : 'projects'" aria-label="示例页面">
+          <ZMenuItem v-for="item in items" :key="item.index" :index="item.index">
+            <component :is="item.icon" aria-hidden="true" />
+            <template #title>
+              {{ item.label }}
+            </template>
+          </ZMenuItem>
+        </ZMenu>
+      </ZScrollbar>
+      <div class="mx-4 mb-6 shrink-0">
         <div class="flex items-center gap-2.5 rounded-z-lg bg-z-fill-quaternary p-2">
           <ZAvatar :size="32">
             林
@@ -43,8 +53,8 @@ const items = [
           </div>
           <ZIconButton text size="small" aria-label="收起侧栏" :icon="PanelLeftClose" />
         </div>
-      </template>
-    </ZSidebar>
+      </div>
+    </ZAside>
     <UsageOverview v-if="scene === 'page'" />
     <ComponentPreview v-else :tokens="tokens" />
   </div>

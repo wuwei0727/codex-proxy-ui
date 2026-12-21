@@ -29,7 +29,7 @@ src/
 │   ├── config-provider/           # 全局配置与注入合同
 │   ├── form/                      # Form、FormItem 与字段上下文
 │   ├── pagination/                # 独立分页合同
-│   ├── sidebar/                   # 侧栏容器、折叠展示与两级导航
+│   ├── menu/                      # 横向及纵向导航、子菜单、菜单项和分组
 │   ├── theme-editor/              # 独立按需入口，编辑字段、草稿与预览画板
 │   ├── loading/                   # 加载指令、值类型与蒙层生命周期
 │   ├── message/                   # 命令式服务与轻量消息

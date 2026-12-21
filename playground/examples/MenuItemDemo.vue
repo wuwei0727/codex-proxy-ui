@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ZMenuItem } from '@codex-proxy/ui/menu-item'
+import { ZMenuItem } from '@codex-proxy/ui/menu'
 import { Archive, ArchiveRestore, Star, StarOff } from '@lucide/vue'
 import { shallowRef } from 'vue'
 

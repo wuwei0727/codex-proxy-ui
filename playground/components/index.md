@@ -78,7 +78,7 @@ import { ArrowUp, ListStart, Search, Grid2X2, LayoutDashboard, Columns2, Network
 
 - [<ListFilter aria-hidden="true" /> **ZDropdown 下拉菜单** 将常用操作收进下拉列表](./dropdown.md)
 - [<List aria-hidden="true" /> **ZMenuItem 菜单项** 在菜单中展示操作](./menu-item.md)
-- [<PanelLeft aria-hidden="true" /> **ZSidebar 侧边栏** 在两级菜单中切换页面](./sidebar.md)
+- [<PanelLeft aria-hidden="true" /> **ZMenu 导航菜单** 在侧栏和顶部导航中切换页面](./menu.md)
 - [<PanelTop aria-hidden="true" /> **ZPageHeader 页头** 页面标题、副标题与操作区](./page-header.md)
 - [<ListOrdered aria-hidden="true" /> **ZSteps 步骤条** 按顺序展示进度和步骤状态](./steps.md)
 - [<PanelsTopLeft aria-hidden="true" /> **ZTabs 标签页** 用关联的页签切换内容面板](./tabs.md)

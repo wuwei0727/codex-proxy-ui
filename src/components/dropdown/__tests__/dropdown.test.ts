@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Button from '../../button/Button.vue'
 import Divider from '../../divider/Divider.vue'
-import MenuItem from '../../menu-item/MenuItem.vue'
+import { MenuItem } from '../../menu'
 import { ZDropdown as Dropdown, ZDropdownItem as DropdownItem, ZDropdownMenu as DropdownMenu } from '../index'
 
 it('保留 reference 触发器和默认菜单插槽，跳过禁用和加载中的菜单项', async () => {
