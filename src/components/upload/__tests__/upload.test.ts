@@ -298,6 +298,54 @@ it('previews image lists and releases only component-created object URLs', async
   ])
 })
 
+it('卸载后丢弃刚返回的目录批次，不再读取子文件和下一批', async () => {
+  const readEntries = vi.fn<(resolve: (items: unknown[]) => void) => void>()
+  const file = vi.fn()
+  const folder = {
+    isDirectory: true,
+    createReader: () => ({ readEntries }),
+  }
+  const wrapper = mount(ZUpload, {
+    props: { directory: true, drag: true },
+  })
+  await nextTick()
+  await wrapper.get('label').trigger('drop', {
+    dataTransfer: {
+      files: [],
+      items: [
+        {
+          webkitGetAsEntry: () => folder,
+        },
+      ],
+    },
+  })
+  expect(readEntries).toHaveBeenCalledOnce()
+  wrapper.unmount()
+  readEntries.mock.calls[0]![0]([
+    { isFile: true, file },
+  ])
+  await flushPromises()
+  expect(readEntries).toHaveBeenCalledOnce()
+  expect(file).not.toHaveBeenCalled()
+  expect(wrapper.emitted('update:fileList')).toBeUndefined()
+})
+
+it('自定义请求返回前若同步清空队列，仍会中止请求', async () => {
+  const abort = vi.fn()
+  const wrapper = mount(ZUpload, {
+    props: {
+      httpRequest: (options: UploadRequestOptions) => {
+        options.onProgress(progress(1))
+        return Object.assign(new XMLHttpRequest(), { abort })
+      },
+      onProgress: () => wrapper.vm.clearFiles(),
+    },
+  })
+  await choose(wrapper.get('input').element, new File([], 'remove'))
+  expect(abort).toHaveBeenCalledOnce()
+  expect(wrapper.find('li').exists()).toBe(false)
+})
+
 it('reads every directory batch and keeps relative paths for nested files', async () => {
   const entry = (path: string) => ({
     isFile: true,

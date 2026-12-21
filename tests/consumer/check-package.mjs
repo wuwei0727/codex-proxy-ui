@@ -63,7 +63,7 @@ async function checkComponents() {
 }
 
 async function checkServerRendering() {
-  const { ZAnchor, ZAnchorLink, ZAutocomplete, ZBacktop } = await import('@codex-proxy/ui')
+  const { ZAnchor, ZAnchorLink, ZAutocomplete, ZBacktop, ZUpload } = await import('@codex-proxy/ui')
   const { ZMenu, ZMenuItem, ZSubMenu } = await import('@codex-proxy/ui/menu')
   const app = createSSRApp(() => h('main', [
     h(ZMenu, {}, () => h(ZSubMenu, { index: 'settings' }, {
@@ -73,11 +73,23 @@ async function checkServerRendering() {
     h(ZAnchor, { container: '#content' }, () => h(ZAnchorLink, { href: '#city', title: '城市' })),
     h(ZAutocomplete, { modelValue: '南京' }),
     h(ZBacktop, { target: '#content' }),
+    h(ZUpload, {
+      listType: 'picture',
+      fileList: [
+        {
+          name: 'local.png',
+          raw: new File([], 'local.png'),
+        },
+        { name: 'remote.png', url: '/remote.png' },
+      ],
+    }),
   ]))
   const html = await renderToString(app)
   assert.match(html, /href="#city"/)
   assert.match(html, /value="南京"/)
   assert.doesNotMatch(html, /z-backtop/)
+  assert.doesNotMatch(html, /blob:/)
+  assert.match(html, /src="\/remote.png"/)
   assert.match(html, /z-menu--vertical/)
   assert.match(html, /z-sub-menu__title/)
   assert.match(html, /z-menu__item/)

@@ -3,7 +3,7 @@ import type { UploadFile, UploadFiles, UploadProps } from './types'
 import { CloudUpload, ImagePlus, Upload as UploadIcon } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
 import { noop } from 'es-toolkit'
-import { computed, shallowRef, useAttrs, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../shared/composables/useFormDisabled'
@@ -73,13 +73,15 @@ useEventListener(trigger, 'dragover', (event) => {
 useEventListener(trigger, 'dragleave', () => {
   dragging.value = false
 })
+const directoryRead = new AbortController()
+onBeforeUnmount(() => directoryRead.abort())
 useEventListener(trigger, 'drop', async (event) => {
   event.preventDefault()
   dragging.value = false
   if (!props.drag || disabled.value || !event.dataTransfer)
     return
   event.stopPropagation()
-  select(await droppedFiles(event.dataTransfer, props.directory))
+  select(await droppedFiles(event.dataTransfer, props.directory, directoryRead.signal))
 })
 
 defineExpose({

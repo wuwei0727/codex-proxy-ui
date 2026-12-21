@@ -1,11 +1,12 @@
 import type { Ref } from 'vue'
 import type { UploadFile, UploadFiles, UploadProps, UploadRawFile, UploadStatus, UploadUserFile } from '../types'
 import { clamp } from 'es-toolkit'
-import { markRaw, nextTick, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { markRaw, nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { genFileId } from '../utils/file'
 
 interface UploadTask {
   request?: XMLHttpRequest
+  cancelled?: boolean
 }
 
 // v-model 中的文件可能比上传组件存活得更久。只恢复旧实例创建的预览和中断的请求。
@@ -13,13 +14,17 @@ const released = new WeakMap<UploadRawFile, { uid: number, url?: string, interru
 
 type Options = UploadProps & Required<Pick<UploadProps, 'fileList' | 'listType' | 'action' | 'method' | 'name' | 'httpRequest' | 'data'>>
 
+function toUploadFile(file: UploadUserFile): UploadFile {
+  return { ...file, uid: file.uid ?? genFileId(), status: file.status ?? 'success' }
+}
+
 export function useUpload(
   props: Options,
   publish: (files: UploadFiles) => void,
   disabled: Readonly<Ref<boolean>>,
   validate: () => void,
 ) {
-  const files = shallowRef<UploadFiles>([])
+  const files = shallowRef(props.fileList.map(toUploadFile))
   const failure = shallowRef<string>()
   const exceeded = shallowRef(false)
   const pending = new Map<number, UploadTask>()
@@ -28,13 +33,16 @@ export function useUpload(
 
   function stop(uid: number) {
     const task = pending.get(uid)
+    if (!task)
+      return
     pending.delete(uid)
-    task?.request?.abort()
+    task.cancelled = true
+    task.request?.abort()
   }
 
   function normalize(file: UploadUserFile): UploadFile {
-    const item: UploadFile = { ...file, uid: file.uid ?? genFileId(), status: file.status ?? 'success' }
-    if (props.listType !== 'text' && !item.url && item.raw) {
+    const item = toUploadFile(file)
+    if (!disposed && props.listType !== 'text' && !item.url && item.raw) {
       item.url = URL.createObjectURL(item.raw)
       objectUrls.add(item.url)
     }
@@ -55,7 +63,7 @@ export function useUpload(
     objectUrls.forEach(url => URL.revokeObjectURL(url))
   })
 
-  watch(() => props.fileList, (list) => {
+  function syncList(list: UploadUserFile[]) {
     let restored = false
     const next = list.map((file) => {
       const previous = file.raw && released.get(file.raw)
@@ -74,14 +82,24 @@ export function useUpload(
       })
     })
     // 外部移除或替换文件时，旧请求不能回写同一行。
-    for (const file of files.value) {
-      if (pending.has(file.uid) && !next.some(item => item.uid === file.uid && item.raw === file.raw))
-        stop(file.uid)
+    if (pending.size) {
+      const current = new Map(next.map(item => [item.uid, item.raw]))
+      for (const file of files.value) {
+        if (pending.has(file.uid) && current.get(file.uid) !== file.raw)
+          stop(file.uid)
+      }
     }
     files.value = next
     if (restored)
       publish(next)
-  }, { immediate: true, deep: 1 })
+  }
+
+  // 服务端渲染不会执行卸载钩子。本地预览等到客户端挂载后再创建。
+  onMounted(() => {
+    if (files.value.some(file => file.raw))
+      syncList(files.value)
+  })
+  watch(() => props.fileList, syncList, { deep: 1 })
 
   watch(() => props.listType, () => {
     if (props.listType !== 'text')
@@ -89,8 +107,11 @@ export function useUpload(
   })
 
   watch(files, (next) => {
+    if (!objectUrls.size)
+      return
+    const retained = new Set(next.map(file => file.url))
     for (const url of objectUrls) {
-      if (!next.some(file => file.url === url)) {
+      if (!retained.has(url)) {
         URL.revokeObjectURL(url)
         objectUrls.delete(url)
       }
@@ -253,6 +274,8 @@ export function useUpload(
       })
       if (result instanceof Promise)
         void result.then(onSuccess, onError)
+      else if (task.cancelled)
+        result.abort()
       else
         task.request = result
     }
