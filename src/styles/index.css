@@ -14,6 +14,7 @@
 @import '../shared/styles/time-column.css' layer(components);
 
 @import '../components/alert/styles/alert.css' layer(components);
+@import '../components/avatar/styles/avatar.css' layer(components);
 @import '../components/badge/styles/badge.css' layer(components);
 @import '../components/button/styles/button.css' layer(components);
 @import '../components/card/styles/card.css' layer(components);
