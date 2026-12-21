@@ -1,14 +1,61 @@
+import type { Component } from 'vue'
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import Button from '../../button/Button.vue'
+import Drawer from '../../drawer/Drawer.vue'
 import Popover from '../../popover/Popover.vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import Select from '../../select/Select.vue'
 import Dialog from '../Dialog.vue'
 import '../../../styles/index.css'
+
+it.each([Dialog, Drawer])('外部关闭保留内容的面板时同步关闭子浮层，重开保留草稿', async (Modal: Component) => {
+  applyTheme(document.documentElement, createTheme())
+  const open = ref(true)
+  const visible: boolean[] = []
+  mount(defineComponent({
+    setup: () => () => h(Modal, { modelValue: open.value, title: 'Edit' }, {
+      default: () => [
+        h('input', { 'aria-label': 'Draft' }),
+        h(Select, {
+          modelValue: undefined,
+          options: [
+            { value: 'a', label: 'A' },
+          ],
+          onVisibleChange: (value: boolean) => visible.push(value),
+        }),
+        h(Popover, {}, {
+          reference: () => h('button', 'Help'),
+          default: () => h('span', 'Details'),
+        }),
+      ],
+    }),
+  }), {
+    attachTo: document.body,
+    global: {
+      stubs: { transition: false },
+    },
+  })
+  const draft = page.getByRole('textbox', { name: 'Draft' })
+  await draft.fill('unsaved')
+  const select = page.getByRole('combobox')
+  await select.click()
+  await expect.element(page.getByRole('option')).toBeVisible()
+  open.value = false
+  await expect.element(page.getByRole('option')).not.toBeInTheDocument()
+  expect(visible).toEqual([true, false])
+  open.value = true
+  await expect.element(select).toHaveAttribute('aria-expanded', 'false')
+  await page.getByRole('button', { name: 'Help' }).click()
+  await expect.element(page.getByText('Details')).toBeVisible()
+  open.value = false
+  await expect.element(page.getByText('Details')).not.toBeInTheDocument()
+  open.value = true
+  await expect.element(draft).toHaveValue('unsaved')
+})
 
 it.each(['default', 'soft'] as const)('%s 弹窗的遮罩和面板整体淡入淡出，底色和模糊保持不变', async (preset) => {
   applyTheme(document.documentElement, createTheme({ preset }))

@@ -7,6 +7,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { useComponentSize } from '../../../shared/composables/useComponentSize'
 import { useFormDisabled } from '../../../shared/composables/useFormDisabled'
+import { onModalClose } from '../../../shared/composables/useModal'
 import { isComposingKey } from '../../../shared/utils/keyboard'
 import { useSelectOptions } from './useSelectOptions'
 import { useSelectPosition } from './useSelectPosition'
@@ -101,6 +102,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
       props.filterMethod?.('')
     search.value = ''
   }
+  onModalClose(closeMenu)
 
   function toggleMenu() {
     if (open.value) {

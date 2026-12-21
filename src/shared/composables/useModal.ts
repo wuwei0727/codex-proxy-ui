@@ -1,9 +1,22 @@
-import type { EmitFn, Ref } from 'vue'
+import type { EmitFn, InjectionKey, Ref } from 'vue'
 import type { ModalEmits } from '../types'
-import { nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, watch } from 'vue'
 import { lockBodyScroll, unlockBodyScroll } from '../utils/bodyScrollLock'
 import { useModalFocus } from './useModalFocus'
 import { useZIndex } from './useZIndex'
+
+const modalVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('modalVisible')
+
+// 弹窗保留插槽时，传送到外部的下拉层也要随所属弹窗一起退场。
+export function onModalClose(close: () => void) {
+  const visible = inject(modalVisibleKey, null)
+  if (visible) {
+    watch(visible, (value) => {
+      if (!value)
+        close()
+    }, { flush: 'sync' })
+  }
+}
 
 interface ModalOptions {
   requestClose: (done: (cancel?: boolean) => void) => void | Promise<void>
@@ -19,6 +32,7 @@ export function useModal(
   options: ModalOptions,
 ) {
   const visible = shallowRef(false)
+  provide(modalVisibleKey, visible)
   const rendered = shallowRef(false)
   const closing = shallowRef(false)
   const active = shallowRef(false)

@@ -5,6 +5,7 @@ import type { PopoverArrowSurfaceClass, PopoverExpose, PopoverPlacement, Popover
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
+import { onModalClose } from '../../shared/composables/useModal'
 import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
 import { usePopoverAria } from './composables/usePopoverAria'
@@ -123,6 +124,7 @@ function closePopover() {
   clearHoverCloseTimer()
   open.value = false
 }
+onModalClose(closePopover)
 
 function togglePopover() {
   if (open.value) {
