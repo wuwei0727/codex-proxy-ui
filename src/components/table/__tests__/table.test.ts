@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
 import TableColumnSettings from '../components/TableColumnSettings.vue'
@@ -26,6 +26,23 @@ it('updates scrollbar visibility when scrollbarAlwaysOn changes', async () => {
   expect(table.getComponent(Scrollbar).props('always')).toBe(true)
   await table.setProps({ scrollbarAlwaysOn: false })
   expect(table.getComponent(Scrollbar).props('always')).toBe(false)
+})
+
+it('只为每行计算一次键，默认单元格不会重复格式化插槽参数', () => {
+  const rowKey = vi.fn((row: typeof data[number]) => row.id)
+  const formatter = vi.fn((value: unknown) => String(value))
+  const table = mount(Table<typeof data[number]>, {
+    props: {
+      columns: [
+        { key: 'name', formatter },
+      ],
+      rowKey,
+      data,
+    },
+  })
+  expect(table.get('tbody').text()).toContain('Zoe')
+  expect(formatter).toHaveBeenCalledTimes(data.length)
+  expect(rowKey).toHaveBeenCalledTimes(data.length)
 })
 
 it('renders formatted cells, selected rows, scoped headers, slots and expanded content', () => {

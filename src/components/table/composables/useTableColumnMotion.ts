@@ -22,11 +22,15 @@ export function useTableColumnMotion(
     const elements = Array.from(root.querySelectorAll<HTMLElement>('[data-column-motion]'))
       .filter(element => element.closest('table') === root)
     const positions = new Map(elements.map(element => [element, element.getBoundingClientRect().left]))
-    const animations: Animation[] = []
+    const animations = new Set<Animation>()
+    function release(this: Animation) {
+      animations.delete(this)
+    }
     let cancelled = false
     onCleanup(() => {
       cancelled = true
       animations.forEach(animation => animation.cancel())
+      animations.clear()
     })
 
     await nextTick()
@@ -40,10 +44,13 @@ export function useTableColumnMotion(
     for (const { element, offset } of movements) {
       if (Math.abs(offset) < 0.5)
         continue
-      animations.push(element.animate([
+      const animation = element.animate([
         { transform: `translateX(${offset}px)` },
         { transform: 'translateX(0)' },
-      ], baseMotion))
+      ], baseMotion)
+      animations.add(animation)
+      animation.onfinish = release
+      animation.oncancel = release
     }
   })
 }

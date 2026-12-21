@@ -1,12 +1,45 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import ConfigProvider from '../../config-provider/ConfigProvider.vue'
 import Tooltip from '../../tooltip/Tooltip.vue'
 import Table from '../Table.vue'
 import '../../../styles/index.css'
+
+it('换列动画完成后解除引用，卸载只取消仍在运行的动画', async () => {
+  const columns = [
+    { key: 'id', width: 120 },
+    { key: 'name', width: 120 },
+  ]
+  const table = mount(Table, {
+    attachTo: document.body,
+    props: {
+      columns,
+      data: [
+        { id: 1, name: 'First' },
+      ],
+    },
+  })
+  await table.setProps({
+    columns: [...columns].reverse(),
+  })
+  await nextTick()
+  const animations = table.get('tbody [data-column-motion]').element.getAnimations()
+  expect(animations).toHaveLength(1)
+  const finished = animations[0]!
+  await new Promise<void>((resolve) => {
+    finished.addEventListener('finish', () => resolve(), { once: true })
+    finished.finish()
+  })
+  await table.setProps({ columns })
+  await nextTick()
+  const active = table.get('tbody [data-column-motion]').element.getAnimations()[0]!
+  table.unmount()
+  expect(finished.playState).toBe('finished')
+  expect(active.playState).toBe('idle')
+})
 
 it('普通行和选中行的固定列与滚动列同步过渡背景', async () => {
   applyTheme(document.documentElement, createTheme())

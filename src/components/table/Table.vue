@@ -185,8 +185,11 @@ function getRowKey(row: Row, index: number) {
     : index
 }
 
-const { isRowSelected, isRowDisabled, changeRow, allSelected, allDisabled, indeterminate, methods } = useTableSelection(
+const rowKeys = computed(() => displayRows.value.map(getRowKey))
+const expandedKeys = computed(() => new Set(props.expandedRowKeys))
+const { selectedKeys, isRowDisabled, changeRow, allSelected, allDisabled, indeterminate, methods } = useTableSelection(
   props,
+  rowKeys,
   getRowKey,
   (keys, rows) => {
     emit('update:selectedRowKeys', keys)
@@ -200,12 +203,8 @@ const { isRowSelected, isRowDisabled, changeRow, allSelected, allDisabled, indet
 )
 defineExpose(methods)
 
-function isRowExpanded(row: Row, index: number) {
-  return props.expandedRowKeys.includes(getRowKey(row, index))
-}
-
 function rowClass(row: Row, index: number) {
-  const selected = isRowSelected(row, index)
+  const selected = selectedKeys.value.has(rowKeys.value[index]!)
   return [
     ns.e('row'),
     ns.is('selected', selected),
@@ -377,8 +376,8 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
             </tr>
           </thead>
           <tbody :class="ns.e('body')">
-            <template v-for="(row, index) in displayRows" :key="getRowKey(row, index)">
-              <tr :class="rowClass(row, index)" :aria-selected="isRowSelected(row, index) || undefined">
+            <template v-for="(row, index) in displayRows" :key="rowKeys[index]">
+              <tr :class="rowClass(row, index)" :aria-selected="selectedKeys.has(rowKeys[index]!) || undefined">
                 <template v-for="(column, columnIndex) in computedColumns" :key="column.key">
                   <td
                     v-if="cellOptions?.[index]?.[columnIndex]?.rowspan !== 0 && cellOptions?.[index]?.[columnIndex]?.colspan !== 0"
@@ -403,13 +402,13 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                         <slot
                           :name="column.key"
                           :row="row"
-                          :value="cellValue(row, column.key)"
-                          :display-value="cellDisplayValue(column, row)"
+                          :value="slots[column.key] ? cellValue(row, column.key) : undefined"
+                          :display-value="slots[column.key] ? cellDisplayValue(column, row) : undefined"
                           :index="index"
                         >
                           <Checkbox
                             v-if="column.kind === 'selection'"
-                            :model-value="isRowSelected(row, index)"
+                            :model-value="selectedKeys.has(rowKeys[index]!)"
                             :disabled="isRowDisabled(row, index)"
                             :aria-label="column.formatter ? String(cellDisplayValue(column, row)) : locale.table.selectRow(index + 1)"
                             :validate-event="false"
@@ -427,8 +426,8 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                   </td>
                 </template>
               </tr>
-              <Transition :css="false" @enter="expandMotion.enter" @leave="expandMotion.leave">
-                <tr v-if="isRowExpanded(row, index)" :class="ns.e('expanded-row')">
+              <Transition v-if="slots.expanded || expandedKeys.size" :css="false" @enter="expandMotion.enter" @leave="expandMotion.leave">
+                <tr v-if="expandedKeys.has(rowKeys[index]!)" :class="ns.e('expanded-row')">
                   <td :colspan="computedColumns.length" class="p-0">
                     <div data-expanded-content :class="ns.e('expanded-content')">
                       <div :class="ns.e('expanded-panel')">
