@@ -2,8 +2,10 @@
 pageClass: component-catalog
 ---
 
+- [<ListStart aria-hidden="true" /> **ZAnchor 锚点** 按目录跳转并标记当前章节](./anchor.md)
+- [<ArrowUp aria-hidden="true" /> **ZBacktop 回到顶部** 返回页面或滚动区域顶部](./backtop.md)
 <script setup lang="ts">
-import { Grid2X2, LayoutDashboard, Columns2, Network, Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrdered, Clock, ListTree, Upload, Image, Images, FolderTree, History, PanelRight, CircleHelp, MessageSquare, AlignLeft, AppWindow, Badge, Bell, CalendarDays, ChevronsUpDown, CircleAlert, CircleDot, CircleUserRound, ClipboardList, Columns3, Ellipsis, FileText, Gauge, Hash, Inbox, LayoutList, List, ListChecks, ListFilter, Link2, Loader, MessageCircle, MessageSquareWarning, MousePointerClick, PanelLeft, PanelTop, PanelsTopLeft, Pipette, ScrollText, Settings2, Shapes, SlidersHorizontal, Sparkles, SquareCheck, SquareMousePointer, Table2, Tag, Tags, TextCursorInput, ToggleRight, Type } from '@lucide/vue'
+import { ArrowUp, ListStart, Search, Grid2X2, LayoutDashboard, Columns2, Network, Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrdered, Clock, ListTree, Upload, Image, Images, FolderTree, History, PanelRight, CircleHelp, MessageSquare, AlignLeft, AppWindow, Badge, Bell, CalendarDays, ChevronsUpDown, CircleAlert, CircleDot, CircleUserRound, ClipboardList, Columns3, Ellipsis, FileText, Gauge, Hash, Inbox, LayoutList, List, ListChecks, ListFilter, Link2, Loader, MessageCircle, MessageSquareWarning, MousePointerClick, PanelLeft, PanelTop, PanelsTopLeft, Pipette, ScrollText, Settings2, Shapes, SlidersHorizontal, Sparkles, SquareCheck, SquareMousePointer, Table2, Tag, Tags, TextCursorInput, ToggleRight, Type } from '@lucide/vue'
 </script>
 
 # 组件总览
@@ -36,6 +38,7 @@ import { Grid2X2, LayoutDashboard, Columns2, Network, Stamp, MapPinned, BetweenH
 - [<CalendarDays aria-hidden="true" /> **ZDatePicker 日期选择器** 日期、时间与范围选择](./date-picker.md)
 - [<ClipboardList aria-hidden="true" /> **ZForm 表单** 字段布局、校验与提交](./form.md)
 - [<Shapes aria-hidden="true" /> **ZIconPicker 图标选择器** 可搜索图标网格与单项选择](./icon-picker.md)
+- [<Search aria-hidden="true" /> **ZAutocomplete 自动补全** 根据输入内容提供建议](./autocomplete.md)
 - [<TextCursorInput aria-hidden="true" /> **ZInput 输入框** 单行文本输入](./input.md)
 - [<Hash aria-hidden="true" /> **ZInputNumber 数字输入** 数值输入与步进操作](./input-number.md)
 - [<Tags aria-hidden="true" /> **ZInputTag 标签输入** 逐条录入文本标签](./input-tag.md)

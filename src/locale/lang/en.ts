@@ -29,6 +29,9 @@ const locale: UiLocale = {
     empty: 'No data',
     value: 'Value',
   },
+  backtop: {
+    label: 'Back to top',
+  },
   splitter: {
     resize: 'Resize panels',
     start: 'Collapse previous panel',

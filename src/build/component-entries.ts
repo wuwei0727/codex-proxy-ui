@@ -2,8 +2,12 @@
 export const defaultComponentPrefix = 'Z'
 export const componentEntries = new Map<string, string>([
   ['Alert', 'alert'],
+  ['Anchor', 'anchor'],
+  ['AnchorLink', 'anchor'],
   ['Aside', 'container'],
+  ['Autocomplete', 'autocomplete'],
   ['Avatar', 'avatar'],
+  ['Backtop', 'backtop'],
   ['Badge', 'badge'],
   ['Button', 'button'],
   ['ButtonGroup', 'button'],

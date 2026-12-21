@@ -14,7 +14,10 @@
 @import '../shared/styles/time-column.css' layer(components);
 
 @import '../components/alert/styles/alert.css' layer(components);
+@import '../components/anchor/styles/anchor.css' layer(components);
+@import '../components/autocomplete/styles/autocomplete.css' layer(components);
 @import '../components/avatar/styles/avatar.css' layer(components);
+@import '../components/backtop/styles/backtop.css' layer(components);
 @import '../components/badge/styles/badge.css' layer(components);
 @import '../components/button/styles/button.css' layer(components);
 @import '../components/card/styles/card.css' layer(components);

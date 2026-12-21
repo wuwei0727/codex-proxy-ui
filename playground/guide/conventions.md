@@ -97,6 +97,7 @@ ns.is('loading', true) // is-loading
 - 分组优先靠留白和底色区分。确需分割线时复用 `ZDivider`，时间轴、步骤连接线和表格等专用结构统一使用 `z-split`。分隔色跟随主题，避免重复叠加透明度
 
 - 默认采用无边设计。用表面色差、间距和阴影表达层级，避免装饰边框、竖向分隔线与竖条选中标记。保留键盘焦点环、错误提示与必要的控件轮廓
+- [页内目录](../components/anchor.md)沿用「本页内容」的短线标记。短线跟随当前章节移动，纵向放在目录左侧，横向放在文字下方
 - 常态、悬停、按下和选中使用各自的颜色角色。输入框常态无边，悬停和聚焦保持同色同宽的外圈，已聚焦时避免叠加悬停效果，错误和禁用状态优先。选中、错误和焦点提供颜色以外的提示
 - 普通单选沿用 [Select](../components/select.md#filterable) 的选项高亮与已选值回显，不额外添加对号。展开搜索时弱化已选文字，输入关键词后恢复正常文字颜色。需要勾选控件时复用 [Checkbox](../components/checkbox.md) 或 [Radio](../components/radio.md)
 - 菜单和气泡沿用 `bg-z-bg-elevated`、`shadow-z-popover`，模态面板沿用 `bg-z-modal-bg`、`shadow-z-modal`。检查 [局部主题](./theme.md#局部主题)下 Teleport 的实际挂载位置，CSS 变量从挂载容器继承

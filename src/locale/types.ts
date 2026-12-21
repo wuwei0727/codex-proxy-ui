@@ -12,6 +12,9 @@ export interface UiLocale {
     empty: string
     value: string
   }
+  backtop: {
+    label: string
+  }
   splitter: {
     resize: string
     start: string

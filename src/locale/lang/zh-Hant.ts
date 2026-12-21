@@ -29,6 +29,9 @@ const locale: UiLocale = {
     empty: '暫無數據',
     value: '數值',
   },
+  backtop: {
+    label: '返回頂部',
+  },
   splitter: {
     resize: '調整面板大小',
     start: '收合前一個面板',

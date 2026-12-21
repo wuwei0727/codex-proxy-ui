@@ -1,0 +1,6 @@
+.z-backtop {
+  @apply fixed z-40 inline-flex min-h-z-control min-w-z-control cursor-pointer touch-manipulation items-center justify-center rounded-z border-0 p-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11;
+  @apply bg-z-bg-elevated text-z leading-none font-bold text-z-primary-text shadow-z-popover hover:bg-z-primary-container-hover active:text-z-primary-text-active;
+  @apply transition-[background-color,color,scale] duration-z-fast ease-z-standard motion-safe:active:scale-[0.96];
+  @apply outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container;
+}

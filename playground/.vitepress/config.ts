@@ -85,6 +85,14 @@ export default defineConfig({
           collapsed: false,
           items: [
             {
+              text: 'Autocomplete 自动补全',
+              link: '/components/autocomplete',
+              items: [
+                { text: '基础用法', link: '/components/autocomplete#basic' },
+                { text: '异步建议', link: '/components/autocomplete#remote' },
+              ],
+            },
+            {
               text: 'Cascader 级联选择器',
               link: '/components/cascader',
               items: [
@@ -160,6 +168,22 @@ export default defineConfig({
           text: '导航',
           collapsed: false,
           items: [
+            {
+              text: 'Anchor 锚点',
+              link: '/components/anchor',
+              items: [
+                { text: '基础用法', link: '/components/anchor#basic' },
+                { text: '横向导航', link: '/components/anchor#horizontal' },
+              ],
+            },
+            {
+              text: 'Backtop 回到顶部',
+              link: '/components/backtop',
+              items: [
+                { text: '基础用法', link: '/components/backtop#basic' },
+                { text: '自定义内容', link: '/components/backtop#custom' },
+              ],
+            },
             { text: 'Dropdown 下拉菜单', link: '/components/dropdown' },
             { text: 'MenuItem 菜单项', link: '/components/menu-item' },
             { text: 'Sidebar 侧边栏', link: '/components/sidebar' },

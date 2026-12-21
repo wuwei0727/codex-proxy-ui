@@ -1,0 +1,26 @@
+.z-autocomplete,
+.z-autocomplete__wrapper {
+  @apply inline-flex w-full min-w-0 items-center gap-2;
+}
+
+.z-autocomplete__input {
+  @apply flex-1;
+}
+
+.z-autocomplete__popper {
+  @apply max-w-[calc(100vw-1rem)];
+}
+
+.z-autocomplete__list {
+  @apply flex flex-col gap-1 p-1;
+}
+
+.z-autocomplete__item {
+  @apply wrap-anywhere;
+}
+
+.z-autocomplete__header,
+.z-autocomplete__footer,
+.z-autocomplete__loading {
+  @apply px-3 py-2 text-z-sm text-z-text-secondary;
+}
