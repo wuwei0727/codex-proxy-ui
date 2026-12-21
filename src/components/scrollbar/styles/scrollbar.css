@@ -3,7 +3,7 @@
 }
 
 .z-scrollbar__wrap {
-  @apply min-h-0 max-h-[inherit] overflow-auto outline-none;
+  @apply min-h-0 max-h-[inherit] overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-z-primary;
 }
 
 .z-scrollbar__track--vertical {

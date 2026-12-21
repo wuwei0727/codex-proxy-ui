@@ -317,3 +317,30 @@ it('键盘可选择行和调整列宽，固定列与相邻列保持连续', asyn
   await userEvent.keyboard('{ArrowRight}')
   expect(table.get<HTMLElement>('tbody td:last-child').element.style.left).toBe('160px')
 })
+
+it('键盘定位排序按钮时有清晰的轮廓，回车触发排序', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const table = mount(Table, {
+    attachTo: document.body,
+    props: {
+      columns: [
+        { key: 'name', label: '姓名', sortable: true },
+      ],
+      data: [
+        { name: 'A' },
+      ],
+    },
+  })
+  const sort = table.get('th button').element
+  await userEvent.keyboard('{Tab}')
+  if (document.activeElement !== sort)
+    await userEvent.keyboard('{Tab}')
+  expect(document.activeElement).toBe(sort)
+  expect(getComputedStyle(sort).outlineStyle).toBe('solid')
+  await userEvent.keyboard('{Enter}')
+  expect(table.emitted('sortChange')).toEqual([
+    [
+      { key: 'name', direction: 'asc' },
+    ],
+  ])
+})

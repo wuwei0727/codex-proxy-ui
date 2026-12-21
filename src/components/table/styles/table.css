@@ -34,7 +34,7 @@
 }
 
 .z-table__sort {
-  @apply inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text;
+  @apply inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current;
 }
 
 .z-table__resize-handle {

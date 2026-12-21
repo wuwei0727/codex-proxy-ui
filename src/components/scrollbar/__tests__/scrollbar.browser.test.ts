@@ -75,3 +75,16 @@ it('binds an external target and restores its original scrollbar class on detach
   expect(target.classList.contains('z-scrollbar-hidden')).toBe(false)
   expect(bar.vm.wrapRef).toBe(document.scrollingElement)
 })
+
+it('键盘进入滚动区域时在裁剪范围内显示焦点', async () => {
+  const bar = mount(Scrollbar, {
+    attachTo: document.body,
+    props: { height: '80px' },
+    slots: { default: '<div style="height:300px">Content</div>' },
+  })
+  await userEvent.keyboard('{Tab}')
+  const wrap = bar.vm.wrapRef!
+  expect(wrap).toBe(document.activeElement)
+  expect(getComputedStyle(wrap).outlineStyle).toBe('solid')
+  expect(Number.parseFloat(getComputedStyle(wrap).outlineOffset)).toBeLessThan(0)
+})
