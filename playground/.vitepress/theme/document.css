@@ -438,6 +438,45 @@
   padding: 0;
 }
 
+.component-catalog .catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.docs-site .component-catalog .vp-doc .catalog-header h1 {
+  margin: 0;
+}
+
+.component-catalog .catalog-header search {
+  width: min(100%, 320px);
+}
+
+@media (max-width: 640px) {
+  .component-catalog .catalog-header search {
+    width: 100%;
+  }
+}
+
+.docs-site:has(#component-results.is-filtered) .VPDocAsideOutline {
+  visibility: hidden;
+}
+
+.component-catalog .catalog-header input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.component-catalog .vp-doc .is-filtered ul:not(:has(li:not([hidden]))),
+.component-catalog .vp-doc .is-filtered h2:not(:has(+ ul li:not([hidden]))) {
+  display: none;
+}
+
+.component-catalog .vp-doc .is-filtered ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
 /* 保留 Markdown 链接，让组件名和用途同时进入站内搜索。 */
 .component-catalog .vp-doc ul {
   display: grid;
