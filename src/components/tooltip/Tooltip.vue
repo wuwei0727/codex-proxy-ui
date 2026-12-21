@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PopoverExpose } from '../popover/types'
 import type { TooltipOptions } from './types'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { useNamespace } from '../../shared/composables/useNamespace'
@@ -24,7 +25,7 @@ defineSlots<{
   content?: () => unknown
 }>()
 const ns = useNamespace('tooltip')
-const popover = useTemplateRef('popover')
+const popover = useTemplateRef<PopoverExpose>('popover')
 const local = shallowRef(false)
 const controlled = computed(() => props.visible != null && !props['onUpdate:visible'])
 const open = computed({

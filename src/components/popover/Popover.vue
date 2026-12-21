@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import type { ComponentClass } from '../../shared/types'
-import type { PopoverArrowSurfaceClass, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
+import type { PopoverArrowSurfaceClass, PopoverExpose, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
@@ -295,7 +295,7 @@ function finishLeave() {
   leavePosition.value = undefined
   emit('closed')
 }
-defineExpose({
+defineExpose<PopoverExpose>({
   open: openPopover,
   close: closePopover,
   focus: () => (props.virtualTriggering || props.referenceElement

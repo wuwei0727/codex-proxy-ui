@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readdirSync, statSync } from 'node:fs'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -126,7 +127,14 @@ async function checkButtonBundle(source, name = 'ZButton') {
   assert.deepEqual(modules.filter(id => !id.startsWith('button/') && !id.endsWith('/context.js')), [])
 }
 
+function checkTemplateRefs() {
+  const compiler = fileURLToPath(import.meta.resolve('vue-tsc/bin/vue-tsc.js'))
+  const config = fileURLToPath(new URL('./tsconfig.vue.json', import.meta.url))
+  execFileSync(process.execPath, [compiler, '-p', config], { stdio: 'inherit' })
+}
+
 async function main() {
+  checkTemplateRefs()
   await checkTools()
   await checkThemePrefix()
   await checkButtonBundle('@codex-proxy/ui/button')

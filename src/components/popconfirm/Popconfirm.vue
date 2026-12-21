@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PopoverExpose } from '../popover/types'
 import type { PopconfirmProps } from './types'
 import { CircleHelp } from '@lucide/vue'
 import { useTimeoutFn } from '@vueuse/core'
@@ -36,7 +37,7 @@ const ns = useNamespace('popconfirm')
 const locale = useLocale()
 const tooltip = useTemplateRef('tooltip')
 const content = useTemplateRef<HTMLElement>('content')
-const popperRef = computed(() => tooltip.value?.popperRef)
+const popperRef = computed<PopoverExpose | null | undefined>(() => tooltip.value?.popperRef)
 const panelWidth = computed(() => typeof width === 'number' || /^\d+(?:\.\d+)?$/.test(width)
   ? `${width}px`
   : width)
