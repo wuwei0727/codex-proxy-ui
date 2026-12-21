@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { nextTick } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
+import { createMessage } from '../../message/service'
 import { createNotification } from '../service'
 import '../../../styles/index.css'
 
@@ -9,6 +10,39 @@ const notify = createNotification()
 afterEach(async () => {
   notify.closeAll()
   await expect.poll(() => document.querySelectorAll('[role=alert]').length).toBe(0)
+})
+
+it('挂载点移位时保留消息和通知，悬停期间移除挂载点也会销毁两者', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const message = createMessage()
+  const onClose = vi.fn()
+  try {
+    const options = {
+      appendTo: host,
+      message: 'Saved',
+      duration: 0,
+      onClose,
+    }
+    message(options)
+    notify(options)
+    await nextTick()
+    const alerts = host.querySelectorAll('[role=alert]')
+    expect(alerts).toHaveLength(2)
+    for (const alert of alerts)
+      alert.dispatchEvent(new MouseEvent('mouseenter'))
+    document.body.prepend(host)
+    await nextTick()
+    await nextTick()
+    expect(onClose).not.toHaveBeenCalled()
+    host.remove()
+    await expect.poll(() => host.childElementCount).toBe(0)
+    expect(onClose).toHaveBeenCalledTimes(2)
+  }
+  finally {
+    message.closeAll()
+    host.remove()
+  }
 })
 
 it('deduplicates matching notices within a position and removes only the closed handle', async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MessageConfig, MessageState } from '../types'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { useElementHover, useEventListener, useFocusWithin, useResizeObserver } from '@vueuse/core'
+import { onElementRemoval, useElementHover, useEventListener, useFocusWithin, useResizeObserver } from '@vueuse/core'
 import { computed, provide, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
 import { useEscapeLayer } from '../../../shared/composables/useEscapeLayer'
@@ -58,6 +58,12 @@ useResizeObserver(root, () => emit('resize'))
 const handleEscape = useEscapeLayer(() => props.state.visible, () => emit('escape'))
 useEventListener(document, 'keydown', handleEscape)
 
+if (props.state.appendTo) {
+  onElementRemoval(root, () => {
+    if (!root.value?.isConnected)
+      emit('dismiss')
+  })
+}
 const hovered = useElementHover(root)
 const { focused } = useFocusWithin(root)
 const duration = props.state.duration ?? 3000

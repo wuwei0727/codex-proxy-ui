@@ -3,7 +3,7 @@ import type { MaybeRefOrGetter, ShallowRef } from 'vue'
 import type { UiLocale } from '../../../locale/types'
 import type { NotificationOptions, NotificationPosition } from '../types'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { useElementHover, useEventListener, useFocusWithin, usePreferredReducedMotion, useRafFn, useResizeObserver } from '@vueuse/core'
+import { onElementRemoval, useElementHover, useEventListener, useFocusWithin, usePreferredReducedMotion, useRafFn, useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, provide, ref, toValue, useTemplateRef, watch } from 'vue'
 import { localeKey, useLocale } from '../../../locale/context'
 import { useNamespace } from '../../../shared/composables/useNamespace'
@@ -78,6 +78,12 @@ function formatRemaining(value: number) {
 let remaining = duration
 let startedAt = 0
 let timer: number | undefined
+if (props.options.appendTo) {
+  onElementRemoval(root, () => {
+    if (!root.value?.isConnected)
+      emit('dismiss')
+  })
+}
 const hovered = useElementHover(root)
 const { focused } = useFocusWithin(root)
 const holding = computed(() => props.options.pauseOnHover !== false && (hovered.value || focused.value))
