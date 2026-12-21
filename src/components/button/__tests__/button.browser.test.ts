@@ -16,14 +16,17 @@ it('普通按钮和图标按钮默认实心，text 外观只在悬停时显示�
       props: { icon: Pin },
       attrs: { 'aria-label': 'Pin' },
     })
+    // 浏览器复用页面时指针可能停在左上角的按钮内，先明确非悬停状态。
+    const pin = page.getByRole('button', { name: 'Pin' })
+    await pin.unhover()
     const background = () => getComputedStyle(button.element).backgroundColor
     const transparent = 'rgba(0, 0, 0, 0)'
     expect(background()).not.toBe(transparent)
     await button.setProps({ text: true })
     await expect.poll(background).toBe(transparent)
-    await page.getByRole('button', { name: 'Pin' }).hover()
+    await pin.hover()
     await expect.poll(background).not.toBe(transparent)
-    await page.getByRole('button', { name: 'Pin' }).unhover()
+    await pin.unhover()
     button.unmount()
   }
 })
