@@ -41,7 +41,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     updatePopoverPosition,
   } = useSelectPosition(open, selectId, elements)
 
-  const { selectedValues, selectedOptions, selectedOption, displayed, sections, isOptionDisabled } = useSelectOptions(props, model, search)
+  const { selectedValues, selectedSet, selectedOptions, selectedOption, displayed, sections, isOptionDisabled } = useSelectOptions(props, model, search)
   const locale = useLocale()
   const selectionLabel = computed(() => new Intl.ListFormat(locale.value.name).format(selectedOptions.value.map(option => option.label)))
 
@@ -57,7 +57,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     }
     const selected = first
       ? -1
-      : displayed.value.findIndex(({ option }) => selectedValues.value.includes(option.value) && !isOptionDisabled(option))
+      : displayed.value.findIndex(({ option }) => selectedSet.value.has(option.value) && !isOptionDisabled(option))
     activeIndex.value = selected >= 0
       ? selected
       : displayed.value.findIndex(({ option }) => !isOptionDisabled(option))
@@ -131,7 +131,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
       return
 
     const value = (props.multiple
-      ? selectedValues.value.includes(option.value)
+      ? selectedSet.value.has(option.value)
         ? selectedValues.value.filter(value => value !== option.value)
         : [...selectedValues.value, option.value]
       : option.value) as SelectValue<Multiple, Value>
@@ -299,8 +299,12 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
       closeMenu()
   })
 
-  onClickOutside(rootRef, closeMenu, {
-    ignore: [popoverRef],
+  watch(open, (visible, _, onCleanup) => {
+    if (visible) {
+      onCleanup(onClickOutside(rootRef, closeMenu, {
+        ignore: [popoverRef],
+      }))
+    }
   })
 
   return {
@@ -314,7 +318,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     popoverStyle,
     popoverMaxHeight,
     popoverPlacement,
-    selectedValues,
+    selectedSet,
     selectedOptions,
     selectionLabel,
     sections,

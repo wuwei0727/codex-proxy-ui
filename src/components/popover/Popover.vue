@@ -186,12 +186,16 @@ function isPanelEvent(event: Event) {
   // 面板在事件传播途中关闭或重开时，ref 可能已指向新节点，原始路径仍可识别内部操作
   return event.composedPath().some(target => target instanceof HTMLElement && target.id === panelId)
 }
-onClickOutside(rootRef, (event) => {
-  if (!isPanelEvent(event))
-    closePopover()
-}, {
-  ignore: [popoverRef, triggerElement],
-})
+watch(() => open.value || hoverOpenTimer.value !== undefined, (active, _, onCleanup) => {
+  if (active) {
+    onCleanup(onClickOutside(rootRef, (event) => {
+      if (!isPanelEvent(event))
+        closePopover()
+    }, {
+      ignore: [popoverRef, triggerElement],
+    }))
+  }
+}, { immediate: true })
 // 触屏轻点后浏览器还会派发兼容鼠标事件。只在 click 切换一次，滚动取消或业务按钮主动关闭时不再打开。
 useEventListener(triggerElement, ['pointerenter', 'pointerdown'], (event) => {
   touch = event.pointerType === 'touch'

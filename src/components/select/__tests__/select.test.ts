@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import Select from '../Select.vue'
 
 const options = [
@@ -213,6 +213,30 @@ it('debounces remote queries and cancels a pending query when closed', async () 
   finally {
     vi.useRealTimers()
   }
+})
+
+it('多选值原地替换后同步更新选中项和数量限制', async () => {
+  const modelValue = reactive(['a'])
+  const field = mount(Select<true>, {
+    props: {
+      multiple: true,
+      multipleLimit: 1,
+      modelValue,
+      options,
+    },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
+  await field.get('[role=combobox]').trigger('keydown', { key: 'ArrowDown' })
+  expect(field.get('[role=option]').attributes('aria-selected')).toBe('true')
+  modelValue.splice(0, 1, 'b')
+  await nextTick()
+  const items = field.findAll('[role=option]')
+  expect(items[0]!.attributes('aria-selected')).toBe('false')
+  expect(items[0]!.attributes('disabled')).toBeDefined()
+  expect(items[1]!.attributes('aria-selected')).toBe('true')
+  expect(items[1]!.attributes('disabled')).toBeUndefined()
 })
 
 it('navigates past disabled options by keyboard and enforces the multiple limit', async () => {

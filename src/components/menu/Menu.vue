@@ -99,10 +99,10 @@ watch([
 ], () => {
   popup.value = []
 })
-onClickOutside(root, () => {
-  if (props.closeOnClickOutside && !floating.value)
-    expanded.value.forEach(close)
-})
+watch(() => props.closeOnClickOutside && !floating.value && expanded.value.length > 0, (active, _, onCleanup) => {
+  if (active)
+    onCleanup(onClickOutside(root, () => expanded.value.forEach(close)))
+}, { immediate: true })
 provide(menuKey, {
   props,
   collapsed,

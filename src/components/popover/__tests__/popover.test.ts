@@ -8,6 +8,34 @@ const slots = {
   default: () => 'Panel body',
 }
 
+it('只在打开期间监听外部点击，连续开关和卸载不累积监听', async () => {
+  const add = vi.spyOn(window, 'addEventListener')
+  const remove = vi.spyOn(window, 'removeEventListener')
+  try {
+    const host = mount(Popover, {
+      slots,
+      props: { modelValue: false },
+    })
+    const listeners = () => add.mock.calls.filter(([type, handler]) =>
+      (type === 'click' || type === 'pointerdown')
+      && !remove.mock.calls.some(([name, fn]) => name === type && fn === handler))
+    await nextTick()
+    expect(listeners()).toHaveLength(0)
+    await host.setProps({ modelValue: true })
+    expect(listeners()).toHaveLength(2)
+    await host.setProps({ modelValue: false })
+    expect(listeners()).toHaveLength(0)
+    await host.setProps({ modelValue: true })
+    expect(listeners()).toHaveLength(2)
+    host.unmount()
+    expect(listeners()).toHaveLength(0)
+  }
+  finally {
+    add.mockRestore()
+    remove.mockRestore()
+  }
+})
+
 it('toggles from its reference and honors disabled', async () => {
   const popover = mount(Popover, {
     attachTo: document.body,

@@ -59,7 +59,7 @@ const {
   popoverStyle,
   popoverMaxHeight,
   popoverPlacement,
-  selectedValues,
+  selectedSet,
   selectedOptions,
   selectionLabel,
   sections,
@@ -162,7 +162,7 @@ const iconSizes: Record<SelectSize, number> = { small: 14, default: 16, large: 1
 
 function optionClasses(option: SelectOption<Value>, index: number) {
   const optionDisabled = isOptionDisabled(option)
-  const selected = selectedValues.value.includes(option.value)
+  const selected = selectedSet.value.has(option.value)
   const active = activeIndex.value === index
   return [
     ns.e('option'),
@@ -356,7 +356,7 @@ defineExpose({
                   :key="option.value"
                   type="button"
                   role="option"
-                  :aria-selected="selectedValues.includes(option.value)"
+                  :aria-selected="selectedSet.has(option.value)"
                   tabindex="-1"
                   :disabled="isOptionDisabled(option)"
                   :class="optionClasses(option, index)"
@@ -365,7 +365,7 @@ defineExpose({
                   @mousedown.prevent
                   @click="chooseOption(option, index)"
                 >
-                  <slot name="option" :option="option" :index="index" :selected="selectedValues.includes(option.value)" :disabled="isOptionDisabled(option)">
+                  <slot name="option" :option="option" :index="index" :selected="selectedSet.has(option.value)" :disabled="isOptionDisabled(option)">
                     <span :class="[ns.e('option-label'), option.description ? 'max-w-1/2 shrink-0' : 'flex-1']">{{ option.label }}</span>
                     <span
                       v-if="option.description"

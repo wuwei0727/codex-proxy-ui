@@ -42,6 +42,7 @@ export function useSelectOptions<Multiple extends boolean, Value extends SelectO
     : model.value === undefined
       ? []
       : [model.value as Value])
+  const selectedSet = computed(() => new Set(selectedValues.value))
   const selectedOptions = computed<SelectTag<Value>[]>((previous) => {
     // 搜索结果可能只包含当前页，保留仍选中项的名称与禁用状态。
     const cached = props.remote || props.filterMethod
@@ -108,11 +109,12 @@ export function useSelectOptions<Multiple extends boolean, Value extends SelectO
   function isOptionDisabled(option: SelectOption<Value>) {
     const limit = props.multipleLimit ?? 0
     return Boolean(option.disabled || (props.multiple && limit > 0
-      && selectedValues.value.length >= limit && !selectedValues.value.includes(option.value)))
+      && selectedValues.value.length >= limit && !selectedSet.value.has(option.value)))
   }
 
   return {
     selectedValues,
+    selectedSet,
     selectedOptions,
     selectedOption,
     displayed,

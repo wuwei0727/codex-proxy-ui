@@ -99,7 +99,10 @@ function leave(event: FocusEvent) {
   if (event.relatedTarget instanceof Node && !root.value?.contains(event.relatedTarget))
     apply()
 }
-onClickOutside(root, apply)
+watch(open, (visible, _, onCleanup) => {
+  if (visible)
+    onCleanup(onClickOutside(root, apply))
+})
 </script>
 
 <template>

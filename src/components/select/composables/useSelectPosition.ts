@@ -1,5 +1,4 @@
 import type { CSSProperties, Ref } from 'vue'
-import { useResizeObserver } from '@vueuse/core'
 import { ref, shallowRef } from 'vue'
 import { useFloatingPositionUpdates } from '../../../shared/composables/useFloatingPositionUpdates'
 import { fitFloatingPanel, supportsAnchorPosition, viewportPadding } from '../../../shared/utils/floatingPosition'
@@ -48,8 +47,7 @@ export function useSelectPosition(open: Ref<boolean>, selectId: string, elements
     }
   }
 
-  useFloatingPositionUpdates(open, controlRef, listboxRef, updatePopoverPosition)
-  useResizeObserver([headerRef, footerRef], updatePopoverPosition)
+  useFloatingPositionUpdates(open, controlRef, listboxRef, updatePopoverPosition, headerRef, footerRef)
 
   return {
     popoverStyle,
