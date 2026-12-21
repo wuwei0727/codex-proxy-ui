@@ -65,7 +65,7 @@ import AutocompleteRemoteDemo from '../examples/AutocompleteRemoteDemo.vue'
 | `fit-input-width`              | 面板与输入区等宽，关闭时输入区宽度作为最小宽度 | `boolean`                                                                         | `false`            |
 | `placement`                    | 面板首选位置                                   | `'top' \| 'top-start' \| 'top-end' \| 'bottom' \| 'bottom-start' \| 'bottom-end'` | `'bottom-start'`   |
 | `popper-class`、`popper-style` | 面板类名、内联样式                             | `ComponentClass`、`StyleValue`                                                    | —                  |
-| `show-arrow`                   | 显示面板箭头                                   | `boolean`                                                                         | `true`             |
+| `show-arrow`                   | 显示面板箭头                                   | `boolean`                                                                         | `false`            |
 | `teleported`                   | 将面板移到指定容器                             | `boolean`                                                                         | `true`             |
 | `append-to`                    | 面板挂载位置                                   | `string \| HTMLElement`                                                           | `'body'`           |
 

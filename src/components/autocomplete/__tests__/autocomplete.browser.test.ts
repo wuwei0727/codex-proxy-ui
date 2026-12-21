@@ -9,6 +9,24 @@ import '../../../styles/index.css'
 
 beforeEach(() => applyTheme(document.documentElement, createTheme()))
 
+it('建议面板默认与 Select 一样不显示箭头，支持显式开启', async () => {
+  const field = mount(Autocomplete, {
+    attachTo: document.body,
+    props: {
+      debounce: 0,
+      fetchSuggestions: [
+        { value: '南京' },
+      ],
+    },
+  })
+  await page.getByRole('combobox').click()
+  await expect.element(page.getByRole('listbox')).toBeVisible()
+  const panel = document.querySelector('.z-autocomplete__popper')!
+  expect(panel.querySelector('.z-popover__arrow')).toBeNull()
+  await field.setProps({ showArrow: true })
+  expect(panel.querySelector('.z-popover__arrow')).not.toBeNull()
+})
+
 it('保持输入焦点，循环定位并提交原始对象，支持清空和自定义字段', async () => {
   const items = Array.from({ length: 20 }, (_, i) => ({ name: `区域 ${i}`, id: i }))
   const field = mount(Autocomplete, {

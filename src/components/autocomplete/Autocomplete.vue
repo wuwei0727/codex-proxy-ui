@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<AutocompleteProps<T>>(), {
   placement: 'bottom-start',
   teleported: true,
   appendTo: 'body',
-  showArrow: true,
+  showArrow: false,
   disabled: undefined,
 })
 const emit = defineEmits<AutocompleteEmits<T>>()
