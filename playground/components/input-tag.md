@@ -52,7 +52,7 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ## 拖动排序 {#draggable}
 
-拖动标签时，相邻标签会滑动让位。松手后，下方显示新的发布顺序。监听 `change` 获取列表，监听 `drag-tag` 获取拖动方向和索引。
+拖动标签时，相邻标签会滑动让位。监听 `change` 获取排序后的列表，监听 `drag-tag` 获取拖动方向和索引。
 
 <DemoExample>
 

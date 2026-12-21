@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ThemeColorPresetId, ThemePresetId } from '@codex-proxy/ui/theme'
-import { ZSegmented } from '@codex-proxy/ui'
+import { ZIconButton, ZSegmented } from '@codex-proxy/ui'
 import { createTheme, createThemeVars, defaultThemeColorId, isThemePresetId, resolveThemeProfile } from '@codex-proxy/ui/theme'
 import { Palette, PanelsTopLeft, Sparkles } from '@lucide/vue'
 import { useMounted } from '@vueuse/core'
@@ -40,9 +40,12 @@ function changeMaterial(value: string) {
         <h2 id="themes-title">
           主题画廊
         </h2>
-        <a class="inline-flex items-center gap-1.5 rounded-z bg-z-primary-container px-3 py-1.5 text-sm font-medium text-z-primary-on-container hover:bg-z-primary-container-hover" :href="withBase(`/theme-editor/?color=${color}&preset=${preset}`)">
-          <Palette :size="16" aria-hidden="true" />自定义主题
-        </a>
+        <ZIconButton
+          tag="a" type="primary" plain size="large" aria-label="自定义主题" title="自定义主题"
+          :href="withBase(`/theme-editor/?color=${color}&preset=${preset}`)"
+        >
+          <Palette :size="24" aria-hidden="true" />
+        </ZIconButton>
       </div>
       <ThemeScenes v-model="color" />
       <ZSegmented :model-value="preset" :options="materials" aria-label="预览材质" @update:model-value="changeMaterial" />

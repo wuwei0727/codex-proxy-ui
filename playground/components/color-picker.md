@@ -9,7 +9,7 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 ## 基础用法
 
-点击色块，从预设中选择一种颜色或直接输入色值。拖动色板只改变面板中的预览，点击确认或按 Enter 后，下方的绑定值才会更新。输入无效颜色时先修正格式再提交。
+点击色块，从预设中选择一种颜色或直接输入色值。拖动色板只改变面板中的预览，点击确认或按 Enter 后才会更新绑定值。输入无效颜色时先修正格式再提交。
 
 <DemoExample>
 

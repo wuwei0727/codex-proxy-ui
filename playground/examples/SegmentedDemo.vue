@@ -12,5 +12,4 @@ const options = [
 
 <template>
   <ZSegmented v-model="selected" aria-label="插件视图" :options="options" />
-  <output aria-label="插件统计">{{ selected === 'installed' ? '已安装 6 个插件' : '2 个插件提供扩展页' }}</output>
 </template>
