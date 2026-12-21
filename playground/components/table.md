@@ -6,9 +6,11 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 # Table 表格
 
-用 `columns` 定义列，用 `data` 提供当前页的行。表格负责渲染、选择和调宽，筛选、排序与分页数据由调用方提供
+按行列展示数据，支持选择、排序和调整列宽。
 
 ## 基础用法 {#basic}
+
+用 `columns` 定义列，`data` 提供当前页的行。筛选、排序和分页由调用方处理。
 
 列的 `key` 对应行数据的字段名。示例将插件列设为 236px，版本列占用剩余宽度。悬停第二行被截断的插件名，可以查看完整内容
 
@@ -136,28 +138,19 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 ### 事件
 
-| 事件                              | 说明                                                       |
-| --------------------------------- | ---------------------------------------------------------- |
-| `sort-change`                     | TableSort 或 undefined，只通知排序状态，调用方负责排序数据 |
-| `update:selectedRowKeys`          | 选中的行键数组                                             |
-| `select`                          | 用户切换单行后返回选中行数组、当前行                       |
-| `select-all` / `selection-change` | 表头切换选择或所选集合变化，返回选中行数组                 |
-| `cell-click` / `cell-dblclick`    | 行、列、单元格元素、鼠标事件                               |
-| `row-click` / `row-dblclick`      | 行、列、鼠标事件                                           |
-| `header-dragend`                  | 新宽度、原宽度、列、指针或键盘事件                         |
-
-### 实例方法
-
-| 方法                                                    | 作用                                                                               |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `getSelectionRows()`                                    | 返回选中的已加载行                                                                 |
-| `clearSelection()`                                      | 清空全部选择，包含其他页                                                           |
-| `toggleAllSelection()`                                  | 按表头规则切换当前页可选行                                                         |
-| `toggleRowSelection(row, selected?, ignoreSelectable?)` | 切换当前页某行，传入布尔值可指定选中状态。第三项默认为 true，传 false 遵守禁选规则 |
+| 事件                              | 参数                                | 说明                                           |
+| --------------------------------- | ----------------------------------- | ---------------------------------------------- |
+| `sort-change`                     | `sort: TableSort \| undefined`      | 排序状态发生变化，由调用方处理排序             |
+| `update:selectedRowKeys`          | `keys`                              | 请求更新选中行键数组                           |
+| `select`                          | `selection, row`                    | 用户切换单行选中状态                           |
+| `select-all` / `selection-change` | `selection`                         | 表头切换全选或所选集合变化                     |
+| `cell-click` / `cell-dblclick`    | `row, column, cell, event`          | 单击或双击单元格                               |
+| `row-click` / `row-dblclick`      | `row, column, event`                | 单击或双击行                                   |
+| `header-dragend`                  | `newWidth, oldWidth, column, event` | 列宽调整结束，传出新旧宽度、列和指针或键盘事件 |
 
 ### 插槽
 
-| 插槽            | 说明                                                     |
+| 名称            | 说明                                                     |
 | --------------- | -------------------------------------------------------- |
 | `列 key`        | 自定义单元格，接收 `{ row, value, displayValue, index }` |
 | `header-列 key` | 自定义表头，接收 `{ column }`                            |
@@ -166,11 +159,24 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 展开行使用 200ms 的高度与透明度过渡，完成后恢复自然高度；系统启用 `prefers-reduced-motion: reduce` 时直接切换
 
-### 列设置属性与事件
+### 实例
+
+| 方法                                                    | 说明                                                                               |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `getSelectionRows()`                                    | 返回选中的已加载行                                                                 |
+| `clearSelection()`                                      | 清空全部选择，包含其他页                                                           |
+| `toggleAllSelection()`                                  | 按表头规则切换当前页可选行                                                         |
+| `toggleRowSelection(row, selected?, ignoreSelectable?)` | 切换当前页某行，传入布尔值可指定选中状态。第三项默认为 true，传 false 遵守禁选规则 |
+
+## TableColumnSettings API {#table-column-settings-api}
+
+### 属性
 
 | 属性      | 说明                                            | 类型                  | 默认值 |
 | --------- | ----------------------------------------------- | --------------------- | ------ |
 | `options` | 包含 key、label、visible、disabled、reorderable | `TableColumnOption[]` | 必填   |
+
+### 事件
 
 | 事件      | 参数                            | 说明           |
 | --------- | ------------------------------- | -------------- |
@@ -178,11 +184,11 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 | `reorder` | `keys: string[]`                | 更新列顺序     |
 | `reset`   | 无                              | 恢复默认列设置 |
 
-列设置组件不提供自定义插槽，和同一个表格的数据及列定义联动
+列设置组件不提供自定义插槽，和同一个表格的数据及列定义联动。
 
 ## CSS 类名
 
-| 选择器                                                                                    | 作用位置                                                   |
+| 选择器                                                                                    | 位置                                                       |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `.z-table`                                                                                | 表格根容器，合并传入的 `class`                             |
 | `.z-table--small`、`.z-table--default`、`.z-table--large`                                 | 根容器的实际尺寸                                           |

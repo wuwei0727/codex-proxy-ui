@@ -5,9 +5,11 @@ import TimelineHistoryDemo from '../examples/TimelineHistoryDemo.vue'
 
 # Timeline 时间线
 
-按时间展示关联事件。每个 `ZTimelineItem` 表示一条记录，默认插槽放置事件内容
+按时间顺序展示一组事件。
 
 ## 排列与顺序
+
+每个 `ZTimelineItem` 表示一条记录，默认插槽放置事件内容。
 
 示例用 `mode="alternate"` 将审批记录交替放在时间轴两侧，用 `center` 让图标与正文和时间组成的两行内容居中对齐。时间默认放在正文下方，需要优先阅读时间时可设 `placement="top"`。
 
@@ -47,30 +49,45 @@ import TimelineHistoryDemo from '../examples/TimelineHistoryDemo.vue'
 
 ## Timeline API {#api}
 
-| 属性      | 说明                                                                                         | 默认值  |
-| --------- | -------------------------------------------------------------------------------------------- | ------- |
-| `reverse` | 倒序展示默认插槽中的事件                                                                     | `false` |
-| `mode`    | `start`、`end` 将轴放在起始侧或结束侧，`alternate`、`alternate-reverse` 将事件交替放在轴两侧 | `start` |
+### 属性
 
-## TimelineItem API
+| 属性      | 说明                                                                                         | 类型                                                     | 默认值  |
+| --------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------- |
+| `reverse` | 倒序展示默认插槽中的事件                                                                     | `boolean`                                                | `false` |
+| `mode`    | `start`、`end` 将轴放在起始侧或结束侧，`alternate`、`alternate-reverse` 将事件交替放在轴两侧 | `'start' \| 'end' \| 'alternate' \| 'alternate-reverse'` | `start` |
 
-| 属性             | 说明                                                             | 默认值   |
-| ---------------- | ---------------------------------------------------------------- | -------- |
-| `timestamp`      | 时间戳文本                                                       | `''`     |
-| `placement`      | 时间戳位置，上方 `top` 或下方 `bottom`                           | `bottom` |
-| `hide-timestamp` | 隐藏时间戳                                                       | `false`  |
-| `center`         | 节点与事件内容垂直居中                                           | `false`  |
-| `type`           | 节点颜色，可选 `primary`、`success`、`warning`、`danger`、`info` | `''`     |
-| `color`          | 自定义节点颜色，优先于 `type`                                    | `''`     |
-| `size`           | 节点尺寸，可选 `normal`、`large`                                 | `normal` |
-| `icon`           | 图标组件或已注册的组件名                                         | —        |
-| `hollow`         | 使用空心节点                                                     | `false`  |
+### 插槽
 
-`dot` 插槽可替换整个节点，包括默认图标和节点背景
+| 名称 | 说明                           |
+| ---- | ------------------------------ |
+| 默认 | 按时间顺序放置 `ZTimelineItem` |
+
+## TimelineItem API {#timelineitem-api}
+
+### 属性
+
+| 属性             | 说明                                                             | 类型                        | 默认值   |
+| ---------------- | ---------------------------------------------------------------- | --------------------------- | -------- |
+| `timestamp`      | 时间戳文本                                                       | `string`                    | `''`     |
+| `placement`      | 时间戳位置，上方 `top` 或下方 `bottom`                           | `'top' \| 'bottom'`         | `bottom` |
+| `hide-timestamp` | 隐藏时间戳                                                       | `boolean`                   | `false`  |
+| `center`         | 节点与事件内容垂直居中                                           | `boolean`                   | `false`  |
+| `type`           | 节点颜色，可选 `primary`、`success`、`warning`、`danger`、`info` | `TimelineItemProps['type']` | `''`     |
+| `color`          | 自定义节点颜色，优先于 `type`                                    | `string`                    | `''`     |
+| `size`           | 节点尺寸，可选 `normal`、`large`                                 | `'normal' \| 'large'`       | `normal` |
+| `icon`           | 图标组件或已注册的组件名                                         | `string \| Component`       | —        |
+| `hollow`         | 使用空心节点                                                     | `boolean`                   | `false`  |
+
+### 插槽
+
+| 名称  | 说明                             |
+| ----- | -------------------------------- |
+| 默认  | 事件内容                         |
+| `dot` | 替换整个节点，包括图标和节点背景 |
 
 ## CSS 类名
 
-| 选择器                                                                                | 作用位置                                        |
+| 选择器                                                                                | 位置                                            |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `.z-timeline`、`.z-timeline.is-reverse`                                               | 事件列表 `ol` 及其倒序状态                      |
 | `.z-timeline--start`、`.z-timeline--end`                                              | 轴位于起始侧或结束侧的列表                      |

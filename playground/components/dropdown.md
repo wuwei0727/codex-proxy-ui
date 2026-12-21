@@ -5,7 +5,7 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 
 # Dropdown 下拉菜单
 
-把一组操作收进同一个菜单。按需导入时，`ZDropdown`、`ZDropdownMenu`、`ZDropdownItem` 都来自 `@codex-proxy/ui/dropdown`
+将一组操作收进下拉菜单。
 
 ## 基础用法
 
@@ -53,6 +53,8 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 
 ## Dropdown API {#api}
 
+`ZDropdown`、`ZDropdownMenu`、`ZDropdownItem` 的按需导入路径为 `@codex-proxy/ui/dropdown`。
+
 ### 属性
 
 | 属性                          | 说明                                      | 类型                                           | 默认值                                           |
@@ -69,25 +71,39 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 | `menu-class`                  | 使用 `reference` 插槽时设置菜单容器的类名 | `string`                                       | —                                                |
 | `popper-class`                | 添加到浮层面板的类名，两种插槽用法均生效  | `string \| object \| array \| boolean`         | —                                                |
 
+### 事件
+
+| 事件             | 参数                                  | 说明                         |
+| ---------------- | ------------------------------------- | ---------------------------- |
+| `command`        | `command: string \| number \| object` | 选中菜单项，返回该项的命令值 |
+| `visible-change` | `visible: boolean`                    | 菜单展开或收起               |
+
 ### 插槽
 
-| 插槽        | 内容                                                                                                                                 |
+| 名称        | 说明                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `default`   | 单个原生元素或能透传属性和事件的组件，建议使用按钮                                                                                   |
+| 默认        | 单个原生元素或能透传属性和事件的组件，建议使用按钮                                                                                   |
 | `dropdown`  | 包含菜单项的 `ZDropdownMenu`                                                                                                         |
 | `reference` | [自定义触发按钮](./menu-item.md#dropdown)，提供 `{ trigger }`。此时默认插槽放菜单项，触发方式默认为 `click`，位置默认为 `bottom-end` |
 
-### 事件与实例
+### 实例
 
-- `command(command: string | number | object)` 在选中 `ZDropdownItem` 时触发
-- `visible-change(visible: boolean)` 在菜单展开或收起时触发
-- `handleOpen()` 和 `handleClose()` 可从组件实例打开和收起菜单
+| 方法            | 说明     |
+| --------------- | -------- |
+| `handleOpen()`  | 打开菜单 |
+| `handleClose()` | 收起菜单 |
 
-## DropdownMenu API
+## DropdownMenu API {#dropdownmenu-api}
 
-默认插槽放置 `ZDropdownItem`。通过 `class` 设置菜单宽度和内边距
+### 插槽
 
-## DropdownItem API
+| 名称 | 说明                                                    |
+| ---- | ------------------------------------------------------- |
+| 默认 | 放置 `ZDropdownItem`。可用 `class` 设置菜单宽度和内边距 |
+
+## DropdownItem API {#dropdownitem-api}
+
+### 属性
 
 | 属性       | 说明                   | 类型                         | 默认值  |
 | ---------- | ---------------------- | ---------------------------- | ------- |
@@ -96,13 +112,24 @@ import DropdownGroupDemo from '../examples/DropdownGroupDemo.vue'
 | `divided`  | 在当前项上方显示分隔线 | `boolean`                    | `false` |
 | `icon`     | 前置图标名称或组件     | `string \| Component`        | —       |
 
-默认插槽显示操作内容，`icon` 插槽优先于同名属性。可监听 `click` 获取原生鼠标事件
+### 事件
+
+| 事件    | 参数                | 说明           |
+| ------- | ------------------- | -------------- |
+| `click` | `event: MouseEvent` | 点击可用菜单项 |
+
+### 插槽
+
+| 名称   | 说明                     |
+| ------ | ------------------------ |
+| 默认   | 菜单项的操作内容         |
+| `icon` | 前置图标，优先于同名属性 |
 
 ## CSS 类名
 
 菜单默认传送到 `body`，可以用 `.z-dropdown-menu .z-dropdown-item` 选中菜单项。使用 `reference` 插槽时，将 `trigger` 绑定到触发元素
 
-| 选择器                                                        | 作用位置                                                            |
+| 选择器                                                        | 位置                                                                |
 | ------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `.z-dropdown`                                                 | 触发区根节点                                                        |
 | `.z-dropdown.is-open`、`.z-dropdown.is-disabled`              | 展开、禁用时的根节点                                                |

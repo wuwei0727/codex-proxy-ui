@@ -6,9 +6,11 @@ import AlertContentDemo from '../examples/AlertContentDemo.vue'
 
 # Alert 提示
 
-用 `ZAlert` 在页面内说明当前状态。需要用户处理的问题可以在提示旁直接给出操作
+在页面内提示当前状态或需要处理的问题。
 
 ## 提示类型
+
+需要用户处理时，可以在提示旁放置操作按钮。
 
 `type` 决定配色，`show-icon` 显示对应图标。短消息只写 `title`，需要解释原因或给出下一步时再加 `description`
 
@@ -77,15 +79,18 @@ import AlertContentDemo from '../examples/AlertContentDemo.vue'
 
 ### 事件
 
-点击关闭按钮时，组件先将内部可见状态设为 `false`，再触发 `close(event: MouseEvent)`。要再次显示提示，请重新挂载组件
+| 事件    | 参数                | 说明                                                           |
+| ------- | ------------------- | -------------------------------------------------------------- |
+| `close` | `event: MouseEvent` | 点击关闭按钮，内部可见状态已设为 `false`。再次显示时需重新挂载 |
 
 ### 插槽
 
-`title` 和 `default` 分别优先于 `title` 和 `description` 属性。`icon` 自定义图标，`action` 放置操作。插槽均无参数
-
-### 实例
-
-无公开方法
+| 名称     | 说明                                |
+| -------- | ----------------------------------- |
+| 默认     | 提示正文，优先于 `description` 属性 |
+| `title`  | 标题，优先于 `title` 属性           |
+| `icon`   | 自定义提示图标                      |
+| `action` | 操作区域                            |
 
 ## CSS 类名
 

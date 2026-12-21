@@ -5,9 +5,11 @@ import ImageViewerToolbarDemo from '../examples/ImageViewerToolbarDemo.vue'
 
 # ImageViewer 图片查看器
 
-从 `@codex-proxy/ui/image-viewer` 导入 `ZImageViewer`。用 `v-if` 打开查看器。点击关闭按钮、按 Esc 或点击允许关闭的遮罩时，查看器会先淡出，再触发 `close`，此时将 `v-if` 设为 `false` 即可卸载。需要缩略图入口时可直接使用 [Image](./image.md)
+放大、旋转或切换预览中的图片。
 
 ## 独立预览
+
+通过 `v-if` 打开查看器。点击关闭按钮、按 Esc 或点击允许关闭的遮罩后，组件先淡出，再触发 `close`。此时可将 `v-if` 设为 `false`。需要缩略图入口时可使用 [Image](./image.md)。
 
 示例关闭循环切换，允许点击遮罩退出。关闭后焦点回到原来的触发控件
 
@@ -53,6 +55,8 @@ import ImageViewerToolbarDemo from '../examples/ImageViewerToolbarDemo.vue'
 
 ## ImageViewer API {#api}
 
+`ZImageViewer` 的按需导入路径为 `@codex-proxy/ui/image-viewer`。
+
 ### 属性
 
 | 属性                    | 说明                                  | 类型                                     | 默认值    |
@@ -70,31 +74,35 @@ import ImageViewerToolbarDemo from '../examples/ImageViewerToolbarDemo.vue'
 | `show-progress`         | 显示当前序号和总数                    | `boolean`                                | `false`   |
 | `crossorigin`           | 图片跨域设置                          | `'' \| 'anonymous' \| 'use-credentials'` | —         |
 
-### 事件和方法
+### 事件
 
-| 事件     | 说明                           |
-| -------- | ------------------------------ |
-| `close`  | 查看器退场结束后触发一次       |
-| `switch` | 切换图片后传出从 0 开始的索引  |
-| `rotate` | 旋转后传出累计角度，顺时针为正 |
-| `error`  | 图片加载失败，传出原生事件     |
-
-实例方法 `setActiveItem(index)` 切换到指定图片。关闭循环切换后，越界操作无效
+| 事件     | 参数              | 说明                           |
+| -------- | ----------------- | ------------------------------ |
+| `close`  | 无                | 查看器退场结束后触发一次       |
+| `switch` | `index: number`   | 切换图片后传出从 0 开始的索引  |
+| `rotate` | `degrees: number` | 旋转后传出累计角度，顺时针为正 |
+| `error`  | `event: Event`    | 图片加载失败，传出原生事件     |
 
 ### 插槽 {#slots}
 
-| 插槽                                | 说明                                                                          |
+| 名称                                | 说明                                                                          |
 | ----------------------------------- | ----------------------------------------------------------------------------- |
-| `default`                           | 追加预览内容                                                                  |
+| 默认                                | 追加预览内容                                                                  |
 | `progress`                          | 自定义进度，接收 `{ activeIndex, total }`，优先于 `show-progress`             |
 | `viewer-placeholder / viewer-error` | 自定义加载和失败内容，接收 `{ activeIndex, src }`                             |
 | `toolbar`                           | 替换工具栏，接收 `{ actions, prev, next, reset, activeIndex, setActiveItem }` |
 
 调用 `actions(action, options?)` 执行 `zoomIn`、`zoomOut`、`clockwise` 或 `anticlockwise`。可选参数为 `zoomRate`、`rotateDeg` 和 `enableTransition`。调用 `reset()` 在适应窗口和原始尺寸间切换
 
+### 实例
+
+| 方法                   | 说明                                         |
+| ---------------------- | -------------------------------------------- |
+| `setActiveItem(index)` | 切换到指定图片。关闭循环切换后，越界操作无效 |
+
 ## CSS 类名
 
-| 选择器                                                                               | 作用位置                                                            |
+| 选择器                                                                               | 位置                                                                |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | `.z-image-viewer`                                                                    | 查看器根节点，合并传入的 `class`。启用 `teleported` 时挂载到 `body` |
 | `.z-image-viewer.is-loading`、`.z-image-viewer.is-error`、`.z-image-viewer.is-empty` | 正在加载、加载失败、列表为空时的根节点                              |

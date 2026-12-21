@@ -5,9 +5,11 @@ import SegmentedIconDemo from '../examples/SegmentedIconDemo.vue'
 
 # Segmented 分段选择
 
-用一组选项切换同一区域的视图。每项用唯一的字符串 `value` 标识，`label` 用于显示或提供可访问名称
+在一组选项间切换，常用于切换视图。
 
 ## 基础用法
+
+用唯一的字符串 `value` 标识选项，`label` 用于显示或提供可访问名称。
 
 默认按内容确定宽度，每项等宽。在表单网格中也会保持紧凑，需要铺满容器时显式添加 `class="w-full"`。
 
@@ -65,14 +67,16 @@ import SegmentedIconDemo from '../examples/SegmentedIconDemo.vue'
 
 ### 事件
 
-| 事件                | 说明                 |
-| ------------------- | -------------------- |
-| `update:modelValue` | string，绑定值变化   |
-| `change`            | string，用户切换选项 |
+| 事件                | 参数            | 说明         |
+| ------------------- | --------------- | ------------ |
+| `update:modelValue` | `value: string` | 绑定值变化   |
+| `change`            | `value: string` | 用户切换选项 |
 
 ### 实例
 
-`focus()` 聚焦当前可通过 Tab 访问的选项
+| 方法      | 说明                          |
+| --------- | ----------------------------- |
+| `focus()` | 聚焦当前可通过 Tab 访问的选项 |
 
 ## CSS 类名
 

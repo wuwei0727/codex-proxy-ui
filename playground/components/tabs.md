@@ -6,9 +6,11 @@ import TabsGuardDemo from '../examples/TabsGuardDemo.vue'
 
 # Tabs 标签页
 
-用 `ZTabs` 在一组关联面板间切换。每个 `ZTabPane` 提供一个标签和对应的面板内容。仅切换筛选值或展示方式时可使用 [ZSegmented](./segmented.md)
+在多个相关的内容面板之间切换。
 
 ## 按需加载
+
+每个 `ZTabPane` 提供一个标签和对应的面板。仅切换筛选值或展示方式时可使用 [Segmented](./segmented.md)。
 
 标签默认按文字和图标的宽度排列，切换时选中背景跟随目标标签移动。希望等分可用空间时设置 `stretch`。
 
@@ -72,40 +74,73 @@ import TabsGuardDemo from '../examples/TabsGuardDemo.vue'
 
 ## Tabs API {#api}
 
-| 属性            | 说明                                                                   | 默认值       |
-| --------------- | ---------------------------------------------------------------------- | ------------ |
-| `v-model`       | 选中项的 `name`，支持字符串和数字                                      | 首个可用项   |
-| `default-value` | 未绑定选中项时使用的初始名称                                           | —            |
-| `type`          | 默认以底色突出当前项，`card` 为分段样式，`border-card` 为带背景的卡片  | `''`         |
-| `tab-position`  | 标签栏位置，可选 `top`、`right`、`bottom`、`left`                      | `top`        |
-| `stretch`       | 横向标签占满剩余空间                                                   | `false`      |
-| `tabindex`      | 选中标签与新增按钮的焦点顺序，支持数字和字符串                         | `0`          |
-| `closable`      | 允许关闭已指定名称的标签                                               | `false`      |
-| `addable`       | 显示新增按钮                                                           | `false`      |
-| `editable`      | 同时启用新增与关闭                                                     | `false`      |
-| `before-leave`  | 切换前接收目标名称和原名称。返回 `false`、抛出异常或异步拒绝时取消切换 | `() => true` |
+### 属性
 
-`tab-click` 接收标签信息（`paneName`、`index`、`props`）与鼠标事件。用户切换成功后，`update:modelValue` 和 `tab-change` 传出目标名称。程序更新绑定值不会触发这些事件
+| 属性            | 说明                                                                   | 类型                                     | 默认值       |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------------------- | ------------ |
+| `v-model`       | 选中项的 `name`，支持字符串和数字                                      | `TabPaneName`                            | 首个可用项   |
+| `default-value` | 未绑定选中项时使用的初始名称                                           | `TabPaneName`                            | —            |
+| `type`          | 默认以底色突出当前项，`card` 为分段样式，`border-card` 为带背景的卡片  | `'' \| 'card' \| 'border-card'`          | `''`         |
+| `tab-position`  | 标签栏位置，可选 `top`、`right`、`bottom`、`left`                      | `'top' \| 'right' \| 'bottom' \| 'left'` | `top`        |
+| `stretch`       | 横向标签占满剩余空间                                                   | `boolean`                                | `false`      |
+| `tabindex`      | 选中标签与新增按钮的焦点顺序，支持数字和字符串                         | `string \| number`                       | `0`          |
+| `closable`      | 允许关闭已指定名称的标签                                               | `boolean`                                | `false`      |
+| `addable`       | 显示新增按钮                                                           | `boolean`                                | `false`      |
+| `editable`      | 同时启用新增与关闭                                                     | `boolean`                                | `false`      |
+| `before-leave`  | 切换前接收目标名称和原名称。返回 `false`、抛出异常或异步拒绝时取消切换 | `TabsProps['beforeLeave']`               | `() => true` |
 
-调用方维护面板数组。新增时触发 `edit(undefined, 'add')` 和 `tab-add`，关闭时触发 `edit(name, 'remove')` 和 `tab-remove(name)`。聚焦可关闭的标签后，可按 Delete 或 Backspace 请求关闭
+原生 `aria-label`、`aria-labelledby` 传给标签栏。
 
-原生 `aria-label`、`aria-labelledby` 传给标签栏。用 `add-icon` 插槽替换新增图标，默认插槽放置 `ZTabPane`，`actions` 插槽放置标签栏旁的操作。通过实例的 `currentName` 获取当前名称，调用 `focus()` 聚焦当前标签
+### 事件
 
-## TabPane API
+| 事件                             | 参数                | 说明                                                               |
+| -------------------------------- | ------------------- | ------------------------------------------------------------------ |
+| `tab-click`                      | `pane, event`       | 点击标签，`pane` 包含 `paneName`、`index` 和 `props`               |
+| `update:modelValue / tab-change` | `name: TabPaneName` | 用户成功切换标签，外部赋值不触发                                   |
+| `edit`                           | `name, action`      | 请求新增或关闭。新增时名称为 `undefined`，操作为 `add` 或 `remove` |
+| `tab-add`                        | 无                  | 请求新增标签，由调用方更新面板数组                                 |
+| `tab-remove`                     | `name: TabPaneName` | 请求关闭标签，聚焦可关闭标签时也可按 Delete 或 Backspace           |
 
-| 属性       | 说明                                                                   | 默认值                    |
-| ---------- | ---------------------------------------------------------------------- | ------------------------- |
-| `name`     | 唯一名称，支持字符串和数字。动态面板建议同时指定稳定的 `key` 和 `name` | 从 `'0'` 开始的字符串序号 |
-| `label`    | 标签文本，可用 `label` 插槽替换                                        | —                         |
-| `closable` | 单项是否可关闭，覆盖整组设置                                           | 继承标签组                |
-| `disabled` | 禁用标签                                                               | `false`                   |
-| `lazy`     | 首次选中时挂载内容                                                     | `false`                   |
+### 插槽
 
-默认插槽放置面板内容
+| 名称       | 说明             |
+| ---------- | ---------------- |
+| 默认       | 放置 `ZTabPane`  |
+| `add-icon` | 替换新增图标     |
+| `actions`  | 标签栏旁的操作区 |
+
+### 实例
+
+| 方法      | 说明         |
+| --------- | ------------ |
+| `focus()` | 聚焦当前标签 |
+
+| 属性          | 说明               |
+| ------------- | ------------------ |
+| `currentName` | 当前选中的标签名称 |
+
+## TabPane API {#tabpane-api}
+
+### 属性
+
+| 属性       | 说明                                                                   | 类型          | 默认值                    |
+| ---------- | ---------------------------------------------------------------------- | ------------- | ------------------------- |
+| `name`     | 唯一名称，支持字符串和数字。动态面板建议同时指定稳定的 `key` 和 `name` | `TabPaneName` | 从 `'0'` 开始的字符串序号 |
+| `label`    | 标签文本，可用 `label` 插槽替换                                        | `string`      | —                         |
+| `closable` | 单项是否可关闭，覆盖整组设置                                           | `boolean`     | 继承标签组                |
+| `disabled` | 禁用标签                                                               | `boolean`     | `false`                   |
+| `lazy`     | 首次选中时挂载内容                                                     | `boolean`     | `false`                   |
+
+### 插槽
+
+| 名称    | 说明                       |
+| ------- | -------------------------- |
+| 默认    | 标签对应的面板内容         |
+| `label` | 自定义标签，优先于同名属性 |
 
 ## CSS 类名
 
-| 选择器                                                               | 作用位置                                     |
+| 选择器                                                               | 位置                                         |
 | -------------------------------------------------------------------- | -------------------------------------------- |
 | `.z-tabs`                                                            | 标签组根容器，合并传入的 `class`             |
 | `.z-tabs--small`、`.z-tabs--default`、`.z-tabs--large`               | 根容器继承的尺寸                             |

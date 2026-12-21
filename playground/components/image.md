@@ -6,9 +6,11 @@ import ImageFitDemo from '../examples/ImageFitDemo.vue'
 
 # Image 图片
 
-从 `@codex-proxy/ui/image` 导入 `ZImage`。设置容器尺寸和 `fit` 控制图片如何填充空间
+展示图片，支持加载占位、失败回退和大图预览。
 
 ## 缩略图与预览
+
+通过容器尺寸和 `fit` 控制图片如何填充空间。
 
 提供 `preview-src-list` 后，点击缩略图或聚焦后按 Enter、空格打开预览。用 `initial-index` 指定起始图片
 
@@ -64,6 +66,8 @@ import ImageFitDemo from '../examples/ImageFitDemo.vue'
 
 ## Image API {#api}
 
+`ZImage` 的按需导入路径为 `@codex-proxy/ui/image`。
+
 ### 属性
 
 | 属性                 | 说明                                          | 类型                                                             | 默认值  |
@@ -81,23 +85,33 @@ import ImageFitDemo from '../examples/ImageFitDemo.vue'
 
 `class`、`style` 作用于外层容器，其他原生图片属性透传给 `img`。预览的 `initial-index`、`infinite`、`hide-on-click-modal`、`close-on-press-escape`、`z-index`、`scale`、`zoom-rate`、`min-scale`、`max-scale`、`show-progress` 与 [ImageViewer](./image-viewer.md#api) 相同
 
-### 事件和方法
+### 事件
 
-| 事件           | 说明                               |
-| -------------- | ---------------------------------- |
-| `load / error` | 缩略图加载成功或失败，传出原生事件 |
-| `show / close` | 打开或关闭预览                     |
-| `switch`       | 切换预览图片，传出从 0 开始的索引  |
-
-实例方法 `showPreview()` 打开预览，需要非空的 `preview-src-list`
+| 事件           | 参数            | 说明                               |
+| -------------- | --------------- | ---------------------------------- |
+| `load / error` | `event: Event`  | 缩略图加载成功或失败，传出原生事件 |
+| `show / close` | 无              | 打开或关闭预览                     |
+| `switch`       | `index: number` | 切换预览图片，传出从 0 开始的索引  |
 
 ### 插槽
 
-`placeholder` 和 `error` 分别替换缩略图加载与失败内容。使用 `viewer` 向预览中追加内容，`progress`、`toolbar`、`viewer-placeholder`、`viewer-error` 的参数见 [ImageViewer 插槽](./image-viewer.md#slots)
+| 名称                                | 说明                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `placeholder`                       | 缩略图加载中的占位内容                                                               |
+| `error`                             | 缩略图加载失败时的回退内容                                                           |
+| `viewer`                            | 在预览中追加内容                                                                     |
+| `progress / toolbar`                | 自定义预览进度和工具栏，参数见 [ImageViewer 插槽](./image-viewer.md#slots)           |
+| `viewer-placeholder / viewer-error` | 自定义预览图加载中和失败时的内容，参数见 [ImageViewer 插槽](./image-viewer.md#slots) |
+
+### 实例
+
+| 方法            | 说明                                    |
+| --------------- | --------------------------------------- |
+| `showPreview()` | 打开预览，需要非空的 `preview-src-list` |
 
 ## CSS 类名
 
-| 选择器                                                                                             | 作用位置                                                               |
+| 选择器                                                                                             | 位置                                                                   |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `.z-image`                                                                                         | 缩略图根节点，合并传入的 `class`                                       |
 | `.z-image--contain`、`.z-image--cover`、`.z-image--fill`、`.z-image--none`、`.z-image--scale-down` | 指定 `fit` 后根节点上的填充方式                                        |

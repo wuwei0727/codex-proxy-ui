@@ -5,9 +5,11 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 
 # MenuItem 菜单项
 
-可单独使用，也可放入 [Dropdown](./dropdown.md) 作为操作按钮。按需导入使用 `@codex-proxy/ui/menu-item`
+在菜单中提供带文字或图标的操作项。
 
 ## 基础用法
+
+可以单独使用，也可以放入 [Dropdown](./dropdown.md)。
 
 点击“添加星标”切换标记。点击“归档”模拟保存，等待时 `loading` 显示加载图标并阻止重复操作。归档后星标操作保持禁用，移回收件箱后恢复
 
@@ -47,6 +49,8 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 
 ## MenuItem API {#api}
 
+`ZMenuItem` 的按需导入路径为 `@codex-proxy/ui/menu-item`。
+
 ### 属性
 
 | 属性                 | 说明                 | 类型                    | 默认值      |
@@ -56,22 +60,22 @@ import MenuItemDemo from '../examples/MenuItemDemo.vue'
 
 ### 事件
 
-| 事件    | 说明                                  |
-| ------- | ------------------------------------- |
-| `click` | 原生 MouseEvent，加载与禁用时不会触发 |
+| 事件    | 参数                | 说明                                  |
+| ------- | ------------------- | ------------------------------------- |
+| `click` | `event: MouseEvent` | 原生 MouseEvent，加载与禁用时不会触发 |
 
 在下拉菜单里，如需处理点击后保持菜单打开，可用 `@click.prevent` 阻止该次默认关闭。`type="danger"` 只改变视觉提示，确认和执行逻辑由调用方提供
 
 ### 插槽
 
-| 插槽             | 说明                                 |
+| 名称             | 说明                                 |
 | ---------------- | ------------------------------------ |
-| `default`        | 菜单文字                             |
+| 默认             | 菜单文字                             |
 | `icon / loading` | 加载时替换普通图标，默认显示旋转图标 |
 
 ## CSS 类名
 
-| 选择器                                                | 作用位置                                       |
+| 选择器                                                | 位置                                           |
 | ----------------------------------------------------- | ---------------------------------------------- |
 | `.z-menu-item`                                        | 菜单项按钮                                     |
 | `.z-menu-item--default`、`.z-menu-item--danger`       | 普通操作和危险操作按钮                         |

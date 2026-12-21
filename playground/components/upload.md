@@ -6,13 +6,13 @@ import UploadPictureDemo from '../examples/UploadPictureDemo.vue'
 
 # Upload 上传
 
-通过 `@codex-proxy/ui/upload` 导入 `ZUpload`。默认选中文件后立即上传，使用前设置 `action` 或提供 `http-request`。本页示例只在浏览器内处理文件。
+选择或拖入文件，支持自动和手动上传。
 
 ## 选择和替换单个文件
 
-把 `auto-upload` 设为 `false` 后，可以从 `file.raw` 取出原始文件，交给已有的提交逻辑。再次选择时，`on-exceed` 收到本次选择和已有列表，可清空后加入新文件。
+将 `auto-upload` 设为 `false`，选择文件 A，再用文件 B 替换。`on-exceed` 收到新文件和已有列表，示例清空列表后只保留 B。点击「清空」后可以重新选择同一个文件。
 
-选择文件 A，再用文件 B 替换它。列表中应只留下 B。点击「清空」会移除本地选择，重新选择同一文件也能触发更新。
+本页示例仅在浏览器内处理文件。接入时可从 `file.raw` 取出原始文件，或设置 `action` 或 `http-request` 使用自动上传。
 
 <DemoExample>
 
@@ -69,6 +69,8 @@ import UploadPictureDemo from '../examples/UploadPictureDemo.vue'
 </DemoExample>
 
 ## Upload API {#api}
+
+`ZUpload` 的按需导入路径为 `@codex-proxy/ui/upload`。
 
 ### 属性
 
@@ -139,7 +141,7 @@ import UploadPictureDemo from '../examples/UploadPictureDemo.vue'
 
 ## CSS 类名
 
-| 选择器                                                             | 作用位置                                                 |
+| 选择器                                                             | 位置                                                     |
 | ------------------------------------------------------------------ | -------------------------------------------------------- |
 | `.z-upload`                                                        | 上传根容器，合并传入的 `class`                           |
 | `.z-upload--small`、`.z-upload--default`、`.z-upload--large`       | 根容器继承的尺寸                                         |

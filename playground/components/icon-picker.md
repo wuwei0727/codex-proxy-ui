@@ -5,7 +5,7 @@ import IconPickerPreviewDemo from '../examples/IconPickerPreviewDemo.vue'
 
 # IconPicker 图标选择器
 
-按名称或标识搜索并选择图标
+按名称或标识搜索并选择图标。
 
 ## 基础用法
 
@@ -48,32 +48,45 @@ import IconPickerPreviewDemo from '../examples/IconPickerPreviewDemo.vue'
 
 ## IconPicker API {#api}
 
-| 属性             | 说明                                                                      | 默认值    |
-| ---------------- | ------------------------------------------------------------------------- | --------- |
-| `v-model`        | 选项标识 `string`，空值为 `undefined`                                     | —         |
-| `options`        | `{ value: string, label: string, icon: Component, disabled?: boolean }[]` | 必填      |
-| `size`           | `small / default / large`，继承表单或 ConfigProvider                      | `default` |
-| `disabled`       | 禁用选择和清空                                                            | `false`   |
-| `clearable`      | 显示字段内清除操作                                                        | `false`   |
-| `placeholder`    | 空值时显示的文本，不写入绑定值                                            | 语言包    |
-| `clear-label`    | 清除按钮的可访问名称                                                      | 语言包    |
-| `validate-event` | 选择、清空及离开字段时触发表单校验                                        | `true`    |
+### 属性
+
+| 属性             | 说明                                                                      | 类型                          | 默认值    |
+| ---------------- | ------------------------------------------------------------------------- | ----------------------------- | --------- |
+| `v-model`        | 选项标识 `string`，空值为 `undefined`                                     | `string \| undefined`         | —         |
+| `options`        | `{ value: string, label: string, icon: Component, disabled?: boolean }[]` | `readonly IconPickerOption[]` | 必填      |
+| `size`           | `small / default / large`，继承表单或 ConfigProvider                      | `ComponentSize`               | `default` |
+| `disabled`       | 禁用选择和清空                                                            | `boolean`                     | `false`   |
+| `clearable`      | 显示字段内清除操作                                                        | `boolean`                     | `false`   |
+| `placeholder`    | 空值时显示的文本，不写入绑定值                                            | `string`                      | 语言包    |
+| `clear-label`    | 清除按钮的可访问名称                                                      | `string`                      | 语言包    |
+| `validate-event` | 选择、清空及离开字段时触发表单校验                                        | `boolean`                     | `true`    |
 
 使用 `ZFormItem` 或 `aria-label` 设置字段名称。必填状态、帮助文字和校验信息见[表单](./form.md)
 
 ### 事件
 
-`change(value)`、`clear()`、`visible-change(open)`、`focus(event)`、`blur(event)`。外部更新值不触发用户事件
+| 事件                         | 参数                         | 说明                               |
+| ---------------------------- | ---------------------------- | ---------------------------------- |
+| `update:modelValue / change` | `value: string \| undefined` | 用户选择或清空图标，外部赋值不触发 |
+| `clear`                      | 无                           | 清空图标                           |
+| `visible-change`             | `open: boolean`              | 面板展开或收起                     |
+| `focus / blur`               | `event: FocusEvent`          | 控件获得或失去焦点                 |
 
 ### 实例
 
-`focus()`、`blur()`、`open()`、`close()`、`clear()`
+| 方法      | 说明         |
+| --------- | ------------ |
+| `focus()` | 聚焦控件     |
+| `blur()`  | 移出焦点     |
+| `open()`  | 打开下拉面板 |
+| `close()` | 收起下拉面板 |
+| `clear()` | 清空选择     |
 
 ## CSS 类名
 
 图标面板和图标名称提示分别挂载到 `body`。可用 `.z-icon-picker__panel .z-icon-picker__option.is-selected` 定位已选按钮
 
-| 选择器                                                                              | 作用位置                                     |
+| 选择器                                                                              | 位置                                         |
 | ----------------------------------------------------------------------------------- | -------------------------------------------- |
 | `.z-icon-picker`                                                                    | 图标选择器根节点，合并传入的 `class`         |
 | `.z-icon-picker--small`、`.z-icon-picker--default`、`.z-icon-picker--large`         | 根节点的实际尺寸                             |

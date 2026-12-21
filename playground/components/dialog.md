@@ -5,7 +5,7 @@ import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 
 # Dialog 弹窗
 
-在浮层中显示内容或处理任务。
+在弹窗中展示信息或处理任务。
 
 ## 基础用法
 
@@ -80,24 +80,30 @@ import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 
 ### 事件
 
-- 组件内发起关闭时，先触发 `close`，退场完成触发 `closed`，随后通过 `update:modelValue(false)` 回写模型
-- `open / close`：打开 / 关闭开始
-- `opened / closed` 对应入场和退场完成。退场被重新打开打断时跳过 `closed`
+| 事件                | 参数             | 说明                                             |
+| ------------------- | ---------------- | ------------------------------------------------ |
+| `open / close`      | 无               | 开始打开或关闭                                   |
+| `opened / closed`   | 无               | 入场或退场结束，过渡被打断时不触发对应的完成事件 |
+| `update:modelValue` | `value: boolean` | 组件内发起关闭时，在 `closed` 后回写 `false`     |
 
 初始值为 `true` 时也会播放打开动画。内容在首次打开时挂载，默认保留到组件卸载。需要在每次退出后释放表单或图表时，启用 `destroy-on-close`
 
 ### 插槽
 
-`default`、`description`、`icon`
-
-- `footer({ close })` 提供带关闭守卫的页脚操作
-
-- `header({ titleId, close })`：自定义标题内容，关联 titleId 保留可访问名称
+| 名称          | 说明                                                                               |
+| ------------- | ---------------------------------------------------------------------------------- |
+| 默认          | 弹窗正文                                                                           |
+| `description` | 自定义描述                                                                         |
+| `icon`        | 自定义图标                                                                         |
+| `header`      | 接收 `{ titleId, close }`，自定义标题。将 `titleId` 绑定到标题元素以保留可访问名称 |
+| `footer`      | 接收 `{ close }`，提供遵循关闭守卫的页脚操作                                       |
 
 ### 实例
 
-- `focus()`：聚焦弹窗面板
-- `close()`：请求关闭，返回 `Promise<void>`，遵循 `before-close`
+| 方法      | 说明                                                |
+| --------- | --------------------------------------------------- |
+| `focus()` | 聚焦弹窗面板                                        |
+| `close()` | 请求关闭，返回 `Promise<void>`，遵循 `before-close` |
 
 ### 自定义模态面板
 
@@ -111,7 +117,7 @@ import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 
 遮罩和面板一起挂载到 `append-to` 指定的容器，默认在 `body` 下。将 `class` 传给 `ZDialog` 可以单独定位面板
 
-| 选择器                                                                                                   | 作用位置                                                                |
+| 选择器                                                                                                   | 位置                                                                    |
 | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `.z-dialog`                                                                                              | 弹窗面板                                                                |
 | `.z-dialog--default`、`.z-dialog--info`、`.z-dialog--warning`、`.z-dialog--danger`、`.z-dialog--success` | 面板的 `type`                                                           |
@@ -120,4 +126,5 @@ import DialogSubmitDemo from '../examples/DialogSubmitDemo.vue'
 | `.z-dialog__overlay`                                                                                     | 包住面板的遮罩，合并 `modal-class`                                      |
 | `.z-dialog__header`、`.z-dialog__body`、`.z-dialog__footer`                                              | 头部、正文和页脚，分别合并 `header-class`、`body-class`、`footer-class` |
 | `.z-dialog__icon`、`.z-dialog__close`                                                                    | 非默认类型的图标容器和右上角关闭按钮                                    |
+| `.z-dialog__heading`、`.z-dialog__content`                                                               | 标题区容器和默认插槽的内容容器                                          |
 | `.z-dialog__title`、`.z-dialog__description`                                                             | 内置标题和说明，使用 `header` 插槽时由插槽内容替换                      |

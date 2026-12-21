@@ -6,9 +6,11 @@ import WatermarkImageDemo from '../examples/WatermarkImageDemo.vue'
 
 # Watermark 水印
 
-从 `@codex-proxy/ui/watermark` 导入 `ZWatermark`。把报表、图片或预览区放进默认插槽，水印只覆盖这个区域，跟随内容一起滚动
+在指定区域叠加文字或图片水印。
 
 ## 文字水印
+
+将报表、图片或预览区放进默认插槽，水印只覆盖这个区域，跟随内容滚动。
 
 设置 `content` 后，组件按文字大小生成重复图案。试着选中一段文字或展开明细，水印层不拦截点击，也不参与文档排版。只展示图案时，给容器设置高度或最小高度
 
@@ -64,6 +66,8 @@ import WatermarkImageDemo from '../examples/WatermarkImageDemo.vue'
 
 ## Watermark API {#api}
 
+`ZWatermark` 的按需导入路径为 `@codex-proxy/ui/watermark`。
+
 ### 属性
 
 | 属性      | 说明                                | 类型                | 默认值                   |
@@ -93,15 +97,15 @@ import WatermarkImageDemo from '../examples/WatermarkImageDemo.vue'
 
 ### 插槽
 
-| 名称      | 说明                                     |
-| --------- | ---------------------------------------- |
-| `default` | 需要覆盖水印的内容，内容高度决定容器高度 |
+| 名称 | 说明                                     |
+| ---- | ---------------------------------------- |
+| 默认 | 需要覆盖水印的内容，内容高度决定容器高度 |
 
 水印只标记浏览器中的展示区域，下载原文件或导出数据时不会自动写入水印。组件没有自定义事件和公开实例方法
 
 ## CSS 类名
 
-| 选择器                | 作用位置                                                                   |
+| 选择器                | 位置                                                                       |
 | --------------------- | -------------------------------------------------------------------------- |
 | `.z-watermark`        | 包含默认插槽内容的根节点，合并传入的 `class`                               |
 | `.z-watermark__layer` | 水印图案所在的覆盖层。图案生成后挂载，直接改写该层的类名或内联样式会被还原 |

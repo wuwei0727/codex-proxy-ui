@@ -7,9 +7,11 @@ import ProgressColorDemo from '../examples/ProgressColorDemo.vue'
 
 # Progress 进度条
 
-用 `ZProgress` 表示已知总量的任务进度或资源用量。通过 `aria-label` 或 `aria-labelledby` 为每条进度命名
+显示任务进度或资源用量。
 
 ## 基础用法
+
+使用 `aria-label` 或 `aria-labelledby` 为每条进度命名。
 
 拖动滑块或按方向键调整今日用量。达到 80% 时，示例将 `status` 切换为 `warning`。阈值由调用方决定，单独设置 `percentage` 不会改变状态
 
@@ -110,9 +112,9 @@ import ProgressColorDemo from '../examples/ProgressColorDemo.vue'
 
 ### 插槽
 
-`default` 接收 `{ percentage }`，显示内容优先于 `format`。`show-text` 为 `false` 时也会隐藏插槽。显示文字且提供 `format` 时，格式化结果同时用于 `aria-valuetext`
-
-### 事件与实例
+| 名称 | 说明                                                                                                                       |
+| ---- | -------------------------------------------------------------------------------------------------------------------------- |
+| 默认 | 接收 `{ percentage }`，优先于 `format`。`show-text` 为 `false` 时隐藏，提供 `format` 时格式化结果同时用于 `aria-valuetext` |
 
 无自定义事件或公开方法
 

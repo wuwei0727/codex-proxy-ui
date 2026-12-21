@@ -6,7 +6,7 @@ import CollapseGuardDemo from '../examples/CollapseGuardDemo.vue'
 
 # Collapse 折叠面板
 
-从 `@codex-proxy/ui/collapse` 导入 `ZCollapse` 和 `ZCollapseItem`，用标题展开或收起对应内容
+点击标题展开或收起对应的内容。
 
 ## 同时展开多项
 
@@ -68,6 +68,10 @@ import CollapseGuardDemo from '../examples/CollapseGuardDemo.vue'
 
 ## Collapse API {#api}
 
+`ZCollapse`、`ZCollapseItem` 的按需导入路径为 `@codex-proxy/ui/collapse`。
+
+### 属性
+
 | 属性                    | 说明                                                            | 类型                                                        | 默认值    |
 | ----------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- | --------- |
 | `model-value / v-model` | 展开项名称                                                      | `CollapseModelValue`                                        | `[]`      |
@@ -75,16 +79,34 @@ import CollapseGuardDemo from '../examples/CollapseGuardDemo.vue'
 | `expand-icon-position`  | 图标位置                                                        | `'left' \| 'right'`                                         | `'right'` |
 | `before-collapse`       | 点击或按键切换前调用，返回 false、抛错或 Promise 拒绝时取消切换 | `(name: CollapseActiveName) => boolean \| Promise<boolean>` | —         |
 
-默认插槽放置 `ZCollapseItem`。名称类型 `CollapseActiveName` 为 `string | number`，`CollapseModelValue` 接受单个名称或名称数组
+名称类型 `CollapseActiveName` 为 `string | number`，`CollapseModelValue` 接受单个名称或名称数组。
 
-| 事件                | 说明                                                     |
-| ------------------- | -------------------------------------------------------- |
-| `update:modelValue` | 请求写入新的展开值                                       |
-| `change`            | 用户操作通过检查后通知目标值，外部赋值和实例方法不会触发 |
+### 事件
 
-实例的 `activeNames` 提供当前名称数组，`setActiveNames(names)` 接收名称数组并请求更新，手风琴模式只采用第一项
+| 事件                | 参数                        | 说明                                                     |
+| ------------------- | --------------------------- | -------------------------------------------------------- |
+| `update:modelValue` | `value: CollapseModelValue` | 请求写入新的展开值                                       |
+| `change`            | `value: CollapseModelValue` | 用户操作通过检查后通知目标值，外部赋值和实例方法不会触发 |
+
+### 插槽
+
+| 名称 | 说明                 |
+| ---- | -------------------- |
+| 默认 | 放置 `ZCollapseItem` |
+
+### 实例
+
+| 方法                    | 说明                                         |
+| ----------------------- | -------------------------------------------- |
+| `setActiveNames(names)` | 传入名称数组请求更新，手风琴模式只采用第一项 |
+
+| 属性          | 说明                 |
+| ------------- | -------------------- |
+| `activeNames` | 当前展开项的名称数组 |
 
 ## CollapseItem API {#collapse-item-api}
+
+### 属性
 
 | 属性       | 说明                                             | 类型                  | 默认值         |
 | ---------- | ------------------------------------------------ | --------------------- | -------------- |
@@ -93,17 +115,25 @@ import CollapseGuardDemo from '../examples/CollapseGuardDemo.vue'
 | `icon`     | 展开图标                                         | `string \| Component` | `ChevronRight` |
 | `disabled` | 禁用本项标题                                     | `boolean`             | `false`        |
 
-| 插槽      | 说明                            |
-| --------- | ------------------------------- |
-| `default` | 面板内容                        |
-| `title`   | 自定义标题，接收 `{ isActive }` |
-| `icon`    | 自定义图标，接收 `{ isActive }` |
+### 插槽
 
-实例的 `isActive` 表示当前项是否展开。标题和图标都位于同一个按钮内，操作控件请放在面板内容中
+| 名称    | 说明                            |
+| ------- | ------------------------------- |
+| 默认    | 面板内容                        |
+| `title` | 自定义标题，接收 `{ isActive }` |
+| `icon`  | 自定义图标，接收 `{ isActive }` |
+
+标题和图标都位于同一个按钮内，操作控件请放在面板内容中。
+
+### 实例
+
+| 属性       | 说明           |
+| ---------- | -------------- |
+| `isActive` | 当前项是否展开 |
 
 ## CSS 类名
 
-| 选择器                                                       | 作用位置                                |
+| 选择器                                                       | 位置                                    |
 | ------------------------------------------------------------ | --------------------------------------- |
 | `.z-collapse`、`.z-collapse.is-accordion`                    | 折叠面板组及其手风琴模式                |
 | `.z-collapse-item`                                           | 单个折叠项根容器                        |

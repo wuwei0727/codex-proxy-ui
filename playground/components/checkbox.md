@@ -6,7 +6,7 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 
 # Checkbox 复选框
 
-单个复选框切换一个布尔值，复选框组从多个选项中选择一项或多项
+选择一项或多项，也可单独切换一个布尔值。
 
 ## 基础用法 {#basic}
 
@@ -91,11 +91,17 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 
 ### 插槽
 
-`default` 自定义可见内容，优先于 `label` 插槽和同名属性
+| 名称    | 说明                                       |
+| ------- | ------------------------------------------ |
+| 默认    | 复选框内容，优先于 `label` 插槽和同名属性  |
+| `label` | 未提供默认插槽时的标签内容，优先于同名属性 |
 
 ### 实例
 
-`focus()`、`blur()` 控制原生复选框焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## CheckboxGroup API {#checkbox-group-api}
 
@@ -128,11 +134,16 @@ import CheckboxMixedDemo from '../examples/CheckboxMixedDemo.vue'
 
 ### 插槽
 
-`default` 放置 `ZCheckbox`，可嵌套布局元素。插槽优先于 `options`
+| 名称 | 说明                                                         |
+| ---- | ------------------------------------------------------------ |
+| 默认 | 放置 `ZCheckbox`，可嵌套布局元素。提供插槽时优先于 `options` |
 
 ### 实例
 
-`focus()` 聚焦首个可用的已选项，无可用已选项时聚焦首个可用项。`blur()` 移出焦点
+| 方法      | 说明                                         |
+| --------- | -------------------------------------------- |
+| `focus()` | 聚焦首个可用的已选项，没有时聚焦首个可用选项 |
+| `blur()`  | 移出焦点                                     |
 
 ## CSS 类名
 

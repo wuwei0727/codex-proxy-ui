@@ -5,9 +5,11 @@ import LinkDisabledDemo from '../examples/LinkDisabledDemo.vue'
 
 # Link 链接
 
-用 `ZLink` 打开地址、跳转到锚点或下载文件。需要在当前页面执行操作时，可使用 [ZButton](./button.md) 的 `link` 外观
+打开网页、跳转到锚点或下载文件。
 
 ## 带图标的外部链接
+
+在当前页面执行操作时，可用 [Button](./button.md) 的 `link` 外观。
 
 点击链接在新标签页打开 Vue 文档。`icon` 属性在文字前插入图标，`#icon` 插槽在文字后标明会打开新页面，两者可以同时使用。这里设置 `underline="never"`，悬停时只改变文字颜色
 
@@ -59,11 +61,16 @@ import LinkDisabledDemo from '../examples/LinkDisabledDemo.vue'
 
 ### 事件
 
-链接可用时触发 `click(event: MouseEvent)`。要在监听器中取消本次跳转，可以调用 `event.preventDefault()`
+| 事件    | 参数                | 说明                                                     |
+| ------- | ------------------- | -------------------------------------------------------- |
+| `click` | `event: MouseEvent` | 点击可用链接，可用 `event.preventDefault()` 取消本次跳转 |
 
-### 插槽与实例
+### 插槽
 
-`default` 放置链接正文，`icon` 追加后置图标。无公开方法
+| 名称   | 说明     |
+| ------ | -------- |
+| 默认   | 链接正文 |
+| `icon` | 后置图标 |
 
 ## CSS 类名
 

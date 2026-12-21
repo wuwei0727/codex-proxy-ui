@@ -5,9 +5,11 @@ import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 
 # Sidebar 侧边栏
 
-用一到两级菜单切换内容。组件管理高亮和分组展开状态，应用在 `select` 中切换视图或跳转路由
+通过侧边菜单在不同页面或视图间导航。
 
 ## 基础用法
+
+组件管理高亮和分组展开状态。监听 `select` 切换视图或跳转路由。
 
 每项使用唯一的字符串 `index`。点击“星标”或“已读”查看对应邮件，再点“收件箱”恢复完整列表。侧栏随父容器高度伸展，菜单过长时可在内部滚动
 
@@ -66,15 +68,15 @@ import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 
 ### 事件
 
-| 事件     | 说明                                                          |
-| -------- | ------------------------------------------------------------- |
-| `select` | 用户选择菜单项，参数为 `index: string`、`indexPath: string[]` |
-| `open`   | 分组展开，参数为 `index: string`、`indexPath: string[]`       |
-| `close`  | 分组收起，参数为 `index: string`、`indexPath: string[]`       |
+| 事件     | 参数                                 | 说明           |
+| -------- | ------------------------------------ | -------------- |
+| `select` | `index: string, indexPath: string[]` | 用户选择菜单项 |
+| `open`   | `index: string, indexPath: string[]` | 分组展开       |
+| `close`  | `index: string, indexPath: string[]` | 分组收起       |
 
 ### 插槽
 
-| 插槽         | 说明                 |
+| 名称         | 说明                 |
 | ------------ | -------------------- |
 | `brand-icon` | 收起后保留的品牌图标 |
 | `brand`      | 展开时显示的品牌文字 |
@@ -92,7 +94,7 @@ import SidebarBasicDemo from '../examples/SidebarBasicDemo.vue'
 
 ## CSS 类名
 
-| 选择器                                                       | 作用位置                                   |
+| 选择器                                                       | 位置                                       |
 | ------------------------------------------------------------ | ------------------------------------------ |
 | `.z-sidebar`、`.z-sidebar.is-collapsed`                      | 侧栏根元素 `aside` 及其收起状态            |
 | `.z-sidebar__header`、`.z-sidebar__brand`                    | 品牌区域、`brand` 插槽容器                 |

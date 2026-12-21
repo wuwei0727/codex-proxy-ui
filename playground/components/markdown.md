@@ -6,9 +6,11 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 
 # Markdown 内容
 
-用 `ZMarkdown` 展示说明文档、操作步骤和代码片段。将完整的 Markdown 字符串传入 `source`，组件会随内容更新重新渲染
+将 Markdown 文本渲染为带格式的内容。
 
 ## 基础用法
+
+将完整的 Markdown 字符串传入 `source`，内容更新时组件会重新渲染。
 
 点击代码块右上角的复制按钮，只会复制代码正文，不包含语言标记和围栏。按钮短暂显示复制结果，多个代码块各自反馈
 
@@ -72,15 +74,13 @@ import MarkdownAlertsDemo from '../examples/MarkdownAlertsDemo.vue'
 
 正文在挂载后渲染到 Shadow DOM，外层页面的正文选择器不会直接命中内部段落。组件按 GFM 解析表格和列表，普通段落内的单个换行不会自动变成换行标签
 
-### 事件、插槽与实例
-
 无自定义事件、插槽或公开方法
 
 ## CSS 类名
 
 页面样式用 `.z-markdown::part(body)` 调整正文容器，用 `.z-markdown::part(code-block)` 调整代码块容器。复制按钮位于普通 DOM 中，可直接使用 `.z-markdown__copy`
 
-| 选择器                                                       | 作用位置                                       |
+| 选择器                                                       | 位置                                           |
 | ------------------------------------------------------------ | ---------------------------------------------- |
 | `.z-markdown`                                                | 根节点，也是正文的 Shadow DOM 宿主             |
 | `.z-markdown__body`                                          | Shadow DOM 内的正文容器                        |

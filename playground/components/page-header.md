@@ -5,9 +5,11 @@ import PageHeaderStatusDemo from '../examples/PageHeaderStatusDemo.vue'
 
 # PageHeader 页头
 
-用 `ZPageHeader` 展示页面标题、当前范围和整页操作。只影响单个列表或卡片的操作放在相应内容旁
+展示页面标题、当前范围和整页操作。
 
 ## 切换统计范围
+
+只影响单个列表或卡片的操作放在相应内容旁。
 
 点击「只看失败」切换统计口径，说明文字同步变化，再次点击恢复全部记录。`title` 是固定的页面名称，变化的结果放在 `description` 中
 
@@ -54,14 +56,12 @@ import PageHeaderStatusDemo from '../examples/PageHeaderStatusDemo.vue'
 
 ### 插槽
 
-| 插槽          | 说明                                            |
+| 名称          | 说明                                            |
 | ------------- | ----------------------------------------------- |
 | `description` | 替换 `description` 属性，未设置时不显示说明区域 |
 | `actions`     | 页头操作，未提供时不保留操作区                  |
 
 `title` 渲染为 `h1`，通过属性传入纯文本。两个具名插槽均无参数，页头没有默认插槽
-
-### 事件与实例
 
 无自定义事件或公开方法。动作由插槽中的控件处理
 

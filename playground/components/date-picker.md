@@ -7,9 +7,11 @@ import DatePickerDisabledDemo from '../examples/DatePickerDisabledDemo.vue'
 
 # DatePicker 日期选择器
 
-选择日期、时间或日期范围。面板默认从输入框向下滑入。将输入框滚动到视口下沿再打开，观察面板如何翻到上方并向上滑入。
+选择日期、日期时间或日期范围。
 
 ## 基础用法
+
+面板默认从输入框向下展开。将输入框滚动到视口下沿再打开，面板会自动翻到上方。
 
 点击日期写入模型。示例用 `value-format` 保存年、月、日，清空后回到「未选择」。需要一次指定两个日期时，可使用下方的日期范围模式。
 
@@ -136,19 +138,27 @@ import DatePickerDisabledDemo from '../examples/DatePickerDisabledDemo.vue'
 
 ### 插槽
 
-- `default(cell: DatePickerCell)`：单元格内容，包含 `date`、`dayjs`、`text`、`renderText`、`isSelected`、`disabled`、`inRange`、`start`、`end` 等状态
-- `range-separator`：范围分隔内容
-- `prev-month / next-month / prev-year / next-year`：导航图标
+| 名称                      | 说明                                                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 默认                      | 接收 `cell: DatePickerCell`，自定义日期单元格，包含 `date`、`dayjs`、`text`、`renderText`、`isSelected`、`disabled`、`inRange`、`start` 和 `end` 等状态 |
+| `range-separator`         | 范围分隔内容                                                                                                                                            |
+| `prev-month / next-month` | 上月、下月导航图标                                                                                                                                      |
+| `prev-year / next-year`   | 上年、下年导航图标                                                                                                                                      |
 
 ### 实例
 
-`focus()`、`blur()`、`handleOpen()`、`handleClose()`
+| 方法            | 说明         |
+| --------------- | ------------ |
+| `focus()`       | 聚焦控件     |
+| `blur()`        | 移出焦点     |
+| `handleOpen()`  | 打开选择面板 |
+| `handleClose()` | 关闭选择面板 |
 
 ## CSS 类名
 
 面板默认挂载到 `body`。可用 `.z-date-picker__panel` 直接定位面板内容，或用 `popper-class` 区分多个实例。范围预选时，起止标记按时间先后排列
 
-| 选择器                                                                                                  | 作用位置                                                      |
+| 选择器                                                                                                  | 位置                                                          |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `.z-date-picker`                                                                                        | 日期选择器根节点，合并传入的 `class`                          |
 | `.z-date-picker--small`、`.z-date-picker--default`、`.z-date-picker--large`                             | 根节点的实际尺寸                                              |

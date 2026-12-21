@@ -5,13 +5,13 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 
 # Descriptions 描述列表
 
-用 `ZDescriptions` 和 `ZDescriptionsItem` 成对展示字段名与内容。按需导入使用 `@codex-proxy/ui/descriptions`
+成对展示字段名称和对应的值。
 
 ## 基础用法
 
-`column` 指定每行的列数。默认通过留白区分字段，标签和内容位于同一单元格。示例中「路径」占两列，适合较长的地址。打开「独立标签列」后，标签与内容分开对齐。组件沿用 `border` 属性，用不同深浅的底色和留白划分单元格。
+`column` 设置每行的列数。示例中「路径」占两列。打开「独立标签列」后，`border` 让标签与内容分列对齐，用底色和留白区分单元格。
 
-<DemoExample>
+<DemoExample wide>
 
 <ClientOnly>
   <DescriptionsDemo />
@@ -29,7 +29,7 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 
 `direction="vertical"` 将标签放在内容上方。用 `span` 和 `rowspan` 指定占用的列数与行数，跨列范围以当前行连续的空位为限。最后一项自动占满当前行剩余的连续空位
 
-<DemoExample>
+<DemoExample wide>
 
 <ClientOnly>
   <DescriptionsVerticalDemo />
@@ -45,6 +45,8 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 
 ## Descriptions API {#api}
 
+`ZDescriptions`、`ZDescriptionsItem` 的按需导入路径为 `@codex-proxy/ui/descriptions`。
+
 ### 属性
 
 | 属性          | 说明                         | 类型                          | 默认值         |
@@ -59,11 +61,11 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 
 ### 插槽
 
-| 插槽      | 说明                                            |
-| --------- | ----------------------------------------------- |
-| `default` | 放置 `ZDescriptionsItem`，可用 `v-for` 循环渲染 |
-| `title`   | 自定义标题，优先于同名属性                      |
-| `extra`   | 自定义标题旁的操作或说明，优先于同名属性        |
+| 名称    | 说明                                            |
+| ------- | ----------------------------------------------- |
+| 默认    | 放置 `ZDescriptionsItem`，可用 `v-for` 循环渲染 |
+| `title` | 自定义标题，优先于同名属性                      |
+| `extra` | 自定义标题旁的操作或说明，优先于同名属性        |
 
 ## DescriptionsItem API {#descriptions-item-api}
 
@@ -84,11 +86,14 @@ import DescriptionsVerticalDemo from '../examples/DescriptionsVerticalDemo.vue'
 
 ### 插槽
 
-`default` 放置字段值，`label` 自定义标签并优先于同名属性
+| 名称    | 说明                       |
+| ------- | -------------------------- |
+| 默认    | 字段值                     |
+| `label` | 自定义标签，优先于同名属性 |
 
 ## CSS 类名
 
-| 选择器                                                                         | 作用位置                                                                        |
+| 选择器                                                                         | 位置                                                                            |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `.z-descriptions`                                                              | 描述列表根容器                                                                  |
 | `.z-descriptions--small`、`.z-descriptions--default`、`.z-descriptions--large` | 根容器的实际尺寸                                                                |

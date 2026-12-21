@@ -6,7 +6,7 @@ import SpaceSpacerDemo from '../examples/SpaceSpacerDemo.vue'
 
 # Space 间距
 
-用 `ZSpace` 控制相邻元素的间距和对齐。按需导入路径为 `@codex-proxy/ui/space`
+统一设置相邻元素的间距和对齐方式。
 
 ## 方向与间距
 
@@ -64,6 +64,8 @@ import SpaceSpacerDemo from '../examples/SpaceSpacerDemo.vue'
 
 ## Space API {#api}
 
+`ZSpace` 的按需导入路径为 `@codex-proxy/ui/space`。
+
 ### 属性
 
 | 属性            | 说明                                                               | 类型                                                   | 默认值         |
@@ -82,11 +84,9 @@ import SpaceSpacerDemo from '../examples/SpaceSpacerDemo.vue'
 
 ### 插槽
 
-`default` 放置需要排列的子项。循环渲染的每个节点独立占位，`v-if` 移除的节点不产生间距。`v-show` 仍保留节点和外层容器
-
-### 事件与实例
-
-无自定义事件或公开方法
+| 名称 | 说明                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| 默认 | 放置子项。循环渲染的每个节点独立占位，`v-if` 移除的节点不产生间距。`v-show` 仍保留节点和外层容器 |
 
 ## CSS 类名
 

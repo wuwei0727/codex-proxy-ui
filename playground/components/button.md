@@ -9,9 +9,11 @@ import ButtonSizesDemo from '../examples/ButtonSizesDemo.vue'
 
 # Button 按钮
 
-用 `ZButton` 执行操作或提交表单。打开说明浮层可选 `link` 外观，跳转到其他页面使用 [ZLink](./link.md)
+触发操作或提交表单。
 
 ## 基础用法 {#basic}
+
+打开说明浮层可用 `link` 外观，跳转到其他页面使用 [Link](./link.md)。
 
 `type` 设置语义颜色，四组按钮依次展示实心、`plain` 浅色、`text` 文字和 `link` 链接外观。点击按钮会短暂提示对应的外观和类型
 
@@ -149,28 +151,68 @@ import ButtonSizesDemo from '../examples/ButtonSizesDemo.vue'
 
 ### 事件
 
-用户点击时触发 `click(event: MouseEvent)`，禁用或加载时不触发
+| 事件    | 参数                | 说明                         |
+| ------- | ------------------- | ---------------------------- |
+| `click` | `event: MouseEvent` | 点击按钮，禁用或加载时不触发 |
 
 ### 插槽
 
-`default` 显示按钮文字，`icon` 优先于 `icon` 属性。加载时优先使用 `loading` 插槽，其次是 `loading-icon` 属性和内置旋转图标
+| 名称      | 说明                                                 |
+| --------- | ---------------------------------------------------- |
+| 默认      | 按钮文字                                             |
+| `icon`    | 图标，优先于同名属性                                 |
+| `loading` | 加载图标，未提供时使用 `loading-icon` 或内置旋转图标 |
 
 ### 实例
 
-`focus()` 和 `blur()` 操作根元素焦点，返回 `void`。`ref` 和 `element` 指向根元素，挂载前可能为 `null`。可读取 `size`、`type`、`disabled` 和 `shouldAddSpace`，其中 `disabled` 不包含加载状态
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
+
+| 属性             | 说明                         |
+| ---------------- | ---------------------------- |
+| `ref / element`  | 根元素，挂载前可能为 `null`  |
+| `size / type`    | 当前尺寸和语义类型           |
+| `disabled`       | 禁用状态，不包含加载状态     |
+| `shouldAddSpace` | 是否需要在两个汉字间添加空格 |
 
 ## IconButton API {#icon-button-api}
 
 支持 [Button](#api) 的通用属性，`auto-insert-space`、`icon-position` 和 `square` 仅用于 `ZButton`。图标按钮可继承组内类型和尺寸，不读取全局 `button` 外观配置
+
+### 属性
 
 | 属性         | 说明                             | 类型      | 默认值 |
 | ------------ | -------------------------------- | --------- | ------ |
 | `aria-label` | 只有图标时提供可访问名称         | `string`  | —      |
 | `pressed`    | 切换按钮的按下状态，普通按钮省略 | `boolean` | —      |
 
-### 插槽、事件与实例
+### 事件
 
-`default` 提供常态图标，`loading` 提供加载图标，均优先于对应属性。点击事件及实例与 [Button](#api) 相同，实例不提供 `shouldAddSpace`
+| 事件    | 参数                | 说明                         |
+| ------- | ------------------- | ---------------------------- |
+| `click` | `event: MouseEvent` | 点击按钮，禁用或加载时不触发 |
+
+### 插槽
+
+| 名称      | 说明                                 |
+| --------- | ------------------------------------ |
+| 默认      | 常态图标，优先于 `icon` 属性         |
+| `loading` | 加载图标，优先于 `loading-icon` 属性 |
+
+### 实例
+
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
+
+| 属性            | 说明                        |
+| --------------- | --------------------------- |
+| `ref / element` | 根元素，挂载前可能为 `null` |
+| `size / type`   | 当前尺寸和语义类型          |
+| `disabled`      | 禁用状态，不包含加载状态    |
 
 ## ButtonGroup API {#button-group-api}
 
@@ -182,9 +224,11 @@ import ButtonSizesDemo from '../examples/ButtonSizesDemo.vue'
 | `size`      | 组内按钮的尺寸     | `ComponentSize`              | —              |
 | `direction` | 排列方向           | `'horizontal' \| 'vertical'` | `'horizontal'` |
 
-### 插槽、事件与实例
+### 插槽
 
-在 `default` 插槽中直接放置按钮。按钮组没有自定义事件或公开方法，点击事件由各按钮处理
+| 名称 | 说明                                                      |
+| ---- | --------------------------------------------------------- |
+| 默认 | 直接放置 `ZButton` 或 `ZIconButton`，点击事件由各按钮处理 |
 
 ## CSS 类名
 

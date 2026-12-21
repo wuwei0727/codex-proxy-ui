@@ -5,9 +5,11 @@ import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 
 # Pagination 分页
 
-用页码和每页条数控制列表显示范围。组件负责翻页和越界修正，数据切片或请求由调用方完成
+按页浏览数据，支持切换页码和每页条数。
 
 ## 基础用法
+
+组件负责翻页和越界修正，调用方负责数据切片或请求。
 
 通过 `total` 设置总条数，使用 `v-model:current-page` 和 `v-model:page-size` 绑定页码和每页条数
 
@@ -64,12 +66,12 @@ import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 
 ### 事件
 
-| 事件                 | 说明             | 参数           |
-| -------------------- | ---------------- | -------------- |
-| `update:currentPage` | 更新当前页码     | `page: number` |
-| `update:pageSize`    | 更新每页条数     | `size: number` |
-| `current-change`     | 翻页或越界修正   | `page: number` |
-| `size-change`        | 用户调整每页条数 | `size: number` |
+| 事件                 | 参数           | 说明             |
+| -------------------- | -------------- | ---------------- |
+| `update:currentPage` | `page: number` | 更新当前页码     |
+| `update:pageSize`    | `size: number` | 更新每页条数     |
+| `current-change`     | `page: number` | 翻页或越界修正   |
+| `size-change`        | `size: number` | 用户调整每页条数 |
 
 未传入页码或每页条数时，组件自行管理对应的值。传入后以父组件的值为准，单独监听 `current-change` 或 `size-change` 时也需回写对应的值。远程分页可在发起请求时立即更新页码，失败后恢复原页码
 
@@ -79,7 +81,7 @@ import PaginationFilterDemo from '../examples/PaginationFilterDemo.vue'
 
 ## CSS 类名
 
-| 选择器                                                                   | 作用位置                                                                          |
+| 选择器                                                                   | 位置                                                                              |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
 | `.z-pagination`、`.z-pagination.is-disabled`                             | 分页根元素 `footer` 及其禁用状态                                                  |
 | `.z-pagination--small`、`.z-pagination--default`、`.z-pagination--large` | 根元素的实际尺寸                                                                  |

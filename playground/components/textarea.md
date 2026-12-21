@@ -6,9 +6,11 @@ import TextareaSummaryDemo from '../examples/TextareaSummaryDemo.vue'
 
 # Textarea 文本域
 
-用于配置说明、交接事项或可复制的多行文本。`v-model` 保存包含换行符的字符串
+输入和编辑多行文本。
 
 ## 基础用法
+
+用 `v-model` 绑定含换行符的字符串。
 
 用 `rows` 设置初始高度。示例从三行开始，拖动右下角可改变高度。`maxlength` 限制输入长度，配合 `show-word-limit` 在右下方显示计数
 
@@ -86,14 +88,27 @@ import TextareaSummaryDemo from '../examples/TextareaSummaryDemo.vue'
 
 ### 事件
 
-- `update:modelValue / input / change(value: string)`：模型、输入与提交变化
-- `focus / blur(event: FocusEvent)`：焦点变化
+| 事件                | 参数                | 说明                     |
+| ------------------- | ------------------- | ------------------------ |
+| `update:modelValue` | `value: string`     | 请求更新绑定值           |
+| `input`             | `value: string`     | 有效输入或清空           |
+| `change`            | `value: string`     | 触发原生 `change` 或清空 |
+| `focus / blur`      | `event: FocusEvent` | 控件获得或失去焦点       |
 
 ### 实例
 
-`focus()`、`blur()`、`select()`、`clear()`
+| 方法               | 说明               |
+| ------------------ | ------------------ |
+| `focus()`          | 聚焦控件           |
+| `blur()`           | 移出焦点           |
+| `select()`         | 选中全部文本       |
+| `clear()`          | 清空内容           |
+| `resizeTextarea()` | 重新测量自适应高度 |
 
-`textarea` 指向原生文本域，`isComposing` 表示输入法组合状态。可调用 `resizeTextarea()` 重新测量自适应高度
+| 属性          | 说明                   |
+| ------------- | ---------------------- |
+| `isComposing` | 是否处于输入法组合状态 |
+| `textarea`    | 原生文本域             |
 
 ## CSS 类名
 

@@ -6,9 +6,11 @@ import CardHeaderDemo from '../examples/CardHeaderDemo.vue'
 
 # Card 卡片
 
-用 `ZCard` 组织同一对象的标题、内容和操作。只需要正文时，直接写入默认插槽
+将相关内容和操作放在同一个区域内。
 
 ## 基础用法
+
+只展示正文时，直接写入默认插槽。
 
 用 `header` 设置标题，默认插槽展示额度进度。在 `#footer` 中分别对齐用量和重置时间。只有一行普通文字时也可以传 `footer` 属性
 
@@ -80,15 +82,13 @@ import CardHeaderDemo from '../examples/CardHeaderDemo.vue'
 
 ### 插槽
 
-| 插槽                  | 说明                |
+| 名称                  | 说明                |
 | --------------------- | ------------------- |
 | `default / body`      | 主体内容，body 优先 |
 | `title / description` | 替换标题或说明文字  |
 | `actions`             | 标题右侧操作        |
 | `footer`              | 替换底部文字        |
 | `header`              | 替换整个头部        |
-
-### 事件与实例
 
 无自定义事件或公开方法
 

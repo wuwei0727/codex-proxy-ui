@@ -5,9 +5,11 @@ import ConfigProviderSizeDemo from '../examples/ConfigProviderSizeDemo.vue'
 
 # ConfigProvider 全局配置
 
-用 `ZConfigProvider` 包住应用或局部区域，统一设置后代组件的默认值。配置随属性更新，传送到其他 DOM 容器的浮层也会继承
+为整个应用或局部区域统一设置组件默认值。
 
 ## 统一尺寸与局部覆盖
+
+配置随属性更新，传送到其他 DOM 容器的浮层也会继承。
 
 在第一个输入框里输入文字，再切换「紧凑布局」。上方输入框和清空按钮一起改变大小，下方预览显式设置了 `size="default"`，因此尺寸始终不变。调整配置不影响已输入的内容。
 
@@ -53,15 +55,15 @@ import ConfigProviderSizeDemo from '../examples/ConfigProviderSizeDemo.vue'
 
 ### 属性
 
-| 属性      | 类型                        | 说明                                                                                      |
-| --------- | --------------------------- | ----------------------------------------------------------------------------------------- |
-| `locale`  | `UiLocale`                  | [组件语言](../guide/i18n.md)，默认英文                                                    |
-| `size`    | `small`、`default`、`large` | [组件尺寸](../guide/api.md#组件尺寸)，省略时保留各组件的默认尺寸                          |
-| `z-index` | `number`                    | 浮层的起始层级，默认 `2000`                                                               |
-| `button`  | `ButtonConfigContext`       | [按钮](./button.md#api)的 `type`、`plain`、`text`、`round`、`dashed` 和 `autoInsertSpace` |
-| `card`    | `CardConfigContext`         | [卡片](./card.md#api)的 `shadow`                                                          |
-| `link`    | `LinkConfigContext`         | [链接](./link.md)的 `type` 和 `underline`                                                 |
-| `table`   | `TableTooltipConfig`        | [表格溢出提示](./table.md#overflow)的 `showOverflowTooltip` 和 `tooltipOptions`           |
+| 属性      | 说明                                                                                      | 类型                        | 默认值 |
+| --------- | ----------------------------------------------------------------------------------------- | --------------------------- | ------ |
+| `locale`  | [组件语言](../guide/i18n.md)，默认英文                                                    | `UiLocale`                  | 英文   |
+| `size`    | [组件尺寸](../guide/api.md#组件尺寸)，省略时保留各组件的默认尺寸                          | `small`、`default`、`large` | 继承   |
+| `z-index` | 浮层的起始层级，默认 `2000`                                                               | `number`                    | `2000` |
+| `button`  | [按钮](./button.md#api)的 `type`、`plain`、`text`、`round`、`dashed` 和 `autoInsertSpace` | `ButtonConfigContext`       | 继承   |
+| `card`    | [卡片](./card.md#api)的 `shadow`                                                          | `CardConfigContext`         | 继承   |
+| `link`    | [链接](./link.md)的 `type` 和 `underline`                                                 | `LinkConfigContext`         | 继承   |
+| `table`   | [表格溢出提示](./table.md#overflow)的 `showOverflowTooltip` 和 `tooltipOptions`           | `TableTooltipConfig`        | 继承   |
 
 ### 覆盖顺序
 
@@ -72,7 +74,9 @@ import ConfigProviderSizeDemo from '../examples/ConfigProviderSizeDemo.vue'
 
 ### 插槽
 
-默认插槽接收 `{ config }`，包含当前作用域合并后的配置。组件自身的默认值和局部属性由各组件处理
+| 名称 | 说明                                                                                  |
+| ---- | ------------------------------------------------------------------------------------- |
+| 默认 | 接收 `{ config }`，包含当前作用域合并后的配置。组件自身的默认值和局部属性由各组件处理 |
 
 ```vue
 <ZConfigProvider v-slot="{ config }" :button="{ type: 'primary', round: true }">

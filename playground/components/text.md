@@ -6,9 +6,11 @@ import TextClampDemo from '../examples/TextClampDemo.vue'
 
 # Text 文本
 
-用 `ZText` 设置文字颜色、字号和溢出方式。通过 `tag` 保留原生标签的语义，例如用 `strong` 强调结果，用 `p` 表示段落
+设置文本的颜色、字号和溢出显示方式。
 
 ## 语义颜色与尺寸
+
+通过 `tag` 保留原生标签的语义，例如用 `strong` 强调结果，用 `p` 表示段落。
 
 不传 `type` 时沿用父元素的文字颜色。显式指定 `type="default"` 会使用次级文字颜色，适合显示总计或补充说明
 
@@ -76,9 +78,13 @@ import TextClampDemo from '../examples/TextClampDemo.vue'
 
 省略效果需要可用宽度受到限制。内容未溢出时不会出现省略号。多行限制直接交给 CSS 处理，组件不提供内置的展开操作
 
-### 插槽、事件与实例
+### 插槽
 
-`default` 提供文本内容，无自定义事件或公开方法
+| 名称 | 说明     |
+| ---- | -------- |
+| 默认 | 文本内容 |
+
+无自定义事件或公开方法。
 
 ## CSS 类名
 

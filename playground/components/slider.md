@@ -5,7 +5,7 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 # Slider 滑块
 
-在指定范围内调整数值，适合需要即时预览的设置
+拖动滑块，在指定范围内调整数值。
 
 ## 基础用法
 
@@ -64,16 +64,19 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 ### 事件
 
-| 事件                | 说明                       |
-| ------------------- | -------------------------- |
-| `update:modelValue` | number，绑定值变化         |
-| `input`             | number，用户调节中的数值   |
-| `change`            | number，原生控件提交的数值 |
-| `focus / blur`      | FocusEvent，焦点变化       |
+| 事件                | 参数                | 说明               |
+| ------------------- | ------------------- | ------------------ |
+| `update:modelValue` | `value: number`     | 绑定值变化         |
+| `input`             | `value: number`     | 用户调节中的数值   |
+| `change`            | `value: number`     | 原生控件提交的数值 |
+| `focus / blur`      | `event: FocusEvent` | 焦点变化           |
 
 ### 实例
 
-`focus()`、`blur()` 控制原生滑块焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## CSS 类名
 

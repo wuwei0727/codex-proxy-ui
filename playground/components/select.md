@@ -192,15 +192,23 @@ import SelectRemoteDemo from '../examples/SelectRemoteDemo.vue'
 
 ### 插槽
 
-- `prefix` 显示在选择框内容之前
-- `option({ option, index, selected, disabled })` 自定义选项内容，索引按筛选结果计算，跳过分组标题
-- `label({ label, value, index })` 自定义单选内容或多选标签内的文字。索引按原选项顺序计算，当前列表外的选中值为 `-1`
-- `tag({ data, selectDisabled, deleteTag })` 自定义整个多选标签区。使用 `item.currentLabel` 和 `item.isDisabled` 读取名称与禁用状态，通过 `deleteTag($event, item)` 移除标签。此时内置标签折叠和溢出提示不生效
-- `empty({ search })` 自定义无匹配选项时的内容
+| 名称     | 说明                                                                                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prefix` | 选择框前缀                                                                                                                                                                                        |
+| `option` | 接收 `{ option, index, selected, disabled }`，自定义选项。索引按筛选结果计算，跳过分组标题                                                                                                        |
+| `label`  | 接收 `{ label, value, index }`，自定义单选内容或多选标签文字。索引按原选项顺序计算，列表外的选中值为 `-1`                                                                                         |
+| `tag`    | 接收 `{ data, selectDisabled, deleteTag }`，替换多选标签区。通过 `item.currentLabel`、`item.isDisabled` 读取名称和禁用状态，调用 `deleteTag($event, item)` 移除标签。此时内置折叠和溢出提示不生效 |
+| `empty`  | 接收 `{ search }`，自定义无匹配选项时的内容                                                                                                                                                       |
 
 ### 实例
 
-`focus()`、`blur()`、`clear()`、`open()`、`close()`
+| 方法      | 说明         |
+| --------- | ------------ |
+| `focus()` | 聚焦控件     |
+| `blur()`  | 移出焦点     |
+| `open()`  | 打开下拉面板 |
+| `close()` | 收起下拉面板 |
+| `clear()` | 清空选择     |
 
 ## CSS 类名
 

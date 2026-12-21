@@ -6,7 +6,7 @@ import SwitchConfirmDemo from '../examples/SwitchConfirmDemo.vue'
 
 # Switch 开关
 
-在开启与关闭之间切换，适合即时生效的布尔设置
+在开启和关闭两种状态间切换。
 
 ## 基础用法
 
@@ -83,15 +83,18 @@ import SwitchConfirmDemo from '../examples/SwitchConfirmDemo.vue'
 
 ### 事件
 
-| 事件                | 说明                      |
-| ------------------- | ------------------------- |
-| `update:modelValue` | boolean，绑定值变化       |
-| `change`            | boolean，用户切换开关状态 |
-| `focus / blur`      | FocusEvent，焦点变化      |
+| 事件                | 参数                | 说明             |
+| ------------------- | ------------------- | ---------------- |
+| `update:modelValue` | `value: boolean`    | 绑定值变化       |
+| `change`            | `value: boolean`    | 用户切换开关状态 |
+| `focus / blur`      | `event: FocusEvent` | 焦点变化         |
 
 ### 实例
 
-`focus()`、`blur()` 控制原生开关输入框焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## CSS 类名
 

@@ -6,7 +6,7 @@ import RadioGroupDemo from '../examples/RadioGroupDemo.vue'
 
 # Radio 单选框
 
-从一组选项中选择一项
+从一组选项中选择一项。
 
 ## 基础用法 {#basic}
 
@@ -90,11 +90,16 @@ import RadioGroupDemo from '../examples/RadioGroupDemo.vue'
 
 ### 插槽
 
-`default` 自定义可见标签，优先于 `label`
+| 名称 | 说明                           |
+| ---- | ------------------------------ |
+| 默认 | 自定义可见标签，优先于 `label` |
 
 ### 实例
 
-`focus()`、`blur()` 控制原生单选框焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## RadioGroup API {#radio-group-api}
 
@@ -125,11 +130,16 @@ import RadioGroupDemo from '../examples/RadioGroupDemo.vue'
 
 ### 插槽
 
-`default` 放置 `ZRadio`，可嵌套布局元素。插槽优先于 `options`
+| 名称 | 说明                                                      |
+| ---- | --------------------------------------------------------- |
+| 默认 | 放置 `ZRadio`，可嵌套布局元素。提供插槽时优先于 `options` |
 
 ### 实例
 
-`focus()` 聚焦可用的已选项，无可用已选项时聚焦首个可用项。`blur()` 移出焦点
+| 方法      | 说明                                         |
+| --------- | -------------------------------------------- |
+| `focus()` | 聚焦首个可用的已选项，没有时聚焦首个可用选项 |
+| `blur()`  | 移出焦点                                     |
 
 ## CSS 类名
 

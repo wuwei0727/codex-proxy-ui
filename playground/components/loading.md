@@ -5,9 +5,11 @@ import LoadingRefreshDemo from '../examples/LoadingRefreshDemo.vue'
 
 # Loading 加载
 
-用 `v-loading` 标记正在加载的局部区域。给容器留出最小高度，数据尚未返回时也能看清加载提示
+在内容加载期间显示等待提示。
 
 ## 布尔值控制显隐
+
+给容器留出最小高度，数据尚未返回时也能看清加载提示。
 
 在 `<script setup>` 中导入 `vLoading`，即可在原生容器上使用 `v-loading`。开关放在容器外，蒙层显示时仍能操作。关闭后可以看到原来的统计内容
 
@@ -59,11 +61,11 @@ app.directive('loading', vLoading)
 
 `LoadingBinding` 为 `boolean | LoadingOptions`。传 `true` 等价于传 `{ loading: true }`。对象中只提供 `text` 不会开启蒙层
 
-| LoadingOptions    | 类型      | 默认值      | 说明                                     |
-| ----------------- | --------- | ----------- | ---------------------------------------- |
-| `loading`         | `boolean` | `false`     | 控制蒙层显隐                             |
-| `text`            | `string`  | `'Loading'` | 省略时使用英文默认值，空字符串只显示图标 |
-| `preserveContent` | `boolean` | `false`     | 保留内容外观，移除背景与模糊             |
+| 选项              | 说明                                     | 类型      | 默认值      |
+| ----------------- | ---------------------------------------- | --------- | ----------- |
+| `loading`         | 控制蒙层显隐                             | `boolean` | `false`     |
+| `text`            | 省略时使用英文默认值，空字符串只显示图标 | `string`  | `'Loading'` |
+| `preserveContent` | 保留内容外观，移除背景与模糊             | `boolean` | `false`     |
 
 显示期间容器带有 `aria-busy="true"`，蒙层使用 `role="status"`。关闭或卸载时指令移除蒙层，恢复原来的 `aria-busy`、定位和溢出样式。蒙层不会自动禁用容器内的键盘操作
 

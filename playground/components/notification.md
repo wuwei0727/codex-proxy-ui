@@ -5,7 +5,7 @@ import NotificationPlacementDemo from '../examples/NotificationPlacementDemo.vue
 
 # Notification 通知
 
-显示操作结果或状态通知。
+在页面角落显示带标题和详细内容的通知。
 
 ## 基础用法
 
@@ -47,31 +47,36 @@ import NotificationPlacementDemo from '../examples/NotificationPlacementDemo.vue
 
 ## Notification API {#api}
 
-### 服务
+### 调用与关闭
 
-`ZNotification` 接受字符串、VNode 或配置对象。调用返回值的 `close()` 方法可以关闭这条通知。要在通知内容中使用应用上下文，请将它作为第二个参数传入
+`ZNotification(options, context?)` 接受字符串、VNode 或配置对象。第二个参数可传入 Vue 的 `appContext`。
 
-快捷方法包括 `primary`、`success`、`warning`、`error` 和 `info`
+| 方法                                                       | 说明                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------ |
+| `ZNotification.primary / success / info / warning / error` | 直接指定通知类型                                       |
+| `handle.close()`                                           | 关闭当前通知                                           |
+| `ZNotification.closeAll()`                                 | 关闭当前服务的所有通知                                 |
+| `ZNotification.updateOffsets(position?)`                   | 手动更新通知位置，同一角落的通知默认按内容高度自动排列 |
 
-同一角落的通知会根据内容高度自动排列。调用 `ZNotification.closeAll()` 可关闭当前服务的所有通知。需要手动更新位置时，调用 `updateOffsets(position?)`
+### 通知选项
 
-| 选项                       | 类型                               | 默认值            | 说明                                                   |
-| -------------------------- | ---------------------------------- | ----------------- | ------------------------------------------------------ |
-| `message`                  | `string \| VNode \| (() => VNode)` | —                 | 正文，默认按文本显示                                   |
-| `title`                    | `string`                           | 类型默认标题      | 传空字符串可隐藏标题                                   |
-| `type`                     | `NotificationType`                 | `'info'`          | 设置图标与语义颜色                                     |
-| `position`                 | `NotificationPosition`             | `'top-right'`     | 支持四个角落                                           |
-| `offset`                   | `number`                           | `0`               | 垂直方向额外偏移量（px），基础间距为 16px              |
-| `duration`                 | `number`                           | `4500`            | 毫秒，0 表示手动关闭                                   |
-| `pauseOnHover`             | `boolean`                          | `true`            | 悬停暂停倒计时，移开后继续剩余时间                     |
-| `progress`                 | `boolean \| NotificationProgress`  | `false`           | 传 `true` 沿图标外沿倒计时，传配置对象显示进度条       |
-| `showClose`                | `boolean`                          | `true`            | 显示关闭按钮                                           |
-| `icon / closeIcon`         | `string \| Component`              | 按类型 / 关闭图标 | 自定义通知图标或关闭图标                               |
-| `appendTo`                 | `HTMLElement \| string`            | `document.body`   | 挂载元素或选择器                                       |
-| `customClass / zIndex`     | Vue class / `number`               | — / `9999`        | 自定义类名或层级                                       |
-| `onClick / onClose`        | 回调                               | —                 | 分别在点击通知和开始关闭时触发，关闭回调接收通知 VNode |
-| `dangerouslyUseHTMLString` | `boolean`                          | `false`           | 将字符串正文作为 HTML 渲染，仅用于可信内容             |
-| `deduplicate`              | `boolean`                          | `false`           | 在同一容器和角落复用类型、标题和正文相同的通知         |
+| 选项                       | 说明                                                   | 类型                               | 默认值            |
+| -------------------------- | ------------------------------------------------------ | ---------------------------------- | ----------------- |
+| `message`                  | 正文，默认按文本显示                                   | `string \| VNode \| (() => VNode)` | —                 |
+| `title`                    | 传空字符串可隐藏标题                                   | `string`                           | 类型默认标题      |
+| `type`                     | 设置图标与语义颜色                                     | `NotificationType`                 | `'info'`          |
+| `position`                 | 支持四个角落                                           | `NotificationPosition`             | `'top-right'`     |
+| `offset`                   | 垂直方向额外偏移量（px），基础间距为 16px              | `number`                           | `0`               |
+| `duration`                 | 毫秒，0 表示手动关闭                                   | `number`                           | `4500`            |
+| `pauseOnHover`             | 悬停暂停倒计时，移开后继续剩余时间                     | `boolean`                          | `true`            |
+| `progress`                 | 传 `true` 沿图标外沿倒计时，传配置对象显示进度条       | `boolean \| NotificationProgress`  | `false`           |
+| `showClose`                | 显示关闭按钮                                           | `boolean`                          | `true`            |
+| `icon / closeIcon`         | 自定义通知图标或关闭图标                               | `string \| Component`              | 按类型 / 关闭图标 |
+| `appendTo`                 | 挂载元素或选择器                                       | `HTMLElement \| string`            | `document.body`   |
+| `customClass / zIndex`     | 自定义类名或层级                                       | Vue class / `number`               | — / `9999`        |
+| `onClick / onClose`        | 分别在点击通知和开始关闭时触发，关闭回调接收通知 VNode | 回调                               | —                 |
+| `dangerouslyUseHTMLString` | 将字符串正文作为 HTML 渲染，仅用于可信内容             | `boolean`                          | `false`           |
+| `deduplicate`              | 在同一容器和角落复用类型、标题和正文相同的通知         | `boolean`                          | `false`           |
 
 设置 `progress: true` 时，倒计时跟随图标底色的圆角和通知的状态色。没有图标时使用底部进度条。`duration: 0` 的常驻通知不显示倒计时。
 

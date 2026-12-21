@@ -6,9 +6,11 @@ import TreeRestoreDemo from '../examples/TreeRestoreDemo.vue'
 
 # Tree 树形控件
 
-用 `ZTree` 展示层级数据，支持展开、选择当前节点、批量勾选和过滤。需要在表单中选择节点时可使用 [TreeSelect](./tree-select.md)
+以树形结构展示层级数据，支持展开、勾选和筛选。
 
 ## 展开与过滤
+
+需要在表单中选择节点时可以使用 [TreeSelect](./tree-select.md)。
 
 点击「组件」或旁边的箭头，整组子节点一起展开或收起。用方向键连续导航、输入搜索词或在系统中开启「减少动态效果」时，子节点直接显示或隐藏。
 
@@ -112,15 +114,19 @@ import TreeRestoreDemo from '../examples/TreeRestoreDemo.vue'
 
 ### 插槽
 
-- `default({ node, data })` 自定义节点内容
-- `empty` 自定义无数据或过滤无结果时的内容
+| 名称    | 说明                                  |
+| ------- | ------------------------------------- |
+| 默认    | 接收 `{ node, data }`，自定义节点内容 |
+| `empty` | 无数据或筛选无结果时的内容            |
 
 ### 实例
 
 按键操作时需设置 `node-key`。当前节点与勾选状态分别管理
 
-| 方法                                                                          | 用途                                         |
+| 方法                                                                          | 说明                                         |
 | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| `focus()`                                                                     | 聚焦树形控件                                 |
+| `handleKeydown(event)`                                                        | 处理键盘导航和选择                           |
 | `filter(value)`                                                               | 过滤节点                                     |
 | `getNode(keyOrData)`                                                          | 取得节点对象                                 |
 | `getCurrentKey() / getCurrentNode()`                                          | 读取当前节点键或原始数据                     |

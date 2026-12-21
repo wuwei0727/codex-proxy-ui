@@ -9,9 +9,11 @@ import InputFormatDemo from '../examples/InputFormatDemo.vue'
 
 # Input 输入框
 
-输入单行文本，适合名称、编号和搜索条件。需要换行时使用 [Textarea](./textarea.md)，需要数值范围和步进时使用 [InputNumber](./input-number.md)
+输入和编辑单行文本。
 
 ## 基础用法
+
+需要换行时使用 [Textarea](./textarea.md)，需要数值范围和步进时使用 [InputNumber](./input-number.md)。
 
 `v-model` 保存字符串。中文输入法组合期间保留编辑中的文字，确认候选词后再更新模型。没有可见标签时，用 `aria-label` 说明用途
 
@@ -146,21 +148,34 @@ import InputFormatDemo from '../examples/InputFormatDemo.vue'
 
 ### 事件
 
-- `update:modelValue(value: string)`：模型更新
-- `input(value: string)`：有效输入或清空
-- `change(value: string)`：原生 change 或清空
-- `clear()`：用户清空
-- `focus / blur(event: FocusEvent)`：原生焦点事件
+| 事件                | 参数                | 说明                     |
+| ------------------- | ------------------- | ------------------------ |
+| `update:modelValue` | `value: string`     | 请求更新绑定值           |
+| `input`             | `value: string`     | 有效输入或清空           |
+| `change`            | `value: string`     | 触发原生 `change` 或清空 |
+| `clear`             | 无                  | 用户清空输入框           |
+| `focus / blur`      | `event: FocusEvent` | 控件获得或失去焦点       |
 
 ### 插槽
 
-`prefix`、`suffix`
+| 名称     | 说明       |
+| -------- | ---------- |
+| `prefix` | 输入区前缀 |
+| `suffix` | 输入区后缀 |
 
 ### 实例
 
-`focus()`、`blur()`、`select()`、`clear()`
+| 方法       | 说明         |
+| ---------- | ------------ |
+| `focus()`  | 聚焦控件     |
+| `blur()`   | 移出焦点     |
+| `select()` | 选中全部文本 |
+| `clear()`  | 清空内容     |
 
-`input` 指向原生输入框，`isComposing` 表示输入法组合状态
+| 属性          | 说明                   |
+| ------------- | ---------------------- |
+| `isComposing` | 是否处于输入法组合状态 |
+| `input`       | 原生输入框             |
 
 ## CSS 类名
 

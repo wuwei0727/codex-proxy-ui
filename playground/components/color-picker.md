@@ -5,7 +5,7 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 # ColorPicker 颜色选择
 
-从色板选择颜色，也可以直接输入色值。
+从色板选择颜色，或直接输入色值。
 
 ## 基础用法
 
@@ -60,21 +60,24 @@ import ColorPickerAlphaDemo from '../examples/ColorPickerAlphaDemo.vue'
 
 ### 事件
 
-| 事件                | 说明                         |
-| ------------------- | ---------------------------- |
-| `update:modelValue` | string，绑定值变化           |
-| `change`            | string，用户确认颜色         |
-| `focus / blur`      | FocusEvent，触发按钮焦点变化 |
+| 事件                | 参数                | 说明             |
+| ------------------- | ------------------- | ---------------- |
+| `update:modelValue` | `value: string`     | 绑定值变化       |
+| `change`            | `value: string`     | 用户确认颜色     |
+| `focus / blur`      | `event: FocusEvent` | 触发按钮焦点变化 |
 
 ### 实例
 
-`focus()`、`blur()` 控制触发按钮焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## CSS 类名
 
 面板挂载到 `body`。可用 `.z-color-picker__panel .z-color-picker__preset.is-selected` 定位当前草稿匹配的预设颜色
 
-| 选择器                                                                                   | 作用位置                             |
+| 选择器                                                                                   | 位置                                 |
 | ---------------------------------------------------------------------------------------- | ------------------------------------ |
 | `.z-color-picker`                                                                        | 颜色选择器根节点，合并传入的 `class` |
 | `.z-color-picker--small`、`.z-color-picker--default`、`.z-color-picker--large`           | 根节点的实际尺寸                     |

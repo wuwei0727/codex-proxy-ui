@@ -6,9 +6,11 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 
 # Message 消息提示
 
-调用 `ZMessage('没有新的更改')` 显示简短的操作反馈。消息默认在顶部居中显示，3 秒后自动关闭。需要标题和详细说明时可使用 [ZNotification](./notification.md)
+短暂显示操作结果，随后自动关闭。
 
 ## 消息类型
+
+消息默认在顶部居中显示，3 秒后自动关闭。需要标题和详细说明时可用 [Notification](./notification.md)。
 
 用 `ZMessage.success('设置已保存')` 等方法指定类型。图标颜色随类型变化，同一位置的消息依次排列
 
@@ -72,7 +74,7 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 
 `ZMessage(options, context?)` 接受字符串、VNode、返回 VNode 的函数或 `MessageOptions`。第二个参数可传入 Vue 的 `appContext`，供消息中的组件读取应用注入的值
 
-| 方法                                                  | 作用                                           |
+| 方法                                                  | 说明                                           |
 | ----------------------------------------------------- | ---------------------------------------------- |
 | `ZMessage.primary / success / info / warning / error` | 直接指定消息类型                               |
 | `handle.close()`                                      | 关闭本次调用返回的句柄对应的消息               |
@@ -83,21 +85,21 @@ import MessagePlacementDemo from '../examples/MessagePlacementDemo.vue'
 
 ### 消息选项
 
-| 选项                       | 类型                               | 默认值          | 说明                                                                    |
-| -------------------------- | ---------------------------------- | --------------- | ----------------------------------------------------------------------- |
-| `message`                  | `string \| VNode \| (() => VNode)` | `''`            | 消息正文，字符串默认按文本显示                                          |
-| `type`                     | `MessageType`                      | `'info'`        | `primary`、`success`、`info`、`warning`、`error`                        |
-| `duration`                 | `number`                           | `3000`          | 显示时长，单位为毫秒，设为 `0` 时需手动关闭                             |
-| `showClose`                | `boolean`                          | `false`         | 显示关闭按钮                                                            |
-| `onClose`                  | `() => void`                       | —               | 关闭时调用一次                                                          |
-| `grouping`                 | `boolean`                          | `false`         | 合并同一位置的相同文本，更新类型并重新计时                              |
-| `repeatNum`                | `number`                           | `1`             | 初始次数，大于 1 时显示徽标                                             |
-| `placement`                | `MessagePlacement`                 | `'top'`         | `top`、`top-left`、`top-right`、`bottom`、`bottom-left`、`bottom-right` |
-| `offset`                   | `number`                           | `16`            | 到顶部或底部的最小距离，单位为 px                                       |
-| `appendTo`                 | `HTMLElement \| string`            | `document.body` | 挂载元素或 CSS 选择器                                                   |
-| `icon`                     | `string \| Component`              | 随类型变化      | 自定义图标                                                              |
-| `customClass`              | Vue class                          | `''`            | 添加到消息根元素的类名                                                  |
-| `dangerouslyUseHTMLString` | `boolean`                          | `false`         | 将正文作为 HTML 渲染，仅用于可信字符串                                  |
+| 选项                       | 说明                                                                    | 类型                               | 默认值          |
+| -------------------------- | ----------------------------------------------------------------------- | ---------------------------------- | --------------- |
+| `message`                  | 消息正文，字符串默认按文本显示                                          | `string \| VNode \| (() => VNode)` | `''`            |
+| `type`                     | `primary`、`success`、`info`、`warning`、`error`                        | `MessageType`                      | `'info'`        |
+| `duration`                 | 显示时长，单位为毫秒，设为 `0` 时需手动关闭                             | `number`                           | `3000`          |
+| `showClose`                | 显示关闭按钮                                                            | `boolean`                          | `false`         |
+| `onClose`                  | 关闭时调用一次                                                          | `() => void`                       | —               |
+| `grouping`                 | 合并同一位置的相同文本，更新类型并重新计时                              | `boolean`                          | `false`         |
+| `repeatNum`                | 初始次数，大于 1 时显示徽标                                             | `number`                           | `1`             |
+| `placement`                | `top`、`top-left`、`top-right`、`bottom`、`bottom-left`、`bottom-right` | `MessagePlacement`                 | `'top'`         |
+| `offset`                   | 到顶部或底部的最小距离，单位为 px                                       | `number`                           | `16`            |
+| `appendTo`                 | 挂载元素或 CSS 选择器                                                   | `HTMLElement \| string`            | `document.body` |
+| `icon`                     | 自定义图标                                                              | `string \| Component`              | 随类型变化      |
+| `customClass`              | 添加到消息根元素的类名                                                  | Vue class                          | `''`            |
+| `dangerouslyUseHTMLString` | 将正文作为 HTML 渲染，仅用于可信字符串                                  | `boolean`                          | `false`         |
 
 合并后的调用返回同一个句柄，沿用首条消息的时长和关闭回调。分组建议使用字符串，分别创建的 VNode 即使显示内容相同也会分开排列
 

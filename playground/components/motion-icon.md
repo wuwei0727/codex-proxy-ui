@@ -5,9 +5,11 @@ import MotionIconButtonDemo from '../examples/MotionIconButtonDemo.vue'
 
 # MotionIcon 动效图标
 
-用 `ZMotionIcon` 为图标添加指针反馈。图标和旁边的文字可以分开摆放，让文字在动画期间保持原位
+为图标添加响应指针操作的动效。
 
 ## 随机动效与品牌动效
+
+把文字放在图标外，播放动效时文字仍留在原位。
 
 反复移入、移出两个图标。默认的 `random` 会避开上一次使用的动效，`brand` 每次播放相同的动作。指针移出时图标回到原位，系统开启「减少动态效果」时停止播放
 
@@ -54,11 +56,9 @@ import MotionIconButtonDemo from '../examples/MotionIconButtonDemo.vue'
 
 ### 插槽
 
-| 插槽      | 说明               |
-| --------- | ------------------ |
-| `default` | 需要动效的图标内容 |
-
-### 事件与实例
+| 名称 | 说明               |
+| ---- | ------------------ |
+| 默认 | 需要动效的图标内容 |
 
 无自定义事件或公开方法。`as` 只替换根元素，默认的 `span` 没有按钮语义。使用 `inline-flex` 或 `inline-grid` 让图标外层也能参与变换
 

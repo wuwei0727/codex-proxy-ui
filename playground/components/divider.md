@@ -5,7 +5,7 @@ import DividerVerticalDemo from '../examples/DividerVerticalDemo.vue'
 
 # Divider 分割线
 
-用 `ZDivider` 分隔一组内容中的不同部分。按需导入路径为 `@codex-proxy/ui/divider`
+分隔相邻内容，支持水平和垂直两种方向。
 
 ## 水平分割
 
@@ -45,6 +45,8 @@ import DividerVerticalDemo from '../examples/DividerVerticalDemo.vue'
 
 ## Divider API {#api}
 
+`ZDivider` 的按需导入路径为 `@codex-proxy/ui/divider`。
+
 ### 属性
 
 | 属性               | 说明                            | 类型                              | 默认值         |
@@ -55,9 +57,11 @@ import DividerVerticalDemo from '../examples/DividerVerticalDemo.vue'
 
 ### 插槽
 
-`default` 自定义水平分割线中的内容。分割线使用 `role="separator"` 并随方向设置 `aria-orientation`
+| 名称 | 说明                           |
+| ---- | ------------------------------ |
+| 默认 | 水平分割线中的文字或自定义内容 |
 
-### 事件与实例
+分割线使用 `role="separator"` 并随方向设置 `aria-orientation`。
 
 无自定义事件或公开方法
 

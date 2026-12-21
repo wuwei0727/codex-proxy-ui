@@ -179,13 +179,15 @@
   transition-delay: 0ms;
 }
 
+/* 文档与 Tailwind 的 container 同名，正文宽度只由两侧导航和内边距决定。 */
+.docs-site .VPDoc.has-sidebar > .container,
 .docs-site .VPDoc.has-aside > .container > .content > .content-container {
   max-width: none;
 }
 
 .docs-site .VPDocAsideOutline > .content {
   border-left: 0;
-  padding-left: 0;
+  padding-left: 14px;
 }
 
 .docs-site .VPDocAsideOutline .outline-title {
@@ -202,7 +204,7 @@
   transition: color var(--z-motion-fast) var(--z-ease-standard);
 }
 
-.docs-site .VPDocOutlineItem .outline-link:where(:hover, .active) {
+.docs-site .VPDocOutlineItem .outline-link:is(:hover, .active) {
   color: var(--vp-c-brand-1);
 }
 
@@ -212,11 +214,30 @@
 }
 
 .docs-site .VPDocAsideOutline .outline-marker {
-  display: none;
+  left: 0;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background-color: var(--vp-c-brand-1);
+  transition:
+    top var(--z-motion-base) var(--z-ease-enter),
+    opacity var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .docs-site .VPDocOutlineItem .outline-link.active {
   font-weight: 650;
+}
+
+.docs-site .VPDoc .aside-container {
+  scroll-padding-block: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 40px) 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 点击目录时 VitePress 会先聚焦标题，翻页及普通路由切换不需要平滑滚动。 */
+  html:has(.docs-site .vp-doc :is(h2, h3):focus),
+  .docs-site .VPDoc .aside-container {
+    scroll-behavior: smooth;
+  }
 }
 
 .docs-site .VPDocFooter .prev-next {
@@ -531,7 +552,6 @@
   }
 
   .docs-site .VPDoc > .container {
-    max-width: 1280px;
     gap: 40px;
   }
 

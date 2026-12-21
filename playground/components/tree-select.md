@@ -6,15 +6,15 @@ import TreeSelectParentDemo from '../examples/TreeSelectParentDemo.vue'
 
 # TreeSelect 树形选择器
 
-用 `ZTreeSelect` 从下拉树中选择一项或多项。通过 `v-model` 绑定节点键，默认读取 `value` 字段，键值须在整棵树中唯一
+从下拉树中选择一个或多个节点。
 
 ## 搜索与单选
 
-在输入框中搜索「南京」，选择后可以在下方看到城市键。再次打开时，选中的城市以底色突出，使用方向键移动只改变当前定位，按 Enter 才会提交。
+通过 `v-model` 绑定节点键，默认读取 `value` 字段。键值须在整棵树中唯一。
 
-默认点击父节点展开分支，选择叶子后关闭面板。设置 `check-strictly` 后可以直接选择父节点，点击箭头仍可展开
+开启 `filterable` 后输入「南京」，按方向键定位，按 Enter 选中，按 Escape 关闭。再次打开时，选中项以底色突出。
 
-打开 `filterable` 后，输入关键词可按标签搜索。方向键移动，Enter 选中，Escape 关闭
+默认点击父节点展开分支，选中叶节点后关闭面板。启用 `check-strictly` 后可以选择父节点，点击箭头仍可展开。
 
 <DemoExample>
 
@@ -106,13 +106,22 @@ import TreeSelectParentDemo from '../examples/TreeSelectParentDemo.vue'
 
 ### 插槽
 
-- `default({ node, data })` 自定义节点内容
-- `prefix` 自定义选择框前缀
-- `empty` 自定义空状态
+| 名称     | 说明                                  |
+| -------- | ------------------------------------- |
+| 默认     | 接收 `{ node, data }`，自定义节点内容 |
+| `empty`  | 无数据或筛选无结果时的内容            |
+| `prefix` | 选择框前缀                            |
 
 ### 实例
 
-`focus()` 和 `blur()` 控制选择框焦点。面板打开时可通过 `treeRef` 访问树实例
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
+
+| 属性      | 说明                     |
+| --------- | ------------------------ |
+| `treeRef` | 面板打开时可访问的树实例 |
 
 ## CSS 类名
 

@@ -5,7 +5,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 # Form 表单
 
-收集、校验和提交表单数据
+收集、校验和提交表单数据。
 
 ## 基础用法
 
@@ -86,19 +86,19 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ### 事件
 
-| 事件       | 说明               | 参数                     |
-| ---------- | ------------------ | ------------------------ |
-| `validate` | 字段完成校验后触发 | `prop, isValid, message` |
+| 事件       | 参数                     | 说明               |
+| ---------- | ------------------------ | ------------------ |
+| `validate` | `prop, isValid, message` | 字段完成校验后触发 |
 
 ### 插槽
 
-| 插槽      | 说明             |
-| --------- | ---------------- |
-| `default` | 表单字段与操作区 |
+| 名称 | 说明             |
+| ---- | ---------------- |
+| 默认 | 表单字段与操作区 |
 
 ### 实例
 
-| 方法或属性                         | 合同                                     |
+| 方法                               | 说明                                     |
 | ---------------------------------- | ---------------------------------------- |
 | `validate(callback?)`              | 校验全部字段，返回 `Promise<boolean>`    |
 | `validateField(props?, callback?)` | 校验全部或指定字段                       |
@@ -106,8 +106,12 @@ import FormDemo from '../examples/FormDemo.vue'
 | `clearValidate(props?)`            | 清空全部或指定字段的组件错误，不修改模型 |
 | `scrollToField(prop)`              | 滚动到字段                               |
 | `focusField(prop)`                 | 聚焦实际控件                             |
-| `fields / getField(prop)`          | 已登记字段列表 / 指定字段上下文          |
+| `getField(prop)`                   | 返回指定字段的上下文                     |
 | `setInitialValues(model)`          | 更新重置基准，不修改当前模型             |
+
+| 属性     | 说明           |
+| -------- | -------------- |
+| `fields` | 已登记字段列表 |
 
 未传 callback 时，校验通过 resolve `true`，失败 reject 按字段组织的错误对象；传入 callback 时调用 `(isValid, invalidFields?)`，失败 resolve `false`。后一次校验、清空或卸载使旧的异步结果失效，被取代的校验返回 `false`
 
@@ -117,7 +121,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 `clearValidate` 不修改调用方提供的 `error / validate-status`
 
-## FormItem API
+## FormItem API {#formitem-api}
 
 ### 属性 {#zformitem}
 
@@ -136,16 +140,16 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ### 插槽
 
-| 插槽          | 说明             |
+| 名称          | 说明             |
 | ------------- | ---------------- |
-| `default`     | 字段控件         |
+| 默认          | 字段控件         |
 | `label`       | 自定义标签       |
 | `label-extra` | 标签旁的辅助内容 |
 | `extra`       | 字段辅助内容     |
 
 ### 实例
 
-| 方法或属性                                     | 说明                       |
+| 方法                                           | 说明                       |
 | ---------------------------------------------- | -------------------------- |
 | `validate(trigger?, callback?)`                | 校验当前字段               |
 | `resetField()`                                 | 恢复字段初值并清空校验状态 |
@@ -153,8 +157,11 @@ import FormDemo from '../examples/FormDemo.vue'
 | `setInitialValue(value)` / `getInitialValue()` | 设置或读取重置基准         |
 | `focus()`                                      | 聚焦字段控件               |
 | `scrollIntoView(options?)`                     | 滚动到当前字段             |
-| `validateState` / `validateMessage`            | 当前校验状态与提示         |
-| `fieldValue`                                   | 当前字段值                 |
+
+| 属性                                | 说明               |
+| ----------------------------------- | ------------------ |
+| `validateState` / `validateMessage` | 当前校验状态与提示 |
+| `fieldValue`                        | 当前字段值         |
 
 ## CSS 类名
 

@@ -6,9 +6,11 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 # InputNumber 数字输入
 
-用于数量、金额等需要数值范围、步长或小数精度的字段。编号等需要保留前导零的内容请使用 [Input](./input.md)
+输入或逐步调整数值，支持限制范围和精度。
 
 ## 基础用法
+
+编号等需要保留前导零的内容请用 [Input](./input.md)。
 
 并发数量限制在 1 到 100 之间。输入 120 后移开焦点，数值会修正为 100，增加按钮随之禁用。默认清空再失焦会恢复原值
 
@@ -90,20 +92,27 @@ import InputNumberStepDemo from '../examples/InputNumberStepDemo.vue'
 
 设置 `formatter` 或 `parser` 后使用文本输入框。直接修改绑定值时，请自行检查精度和取值范围
 
-### 插槽
-
-- `prefix` 显示在输入框前
-- `suffix` 显示在输入框后，优先于 `unit`
-
 ### 事件
 
-- `update:modelValue / change(value)` 在提交或步进改变数值时触发。默认传入 `number`，显式允许清空为 `null` 时传入 `number | null`
-- `input(value: string)` 传入用户编辑的原始文本，可能为空
-- `focus / blur(event: FocusEvent)` 在焦点变化时触发
+| 事件                         | 参数                    | 说明                                                   |
+| ---------------------------- | ----------------------- | ------------------------------------------------------ |
+| `update:modelValue / change` | `value: number \| null` | 提交或步进改变数值，显式允许清空为 `null` 时才返回空值 |
+| `input`                      | `value: string`         | 编辑中的原始文本，可能为空                             |
+| `focus / blur`               | `event: FocusEvent`     | 控件获得或失去焦点                                     |
+
+### 插槽
+
+| 名称     | 说明                      |
+| -------- | ------------------------- |
+| `prefix` | 输入区前缀                |
+| `suffix` | 输入区后缀，优先于 `unit` |
 
 ### 实例
 
-`focus()`、`blur()`
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
 
 ## CSS 类名
 

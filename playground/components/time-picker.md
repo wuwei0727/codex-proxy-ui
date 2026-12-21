@@ -6,7 +6,7 @@ import TimePickerCommitDemo from '../examples/TimePickerCommitDemo.vue'
 
 # TimePicker 时间选择器
 
-输入一个时间，或在面板中滚动选择时、分、秒
+输入时间，或滚动选择时、分、秒。
 
 ## 按分钟选择
 
@@ -106,20 +106,27 @@ import TimePickerCommitDemo from '../examples/TimePickerCommitDemo.vue'
 
 ### 事件
 
-- `update:modelValue / change(value: TimePickerValue)` 在确认、失焦或清空导致值变化时触发
-- `clear()` 在点击清空图标时触发
-- `focus / blur(event: FocusEvent)` 在聚焦输入框或离开控件时触发
-- `visible-change(visible: boolean)` 在面板打开或关闭时触发
+| 事件                         | 参数                     | 说明                       |
+| ---------------------------- | ------------------------ | -------------------------- |
+| `update:modelValue / change` | `value: TimePickerValue` | 确认、失焦或清空导致值变化 |
+| `clear`                      | 无                       | 点击清空图标               |
+| `visible-change`             | `visible: boolean`       | 面板打开或关闭             |
+| `focus / blur`               | `event: FocusEvent`      | 控件获得或失去焦点         |
 
 ### 实例
 
-`focus()`、`blur()`、`handleOpen()`、`handleClose()`
+| 方法            | 说明         |
+| --------------- | ------------ |
+| `focus()`       | 聚焦控件     |
+| `blur()`        | 移出焦点     |
+| `handleOpen()`  | 打开选择面板 |
+| `handleClose()` | 关闭选择面板 |
 
 ## CSS 类名
 
 面板默认挂载到 `body`。可用 `.z-time-picker__panel .z-time-column__option.is-selected` 定位各列当前选项
 
-| 选择器                                                                                  | 作用位置                                 |
+| 选择器                                                                                  | 位置                                     |
 | --------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `.z-time-picker`                                                                        | 时间选择器根节点，合并传入的 `class`     |
 | `.z-time-picker--small`、`.z-time-picker--default`、`.z-time-picker--large`             | 根节点的实际尺寸                         |

@@ -8,9 +8,11 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 # InputTag 标签输入
 
-把多个输入值保存为有序字符串数组。当前正在编辑的文字在确认后才进入数组
+将多个输入值保存为可单独移除的标签。
 
 ## 基础用法
+
+输入文字确认后才会写入绑定的字符串数组。
 
 输入 `30 8 * * 1,3,5` 后按回车。组件去掉首尾空白，保留中间的空格和逗号，整行形成一个标签。纯空白不会添加，输入为空时按退格删除最后一项
 
@@ -126,19 +128,30 @@ import InputTagLimitDemo from '../examples/InputTagLimitDemo.vue'
 
 ### 事件
 
-- `change(tags: string[])`：用户添加、删除、清空或重排标签
-- `add-tag(tag: string)`、`remove-tag(tag: string, index: number)`：添加或删除一项
-- `drag-tag(oldIndex, newIndex, position)`：排序后的索引（从 0 开始）和相对放置方向（`before` / `after`）
-- `clear()`：清空标签与草稿
-- `focus / blur(event: FocusEvent)`：焦点进入或离开控件
+| 事件                | 参数                           | 说明                                                |
+| ------------------- | ------------------------------ | --------------------------------------------------- |
+| `update:modelValue` | `tags: string[]`               | 请求更新标签列表                                    |
+| `change`            | `tags: string[]`               | 用户添加、删除、清空或重排标签                      |
+| `add-tag`           | `tag: string`                  | 添加标签                                            |
+| `remove-tag`        | `tag: string, index: number`   | 删除标签                                            |
+| `drag-tag`          | `oldIndex, newIndex, position` | 拖动排序，索引从 0 开始，位置为 `before` 或 `after` |
+| `clear`             | 无                             | 清空标签和草稿                                      |
+| `focus / blur`      | `event: FocusEvent`            | 控件获得或失去焦点                                  |
 
 ### 插槽
 
-`prefix`、`suffix` 位于标签输入区两侧
+| 名称     | 说明       |
+| -------- | ---------- |
+| `prefix` | 输入区前缀 |
+| `suffix` | 输入区后缀 |
 
 ### 实例
 
-`focus()` 聚焦输入框，`commit()` 确认当前草稿，`clear()` 清空内容
+| 方法       | 说明         |
+| ---------- | ------------ |
+| `focus()`  | 聚焦输入框   |
+| `commit()` | 确认当前草稿 |
+| `clear()`  | 清空内容     |
 
 ## CSS 类名
 

@@ -5,9 +5,11 @@ import SkeletonListDemo from '../examples/SkeletonListDemo.vue'
 
 # Skeleton 骨架屏
 
-用 `ZSkeleton` 在首次加载时预留内容位置。每个实例绘制一个占位元素，数量、排列和替换时机由页面控制
+在内容加载前用占位元素预留空间。
 
 ## 基础用法
+
+每个实例绘制一个占位元素，数量、排列和替换时机由页面控制。
 
 用圆形预留头像，用两段不同宽度的文字预留标题与摘要，再用矩形预留配图。关闭「播放动画」只会停止动画，仍保留占位元素
 
@@ -54,8 +56,6 @@ import SkeletonListDemo from '../examples/SkeletonListDemo.vue'
 | `animated` | 播放加载动画，尊重减少动态效果设置 | `boolean`                       | `true`    |
 
 `text` 自带 `h-3` 高度，宽度交给布局控制。`block` 需要给出高度，`circle` 需要设置相同的宽和高，否则会呈椭圆形。加载期间可在列表容器设置 `aria-busy`，将纯装饰的占位元素标记为 `aria-hidden`
-
-### 事件、插槽与实例
 
 无自定义事件、插槽或公开方法
 
