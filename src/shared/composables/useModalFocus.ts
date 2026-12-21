@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { nextTick, onBeforeUnmount } from 'vue'
-import { getModalFocusTarget, rememberModalFocus } from '../utils/dialogFocus'
+import { captureModalFocus, releaseModalFocus, rememberModalFocus } from '../utils/dialogFocus'
 import { focusableElements } from '../utils/focusable'
 import { useEscapeLayer } from './useEscapeLayer'
 
@@ -10,17 +10,17 @@ export function useModalFocus(panel: Readonly<Ref<HTMLElement | null>>, options:
   onEscape: () => void | false
 }) {
   const handleEscape = useEscapeLayer(options.isOpen, options.onEscape)
-  let previouslyFocused: HTMLElement | null = null
+  let previouslyFocused: WeakRef<HTMLElement>[] = []
 
   function rememberFocus() {
-    previouslyFocused = getModalFocusTarget(document.activeElement)
+    previouslyFocused = captureModalFocus(document.activeElement)
   }
 
   function focusInitial() {
     if (!panel.value || !options.isOpen())
       return
     rememberModalFocus(panel.value, previouslyFocused, options.isOpen)
-    const first = focusableElements(panel.value)[0]
+    const first = focusableElements(panel.value, 1)[0]
     ;(first ?? panel.value).focus()
   }
 
@@ -60,10 +60,10 @@ export function useModalFocus(panel: Readonly<Ref<HTMLElement | null>>, options:
     // 连续打开其他弹窗时，退场不能抢走新窗口已取得的焦点
     const active = document.activeElement
     const focusStayedInModal = active === document.body || active === document.documentElement || panel.value?.contains(active)
-    const target = getModalFocusTarget(previouslyFocused)
-    if (focusStayedInModal && target?.isConnected)
-      target.focus()
-    previouslyFocused = null
+    const target = releaseModalFocus(panel.value, previouslyFocused)
+    previouslyFocused = []
+    if (focusStayedInModal)
+      target?.focus()
   }
 
   onBeforeUnmount(restoreFocus)

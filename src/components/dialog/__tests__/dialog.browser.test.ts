@@ -395,6 +395,40 @@ it('keeps dragging and fullscreen inside the available area when the top inset c
   expect(panel.element().getBoundingClientRect().y).toBe(fullscreen.y)
 })
 
+it('先关闭底层弹窗再交叉重开，最后仍能回到最初的按钮', async () => {
+  const open = ref([false, false])
+  const host = mount({
+    render: () => [
+      h('button', 'Open'),
+      h(Dialog, { title: 'First', modelValue: open.value[0] }),
+      h(Dialog, { title: 'Second', modelValue: open.value[1] }),
+    ],
+  }, {
+    attachTo: document.body,
+    global: {
+      stubs: { transition: false },
+    },
+  })
+  const opener = host.get('button').element
+  opener.focus()
+  const dialogs = host.findAllComponents(Dialog)
+  async function toggle(index: number, visible: boolean) {
+    const event = visible ? 'opened' : 'closed'
+    const dialog = dialogs[index]!
+    const count = dialog.emitted(event)?.length ?? 0
+    open.value[index] = visible
+    await expect.poll(() => dialog.emitted(event)?.length).toBe(count + 1)
+  }
+  await toggle(0, true)
+  await toggle(1, true)
+  await toggle(0, false)
+  await toggle(0, true)
+  await toggle(0, false)
+  expect(page.getByRole('dialog', { name: 'Second' }).element().contains(document.activeElement)).toBe(true)
+  await toggle(1, false)
+  expect(document.activeElement).toBe(opener)
+})
+
 it('keeps scrolling locked until the last dialog closes and restores the body style', async () => {
   const initialStyle = document.body.style.cssText
   const visible = ref(true)
