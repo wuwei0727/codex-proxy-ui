@@ -1,5 +1,5 @@
 .z-cascader {
-  @apply w-[190px] min-w-0;
+  @apply w-47.5 min-w-0;
 }
 .z-cascader__wrapper {
   @apply relative flex w-full items-center gap-2 text-left font-emphasis leading-none;
@@ -14,7 +14,10 @@
   @apply w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0;
 }
 .z-cascader.is-selected .z-cascader__input::placeholder {
-  @apply text-z-text font-emphasis;
+  @apply font-emphasis;
+}
+.z-cascader.is-open .z-cascader__input[readonly] {
+  @apply text-z-text-quaternary;
 }
 .z-cascader__indicator {
   @apply relative inline-grid size-(--field-row) shrink-0 place-items-center text-(--field-affix);
@@ -58,7 +61,7 @@
   @apply bg-z-bg-elevated shadow-z;
 }
 .z-cascader-panel__menu {
-  @apply relative box-border w-max min-w-[180px] flex-none overflow-y-auto overscroll-contain p-1;
+  @apply relative box-border w-max min-w-45 flex-none overflow-y-auto overscroll-contain p-1;
 }
 .z-cascader-panel__label {
   @apply min-w-0 flex-1 truncate;

@@ -93,7 +93,7 @@ const shown = computed(() => props.collapseTags
   ? tags.value.slice(0, props.maxCollapseTags)
   : tags.value)
 const hidden = computed(() => tags.value.slice(shown.value.length).map(tag => ({ value: tag.key, label: tag.text, disabled: !tag.closable })))
-const canClear = computed(() => props.clearable && !disabled.value && checkedNodes.value.length && !query.value)
+const canClear = computed(() => props.clearable && !disabled.value && !open.value && checkedNodes.value.length > 0)
 // 普通菜单按列自然展开。只有搜索建议面板使用 fitInputWidth。
 const suggestionStyle = computed(() => {
   if (!suggestions.value)
@@ -173,12 +173,15 @@ watch(disabled, (value) => {
     open.value = false
 })
 watch(open, (visible) => {
-  if (!visible)
-    query.value = ''
   if (visible) {
+    // 快速重开会中断上次退场，此时不会触发 closed。
+    suggestions.value = undefined
     state.loadLazyRootNodes()
     state.reveal()
     void nextTick(() => cascaderPanelRef.value?.scrollToExpandingNode())
+  }
+  else {
+    query.value = ''
   }
   emit('visibleChange', visible)
 })
@@ -198,6 +201,9 @@ watch([
   query,
   () => props.filterable,
 ], ([keyword, filterable], _, onCleanup) => {
+  // 关闭时立即取消筛选，保留搜索结果和宽度直到浮层退场结束。
+  if (!open.value)
+    return
   if (suggestions.value)
     state.reveal()
   suggestions.value = undefined
@@ -251,6 +257,7 @@ defineExpose({
     :trigger="[]"
     :disabled="disabled"
     :show-arrow="false"
+    @closed="suggestions = undefined"
   >
     <template #reference>
       <div ref="control" class="group/field" :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open, inset: tags.length ? 'item' : 'text', trailing: true })]">

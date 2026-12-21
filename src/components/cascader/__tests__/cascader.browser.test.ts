@@ -63,6 +63,36 @@ it('筛选保留最新结果，旧的异步 beforeFilter 不会覆盖新输入',
   await option.click()
   expect(view.vm.presentText).toBe('North / B')
 })
+
+it('搜索选中时立即回显，搜索结果保持原宽淡出，重新展开后恢复级联菜单', async () => {
+  const view = mount(Cascader, {
+    attachTo: document.body,
+    props: { options, filterable: true, debounce: 0 },
+    global: {
+      stubs: { transition: false },
+    },
+  })
+  const field = page.getByRole('combobox')
+  await field.click()
+  await field.fill('B')
+  const result = page.getByRole('treeitem', { name: 'North / B' })
+  await expect.element(result).toBeVisible()
+  const tree = page.getByRole('tree').element()
+  const panel = tree.closest('[data-z-overlay]')!
+  await expect.poll(() => getComputedStyle(panel).opacity).toBe('1')
+  const width = tree.getBoundingClientRect().width
+  await result.click()
+  expect(view.emitted('change')).toHaveLength(1)
+  expect(view.get('input').element.value).toBe('North / B')
+  expect(field.element().getAttribute('aria-expanded')).toBe('false')
+  expect(tree.textContent).toBe('North / B')
+  expect(tree.getBoundingClientRect().width).toBe(width)
+  await expect.poll(() => getComputedStyle(panel).display).toBe('none')
+  expect(tree.querySelectorAll('[role=group]')).toHaveLength(2)
+  await field.click()
+  await expect.element(page.getByRole('treeitem', { name: 'B', exact: true })).toHaveAttribute('aria-selected', 'true')
+})
+
 it('虚拟列表滚动到末项时仍能通过键盘选择', async () => {
   const view = mount(CascaderPanel, {
     attachTo: document.body,
@@ -83,6 +113,40 @@ it('虚拟列表滚动到末项时仍能通过键盘选择', async () => {
   expect(view.emitted('change')?.[0]).toEqual([
     [999],
   ])
+})
+
+it.each([true, false])('单选重开时弱化已选文字，输入和收起后恢复正常文字颜色（filterable=%s）', async (filterable) => {
+  applyTheme(document.documentElement, createTheme())
+  const view = mount(Cascader, {
+    attachTo: document.body,
+    props: { options, filterable, clearable: true },
+  })
+  const field = page.getByRole('combobox')
+  const input = view.get('input').element
+  const muted = getComputedStyle(input, '::placeholder').color
+  const normal = getComputedStyle(input).color
+  expect(normal).not.toBe(muted)
+  await view.setProps({
+    modelValue: [0, 'b'],
+  })
+  await expect.element(field).toHaveValue('North / B')
+  await field.click()
+  expect(view.find('.z-cascader__clear').exists()).toBe(false)
+  if (filterable) {
+    expect(input.value).toBe('')
+    expect(input.placeholder).toBe('North / B')
+    expect(getComputedStyle(input, '::placeholder').color).toBe(muted)
+    await field.fill('B')
+    expect(getComputedStyle(input).color).toBe(normal)
+  }
+  else {
+    expect(input.value).toBe('North / B')
+    expect(getComputedStyle(input).color).toBe(muted)
+  }
+  await userEvent.keyboard('{Escape}')
+  await expect.element(field).toHaveValue('North / B')
+  expect(getComputedStyle(input).color).toBe(normal)
+  expect(view.find('.z-cascader__clear').exists()).toBe(true)
 })
 
 it('普通菜单逐列展开，选中重开后保持列宽，单选叶子不显示对号', async () => {
