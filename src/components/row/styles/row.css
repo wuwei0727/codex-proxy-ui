@@ -1,0 +1,28 @@
+.z-row {
+  @apply relative box-border flex flex-wrap;
+}
+
+.z-row--center {
+  @apply justify-center;
+}
+.z-row--end {
+  @apply justify-end;
+}
+.z-row--space-between {
+  @apply justify-between;
+}
+.z-row--space-around {
+  @apply justify-around;
+}
+.z-row--space-evenly {
+  @apply justify-evenly;
+}
+.z-row--top {
+  @apply items-start;
+}
+.z-row--middle {
+  @apply items-center;
+}
+.z-row--bottom {
+  @apply items-end;
+}

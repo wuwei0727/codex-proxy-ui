@@ -12,6 +12,12 @@ export interface UiLocale {
     empty: string
     value: string
   }
+  splitter: {
+    resize: string
+    start: string
+    end: string
+    restore: string
+  }
   image: {
     preview: string
     error: string

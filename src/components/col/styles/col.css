@@ -1,0 +1,58 @@
+.z-col {
+  @apply relative box-border min-w-0;
+  display: var(--col-display);
+  flex: 0 0 var(--col-width);
+  max-width: var(--col-width);
+  margin-inline-start: var(--col-offset);
+  inset-inline-start: var(--col-shift);
+}
+
+@media (width < 768px) {
+  .z-col--xs {
+    display: var(--col-xs-display);
+    flex-basis: var(--col-xs-width);
+    max-width: var(--col-xs-width);
+    margin-inline-start: var(--col-xs-offset);
+    inset-inline-start: var(--col-xs-shift);
+  }
+}
+
+@media (width >= 768px) {
+  .z-col--sm {
+    display: var(--col-sm-display);
+    flex-basis: var(--col-sm-width);
+    max-width: var(--col-sm-width);
+    margin-inline-start: var(--col-sm-offset);
+    inset-inline-start: var(--col-sm-shift);
+  }
+}
+
+@media (width >= 992px) {
+  .z-col--md {
+    display: var(--col-md-display);
+    flex-basis: var(--col-md-width);
+    max-width: var(--col-md-width);
+    margin-inline-start: var(--col-md-offset);
+    inset-inline-start: var(--col-md-shift);
+  }
+}
+
+@media (width >= 1200px) {
+  .z-col--lg {
+    display: var(--col-lg-display);
+    flex-basis: var(--col-lg-width);
+    max-width: var(--col-lg-width);
+    margin-inline-start: var(--col-lg-offset);
+    inset-inline-start: var(--col-lg-shift);
+  }
+}
+
+@media (width >= 1920px) {
+  .z-col--xl {
+    display: var(--col-xl-display);
+    flex-basis: var(--col-xl-width);
+    max-width: var(--col-xl-width);
+    margin-inline-start: var(--col-xl-offset);
+    inset-inline-start: var(--col-xl-shift);
+  }
+}

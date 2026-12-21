@@ -29,6 +29,12 @@ const locale: UiLocale = {
     empty: '暫無數據',
     value: '數值',
   },
+  splitter: {
+    resize: '調整面板大小',
+    start: '收合前一個面板',
+    end: '收合下一個面板',
+    restore: '展開面板',
+  },
   image: {
     preview: '預覽圖片',
     error: '圖片載入失敗',

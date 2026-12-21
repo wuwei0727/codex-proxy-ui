@@ -93,3 +93,24 @@ export const invalidUpload: UploadProps = {
   // @ts-expect-error 上传前回调不能用文件名代替文件对象
   beforeUpload: file => file.name,
 }
+
+export const column: import('@codex-proxy/ui/col').ColProps = {
+  xs: 24,
+  md: { span: 8, offset: 2 },
+}
+export const row: import('@codex-proxy/ui/row').RowProps = { justify: 'space-evenly', align: 'middle' }
+export const container: import('@codex-proxy/ui/container').ContainerProps = { direction: 'vertical' }
+export const pane: import('@codex-proxy/ui/splitter').SplitterPanelProps = { size: '30%', min: 80, collapsible: true }
+export const cascade: import('@codex-proxy/ui/cascader').CascaderComponentProps = {
+  props: {
+    multiple: true,
+    emitPath: false,
+    label: 'name',
+    lazyLoad(node, resolve) {
+      resolve([
+        { value: node.level, leaf: true },
+      ])
+    },
+  },
+  filterMethod: (node, query) => node.text.includes(query),
+}

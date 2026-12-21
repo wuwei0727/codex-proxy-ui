@@ -3,7 +3,7 @@ pageClass: component-catalog
 ---
 
 <script setup lang="ts">
-import { Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrdered, Clock, ListTree, Upload, Image, Images, FolderTree, History, PanelRight, CircleHelp, MessageSquare, AlignLeft, AppWindow, Badge, Bell, CalendarDays, ChevronsUpDown, CircleAlert, CircleDot, CircleUserRound, ClipboardList, Columns3, Ellipsis, FileText, Gauge, Hash, Inbox, LayoutList, List, ListChecks, ListFilter, Link2, Loader, MessageCircle, MessageSquareWarning, MousePointerClick, PanelLeft, PanelTop, PanelsTopLeft, Pipette, ScrollText, Settings2, Shapes, SlidersHorizontal, Sparkles, SquareCheck, SquareMousePointer, Table2, Tag, Tags, TextCursorInput, ToggleRight, Type } from '@lucide/vue'
+import { Grid2X2, LayoutDashboard, Columns2, Network, Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrdered, Clock, ListTree, Upload, Image, Images, FolderTree, History, PanelRight, CircleHelp, MessageSquare, AlignLeft, AppWindow, Badge, Bell, CalendarDays, ChevronsUpDown, CircleAlert, CircleDot, CircleUserRound, ClipboardList, Columns3, Ellipsis, FileText, Gauge, Hash, Inbox, LayoutList, List, ListChecks, ListFilter, Link2, Loader, MessageCircle, MessageSquareWarning, MousePointerClick, PanelLeft, PanelTop, PanelsTopLeft, Pipette, ScrollText, Settings2, Shapes, SlidersHorizontal, Sparkles, SquareCheck, SquareMousePointer, Table2, Tag, Tags, TextCursorInput, ToggleRight, Type } from '@lucide/vue'
 </script>
 
 # 组件总览
@@ -17,6 +17,9 @@ import { Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrde
 - [<Link2 aria-hidden="true" /> **ZLink 链接** 打开页面或跳转到锚点](./link.md)
 - [<Type aria-hidden="true" /> **ZText 文本** 语义颜色和单行或多行截断](./text.md)
 - [<ScrollText aria-hidden="true" /> **ZScrollbar 滚动容器** 在指定区域内横向或纵向滚动](./scrollbar.md)
+- [<Grid2X2 aria-hidden="true" /> **ZRow / ZCol 布局** 组合响应式的 24 栏栅格](./layout.md)
+- [<LayoutDashboard aria-hidden="true" /> **ZContainer 布局容器** 组织页头、侧栏、主体与页脚](./container.md)
+- [<Columns2 aria-hidden="true" /> **ZSplitter 分隔面板** 拖动或折叠相邻区域](./splitter.md)
 - [<BetweenHorizontalStart aria-hidden="true" /> **ZSpace 间距** 按方向排列元素并统一留白](./space.md)
 
 ## 配置组件
@@ -25,6 +28,8 @@ import { Stamp, MapPinned, BetweenHorizontalStart, SeparatorHorizontal, ListOrde
 
 ## 表单组件
 
+- [<Network aria-hidden="true" /> **ZCascader 级联选择器** 逐级选择路径或节点](./cascader.md)
+- [<Network aria-hidden="true" /> **ZCascaderPanel 级联面板** 在页面内逐级浏览和选择](./cascader.md#cascader-panel)
 - [<SquareCheck aria-hidden="true" /> **ZCheckbox 复选框** 独立开关与多项选择](./checkbox.md)
 - [<ListChecks aria-hidden="true" /> **ZCheckboxGroup 复选框组** 在一组选项中选择多项](./checkbox.md#checkbox-group)
 - [<Pipette aria-hidden="true" /> **ZColorPicker 颜色选择** 预设色、颜色输入与透明度](./color-picker.md)

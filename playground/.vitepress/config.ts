@@ -67,6 +67,9 @@ export default defineConfig({
             { text: 'Link 链接', link: '/components/link' },
             { text: 'Text 文本', link: '/components/text' },
             { text: 'Scrollbar 滚动容器', link: '/components/scrollbar' },
+            { text: 'Layout 布局', link: '/components/layout' },
+            { text: 'Container 布局容器', link: '/components/container' },
+            { text: 'Splitter 分隔面板', link: '/components/splitter' },
             { text: 'Space 间距', link: '/components/space' },
           ],
         },
@@ -81,6 +84,14 @@ export default defineConfig({
           text: '表单组件',
           collapsed: false,
           items: [
+            {
+              text: 'Cascader 级联选择器',
+              link: '/components/cascader',
+              items: [
+                { text: '基础用法', link: '/components/cascader#basic' },
+                { text: 'CascaderPanel 级联面板', link: '/components/cascader#cascader-panel' },
+              ],
+            },
             {
               text: 'Checkbox 复选框',
               link: '/components/checkbox',

@@ -29,6 +29,12 @@ const locale: UiLocale = {
     empty: 'No data',
     value: 'Value',
   },
+  splitter: {
+    resize: 'Resize panels',
+    start: 'Collapse previous panel',
+    end: 'Collapse next panel',
+    restore: 'Restore panel',
+  },
   image: {
     preview: 'Preview image',
     error: 'Image failed to load',

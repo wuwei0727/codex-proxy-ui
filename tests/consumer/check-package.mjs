@@ -152,6 +152,11 @@ async function checkClassPrefix() {
 
   const css = output.find(file => file.type === 'asset' && file.fileName.endsWith('.css'))?.source
   for (const selector of [
+    'desk-ui-row',
+    'desk-ui-col--md',
+    'desk-ui-container',
+    'desk-ui-splitter__handle',
+    'desk-ui-cascader-panel__menu',
     'desk-ui-text--primary',
     'desk-ui-dialog__title',
     'desk-ui-loading',
