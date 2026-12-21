@@ -72,6 +72,15 @@ const fit = useTagFit(list, samples, candidates, () => model.value.length)
 const visible = computed(() => props.collapseTags
   ? candidates.value.slice(0, fit.value)
   : model.value)
+// 松手时让位动画可能还在进行。按标签和同名出现次序复用节点，避免位移动画换到其他标签上。
+const dragKeys = computed(() => {
+  const counts = new Map<string, number>()
+  return visible.value.map((label) => {
+    const count = (counts.get(label) ?? 0) + 1
+    counts.set(label, count)
+    return `${count}:${label}`
+  })
+})
 const hidden = computed(() => model.value.slice(visible.value.length).map((label, i) => ({ label, value: visible.value.length + i })))
 const canDrag = computed(() => props.draggable && editable.value && visible.value.length > 1)
 const { sortable } = useSortableList(() => canDrag.value ? list.value : null, () => model.value, {
@@ -186,7 +195,7 @@ defineExpose({ focus, commit, clear })
     <div ref="list" :class="[ns.e('list'), collapseTags ? 'flex-nowrap' : 'flex-wrap']">
       <Tag
         v-for="(tag, index) in visible"
-        :key="index"
+        :key="draggable ? dragKeys[index] : index"
         data-input-tag
         :class="[ns.e('tag'), inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', sortable && 'cursor-grab select-none active:cursor-grabbing']"
         :size="tagSize"

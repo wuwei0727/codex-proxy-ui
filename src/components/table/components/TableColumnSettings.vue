@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { TableColumnOption } from '../types'
 import { Columns3, GripVertical } from '@lucide/vue'
-import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { useNamespace } from '../../../shared/composables/useNamespace'
@@ -11,7 +10,6 @@ import Checkbox from '../../checkbox/Checkbox.vue'
 import IconButton from '../../icon-button/IconButton.vue'
 import Popover from '../../popover/Popover.vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
-import { tableMotion } from '../utils/motion'
 
 const props = defineProps<{
   options: TableColumnOption[]
@@ -35,10 +33,6 @@ const visibleCount = computed(() => props.options.filter(option => option.visibl
 const dragging = shallowRef(false)
 const hoveredColumnKey = shallowRef<string>()
 const announcement = shallowRef('')
-const preferredMotion = usePreferredReducedMotion()
-const reorderAnimation = computed(() => preferredMotion.value === 'reduce'
-  ? 0
-  : tableMotion.duration)
 const reorderable = computed(() => props.options.filter(option => option.reorderable))
 function sortableTarget() {
   return open.value && reorderable.value.length > 1
@@ -48,7 +42,6 @@ function sortableTarget() {
 
 const { move, sortable } = useSortableList(sortableTarget, () => props.options, {
   onReorder: options => emit('reorder', options.map(option => option.key)),
-  easing: tableMotion.easing,
   handle: '[data-column-handle]',
   draggable: '[data-reorderable="true"]',
   ghostClass: 'opacity-40',
@@ -82,10 +75,6 @@ function clearHoveredColumn() {
   if (!dragging.value)
     hoveredColumnKey.value = undefined
 }
-
-watch([sortable, reorderAnimation], ([list, duration]) => {
-  list?.option('animation', duration)
-})
 
 async function focusMovedColumn(key: string) {
   await nextTick()

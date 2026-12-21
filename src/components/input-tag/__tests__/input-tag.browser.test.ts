@@ -32,22 +32,41 @@ it('exposes collapsed tags and removes a hidden tag by its original index', asyn
   ])
 })
 
-it('reorders editable tags by dragging them in the field', async () => {
+it('向右拖动一格后快速松手，相邻标签滑动让位且只更新一次', async () => {
   const field = mount(InputTag, {
     attachTo: document.body,
     props: {
-      modelValue: ['Alpha', 'Beta', 'Gamma'],
-      draggable: true,
+      'modelValue': ['Alpha', 'Beta', 'Gamma'],
+      'draggable': true,
+      'onUpdate:modelValue': (modelValue: string[]) => {
+        void field.setProps({ modelValue })
+      },
     },
   })
   await expect.poll(() => getComputedStyle(field.get('[data-input-tag]').element).cursor).toBe('grab')
-  await page.getByText('Alpha', { exact: true }).dropTo(page.getByText('Gamma', { exact: true }))
-  await expect.poll(() => field.emitted('change')?.at(-1)).toEqual([
-    ['Beta', 'Gamma', 'Alpha'],
+  const neighbor = field.findAll('[data-input-tag]')[1]!.element
+  const start = neighbor.getBoundingClientRect().left
+  const end = field.get('[data-input-tag]').element.getBoundingClientRect().left
+  await page.getByText('Alpha', { exact: true }).dropTo(page.getByText('Beta', { exact: true }))
+  await expect.poll(() => {
+    const current = neighbor.getBoundingClientRect().left
+    return current > end && current < start
+  }, { interval: 10 }).toBe(true)
+  await expect.poll(() => neighbor.getBoundingClientRect().left).toBe(end)
+  expect(field.get('[data-input-tag]').element).toBe(neighbor)
+  expect(field.emitted('change')).toEqual([
+    [
+      ['Beta', 'Alpha', 'Gamma'],
+    ],
   ])
   expect(field.emitted('dragTag')).toEqual([
-    [0, 2, 'after'],
+    [0, 1, 'after'],
   ])
+  await page.getByText('Gamma', { exact: true }).dropTo(page.getByText('Beta', { exact: true }))
+  expect(field.emitted('change')?.at(-1)).toEqual([
+    ['Gamma', 'Beta', 'Alpha'],
+  ])
+  expect(field.emitted('dragTag')?.at(-1)).toEqual([2, 0, 'before'])
   await field.setProps({ readonly: true })
   expect(getComputedStyle(field.get('[data-input-tag]').element).cursor).not.toBe('grab')
 })

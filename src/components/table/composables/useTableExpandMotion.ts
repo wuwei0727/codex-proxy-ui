@@ -1,6 +1,6 @@
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { onScopeDispose } from 'vue'
-import { tableMotion } from '../utils/motion'
+import { baseMotion } from '../../../shared/utils/motion'
 
 export function useTableExpandMotion() {
   const preferredMotion = usePreferredReducedMotion()
@@ -25,7 +25,7 @@ export function useTableExpandMotion() {
         ? ['0', '1']
         : [opacity, '0'],
       overflow: ['hidden', 'hidden'],
-    }, tableMotion)
+    }, baseMotion)
     animations.set(content, animation)
     const clear = () => {
       if (animations.get(content) === animation)

@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { nextTick, toValue, watch } from 'vue'
-import { tableMotion } from '../utils/motion'
+import { baseMotion } from '../../../shared/utils/motion'
 
 export function useTableColumnMotion(
   table: MaybeRefOrGetter<HTMLTableElement | null>,
@@ -43,7 +43,7 @@ export function useTableColumnMotion(
       animations.push(element.animate([
         { transform: `translateX(${offset}px)` },
         { transform: 'translateX(0)' },
-      ], tableMotion))
+      ], baseMotion))
     }
   })
 }
