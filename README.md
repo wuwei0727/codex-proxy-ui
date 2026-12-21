@@ -35,7 +35,7 @@
 需要 Vue 3.5+ 和 Node.js 24+
 
 ```bash
-pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.18.0/codex-proxy-ui-0.18.0.tgz
+pnpm add https://github.com/zyycn/codex-proxy-ui/releases/download/v0.19.0/codex-proxy-ui-0.19.0.tgz
 ```
 
 `@codex-proxy/ui` 通过 [GitHub Releases](https://github.com/zyycn/codex-proxy-ui/releases) 分发，尚未发布到 npm。每个版本都附带 `.sha256` 校验文件。提交项目锁文件可固定版本和完整性摘要
