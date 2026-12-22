@@ -20,6 +20,25 @@ it('renders headings, links, tables and alerts in the shadow root, then replaces
   expect(root.querySelector('.markdown-body')?.textContent).toBe('')
 })
 
+it('移除正文链接、图片和内联图标的原生悬浮提示，保留可访问名称和代码示例', async () => {
+  const view = mount(Markdown, {
+    props: {
+      source: [
+        '[Docs](https://example.org "Open")',
+        '![Logo](/logo.svg "Brand")',
+        '<svg aria-label="Star"><title>Star</title></svg>',
+        '`<span title="Example">`',
+      ].join('\n\n'),
+    },
+  })
+  const root = view.element.shadowRoot!
+  expect(root.querySelector('[title], title')).toBeNull()
+  expect(root.querySelector('a')?.textContent).toBe('Docs')
+  expect(root.querySelector('img')?.alt).toBe('Logo')
+  expect(root.querySelector('svg')?.getAttribute('aria-label')).toBe('Star')
+  expect(root.querySelector('code')?.textContent).toBe('<span title="Example">')
+})
+
 it('copies the original fenced code and drops the copy button when the block is removed', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
