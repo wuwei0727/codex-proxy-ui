@@ -1,5 +1,5 @@
 import { Circle, Square, Star } from '@lucide/vue'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { ref } from 'vue'
 import { ZFormItem as FormItem } from '../../form'
@@ -20,16 +20,15 @@ const options = [
 it('搜索名称与标识，输入法回车不选择，禁用项不能被回车选中', async () => {
   const field = mount(IconPicker, {
     props: { options },
-    global: {
-      stubs: { teleport: true },
-    },
+    attachTo: document.body,
   })
   await flushPromises()
   await field.get('[aria-haspopup=dialog]').trigger('click')
-  const input = field.get('input')
+  const panel = new DOMWrapper(document.body).get('.z-popover__panel')
+  const input = panel.get('input')
   await input.setValue('方')
-  expect(field.findAll('[role=gridcell]')).toHaveLength(1)
-  expect(field.get('.z-icon-picker__panel .z-icon-picker__option.is-disabled').attributes('aria-label')).toBe('方形')
+  expect(panel.findAll('[role=gridcell]')).toHaveLength(1)
+  expect(panel.get('.z-icon-picker__panel .z-icon-picker__option.is-disabled').attributes('aria-label')).toBe('方形')
   await input.trigger('keydown', { key: 'Enter' })
   expect(field.emitted('change')).toBeUndefined()
   await input.setValue('STAR')

@@ -36,6 +36,33 @@ it('只在打开期间监听外部点击，连续开关和卸载不累积监听'
   }
 })
 
+it('并发面板只挂一组视口监听，最后一个面板卸载时释放', async () => {
+  const add = vi.spyOn(window, 'addEventListener')
+  const remove = vi.spyOn(window, 'removeEventListener')
+  try {
+    const first = mount(Popover, { slots })
+    const second = mount(Popover, { slots })
+    const viewport = (type: string) => type === 'resize' || type === 'scroll'
+    const added = () => add.mock.calls.filter(([type]) => viewport(type))
+    const removed = () => remove.mock.calls.filter(([type]) => viewport(type))
+    await nextTick()
+    expect(added()).toHaveLength(0)
+    await first.vm.open()
+    await second.vm.open()
+    expect(added()).toHaveLength(2)
+    first.unmount()
+    expect(removed()).toHaveLength(0)
+    second.unmount()
+    expect(removed()).toHaveLength(2)
+    for (const [type, listener] of added())
+      expect(removed().some(([name, handler]) => name === type && listener === handler)).toBe(true)
+  }
+  finally {
+    add.mockRestore()
+    remove.mockRestore()
+  }
+})
+
 it('toggles from its reference and honors disabled', async () => {
   const popover = mount(Popover, {
     attachTo: document.body,

@@ -1,53 +1,44 @@
 import type { CSSProperties, Ref } from 'vue'
-import type { PopoverPlacement, PopoverReference, PopoverSide } from '../types'
-import { computed, shallowRef, useId, watch } from 'vue'
+import type { PopoverOwner } from '../context'
+import type { PopoverPlacement, PopoverSide } from '../types'
+import { computed, shallowRef, watch } from 'vue'
 import { useFloatingPositionUpdates } from '../../../shared/composables/useFloatingPositionUpdates'
 import { fitFloatingPanel, supportsAnchorPosition, viewportPadding } from '../../../shared/utils/floatingPosition'
 import { choosePopoverPosition, popoverArrowPosition } from '../../../shared/utils/popoverPosition'
+import { registerPopoverAnchor } from '../utils/popoverAnchor'
+
+let sequence = 0
 
 export function usePopoverPosition(
-  props: Readonly<{ placement: PopoverPlacement, fallbackPlacements?: PopoverPlacement[], offset: number, showArrow: boolean }>,
-  open: Ref<boolean>,
-  reference: Ref<PopoverReference | null>,
-  popoverRef: Ref<HTMLElement | null>,
+  owner: Readonly<Ref<PopoverOwner | undefined>>,
+  popoverRef: Readonly<Ref<HTMLElement | null>>,
 ) {
-  const popoverStyle = shallowRef<CSSProperties>({})
-  const popoverArrowStyle = shallowRef<CSSProperties>({})
-  const popoverPlacement = shallowRef<PopoverPlacement>(props.placement)
-  const arrowEdge = computed(() => popoverArrowEdge(popoverPlacement.value))
-  const referenceElement = computed(() => typeof HTMLElement !== 'undefined' && reference.value instanceof HTMLElement
-    ? reference.value
-    : null)
-  const anchorName = `--z-popover-${useId()}`
+  const name = `--z-popover-${++sequence}`
+  const placement = shallowRef<PopoverPlacement>(owner.value?.options.placement ?? 'bottom')
+  const style = shallowRef<CSSProperties>()
+  const arrowStyle = shallowRef<CSSProperties>()
+  const arrowEdge = computed(() => popoverArrowEdge(placement.value))
+  const open = computed(() => !!owner.value?.open)
+  const referenceElement = computed(() => {
+    const reference = owner.value?.reference
+    return typeof HTMLElement !== 'undefined' && reference instanceof HTMLElement
+      ? reference
+      : null
+  })
 
-  watch(referenceElement, (element, _, onCleanup) => {
-    if (!supportsAnchorPosition || !element)
-      return
-
-    // 外部锚点可能已被其他浮层使用，保留原有名称并在切换或卸载时移除自己的名称
-    const original = element.style.getPropertyValue('anchor-name')
-    const priority = element.style.getPropertyPriority('anchor-name')
-    const existing = getComputedStyle(element).getPropertyValue('anchor-name').trim()
-    const previous = existing === 'none'
-      ? ''
-      : existing
-    element.style.setProperty('anchor-name', previous
-      ? `${previous}, ${anchorName}`
-      : anchorName, priority)
-    onCleanup(() => {
-      const names = element.style.getPropertyValue('anchor-name').split(',').map(name => name.trim())
-      const remaining = names.filter(name => name !== anchorName).join(', ')
-      element.style.setProperty('anchor-name', remaining === previous
-        ? original
-        : remaining, priority)
-    })
+  // 逐行读写 anchor-name 会让表格反复布局，只为打开的浮层登记锚点。
+  watch(() => open.value ? referenceElement.value : null, (element, _, onCleanup) => {
+    if (supportsAnchorPosition && element)
+      onCleanup(registerPopoverAnchor(element, name))
   }, { flush: 'post', immediate: true })
 
   function updatePopoverPosition() {
-    if (!open.value || !reference.value || !popoverRef.value)
+    const current = owner.value
+    if (!current?.open || !current.reference || !popoverRef.value)
       return
 
-    const triggerRect = reference.value.getBoundingClientRect()
+    const props = current.options
+    const triggerRect = current.reference.getBoundingClientRect()
     const { width: panelWidth, height: panelHeight } = popoverRef.value.getBoundingClientRect()
     const position = choosePopoverPosition({
       placement: props.placement,
@@ -59,13 +50,13 @@ export function usePopoverPosition(
       showArrow: props.showArrow,
       viewportPadding,
     })
-    popoverPlacement.value = position.placement
-    const { left, top, style } = fitFloatingPanel(triggerRect, anchorName, { ...position.point, width: panelWidth, height: panelHeight })
+    placement.value = position.placement
+    const { left, top, style: panelStyle } = fitFloatingPanel(triggerRect, name, { ...position.point, width: panelWidth, height: panelHeight })
     // 虚拟坐标没有可引用的 CSS 锚点，直接使用视口内的修正位置。
-    popoverStyle.value = referenceElement.value
-      ? style
-      : { maxWidth: style.maxWidth, left: `${left}px`, top: `${top}px` }
-    popoverArrowStyle.value = popoverArrowPosition({
+    style.value = referenceElement.value
+      ? panelStyle
+      : { maxWidth: panelStyle.maxWidth, left: `${left}px`, top: `${top}px` }
+    arrowStyle.value = popoverArrowPosition({
       placement: position.placement,
       triggerRect,
       panelWidth,
@@ -75,29 +66,28 @@ export function usePopoverPosition(
     })
   }
 
-  watch(
-    [
-      open,
-      popoverRef,
-      () => props.placement,
-      () => props.fallbackPlacements,
-      () => props.offset,
-      () => props.showArrow,
-      reference,
-    ],
-    updatePopoverPosition,
-    { flush: 'post' },
-  )
+  watch(() => {
+    const current = owner.value
+    if (!current?.open)
+      return null
+    const props = current.options
+    return [
+      current.reference,
+      popoverRef.value,
+      props.placement,
+      props.fallbackPlacements,
+      props.offset,
+      props.showArrow,
+    ]
+  }, updatePopoverPosition, { flush: 'post' })
 
   useFloatingPositionUpdates(open, referenceElement, popoverRef, updatePopoverPosition)
-
   return {
-    popoverStyle,
-    popoverArrowStyle,
-    popoverPlacement,
+    placement,
+    style,
+    arrowStyle,
     arrowEdge,
     updatePopoverPosition,
-    referenceElement,
   }
 }
 

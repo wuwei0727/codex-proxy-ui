@@ -1,5 +1,5 @@
 import type { DropdownProps } from '../types'
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import Button from '../../button/Button.vue'
@@ -12,9 +12,6 @@ it('保留 reference 触发器和默认菜单插槽，跳过禁用和加载中�
   const menu = mount(Dropdown, {
     attachTo: document.body,
     props: { menuClass: 'actions', popperClass: 'menu-panel' },
-    global: {
-      stubs: { teleport: true },
-    },
     slots: {
       reference: ({ trigger }) => h('button', trigger, 'Actions'),
       default: () => ['First', 'Locked', 'Pending', 'Last'].map(label => h(MenuItem, {
@@ -28,12 +25,13 @@ it('保留 reference 触发器和默认菜单插槽，跳过禁用和加载中�
   expect(trigger.classes()).toContain('z-dropdown__trigger')
   await trigger.trigger('keydown', { key: 'ArrowDown' })
   await nextTick()
-  const items = menu.findAll('[role=menuitem]')
+  const panel = new DOMWrapper(document.body).get('.z-dropdown__panel.menu-panel')
+  const items = panel.findAll('[role=menuitem]')
   expect(items).toHaveLength(4)
-  expect(menu.get('.z-dropdown__panel.menu-panel [role=menu]').classes()).toEqual(expect.arrayContaining(['z-dropdown-menu', 'actions']))
+  expect(panel.get('[role=menu]').classes()).toEqual(expect.arrayContaining(['z-dropdown-menu', 'actions']))
   expect(menu.classes()).toContain('is-open')
   expect(document.activeElement).toBe(items[0]!.element)
-  await menu.get('[role=menu]').trigger('keydown', { key: 'ArrowDown' })
+  await panel.get('[role=menu]').trigger('keydown', { key: 'ArrowDown' })
   expect(document.activeElement).toBe(items[3]!.element)
   await items[3]!.trigger('click')
   expect(select).toHaveBeenCalledTimes(1)

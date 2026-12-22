@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, inject, nextTick, provide } from 'vue'
+import Popover from '../../popover/Popover.vue'
 import Tooltip from '../Tooltip.vue'
 
 it('触发器、控制方法和禁用状态共享浮层可见性', async () => {
@@ -229,4 +230,58 @@ it('焦点触发与延时关闭，禁用时取消未完成的提示', async () =
   finally {
     vi.useRealTimers()
   }
+})
+
+it('提示与气泡跨触发器复用面板，切换容器、样式、描述和插槽上下文', async () => {
+  const target = mount({
+    render: () => h('section'),
+  }, { attachTo: document.body })
+  const content = defineComponent({
+    setup() {
+      const label = inject('label')
+      return () => h('span', String(label))
+    },
+  })
+  const group = (label: string) => defineComponent({
+    setup() {
+      provide('label', label)
+      return () => label === 'First'
+        ? h(Tooltip, { trigger: 'click', ariaLabel: 'Hint', effect: 'dark' }, {
+            default: () => h('button', label),
+            content: () => h(content),
+          })
+        : h(Popover, { role: 'dialog', appendTo: target.element as HTMLElement, showArrow: false }, {
+            reference: () => h('button', label),
+            default: () => h(content),
+          })
+    },
+  })
+  const first = group('First')
+  const second = group('Second')
+  const host = mount({
+    render: () => h('section', [
+      h(first),
+      h(second),
+    ]),
+  }, { attachTo: document.body })
+  const [one, two] = host.findAll('button')
+  await one!.trigger('click')
+  const panel = document.querySelector<HTMLElement>('[role=tooltip]')!
+  expect(panel.textContent).toBe('First')
+  expect(panel.getAttribute('aria-label')).toBe('Hint')
+  expect(panel.querySelector('.z-popover__arrow')).not.toBeNull()
+  expect(one!.attributes('aria-describedby')).toBe(panel.id)
+  const id = panel.id
+  await one!.trigger('click')
+  expect(panel.isConnected).toBe(false)
+  expect(one!.attributes('aria-describedby')).toBeUndefined()
+  await two!.trigger('click')
+  expect(target.get('[role=dialog]').element).toBe(panel)
+  expect(panel.textContent).toBe('Second')
+  expect(panel.id).not.toBe(id)
+  expect(two!.attributes('aria-controls')).toBe(panel.id)
+  expect(panel.hasAttribute('aria-label')).toBe(false)
+  expect(panel.querySelector('.z-popover__arrow')).toBeNull()
+  host.unmount()
+  expect(panel.isConnected).toBe(false)
 })

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { h } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import Popover from '../Popover.vue'
 import '../../../styles/index.css'
 
@@ -203,4 +203,73 @@ it('持久面板重新打开时保留内容，按新的锚点位置滑入，每�
   await expect.poll(() => host.emitted('opened')?.length).toBe(2)
   expect(start).toBeGreaterThan(panel.getBoundingClientRect().top)
   expect(panel.querySelector('input')?.value).toBe('draft')
+})
+
+it('关闭时不登记锚点，退场期间独占定位层，退场后复用且不带入旧内容', async () => {
+  const visible = ref([false, false, false])
+  const host = mount({
+    render: () => h('section', ['First', 'Second', 'Third'].map((label, index) => h(Popover, {
+      role: 'dialog',
+      modelValue: visible.value[index],
+    }, {
+      reference: () => h('button', label),
+      default: () => h('input', { value: label }),
+    }))),
+  }, {
+    attachTo: document.body,
+    global: {
+      stubs: { transition: false },
+    },
+  })
+  const anchors = () => host.findAll<HTMLElement>('[data-z-popover-trigger]').map(trigger => trigger.element.style.getPropertyValue('anchor-name'))
+  expect(anchors()).toEqual(['', '', ''])
+  expect(document.querySelectorAll('.z-popover__panel')).toHaveLength(0)
+  visible.value[0] = true
+  await expect.poll(() => host.findComponent(Popover).emitted('opened')?.length).toBe(1)
+  const name = anchors()[0]
+  expect(name).toMatch(/^--z-popover-/)
+  const first = document.querySelector<HTMLElement>('.z-popover__panel')!
+  const input = first.querySelector('input')!
+  input.value = 'draft'
+  visible.value[0] = false
+  visible.value[1] = true
+  await nextTick()
+  expect(input.isConnected).toBe(true)
+  expect(anchors()[1]).not.toBe(name)
+  expect(document.querySelectorAll('.z-popover__panel')).toHaveLength(2)
+  await expect.poll(() => input.isConnected).toBe(false)
+  expect(first.isConnected).toBe(false)
+  expect(anchors()[0]).toBe('')
+  visible.value[2] = true
+  await nextTick()
+  expect(anchors()[2]).toBe(name)
+  expect(first.isConnected).toBe(true)
+  expect(first.querySelector('input')?.value).toBe('Third')
+  const inputs = document.querySelectorAll<HTMLInputElement>('.z-popover__panel input')
+  expect(Array.from(inputs, field => field.value)).toEqual(['Second', 'Third'])
+})
+
+it('两个浮层共用外部锚点时先关闭第一个，另一个继续跟随且最终恢复样式', async () => {
+  const target = mount({
+    render: () => h('button', 'Trigger'),
+  }, { attachTo: document.body })
+  const button = target.element as HTMLButtonElement
+  button.style.setProperty('anchor-name', '--original', 'important')
+  const create = () => mount(Popover, {
+    attachTo: document.body,
+    props: { modelValue: true, referenceElement: button },
+    slots: {
+      default: () => 'Shared',
+    },
+  })
+  const first = create()
+  const second = create()
+  const names = () => button.style.getPropertyValue('anchor-name').split(', ')
+  await expect.poll(names).toHaveLength(3)
+  const remaining = names()[2]
+  first.unmount()
+  expect(names()).toEqual(['--original', remaining])
+  second.unmount()
+  expect(names()).toEqual(['--original'])
+  expect(button.style.getPropertyPriority('anchor-name')).toBe('important')
 })

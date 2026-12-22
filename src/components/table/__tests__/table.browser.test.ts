@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
@@ -323,15 +323,13 @@ it('拖动列名停在底部按钮区或标题区时持续滚动列表，移回�
         reorderable: true,
       })),
     },
-    global: {
-      stubs: { teleport: true },
-    },
   })
   await nextTick()
   await settings.get('.z-table-column-settings__trigger').trigger('click')
-  const grip = settings.get('[data-column-handle]').element
-  const item = settings.get('[role=listitem]').element
-  const wrap = settings.get('.z-scrollbar__wrap').element
+  const panel = new DOMWrapper(document.body).get('.z-table-column-settings__panel')
+  const grip = panel.get('[data-column-handle]').element
+  const item = panel.get('[role=listitem]').element
+  const wrap = panel.get('.z-scrollbar__wrap').element
   await expect.poll(() => getComputedStyle(grip).cursor).toBe('grab')
   const { left, width, top, bottom } = wrap.getBoundingClientRect()
   const point = { bubbles: true, cancelable: true, clientX: left + width / 2 }
@@ -345,14 +343,14 @@ it('拖动列名停在底部按钮区或标题区时持续滚动列表，移回�
   }))
   await expect.poll(() => item.classList.contains('opacity-40')).toBe(true)
   const pageTop = window.scrollY
-  dragTo(settings.get('.z-table-column-settings__reset').element, bottom + 20)
+  dragTo(panel.get('.z-table-column-settings__reset').element, bottom + 20)
   await expect.poll(() => wrap.scrollTop).toBeGreaterThan(90)
   const scrolled = wrap.scrollTop
   dragTo(wrap, (top + bottom) / 2)
   await new Promise(requestAnimationFrame)
   await new Promise(requestAnimationFrame)
   expect(wrap.scrollTop).toBe(scrolled)
-  dragTo(settings.get('.z-table-column-settings__header').element, top - 20)
+  dragTo(panel.get('.z-table-column-settings__header').element, top - 20)
   await expect.poll(() => wrap.scrollTop).toBeLessThan(scrolled)
   item.dispatchEvent(new DragEvent('dragend', point))
   const stopped = wrap.scrollTop

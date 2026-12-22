@@ -1,45 +1,30 @@
 <script setup lang="ts">
-import type { CSSProperties, StyleValue } from 'vue'
-import type { ComponentClass } from '../../shared/types'
-import type { PopoverArrowSurfaceClass, PopoverExpose, PopoverPlacement, PopoverReference, PopoverTrigger } from './types'
+import type { PopoverPanelOptions } from './context'
+import type { PopoverExpose, PopoverReference, PopoverTrigger } from './types'
 import { onClickOutside, useEventListener } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
 import { onModalClose } from '../../shared/composables/useModal'
 import { useNamespace } from '../../shared/composables/useNamespace'
 import { useZIndex } from '../../shared/composables/useZIndex'
+import PopoverPanel from './components/PopoverPanel.vue'
 import { usePopoverAria } from './composables/usePopoverAria'
-import { usePopoverPosition } from './composables/usePopoverPosition'
+import { usePopoverPanel } from './composables/usePopoverPanel'
 
 defineOptions({
   inheritAttrs: false,
 })
 
 const props = withDefaults(
-  defineProps<{
-    placement?: PopoverPlacement
-    fallbackPlacements?: PopoverPlacement[]
-    popperClass?: ComponentClass
-    popperStyle?: StyleValue
+  defineProps<PopoverPanelOptions & {
     trigger?: PopoverTrigger
-    offset?: number
     disabled?: boolean
-    showArrow?: boolean
     showAfter?: number
     hideAfter?: number
-    enterable?: boolean
     referenceElement?: HTMLElement | null
-    persistent?: boolean
     virtualTriggering?: boolean
     virtualRef?: PopoverReference | null
-    role?: 'tooltip' | 'dialog'
-    animatePosition?: boolean
-    transition?: string
-    teleported?: boolean
-    appendTo?: string | HTMLElement
     zIndex?: number
-    /** 箭头贴合不同内容边缘时使用的表面类；字符串表示所有边缘共用。 */
-    arrowSurfaceClass?: PopoverArrowSurfaceClass
   }>(),
   {
     placement: 'bottom-end',
@@ -68,11 +53,47 @@ const attrs = useAttrs()
 const zIndex = useZIndex(() => open.value, () => props.zIndex)
 
 const rootRef = ref<HTMLElement | null>(null)
-const popoverRef = ref<HTMLElement | null>(null)
 const reference = computed(() => props.virtualTriggering
   ? props.virtualRef ?? null
   : props.referenceElement ?? rootRef.value)
-const { popoverStyle, popoverArrowStyle, popoverPlacement, arrowEdge, updatePopoverPosition, referenceElement } = usePopoverPosition(props, open, reference, popoverRef)
+const referenceElement = computed(() => typeof HTMLElement !== 'undefined' && reference.value instanceof HTMLElement
+  ? reference.value
+  : null)
+// 必须在面板归还前处理焦点，关闭后原触发器就不再持有该面板。
+watch(open, (visible, previous) => {
+  if (visible) {
+    previouslyFocused = typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    emit('open')
+  }
+  else if (previous) {
+    emit('close')
+    restoreFocus()
+  }
+}, { immediate: true })
+// v-show 负责动画。普通面板在退场结束后归还，持久面板保留本地插槽状态。
+const panelMounted = shallowRef(false)
+const { state, shared, popoverRef, updatePopoverPosition } = usePopoverPanel({
+  options: props,
+  id: panelId,
+  get open() { return open.value },
+  get reference() { return reference.value },
+  get zIndex() { return zIndex.value },
+  get ariaLabel() {
+    return typeof attrs['aria-label'] === 'string'
+      ? attrs['aria-label']
+      : undefined
+  },
+  hoverEnter: handleHoverEnter,
+  hoverLeave: handleHoverLeave,
+  beforeEnter() { panelMounted.value = true },
+  opened() { emit('opened') },
+  closed() {
+    panelMounted.value = false
+    emit('closed')
+  },
+}, () => open.value || props.persistent || panelMounted.value)
 const triggerElement = computed(() => props.virtualTriggering ? referenceElement.value : rootRef.value)
 const triggers = computed(() => typeof props.trigger === 'string'
   ? [props.trigger]
@@ -80,30 +101,12 @@ const triggers = computed(() => typeof props.trigger === 'string'
 usePopoverAria(triggerElement, panelId, open, () => props.role, () => props.virtualTriggering)
 const hoverCloseTimer = shallowRef<number>()
 const hoverOpenTimer = shallowRef<number>()
-// v-show 负责动画。普通面板在退场结束后卸载，持久面板保留插槽状态。
-const panelMounted = shallowRef(false)
-const leavePosition = shallowRef<CSSProperties>()
 const viewportTarget = computed(() => (open.value && typeof window !== 'undefined'
   ? window
   : null))
 const tooltipScrollTarget = computed(() => props.role === 'tooltip' && (open.value || hoverOpenTimer.value !== undefined) && typeof window !== 'undefined'
   ? window
   : null)
-
-const popoverClasses = computed(() => [
-  ns.e('panel'),
-  props.popperClass,
-  ns.is('open', open.value),
-  props.animatePosition
-    ? 'transition-[left,top] duration-z-base ease-z-enter'
-    : undefined,
-])
-const popoverArrowSurfaceClass = computed(() => {
-  if (typeof props.arrowSurfaceClass === 'string')
-    return props.arrowSurfaceClass
-
-  return props.arrowSurfaceClass?.[arrowEdge.value] ?? 'bg-inherit'
-})
 
 async function openPopover() {
   if (props.disabled || open.value || !reference.value)
@@ -197,16 +200,16 @@ watch(() => open.value || hoverOpenTimer.value !== undefined, (active, _, onClea
   }
 }, { immediate: true })
 // 触屏轻点后浏览器还会派发兼容鼠标事件。只在 click 切换一次，滚动取消或业务按钮主动关闭时不再打开。
-useEventListener(triggerElement, ['pointerenter', 'pointerdown'], (event) => {
+function handlePointer(event: PointerEvent) {
   touch = event.pointerType === 'touch'
   pendingTap = touch && event.type === 'pointerdown'
   if (touch)
     clearHoverOpenTimer()
-})
-useEventListener(triggerElement, 'pointercancel', () => {
+}
+function cancelTap() {
   pendingTap = false
-})
-useEventListener(triggerElement, 'click', (event) => {
+}
+function handleClick(event: MouseEvent) {
   if (isPanelEvent(event))
     return
   if (!props.virtualTriggering && !props.disabled)
@@ -215,15 +218,14 @@ useEventListener(triggerElement, 'click', (event) => {
   pendingTap = false
   if (tap || triggers.value.includes('click'))
     togglePopover()
-})
-useEventListener(triggerElement, 'contextmenu', (event) => {
+}
+function handleContextMenu(event: MouseEvent) {
   if (props.disabled || !triggers.value.includes('contextmenu') || isPanelEvent(event))
     return
   event.preventDefault()
   togglePopover()
-})
-useEventListener(triggerElement, 'mouseenter', handleHoverEnter)
-useEventListener(triggerElement, 'focusin', (event) => {
+}
+function handleFocus(event: FocusEvent) {
   if (!open.value && event.target === previouslyFocused)
     return
   // 鼠标点击保留的焦点会在窗口激活时恢复，只有键盘焦点需要打开悬停提示
@@ -232,8 +234,27 @@ useEventListener(triggerElement, 'focusin', (event) => {
       touch = false
     handleHoverEnter(event)
   }
-})
-useEventListener(triggerElement, ['mouseleave', 'focusout'], handleHoverLeave)
+}
+// 普通触发器由模板绑定事件，只有外部虚拟触发器需要跟随元素切换监听。
+const triggerEvents = {
+  pointerenter: handlePointer,
+  pointerdown: handlePointer,
+  pointercancel: cancelTap,
+  click: handleClick,
+  contextmenu: handleContextMenu,
+  mouseenter: handleHoverEnter,
+  focusin: handleFocus,
+  mouseleave: handleHoverLeave,
+  focusout: handleHoverLeave,
+}
+watch(() => props.virtualTriggering ? triggerElement.value : null, (element, _, onCleanup) => {
+  if (!element)
+    return
+  for (const [type, handler] of Object.entries(triggerEvents)) {
+    element.addEventListener(type, handler as EventListener)
+    onCleanup(() => element.removeEventListener(type, handler as EventListener))
+  }
+}, { immediate: true, flush: 'post' })
 watch([
   triggerElement,
   () => props.disabled,
@@ -249,58 +270,13 @@ useEventListener(tooltipScrollTarget, 'scroll', (event) => {
   if (reference && event.target instanceof Node && event.target.contains(reference))
     closePopover()
 }, { capture: true, passive: true })
-useEventListener(popoverRef, ['mouseenter', 'focusin'], (event) => {
-  if (props.enterable || event.type === 'focusin')
-    handleHoverEnter(event)
-  else
-    handleHoverLeave(event)
-})
-useEventListener(popoverRef, ['mouseleave', 'focusout'], handleHoverLeave)
 const handleEscape = useEscapeLayer(() => open.value && !props.disabled, closePopover)
 useEventListener(viewportTarget, 'keydown', handleEscape)
-watch(open, (visible, previous) => {
-  if (visible) {
-    previouslyFocused = typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null
-    emit('open')
-  }
-  else if (previous) {
-    emit('close')
-    restoreFocus()
-  }
-}, { immediate: true })
 function restoreFocus() {
   // 退场前归还面板内的焦点，让触发器连续保持激活态；点到其他控件时保留其焦点
   if (popoverRef.value?.contains(document.activeElement) && previouslyFocused?.isConnected)
     previouslyFocused.focus({ preventScroll: true })
   previouslyFocused = null
-}
-function prepareEnter() {
-  leavePosition.value = undefined
-  panelMounted.value = true
-}
-function freezeLeavePosition(element: Element) {
-  if (!(element instanceof HTMLElement))
-    return
-  const rect = element.getBoundingClientRect()
-  // 退场时外部锚点可能被清空或移除，冻结实际坐标后只做透明度过渡
-  leavePosition.value = {
-    positionAnchor: 'none',
-    positionVisibility: 'always',
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
-    translate: 'none',
-    transform: 'none',
-    transitionProperty: 'opacity',
-  }
-}
-function finishLeave() {
-  if (open.value)
-    return
-  panelMounted.value = false
-  leavePosition.value = undefined
-  emit('closed')
 }
 defineExpose<PopoverExpose>({
   open: openPopover,
@@ -324,47 +300,16 @@ onBeforeUnmount(() => {
     :data-z-popover-trigger="virtualTriggering ? undefined : ''"
     v-bind="attrs"
     :aria-label="undefined"
+    v-on="virtualTriggering ? {} : triggerEvents"
   >
     <slot v-if="!virtualTriggering" :id="panelId" name="reference" :open="open" :close="closePopover" :toggle="togglePopover" />
 
-    <Teleport :to="appendTo" :disabled="!teleported">
-      <Transition
-        :name="transition"
-        appear
-        persisted
-        @before-enter="prepareEnter"
-        @enter="persistent && updatePopoverPosition()"
-        @after-enter="open && emit('opened')"
-        @before-leave="freezeLeavePosition"
-        @after-leave="finishLeave"
-      >
-        <div
-          v-if="open || persistent || panelMounted"
-          v-show="open"
-          :id="panelId"
-          ref="popoverRef"
-          :inert="!open"
-          :role="role"
-          :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : undefined"
-          data-z-overlay
-          :data-z-placement="popoverPlacement"
-          :class="popoverClasses"
-          :style="[popoverStyle, { zIndex }, leavePosition, popperStyle]"
-        >
-          <span
-            v-if="showArrow"
-            :class="[
-              ns.e('arrow'),
-              popoverArrowSurfaceClass,
-              props.animatePosition
-                ? 'transition-[left,top] duration-z-base ease-z-enter'
-                : undefined,
-            ]"
-            :style="popoverArrowStyle"
-          />
-          <slot :open="open" :close="closePopover" :toggle="togglePopover" />
-        </div>
-      </Transition>
+    <!-- 插槽仍在触发器所在的组件树中创建，跨面板复用时保留注入上下文。 -->
+    <Teleport v-if="shared && popoverRef" :to="popoverRef">
+      <slot :open="open" :close="closePopover" :toggle="togglePopover" />
     </Teleport>
+    <PopoverPanel v-else-if="!shared && state" :state="state">
+      <slot :open="open" :close="closePopover" :toggle="togglePopover" />
+    </PopoverPanel>
   </div>
 </template>
