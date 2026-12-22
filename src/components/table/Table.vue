@@ -68,7 +68,7 @@ const cellOptions = computed(() => {
     cellAttributes(props, { row, rowIndex, column, columnIndex })))
 })
 const summary = computed(() => {
-  if (!props.showSummary)
+  if (!props.showSummary || !hasRows.value)
     return
   const columns = computedColumns.value
   const data = displayRows.value
@@ -189,6 +189,7 @@ const rowKeys = computed(() => displayRows.value.map(getRowKey))
 const expandedKeys = computed(() => new Set(props.expandedRowKeys))
 const { selectedKeys, isRowDisabled, changeRow, allSelected, allDisabled, indeterminate, methods } = useTableSelection(
   props,
+  displayRows,
   rowKeys,
   getRowKey,
   (keys, rows) => {

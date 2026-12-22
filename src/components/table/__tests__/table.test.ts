@@ -221,6 +221,8 @@ it('表头选择只影响本页可选行，跨页保留选中记录并更新行�
   ])
   await table.setProps({ data: [], loading: true })
   expect(header().element.disabled).toBe(true)
+  expect(header().element.checked).toBe(true)
+  expect(table.vm.getSelectionRows()).toEqual([data[0]])
   await table.setProps({ data: page2, loading: false })
   expect(header().element.checked).toBe(false)
   await table.get('tbody input').setValue(true)
@@ -289,8 +291,11 @@ it('实例选择按行键匹配，可遵从禁选条件，普通选择随离页�
   table.vm.toggleRowSelection({ ...data[0]! }, true)
   expect(table.vm.getSelectionRows()).toEqual([data[0]])
   expect(table.emitted('select')).toBeUndefined()
+  await table.setProps({ data: [], loading: true })
+  expect(table.vm.getSelectionRows()).toEqual([data[0]])
   await table.setProps({
     data: data.slice(1),
+    loading: false,
   })
   expect(table.vm.getSelectionRows()).toEqual([])
 })
@@ -345,4 +350,7 @@ it('合并单元格同时保留列定位、样式、行与单元格事件和数�
   })
   expect(table.get('tfoot strong').text()).toBe('Total')
   expect(table.get('tfoot td:last-child').text()).toBe('0')
+  await table.setProps({ data: [], showHeaderWhenEmpty: true })
+  expect(table.find('thead').exists()).toBe(true)
+  expect(table.find('tfoot').exists()).toBe(false)
 })

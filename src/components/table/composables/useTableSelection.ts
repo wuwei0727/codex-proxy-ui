@@ -4,6 +4,7 @@ import { computed, shallowRef, watch } from 'vue'
 
 export function useTableSelection<Row extends object>(
   props: TableProps<Row>,
+  displayRows: ComputedRef<Row[]>,
   rowKeys: ComputedRef<TableRowKey[]>,
   rowKey: (row: Row, index: number) => TableRowKey,
   onChange: (keys: TableRowKey[], rows: Row[]) => void,
@@ -12,12 +13,12 @@ export function useTableSelection<Row extends object>(
   const column = computed(() => props.columns.find(column => column.type === 'selection' || column.kind === 'selection'))
   const localKeys = shallowRef<TableRowKey[]>([])
   const selected = computed(() => new Set(props.selectedRowKeys ?? localKeys.value))
-  const page = computed(() => new Map(props.data.map((row, index) => [
+  const page = computed(() => new Map(displayRows.value.map((row, index) => [
     rowKeys.value[index]!,
     row,
   ])))
   const selectable = (row: Row, index: number) => column.value?.selectable?.(row, index) ?? true
-  const eligible = computed(() => props.data.flatMap((row, index) => selectable(row, index)
+  const eligible = computed(() => displayRows.value.flatMap((row, index) => selectable(row, index)
     ? [
         rowKeys.value[index]!,
       ]
@@ -104,9 +105,9 @@ export function useTableSelection<Row extends object>(
   }
 
   function toggleRowSelection(row: Row, checked?: boolean, ignoreSelectable = true) {
-    const key = rowKey(row, props.data.indexOf(row))
+    const key = rowKey(row, displayRows.value.indexOf(row))
     const index = rowKeys.value.indexOf(key)
-    const current = props.data[index]
+    const current = displayRows.value[index]
     if (current)
       changeRow(current, index, checked ?? !selected.value.has(key), false, ignoreSelectable)
   }

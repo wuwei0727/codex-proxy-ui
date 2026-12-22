@@ -50,6 +50,8 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 用 `type: 'selection'` 启用选择列。需要跨页保留时，设置 `reserveSelection: true` 并提供跨页唯一的 `row-key`。用 `v-model:selected-row-keys` 将选择交给外层管理。没有绑定时表格自行维护选中行，默认在数据更新时移除已离开的行。仅有外部键而未加载过的记录保留键值，行事件和实例方法只返回已加载的记录
 
+加载期间若暂时清空 `data`，表格保留上一页的数据、勾选状态和合计，暂停交互。加载结束后如果没有数据，只显示空状态和可选的表头
+
 自定义合计时，`summary-method` 接收可见列和当前页数据，按列顺序返回文字、数字或 Vue 节点。返回 `null` 或 `undefined` 可留空
 
 ## 分页与列设置 {#configuration}
