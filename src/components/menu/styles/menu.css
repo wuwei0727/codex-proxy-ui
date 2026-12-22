@@ -47,7 +47,8 @@
   }
 
   &:enabled.is-active {
-    @apply text-z-text hover:delay-(--z-motion-slow);
+    /* 高亮滑入的后半程淡出悬停底色，避免到位后再变一次颜色。 */
+    @apply text-z-text hover:delay-(--z-motion-fast);
   }
 
   &.is-current {
@@ -59,7 +60,7 @@
   }
 
   & > svg:first-child {
-    @apply size-5 shrink-0;
+    @apply size-5 shrink-0 motion-safe:transition-[stroke-width] duration-z-slow ease-z-enter;
   }
 
   &.is-nested > svg:first-child {
@@ -101,16 +102,10 @@
 }
 
 .z-menu__indicator {
-  @apply pointer-events-none absolute -z-1 overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected motion-safe:transition-[inset,height] duration-z-slow ease-z-enter;
+  @apply pointer-events-none absolute -z-1 origin-top-left overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected;
   position-anchor: --z-menu-current;
   inset: anchor(top) anchor(right) auto anchor(left);
   height: anchor-size(height);
-}
-
-.z-menu--vertical .z-menu__indicator {
-  /* 使用目标边距，防止跟随过渡中的按钮宽度重复计算，右边缘与侧栏同步。 */
-  inset-inline-start: calc(var(--menu-gutter) + var(--menu-depth) * var(--menu-indent));
-  inset-inline-end: var(--menu-gutter);
 }
 
 .z-menu:not(.is-animated) .z-sub-menu__transition {

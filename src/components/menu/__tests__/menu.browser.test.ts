@@ -56,12 +56,15 @@ it('折叠菜单等待导航确认和选中背景滑入时保留悬停底色', a
   expect(background()).toBe(hovered)
   await menu.setProps({ defaultActive: 'Groups' })
   const transitions = nav.element().getAnimations({ subtree: true })
-  const slide = transitions.find(a => a instanceof CSSTransition && a.transitionProperty === 'top')
+  const [slide] = menu.get('.z-menu__indicator').element.getAnimations()
   const duration = Number(slide?.effect?.getTiming().duration)
   expect(duration).toBeGreaterThan(0)
   for (const animation of transitions)
     animation.currentTime = duration / 2
   expect(background()).toBe(hovered)
+  for (const animation of transitions)
+    animation.currentTime = duration
+  expect(background()).toBe(idle)
   await expect.poll(background).toBe(idle)
 })
 
@@ -299,6 +302,83 @@ it('收起已展开的分组时，列表原地收拢，不会短暂显示在侧�
       a.finish()
     expect(row.getBoundingClientRect().height).toBe(height)
   }
+})
+
+it('展开或收起前面的分组时背景逐帧贴合选中项，切换选中项仍然滑动', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const menu = mount(Menu, {
+    attachTo: document.body,
+    props: { defaultActive: 'Settings' },
+    slots: {
+      default: () => [
+        submenu(),
+        item('Theme'),
+        item('Settings'),
+      ],
+    },
+  })
+  await menu.vm.$nextTick()
+  const indicator = menu.get('.z-menu__indicator').element
+  const current = menu.get('.is-current').element
+  const group = menu.get('.z-sub-menu__transition').element
+  const top = () => indicator.getBoundingClientRect().top
+  const start = top()
+  for (const action of [menu.vm.open, menu.vm.close]) {
+    action('tools')
+    await menu.vm.$nextTick()
+    const animation = group.getAnimations().find(a => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows')!
+    animation.pause()
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      animation.currentTime = Number(animation.effect?.getTiming().duration) * t
+      expect(top()).toBeCloseTo(current.getBoundingClientRect().top, 1)
+      if (t === 0.5)
+        expect(top()).toBeGreaterThan(start)
+    }
+    animation.finish()
+  }
+  expect(top()).toBeCloseTo(start, 1)
+  menu.vm.updateActiveIndex('Theme')
+  await menu.vm.$nextTick()
+  const [slide] = indicator.getAnimations()
+  expect((slide?.effect as KeyframeEffect).getKeyframes()[0]!.transform).toContain('translate')
+})
+
+it('先展开分组再由路由确认子项时，背景同步滑动和缩进', async () => {
+  applyTheme(document.documentElement, createTheme())
+  const menu = mount(Menu, {
+    attachTo: document.body,
+    attrs: { style: '--z-motion-slow: .3s' },
+    props: {
+      defaultActive: 'Home',
+      onSelect: () => menu.vm.updateActiveIndex('Home'),
+    },
+    slots: {
+      default: () => [
+        item('Home'),
+        submenu(),
+      ],
+    },
+  })
+  await menu.get('.z-sub-menu__title').trigger('click')
+  for (const animation of menu.element.getAnimations({ subtree: true }))
+    animation.finish()
+  const indicator = menu.get('.z-menu__indicator').element
+  const start = indicator.getBoundingClientRect()
+  await menu.get('.z-menu__item.is-nested').trigger('click')
+  expect(menu.get('.is-current').text()).toBe('Home')
+  await menu.setProps({ defaultActive: 'Editor' })
+  const target = menu.get('.is-current').element.getBoundingClientRect()
+  expect(indicator.getAnimations()[0]?.effect?.getTiming().duration).toBe(300)
+  for (const animation of indicator.getAnimations()) {
+    animation.pause()
+    animation.currentTime = Number(animation.effect?.getTiming().duration) / 2
+  }
+  const middle = indicator.getBoundingClientRect()
+  const progress = (key: 'left' | 'top' | 'height') => (middle[key] - start[key]) / (target[key] - start[key])
+  expect(progress('top')).toBeGreaterThan(0)
+  expect(progress('top')).toBeLessThan(1)
+  expect(progress('left')).toBeCloseTo(progress('top'), 2)
+  expect(progress('height')).toBeCloseTo(progress('top'), 2)
 })
 
 it('父子项间切换与折叠分组时，选中背景连续移动和缩放，末端始终与菜单对齐', async () => {

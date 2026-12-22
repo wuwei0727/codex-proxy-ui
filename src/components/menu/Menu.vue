@@ -4,6 +4,7 @@ import type { MenuItemClicked, MenuProps } from './types'
 import { onClickOutside } from '@vueuse/core'
 import { computed, provide, shallowReactive, shallowRef, useTemplateRef, watch } from 'vue'
 import { useNamespace } from '../../shared/composables/useNamespace'
+import { useMenuIndicator } from './composables/useMenuIndicator'
 import { menuKey } from './context'
 
 const props = withDefaults(defineProps<MenuProps>(), {
@@ -36,6 +37,7 @@ const active = computed(() => entries.get(selected.value)?.path ?? [])
 const current = computed(() => floating.value
   ? active.value[0]
   : active.value.find(index => !expanded.value.includes(index)) ?? active.value.at(-1))
+useMenuIndicator(current, useTemplateRef('indicator'))
 
 function register(entry: MenuEntry) {
   const index = entry.path.at(-1)!
@@ -44,6 +46,9 @@ function register(entry: MenuEntry) {
 }
 
 function expandPath(path: string[]) {
+  // 选中已展开的子项时，路径没有变化，不要再触发一次布局更新。
+  if ((!props.uniqueOpened || path.length === expanded.value.length) && path.every(key => expanded.value.includes(key)))
+    return
   expanded.value = props.uniqueOpened
     ? path
     : [
@@ -124,10 +129,7 @@ defineExpose({ open, close, updateActiveIndex })
     :class="[ns.b(), ns.m(mode), ns.is('collapse', collapsed), ns.is('animated', collapseTransition)]"
   >
     <slot />
-    <span
-      v-if="current !== undefined" :class="ns.e('indicator')" aria-hidden="true"
-      :style="{ '--menu-depth': active.indexOf(current) }"
-    >
+    <span v-if="current !== undefined" ref="indicator" :class="ns.e('indicator')" aria-hidden="true">
       <span :key="selected" :class="ns.e('signal')" />
     </span>
   </nav>
