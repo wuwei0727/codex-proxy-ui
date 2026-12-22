@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TableColumnOption } from '../types'
-import { Columns3, GripVertical } from '@lucide/vue'
+import { Check, Columns3, GripVertical, LockKeyhole } from '@lucide/vue'
+import { useEventListener, useRafFn } from '@vueuse/core'
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
 import { useNamespace } from '../../../shared/composables/useNamespace'
@@ -10,6 +11,8 @@ import Checkbox from '../../checkbox/Checkbox.vue'
 import IconButton from '../../icon-button/IconButton.vue'
 import Popover from '../../popover/Popover.vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
+import Tooltip from '../../tooltip/Tooltip.vue'
+import { columnHintDelay, columnRuler } from '../context'
 
 const props = defineProps<{
   options: TableColumnOption[]
@@ -28,9 +31,43 @@ const open = shallowRef(false)
 const panelId = useId()
 const triggerRef = useTemplateRef<InstanceType<typeof IconButton>>('trigger')
 const panelRef = useTemplateRef<HTMLDivElement>('panel')
+const scrollbarRef = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbar')
 const listRef = useTemplateRef<HTMLDivElement>('list')
 const visibleCount = computed(() => props.options.filter(option => option.visible).length)
+const ruler = computed(() => columnRuler(props.options[0]))
+const editing = computed(() => !!ruler.value?.finish)
+
+watch(ruler, (editor, _, onCleanup) => {
+  if (!editor)
+    return
+  editor.connected = true
+  onCleanup(() => {
+    editor.finish?.(false)
+    editor.connected = false
+  })
+}, { immediate: true })
+
+async function toggleRuler(save = true) {
+  open.value = false
+  if (!editing.value) {
+    ruler.value?.start?.()
+    return
+  }
+  ruler.value?.finish?.(save)
+  await nextTick()
+  triggerRef.value?.$el.focus({ preventScroll: true })
+}
+
+useEventListener(() => editing.value ? triggerRef.value?.$el.ownerDocument as Document : null, 'keydown', (event: KeyboardEvent) => {
+  if (event.key !== 'Escape' || event.defaultPrevented)
+    return
+  event.preventDefault()
+  event.stopPropagation()
+  void toggleRuler(false)
+}, { capture: true })
+
 const dragging = shallowRef(false)
+const dragDocument = computed(() => dragging.value ? panelRef.value?.ownerDocument : null)
 const hoveredColumnKey = shallowRef<string>()
 const announcement = shallowRef('')
 const reorderable = computed(() => props.options.filter(option => option.reorderable))
@@ -41,10 +78,17 @@ function sortableTarget() {
 }
 
 const { move, sortable } = useSortableList(sortableTarget, () => props.options, {
-  onReorder: options => emit('reorder', options.map(option => option.key)),
+  onReorder: (options) => {
+    const moved = options.filter(option => option.reorderable)
+    let index = 0
+    emit('reorder', props.options.map(option => option.reorderable
+      ? moved[index++]!.key
+      : option.key))
+  },
   handle: '[data-column-handle]',
   draggable: '[data-reorderable="true"]',
   ghostClass: 'opacity-40',
+  scroll: false,
   onMove: event => event.related.dataset.reorderable !== 'false',
   onChoose: (event) => {
     dragging.value = true
@@ -58,6 +102,49 @@ const { move, sortable } = useSortableList(sortableTarget, () => props.options, 
       void focusMovedColumn(key)
   },
 })
+
+// 原生拖拽越过列表后不会滚动它，停住指针时也未必有下一次 dragover。
+// 用最后一次指针位置控制滚动，标题和底部按钮区也能触发。
+let scrollSpeed = 0
+const autoScroll = useRafFn(({ delta }) => {
+  const wrap = scrollbarRef.value?.wrapRef
+  if (!dragging.value || !wrap || (scrollSpeed < 0
+    ? wrap.scrollTop <= 0
+    : wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight)) {
+    autoScroll.pause()
+    return
+  }
+  wrap.scrollTop += scrollSpeed * Math.min(delta, 32)
+}, { immediate: false })
+
+useEventListener(dragDocument, [
+  'dragenter',
+  'dragover',
+  'pointermove',
+  'touchmove',
+], (event: MouseEvent | TouchEvent) => {
+  if ('pointerType' in event && event.pointerType === 'mouse')
+    return
+  const point = 'touches' in event
+    ? event.touches[0]
+    : event
+  const wrap = scrollbarRef.value?.wrapRef
+  if (!point || !wrap || wrap.scrollHeight <= wrap.clientHeight)
+    return
+
+  const { left, right, top, bottom, height } = wrap.getBoundingClientRect()
+  const edge = Math.min(36, height / 3)
+  const distance = Math.min(point.clientY - top, bottom - point.clientY)
+  if (point.clientX < left || point.clientX > right || distance >= edge || distance < -64) {
+    autoScroll.pause()
+    return
+  }
+  const direction = point.clientY < top + edge
+    ? -1
+    : 1
+  scrollSpeed = direction * (0.1 + 0.3 * (1 - Math.max(0, distance) / edge))
+  autoScroll.resume()
+}, { capture: true, passive: true })
 
 function updateHoveredColumn(event: PointerEvent) {
   if (dragging.value || !(event.target instanceof Element))
@@ -145,7 +232,19 @@ watch(open, async (value) => {
 </script>
 
 <template>
+  <Tooltip v-if="editing" placement="top" :offset="6" :show-after="columnHintDelay" :content="locale.table.finishResize">
+    <IconButton
+      ref="trigger"
+      type="primary"
+      :class="ns.e('trigger')"
+      :aria-label="locale.table.finishResize"
+      @click="toggleRuler()"
+    >
+      <Check class="size-4.5" aria-hidden="true" />
+    </IconButton>
+  </Tooltip>
   <Popover
+    v-else
     v-model="open"
     :class="[ns.b(), ns.is('open', open)]"
     placement="bottom-end"
@@ -186,7 +285,7 @@ watch(open, async (value) => {
       <p class="sr-only" role="status" aria-live="polite">
         {{ announcement }}
       </p>
-      <Scrollbar max-height="min(20rem, calc(100dvh - 10rem))">
+      <Scrollbar ref="scrollbar" max-height="min(20rem, calc(100dvh - 10rem))">
         <div
           ref="list"
           :class="ns.e('list')"
@@ -212,8 +311,8 @@ watch(open, async (value) => {
               @update:model-value="emit('change', option.key, $event)"
             />
             <IconButton
-              v-if="option.reorderable"
-              text
+              v-if="option.reorderable && reorderable.length > 1"
+              link
               :aria-label="locale.table.moveColumn(option.label)"
               :aria-describedby="`${panelId}-reorder-help`"
               :data-column-key="option.key"
@@ -225,10 +324,16 @@ watch(open, async (value) => {
             >
               <GripVertical class="size-3.5" aria-hidden="true" />
             </IconButton>
+            <span v-else-if="!option.reorderable" class="grid size-z-control-sm shrink-0 place-items-center text-z-text-tertiary">
+              <LockKeyhole class="size-3.5" role="img" :aria-label="locale.table.fixedColumn" />
+            </span>
           </div>
         </div>
       </Scrollbar>
-      <div class="flex justify-end px-2 pb-2">
+      <div class="flex items-center justify-end px-2 pb-2">
+        <Button v-if="ruler?.start" text type="primary" size="small" class="me-auto" :class="ns.e('resize')" @click="toggleRuler()">
+          {{ locale.table.adjustWidths }}
+        </Button>
         <Button text size="small" :class="ns.e('reset')" @click="emit('reset')">
           {{ locale.table.reset }}
         </Button>

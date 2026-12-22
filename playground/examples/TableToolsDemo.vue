@@ -20,6 +20,7 @@ const columns = defineTableColumns<typeof rows[number]>([
     label: '序号',
     kind: 'numeric',
     width: 68,
+    resizable: true,
     sortable: true,
   },
   {
@@ -27,6 +28,7 @@ const columns = defineTableColumns<typeof rows[number]>([
     label: '名称',
     kind: 'identity',
     minWidth: 92,
+    resizable: true,
     hideable: false,
   },
   {
@@ -34,6 +36,7 @@ const columns = defineTableColumns<typeof rows[number]>([
     label: '状态',
     kind: 'status',
     width: 80,
+    resizable: true,
   },
 ])
 const { visibleColumns, columnOptions, setColumnVisible, setColumnOrder, resetColumns } = useTableColumns(columns, 'ui-playground-table-tools')

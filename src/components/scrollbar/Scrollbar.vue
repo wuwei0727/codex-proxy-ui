@@ -115,8 +115,8 @@ const wrapClasses = computed(() => [
     : 'h-full',
 ])
 const verticalTrackClass = computed(() => (props.horizontal && canScrollX.value
-  ? 'bottom-1.5'
-  : 'bottom-0'))
+  ? 'bottom-[var(--z-scrollbar-track-inset-block-end,0.375rem)]'
+  : 'bottom-[var(--z-scrollbar-track-inset-block-end,0px)]'))
 const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value
   ? 'right-1.5'
   : 'right-0'))

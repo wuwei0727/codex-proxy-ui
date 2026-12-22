@@ -2,18 +2,32 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { TableColumn, TableColumnOption, TableRow } from '../types'
 import { useStorage } from '@vueuse/core'
 import { computed, toValue } from 'vue'
+import { createColumnRuler } from '../context'
 import { resolveColumns } from '../utils/columns'
 
-function readVisibility(value: string): Record<string, boolean> {
+function readEntries(value: string): [string, unknown][] {
   try {
     const parsed: unknown = JSON.parse(value)
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
-      return Object.fromEntries(Object.entries(parsed).filter(([, visible]) => typeof visible === 'boolean'))
+      return Object.entries(parsed)
   }
   catch {
     // 损坏的本地偏好回退到列定义，不影响表格展示。
   }
-  return {}
+  return []
+}
+
+function readVisibility(value: string) {
+  return Object.fromEntries(readEntries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean'))
+}
+
+function readWidths(value: string) {
+  const widths = new Map<string, number>()
+  for (const [key, width] of readEntries(value)) {
+    if (typeof width === 'number' && Number.isSafeInteger(width) && width > 0)
+      widths.set(key, width)
+  }
+  return widths
 }
 
 function readOrder(value: string): string[] {
@@ -57,6 +71,20 @@ export function useTableColumns<Row extends TableRow>(
     },
   )
 
+  const widths = useStorage(
+    `codex-proxy:table-column-widths:${tableId}`,
+    new Map<string, number>(),
+    undefined,
+    {
+      shallow: true,
+      writeDefaults: false,
+      serializer: {
+        read: readWidths,
+        write: value => JSON.stringify(Object.fromEntries(value)),
+      },
+    },
+  )
+  const withRuler = createColumnRuler(widths)
   const orderedColumns = computed(() => {
     const columns = resolveColumns(toValue(source))
     const ranks = new Map(order.value.map((key, index) => [key, index]))
@@ -75,37 +103,58 @@ export function useTableColumns<Row extends TableRow>(
       const override = overrides.value[column.key]
       return {
         column,
+        disabled: column.hideable === false,
+        dataColumn: ![
+          'selection',
+          'expander',
+          'actions',
+          'index',
+        ].includes(column.kind),
         visible: column.hideable === false || (typeof override === 'boolean'
           ? override
           : !column.defaultHidden),
       }
     })
-    // 即使旧偏好隐藏了全部列，也保留一个可操作的表格。
-    if (!states.some(state => state.visible) && states[0])
-      states[0].visible = true
+    // 选择、序号和操作列不能代替数据。旧偏好隐藏全部数据时优先恢复默认可见列。
+    const data = states.filter(state => state.dataColumn)
+    const candidates = data.length ? data : states
+    const visible = candidates.filter(state => state.visible)
+    const required = visible[0] ?? candidates.find(state => !state.column.defaultHidden) ?? candidates[0]
+    if (required && visible.length <= 1) {
+      required.visible = true
+      required.disabled = true
+    }
     return states
   })
-  const visibleColumns = computed(() => columnStates.value.filter(state => state.visible).map(state => state.column))
+  const visibleColumns = computed(() => columnStates.value.filter(state => state.visible).map(state => withRuler({ ...state.column })))
   const columnOptions = computed<TableColumnOption[]>(() => columnStates.value
     .filter(({ column }) => column.label && column.kind !== 'selection')
-    .map(({ column, visible }) => ({
+    .map(({ column, visible, disabled }) => withRuler({
       key: column.key,
       label: column.label!,
       visible,
-      disabled: column.hideable === false || (visible && visibleColumns.value.length === 1),
+      disabled,
       reorderable: !column.sticky,
     })))
 
   function setColumnVisible(key: string, visible: boolean) {
     const option = columnOptions.value.find(option => option.key === key)
-    const column = toValue(source).find(column => column.key === key)
-    if (!column || !option || option.disabled)
+    if (!option || option.disabled)
       return
 
     const next = { ...overrides.value }
-    if (visible === !column.defaultHidden)
-      delete next[key]
-    else next[key] = visible
+    // 一并保留从旧偏好恢复的列，避免勾选另一列时它又消失。
+    for (const state of columnStates.value) {
+      const column = state.column
+      if (column.hideable === false)
+        continue
+      const show = column.key === key
+        ? visible
+        : state.visible
+      if (show === !column.defaultHidden)
+        delete next[column.key]
+      else next[column.key] = show
+    }
     overrides.value = next
   }
 
@@ -119,6 +168,7 @@ export function useTableColumns<Row extends TableRow>(
   function resetColumns() {
     overrides.value = {}
     order.value = []
+    widths.value = new Map()
   }
 
   return {

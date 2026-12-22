@@ -1,9 +1,7 @@
 <script setup lang="ts" generic="Row extends object = Record<string, unknown>">
-import type { ResolvedTableColumn, TableEmits, TableProps } from './types'
+import type { ResolvedTableColumn, TableColumn, TableEmits, TableProps } from './types'
 import { Triangle } from '@lucide/vue'
-import { useResizeObserver } from '@vueuse/core'
-
-import { computed, isVNode, nextTick, onMounted, reactive, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
+import { computed, isVNode, shallowRef, useSlots, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 import { useComponentSize } from '../../shared/composables/useComponentSize'
 import { useNamespace } from '../../shared/composables/useNamespace'
@@ -11,8 +9,9 @@ import Checkbox from '../checkbox/Checkbox.vue'
 import Empty from '../empty/Empty.vue'
 import Popover from '../popover/Popover.vue'
 import Scrollbar from '../scrollbar/Scrollbar.vue'
-import { useTableColumnMotion } from './composables/useTableColumnMotion'
+import TableResizeHandle from './components/TableResizeHandle.vue'
 import { useTableExpandMotion } from './composables/useTableExpandMotion'
+import { useTableLayout } from './composables/useTableLayout'
 import { useTableOverflow } from './composables/useTableOverflow'
 import { useTableResize } from './composables/useTableResize'
 import { useTableSelection } from './composables/useTableSelection'
@@ -40,9 +39,20 @@ const componentSize = useComponentSize(() => props.size)
 const locale = useLocale()
 
 const slots = useSlots()
-const resize = useTableResize(props, (width, previous, column, event) => emit('headerDragend', width, previous, column, event))
+const resizeGuide = useTemplateRef<HTMLElement>('resizeGuide')
+const scrollbarRef = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbar')
+const tableRef = useTemplateRef<HTMLTableElement>('table')
+const resize = useTableResize(props, resizeGuide, tableRef, handleResize)
+const { editing, headerHandles } = resize
+const { canScrollRight, stickyClass, resizeHandleWidth, resetColumnWidth, updateScroll, afterResize }
+  = useTableLayout(props, tableRef, scrollbarRef, resize)
 const computedColumns = resize.columns
 const resolvedTableStyle = computed(() => tableStyle(computedColumns.value))
+
+function handleResize(width: number, previous: number, column: TableColumn<Row>, event: PointerEvent | KeyboardEvent) {
+  afterResize(column.key, event)
+  emit('headerDragend', width, previous, column, event)
+}
 
 const retainedRows = shallowRef<Row[]>([])
 watch(
@@ -93,70 +103,15 @@ function handleCellClick(event: MouseEvent, row: Row, column: ResolvedTableColum
   }
 }
 
-const scrollbarRef = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbar')
-const tableRef = useTemplateRef<HTMLTableElement>('table')
-useTableColumnMotion(tableRef, () => computedColumns.value.map(column => column.key))
 const expandMotion = useTableExpandMotion()
-const horizontalScrolled = shallowRef(false)
-const horizontalCanScrollRight = shallowRef(false)
-
 const tooltipContent = useTemplateRef<HTMLElement>('tooltipContent')
 const { anchor: overflowCell, text: overflowText, options: tooltipOptions, settings: tooltips, close: closeTooltip }
   = useTableOverflow(props, computedColumns, tableRef, tooltipContent)
 
-// 弹性列的实际宽度包含容器分配的剩余空间，调宽手柄应读出拖动前的真实值。
-const flexibleWidths = reactive<number[]>([])
-function measureFlexibleWidths() {
-  const cells = tableRef.value?.tHead?.rows?.[0]?.cells
-  if (!cells)
-    return
-  computedColumns.value.forEach((column, index) => {
-    if (!column.fixedWidth && resize.canResize(column, index))
-      flexibleWidths[index] = cells[index]?.offsetWidth || column.basisWidth
-  })
-}
-watch([
-  computedColumns,
-  () => props.border,
-  () => props.allowDragLastColumn,
-], measureFlexibleWidths, { flush: 'post' })
-
-function updateScrollLayout() {
-  measureFlexibleWidths()
-  scrollbarRef.value?.update()
-  const wrap = scrollbarRef.value?.wrapRef
-  if (!wrap) {
-    horizontalScrolled.value = false
-    horizontalCanScrollRight.value = false
-    return
-  }
-  const range = Math.max(wrap.scrollWidth - wrap.clientWidth, 0)
-  horizontalScrolled.value = wrap.scrollLeft > 1
-  horizontalCanScrollRight.value = wrap.scrollLeft < range - 1
-}
-
-function handleTableScroll(payload: { scrollTop: number, scrollLeft: number }) {
+function handleTableScroll() {
   closeTooltip()
-  const wrap = scrollbarRef.value?.wrapRef
-  if (!wrap)
-    return
-  const range = Math.max(wrap.scrollWidth - wrap.clientWidth, 0)
-  horizontalScrolled.value = payload.scrollLeft > 1
-  horizontalCanScrollRight.value = payload.scrollLeft < range - 1
+  updateScroll()
 }
-
-onMounted(async () => {
-  await nextTick()
-  updateScrollLayout()
-})
-useResizeObserver(() => [scrollbarRef.value?.wrapRef, tableRef.value].filter(Boolean), updateScrollLayout)
-watch([
-  () => displayRows.value.length,
-  () => props.columns,
-], async () => {
-  await nextTick()
-  updateScrollLayout()
-})
 
 const cellLayoutClasses = computed(() => computedColumns.value.map((column, index, columns) => [
   column.paddingClass ?? (componentSize.value === 'large'
@@ -216,25 +171,8 @@ function rowClass(row: Row, index: number) {
   ]
 }
 
-function stickyClass(column: ResolvedTableColumn<Row>, header = false) {
-  if (!column.sticky)
-    return undefined
-  const showShadow = column.sticky === 'left'
-    ? horizontalScrolled.value
-    : horizontalCanScrollRight.value
-  return [
-    'sticky',
-    header ? 'z-40' : 'z-20',
-    showShadow
-      ? column.sticky === 'left'
-        ? 'shadow-[8px_0_14px_-14px_var(--z-color-shadow)]'
-        : 'shadow-[-8px_0_14px_-14px_var(--z-color-shadow)]'
-      : undefined,
-  ]
-}
-
 function columnSortDirection(column: ResolvedTableColumn<Row>) {
-  return props.sort?.key === columnSortKey(column)
+  return column.sortable && props.sort?.key === columnSortKey(column)
     ? props.sort.direction
     : undefined
 }
@@ -247,6 +185,15 @@ function toggleColumnSort(column: ResolvedTableColumn<Row>) {
   else if (direction === 'asc')
     emit('sortChange', { key, direction: 'desc' })
   else emit('sortChange', undefined)
+}
+
+function handleHeaderDoubleClick(event: MouseEvent, column: TableColumn<Row>, index: number) {
+  if (!headerHandles.value)
+    return
+  const header = event.currentTarget as HTMLTableCellElement
+  // 留白可能落在表头内边距或内容容器中，排序按钮和插槽控件保留自己的交互。
+  if ((event.target === header || event.target === header.firstElementChild) && resize.canResize(column, index))
+    resetColumnWidth(column.key)
 }
 
 function columnAriaSort(column: ResolvedTableColumn<Row>) {
@@ -281,6 +228,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
         v-if="hasRows || showHeaderWhenEmpty"
         ref="scrollbar"
         class="min-h-0 flex-1 [--z-scrollbar-track-inset-block-start:calc(var(--table-header-height)+0.25rem)]"
+        :class="[!hasRows && 'absolute! inset-0', editing && '[--z-scrollbar-track-inset-block-end:var(--table-ruler-height)]']"
         :always="scrollbarAlwaysOn"
         :inert="loading || undefined"
         height="auto"
@@ -288,7 +236,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
         @scroll="handleTableScroll"
       >
         <!-- 首末列使用对称留白，并容纳覆盖式滚动条，显隐时不跳动 -->
-        <table ref="table" :class="ns.e('table')" :style="resolvedTableStyle">
+        <table ref="table" :class="[ns.e('table'), ns.is('bordered', border)]" :style="resolvedTableStyle">
           <colgroup>
             <col v-for="column in computedColumns" :key="column.key" :style="columnStyle(column, computedColumns)">
           </colgroup>
@@ -301,8 +249,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                   ns.e('header-cell'),
                   ns.is('sortable', !!column.sortable),
                   ns.is('sorted', !!columnSortDirection(column)),
-                  border && 'border-e border-b border-z-split',
-                  !column.sticky && resize.canResize(column, columnIndex) && 'relative',
+                  headerHandles && !column.sticky && resize.canResize(column, columnIndex) && 'relative',
                   cellLayoutClasses[columnIndex],
                   column.sticky && 'bg-(--z-table-header-bg)',
                   stickyClass(column, true),
@@ -310,8 +257,12 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 :style="stickyStyle(column)"
                 scope="col"
                 :aria-sort="columnAriaSort(column)"
+                @dblclick="handleHeaderDoubleClick($event, column, columnIndex)"
               >
-                <div :class="cellContentClass(column)" :data-column-motion="column.sticky ? undefined : column.key">
+                <div
+                  :class="[cellContentClass(column), resize.canResize(column, columnIndex) && 'overflow-clip [overflow-clip-margin:4px]']"
+                  :data-column-motion="column.sticky ? undefined : column.key"
+                >
                   <button
                     v-if="column.sortable"
                     type="button"
@@ -356,22 +307,13 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                     </template>
                   </slot>
                 </div>
-                <!-- 可聚焦的纵向分隔符，支持指针拖动和左右方向键。 -->
-                <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -->
-                <span
-                  v-if="resize.canResize(column, columnIndex)"
-                  :class="ns.e('resize-handle')"
-                  role="separator"
-                  aria-orientation="vertical"
-                  :aria-label="locale.table.resize(column.label ?? column.key)"
-                  :aria-valuenow="column.fixedWidth ? column.basisWidth : flexibleWidths[columnIndex] ?? column.basisWidth"
-                  :aria-valuemin="column.minWidth ?? 30"
-                  tabindex="0"
-                  @pointerdown="resize.start($event, column)"
-                  @pointermove="resize.move"
-                  @pointerup="resize.finish"
-                  @lostpointercapture="resize.cancel"
-                  @keydown="resize.keydown($event, column)"
+                <TableResizeHandle
+                  v-if="headerHandles && resize.canResize(column, columnIndex)"
+                  :resize="resize"
+                  :column="column"
+                  :width="resizeHandleWidth(column, columnIndex)"
+                  :raised="!canScrollRight && computedColumns[columnIndex + 1]?.sticky === 'right'"
+                  @reset="resetColumnWidth(column.key)"
                 />
               </th>
             </tr>
@@ -384,8 +326,8 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                     v-if="cellOptions?.[index]?.[columnIndex]?.rowspan !== 0 && cellOptions?.[index]?.[columnIndex]?.colspan !== 0"
                     :class="[
                       ns.e('cell'),
+                      resize.canResize(column, columnIndex) && 'overflow-clip',
                       cellLayoutClasses[columnIndex],
-                      border && 'border-e border-e-z-split shadow-[inset_0_-1px_var(--z-color-split)]',
                       bodyTextClass,
                       column.contentClass,
                       stickyClass(column),
@@ -427,7 +369,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                   </td>
                 </template>
               </tr>
-              <Transition v-if="slots.expanded || expandedKeys.size" :css="false" @enter="expandMotion.enter" @leave="expandMotion.leave">
+              <Transition v-if="slots.expanded" :css="false" @enter="expandMotion.enter" @leave="expandMotion.leave">
                 <tr v-if="expandedKeys.has(rowKeys[index]!)" :class="ns.e('expanded-row')">
                   <td :colspan="computedColumns.length" class="p-0">
                     <div data-expanded-content :class="ns.e('expanded-content')">
@@ -440,12 +382,12 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
               </Transition>
             </template>
           </tbody>
-          <tfoot v-if="summary" :class="ns.e('footer')">
-            <tr class="h-(--table-row-height) font-bold">
+          <tfoot v-if="summary || editing" :class="ns.e('footer')">
+            <tr v-if="summary" class="h-(--table-header-height) font-bold">
               <td
                 v-for="(column, index) in computedColumns"
                 :key="column.key"
-                :class="[ns.e('footer-cell'), cellLayoutClasses[index], bodyTextClass, column.contentClass, stickyClass(column), border && 'border-e border-z-split']"
+                :class="[ns.e('footer-cell'), cellLayoutClasses[index], resize.canResize(column, index) && 'overflow-clip', bodyTextClass, column.contentClass, stickyClass(column)]"
                 :style="stickyStyle(column)"
               >
                 <component :is="summary[index]" v-if="isVNode(summary[index])" />
@@ -454,9 +396,29 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 </template>
               </td>
             </tr>
+            <tr v-if="editing" :class="ns.e('ruler')" :aria-label="locale.table.adjustWidths">
+              <td
+                v-for="(column, index) in computedColumns"
+                :key="column.key"
+                :class="[ns.e('ruler-cell'), !column.sticky && 'relative', stickyClass(column), ns.is('adjustable', !!resize.canResize(column, index))]"
+                :style="stickyStyle(column)"
+                @dblclick="resize.canResize(column, index) && resetColumnWidth(column.key)"
+              >
+                <TableResizeHandle
+                  v-if="resize.canResize(column, index)"
+                  :resize="resize"
+                  :column="column"
+                  :width="Math.round(resizeHandleWidth(column, index))"
+                  :raised="!canScrollRight && computedColumns[index + 1]?.sticky === 'right'"
+                  @reset="resetColumnWidth(column.key)"
+                />
+                <span v-else :class="ns.e('ruler-value')">{{ Math.round(resizeHandleWidth(column, index)) }}</span>
+              </td>
+            </tr>
           </tfoot>
         </table>
       </Scrollbar>
+      <div ref="resizeGuide" :class="[ns.e('resize-guide'), ns.is('ruler', editing)]" aria-hidden="true" hidden />
       <Popover
         v-if="overflowCell"
         :model-value="true"
@@ -473,7 +435,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
       </Popover>
       <div
         v-if="!hasRows"
-        :class="[ns.e('empty'), showHeaderWhenEmpty ? 'absolute inset-x-0 top-(--table-header-height) bottom-0' : undefined]"
+        :class="[ns.e('empty'), showHeaderWhenEmpty && 'relative mt-(--table-header-height)', !slots.empty && 'pointer-events-none']"
       >
         <slot v-if="!loading" name="empty">
           <Empty :title="emptyText ?? locale.common.empty" surface="none" class="w-full max-w-80" />

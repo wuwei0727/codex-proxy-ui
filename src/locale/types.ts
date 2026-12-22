@@ -159,7 +159,11 @@ export interface UiLocale {
     descending: (label: string) => string
     clearSort: (label: string) => string
     columns: string
+    adjustWidths: string
+    finishResize: string
+    rulerHelp: string
     columnList: string
+    fixedColumn: string
     columnInstructions: string
     moveColumn: (label: string) => string
     movedColumn: (label: string, position: number) => string

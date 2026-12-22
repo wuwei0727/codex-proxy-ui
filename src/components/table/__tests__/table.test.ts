@@ -118,6 +118,36 @@ it('keeps fixed columns in place, protects the last visible column and resets ov
   expect(preferences.visibleColumns.value.map(c => c.key)).toEqual(['id', 'name', 'count'])
 })
 
+it('列设置至少保留一个数据列，并能恢复只剩选择、序号和操作的旧偏好', () => {
+  const id = 'test-table-data-columns'
+  const key = `codex-proxy:table-columns:${id}`
+  localStorage.setItem(key, JSON.stringify({ name: false, count: false }))
+  const preferences = useTableColumns([
+    { key: 'select', type: 'selection' },
+    { key: 'index', type: 'index', label: '#' },
+    { key: 'other', label: 'Other', defaultHidden: true },
+    ...columns,
+    { key: 'actions', label: 'Actions', kind: 'actions' },
+  ], id)
+  const visible = () => preferences.visibleColumns.value.map(column => column.key)
+  expect(visible()).toEqual(['select', 'index', 'name', 'actions'])
+  expect(preferences.columnOptions.value.find(option => option.key === 'name')?.disabled).toBe(true)
+  preferences.setColumnVisible('count', true)
+  expect(visible()).toEqual([
+    'select',
+    'index',
+    'name',
+    'count',
+    'actions',
+  ])
+  preferences.resetColumns()
+  preferences.setColumnVisible('name', false)
+  preferences.setColumnVisible('count', false)
+  expect(visible()).toEqual(['select', 'index', 'count', 'actions'])
+  expect(preferences.columnOptions.value.find(option => option.key === 'count')?.disabled).toBe(true)
+  preferences.resetColumns()
+})
+
 it('lets the user toggle a column and restore defaults from column settings', async () => {
   const options = ['Name', 'Count'].map(key => ({
     key,
@@ -144,7 +174,7 @@ it('lets the user toggle a column and restore defaults from column settings', as
 })
 
 it('moves a reorderable column by keyboard and respects the end of the list', async () => {
-  const options = ['ID', 'Name', 'Count'].map(key => ({
+  const options = ['Name', 'ID', 'Count'].map(key => ({
     key,
     label: key,
     visible: true,
@@ -165,7 +195,7 @@ it('moves a reorderable column by keyboard and respects the end of the list', as
   await handle.trigger('keydown', { key: 'ArrowDown' })
   expect(settings.emitted('reorder')).toEqual([
     [
-      ['ID', 'Count', 'Name'],
+      ['Count', 'ID', 'Name'],
     ],
   ])
 })

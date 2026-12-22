@@ -116,7 +116,11 @@ export function resolveColumns<Row extends TableRow>(
       ? column.type
       : column.kind ?? 'text'
     const recipe = columnRecipes[kind]
-    const basisWidth = Math.max(column.width ?? column.minWidth ?? recipe.basisWidth ?? columnWidths[column.size ?? recipe.size], column.minWidth ?? 0)
+    // 显式尺寸决定起始宽度，minWidth 可单独限制向左拖动的范围。
+    const preferredWidth = column.size && recipe.basisWidth == null
+      ? columnWidths[column.size]
+      : column.minWidth ?? recipe.basisWidth ?? columnWidths[recipe.size]
+    const basisWidth = Math.max(column.width ?? preferredWidth, column.minWidth ?? 0)
 
     return {
       ...column,
