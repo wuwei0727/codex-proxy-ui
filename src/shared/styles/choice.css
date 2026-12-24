@@ -1,0 +1,60 @@
+.z-checkbox,
+.z-radio,
+.z-switch {
+  @apply cursor-pointer gap-2.5 text-z;
+
+  &.is-disabled {
+    @apply cursor-not-allowed opacity-55;
+  }
+}
+
+.z-switch.is-disabled {
+  @apply opacity-70;
+}
+
+.z-checkbox--small,
+.z-radio--small,
+.z-switch--small {
+  @apply gap-2 text-z-sm;
+}
+
+.z-checkbox--large,
+.z-radio--large,
+.z-switch--large {
+  @apply gap-3 text-z-lg;
+}
+
+.z-checkbox,
+.z-radio {
+  @apply relative inline-flex min-h-4 min-w-4 items-center;
+}
+
+.z-checkbox--button,
+.z-radio--button {
+  @apply min-h-z-control rounded-z px-3 font-emphasis transition-colors duration-z-fast has-focus-visible:ring-2 has-focus-visible:ring-z-control-outline;
+  @apply bg-z-fill-quaternary text-z-text;
+
+  &:is(.z-checkbox--small, .z-radio--small) {
+    @apply min-h-z-control-sm px-2;
+  }
+
+  &:is(.z-checkbox--large, .z-radio--large) {
+    @apply min-h-z-control-lg px-4;
+  }
+
+  &:not(.is-checked, .is-invalid, .is-disabled) {
+    @apply hover:bg-z-fill-secondary;
+  }
+
+  &.is-checked {
+    @apply bg-z-primary text-z-text-light-solid;
+  }
+
+  &.is-invalid {
+    @apply bg-z-error-container text-z-error;
+  }
+
+  &.is-invalid.is-checked {
+    @apply bg-z-error text-z-white;
+  }
+}

@@ -1,0 +1,23 @@
+.z-card {
+  @apply overflow-hidden rounded-z-card bg-(--z-card-bg) bg-(image:--z-card-bg-image);
+}
+
+.z-card__header {
+  @apply shrink-0;
+}
+
+.z-card__title {
+  @apply m-0 text-xl leading-[1.15] font-heavy text-z-text text-balance;
+}
+
+.z-card__description {
+  @apply mt-1.75 mb-0 text-z leading-[1.3] font-emphasis text-z-text-secondary text-pretty;
+}
+
+.z-card__actions {
+  @apply max-w-full shrink-0;
+}
+
+.z-card__footer {
+  @apply mt-4 shrink-0;
+}

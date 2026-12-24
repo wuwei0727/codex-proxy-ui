@@ -1,0 +1,263 @@
+.z-table {
+  --table-ruler-height: 2.75rem;
+  @apply @container/table isolate flex h-full min-h-0 w-full max-w-full flex-col overflow-hidden;
+}
+
+/* 空态遮罩和滚动条沿用表头高度，单元格内容沿用行高 */
+.z-table--default {
+  --table-header-height: 2.5rem;
+  --table-row-height: var(--z-table-row-height);
+  --table-row-gap: 6px;
+}
+
+.z-table--small {
+  --table-header-height: 2rem;
+  --table-row-height: var(--z-table-row-height-sm);
+  --table-row-gap: 4px;
+}
+
+.z-table--large {
+  --table-header-height: 3rem;
+  --table-row-height: var(--z-table-row-height-lg);
+  --table-row-gap: 6px;
+}
+
+.z-table__table {
+  --table-cell-gap: var(--table-row-gap);
+  --table-cell-bg: var(--z-table-row-bg);
+  --table-stripe-bg: var(--z-table-row-stripe-bg);
+  @apply table-fixed border-separate border-spacing-0 text-left;
+  /* 标尺计入可滚动范围，抵消它对自适应表格外部高度的影响。 */
+  &:has(> .z-table__footer > .z-table__ruler) {
+    margin-block-end: calc(-1 * var(--table-ruler-height));
+  }
+}
+
+.z-table__header {
+  @apply sticky top-0 z-30 rounded-z bg-(--z-table-header-bg) shadow-[0_10px_16px_-18px_var(--z-color-shadow)];
+}
+
+.z-table__header-cell {
+  @apply whitespace-nowrap;
+}
+
+.z-table__sort {
+  @apply inline-flex max-w-full touch-manipulation items-center gap-1 border-0 bg-transparent p-0 text-inherit transition-colors duration-z-fast ease-z-standard hover:text-z-text focus-visible:text-z-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current;
+}
+
+/* 两端标出当前列的范围，左端仅作提示，不覆盖相邻列的调宽区域。 */
+.z-table__header-cell:has(> .z-table__resize-handle) {
+  &::before {
+    @apply pointer-events-none absolute inset-s-0 top-1/2 -translate-y-1/2;
+  }
+  @media (hover: hover) {
+    &:hover {
+      --table-resize-hint: 0.5;
+    }
+  }
+  &:has(> .z-table__resize-handle:focus-visible) {
+    --table-resize-hint: 0.5;
+  }
+}
+
+.z-table__header-cell:has(> .z-table__resize-handle)::before,
+.z-table__resize-handle::after {
+  content: '';
+  opacity: var(--table-resize-hint, 0);
+  @apply h-4 w-0.5 rounded-full bg-z-primary transition-opacity duration-z-fast ease-z-standard motion-reduce:transition-none;
+}
+
+.z-table__resize-handle {
+  @apply absolute inset-y-0 -inset-e-2 z-1 grid w-4 cursor-col-resize touch-none place-items-center select-none focus-visible:outline-none;
+  :is(th, td):last-child > & {
+    @apply inset-e-0 w-2.5 justify-items-end;
+  }
+  &:hover:not(:active)::after,
+  &:focus-visible::after {
+    @apply opacity-100;
+  }
+  &:active::after {
+    @apply opacity-0 transition-none;
+  }
+  &:focus-visible::after {
+    @apply h-5 bg-z-primary outline-2 outline-offset-1 outline-z-primary-border;
+  }
+}
+
+.z-table__ruler {
+  @apply h-(--table-ruler-height) select-none;
+}
+
+.z-table__ruler-cell {
+  @apply bg-z-bg-container p-0 text-center align-middle text-z-text-tertiary;
+  &::before {
+    content: '';
+    background: repeating-linear-gradient(to right, var(--z-color-border) 0 1px, transparent 1px 8px);
+    @apply pointer-events-none absolute inset-x-0 top-1 h-1 border-t border-z-split;
+  }
+  &.is-adjustable {
+    @apply text-z-text-secondary;
+  }
+  &.is-adjustable:hover,
+  &:focus-within,
+  & .z-table__ruler-value.is-active {
+    @apply text-z-primary-text;
+  }
+  & > .z-table__resize-handle {
+    @apply -inset-e-3 w-6;
+    &::after {
+      @apply h-5 w-1 opacity-65;
+    }
+    &:hover::after,
+    &:focus-visible::after {
+      @apply opacity-100;
+    }
+    &:active::after {
+      @apply opacity-0;
+    }
+  }
+  &:last-child > .z-table__resize-handle {
+    @apply inset-e-0 w-5;
+  }
+}
+
+.z-table__ruler-value {
+  @apply block overflow-hidden font-mono text-z-xs leading-5 font-emphasis whitespace-nowrap tabular-nums;
+}
+
+.z-table__resize-guide {
+  @apply pointer-events-none absolute inset-y-0 left-0 z-40 w-0.5;
+  &::before,
+  &::after {
+    content: '';
+    @apply absolute left-0 -translate-x-1/2;
+  }
+  &::before {
+    @apply top-[calc(var(--table-header-height)/2)] h-5 w-full -translate-y-1/2 rounded-full bg-z-primary;
+  }
+  &::after {
+    @apply top-(--table-header-height) bottom-0 border-l-2 border-dashed border-z-split;
+  }
+  &.is-ruler::before {
+    @apply top-auto bottom-3 w-1 translate-y-0;
+  }
+  &.is-ruler::after {
+    @apply bottom-10;
+  }
+}
+
+.z-table__cell,
+.z-table__expanded-panel {
+  @apply border-transparent bg-clip-padding;
+  border-block-width: calc(var(--table-cell-gap) / 2);
+}
+
+.z-table__expanded-panel {
+  @apply rounded-z bg-z-fill-quaternary;
+}
+
+.z-table__expanded-content {
+  @apply sticky left-0 w-full max-w-[100cqw];
+}
+
+.z-table__cell {
+  @apply min-w-0 bg-(--table-cell-bg) transition-[background-color] duration-z-fast ease-z-standard motion-reduce:transition-none;
+}
+
+.z-table__cell-inner {
+  @apply grid min-h-[calc(var(--table-row-height)-var(--table-cell-gap))] content-center;
+}
+
+.z-table__table:not(.is-bordered) > tbody > .z-table__row:first-child > .z-table__cell {
+  border-top-width: var(--table-row-gap);
+}
+
+/* 合计行自身没有透明边框，由最后一行补齐完整行距。 */
+.z-table__table:not(.is-bordered)
+  > .z-table__body:has(+ .z-table__footer > tr > .z-table__footer-cell)
+  > tr:last-child {
+  & > .z-table__cell,
+  & > td > .z-table__expanded-content > .z-table__expanded-panel {
+    border-bottom-width: var(--table-row-gap);
+  }
+}
+
+/* 展开行也使用 tr，按数据行索引设置条纹 */
+.z-table__row--striped > .z-table__cell {
+  @apply bg-(--table-stripe-bg);
+}
+
+.z-table__row.is-selected > .z-table__cell {
+  @apply bg-(--z-table-row-selected-bg);
+}
+
+.z-table__row {
+  @apply h-(--table-row-height) hover:[&>td]:bg-(--z-table-row-hover-bg);
+
+  &.is-selected {
+    @apply hover:[&>td]:bg-(--z-table-row-selected-hover-bg);
+  }
+}
+
+.z-table__footer {
+  @apply sticky bottom-0 z-20 shadow-[0_-10px_16px_-18px_var(--z-color-shadow)];
+}
+
+.z-table__footer-cell {
+  @apply bg-(--z-table-header-bg);
+}
+
+.z-table__table.is-bordered {
+  --table-cell-gap: 3px;
+  --table-cell-bg: var(--z-color-fill-quaternary);
+  --table-stripe-bg: var(--z-color-fill-tertiary);
+  & > :is(thead, tfoot) {
+    @apply shadow-none;
+  }
+  /* 表头和合计的留白单独占位，避免加粗首尾单元格的透明边框切掉圆角。 */
+  & > tbody:not(:empty)::before,
+  & > tbody:has(+ tfoot > tr > .z-table__footer-cell)::after {
+    content: '';
+    display: table-row;
+    height: var(--table-row-gap);
+  }
+  /* 单元格内部留白，不用 border-spacing 改变列宽和固定列偏移。 */
+  & > tbody > tr > .z-table__cell {
+    @apply rounded-z-sm;
+    border-inline-width: calc(var(--table-cell-gap) / 2);
+    /* 横向滚动时，用容器底色遮住固定列间隙下方的内容。 */
+    &.sticky {
+      @apply border-z-bg-container;
+    }
+  }
+}
+
+.z-table__tooltip {
+  @apply max-h-[min(20rem,60dvh)] max-w-[min(24rem,calc(100vw-2rem))] overflow-auto px-3 py-2 text-z-sm whitespace-pre-wrap wrap-anywhere;
+}
+
+.z-table__empty {
+  @apply grid min-h-0 flex-1 place-items-center overflow-hidden px-4;
+}
+
+.z-table__loading {
+  @apply absolute inset-x-0 bottom-0 z-50 grid place-items-center rounded-[inherit] bg-z-bg-container/82 backdrop-blur-xs;
+}
+
+.z-table-column-settings__panel {
+  @apply w-60 max-w-full overflow-hidden rounded-z-lg;
+}
+
+.z-table-column-settings__header {
+  @apply flex items-center justify-between gap-3 bg-z-popover-header-bg px-3 py-2.5;
+}
+
+.z-table-column-settings__list {
+  /* 换位时不让浏览器跟随旧行回滚，避免落点偏移一行。 */
+  overflow-anchor: none;
+  @apply grid gap-0.5 p-2;
+}
+
+.z-table-column-settings__item {
+  @apply flex min-h-9 items-center rounded-z pr-1 data-[highlighted=true]:bg-z-bg-text-hover;
+}

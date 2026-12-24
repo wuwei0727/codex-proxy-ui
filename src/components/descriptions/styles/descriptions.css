@@ -1,0 +1,31 @@
+.z-descriptions {
+  @apply min-w-0 text-z-text;
+}
+
+.z-descriptions__header {
+  @apply mb-3 flex flex-wrap items-center justify-between gap-2;
+}
+
+.z-descriptions__title {
+  @apply font-semibold;
+}
+
+.z-descriptions__extra {
+  @apply ms-auto text-z-text-secondary;
+}
+
+.z-descriptions__body {
+  @apply @container min-w-0 overflow-x-auto;
+}
+
+.z-descriptions__table {
+  @apply w-full;
+}
+
+.z-descriptions-item__label {
+  @apply font-emphasis text-z-text-secondary;
+}
+
+span.z-descriptions-item__label {
+  @apply me-2 inline-block;
+}

@@ -1,0 +1,55 @@
+.z-upload {
+  @apply grid min-w-0 items-start gap-2.5;
+}
+
+.z-upload__trigger {
+  @apply relative flex min-w-0 items-center;
+}
+
+.z-upload__label {
+  @apply absolute inset-0;
+}
+
+.z-upload__input {
+  @apply pointer-events-none sr-only;
+}
+
+.z-upload__tip {
+  @apply col-span-full text-z-sm leading-5 wrap-anywhere text-z-text-tertiary;
+}
+
+.z-upload__error {
+  @apply col-span-full text-z-sm text-z-error-text;
+}
+
+.z-upload__list {
+  @apply m-0 list-none p-0 text-z-sm text-z-text;
+}
+
+.z-upload__item {
+  @apply min-w-0;
+}
+
+.z-upload__thumbnail {
+  @apply object-cover;
+}
+
+.z-upload__preview {
+  @apply absolute inset-0 cursor-zoom-in rounded-z border-0 bg-transparent p-0 outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-z-control-outline;
+}
+
+.z-upload__name {
+  @apply block truncate;
+}
+
+.z-upload__actions {
+  @apply flex shrink-0 items-center;
+}
+
+.z-upload__abort {
+  @apply col-start-1 row-start-1;
+}
+
+.z-upload__progress {
+  @apply pointer-events-none col-start-1 row-start-1;
+}

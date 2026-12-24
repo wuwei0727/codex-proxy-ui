@@ -1,0 +1,15 @@
+.z-skeleton {
+  @apply block rounded-full bg-z-fill-secondary;
+}
+
+.z-skeleton--text {
+  @apply h-3;
+}
+
+.z-skeleton--block {
+  @apply rounded-z;
+}
+
+.z-skeleton.is-animated {
+  @apply motion-safe:animate-z-skeleton motion-reduce:animate-none;
+}

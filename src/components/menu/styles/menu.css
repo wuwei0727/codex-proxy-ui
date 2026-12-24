@@ -1,0 +1,268 @@
+.z-menu {
+  @apply relative isolate flex min-w-0 flex-col gap-3;
+  anchor-scope: --z-menu-current;
+}
+
+.z-menu--vertical {
+  @apply w-full;
+  --menu-gutter: calc(var(--spacing) * 4);
+  --menu-indent: calc(var(--spacing) * 6);
+  padding-inline: var(--menu-gutter);
+
+  &.is-collapse {
+    @apply w-22;
+    --menu-gutter: calc(var(--spacing) * 5.25);
+  }
+
+  &.is-animated {
+    @apply transition-[width,padding-inline] duration-z-slow ease-z-enter;
+  }
+}
+
+.z-menu--horizontal {
+  @apply flex-row flex-wrap gap-1;
+}
+
+.z-menu__entry,
+.z-sub-menu {
+  @apply min-w-0;
+}
+
+.z-menu--vertical .z-menu__entry,
+.z-sub-menu__panel .z-menu__entry {
+  @apply w-full;
+}
+
+.z-menu.is-collapse > .z-menu-item-group > .z-menu-item-group__title {
+  @apply sr-only;
+}
+
+.z-menu__item {
+  @apply relative flex h-11.5 w-full min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-z border-0 bg-transparent px-4 text-start text-sm leading-[1.15] font-emphasis whitespace-nowrap text-z-text-secondary outline-none;
+  @apply transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline;
+  @apply disabled:cursor-not-allowed disabled:text-z-text-disabled;
+
+  &:enabled:not(.is-active) {
+    @apply hover:bg-z-menu-item-hover-bg hover:text-z-text;
+  }
+
+  &:enabled.is-active {
+    /* 高亮滑入的后半程淡出悬停底色，避免到位后再变一次颜色。 */
+    @apply text-z-text hover:delay-(--z-motion-fast);
+  }
+
+  &.is-current {
+    anchor-name: --z-menu-current;
+  }
+
+  &.is-nested {
+    @apply h-10 gap-2 px-3 text-z-sm;
+  }
+
+  & > svg:first-child {
+    @apply size-5 shrink-0 motion-safe:transition-[stroke-width] duration-z-slow ease-z-enter;
+  }
+
+  &.is-nested > svg:first-child {
+    @apply size-4;
+  }
+
+  &.is-active > svg:first-child {
+    stroke-width: 2.5;
+  }
+
+  & > span {
+    @apply min-w-0 truncate;
+  }
+}
+
+.z-menu--horizontal .z-menu__item:not(.is-nested) {
+  @apply h-z-control gap-2 px-3;
+}
+
+/* 侧栏宽度变化时保留相同的起始对齐，避免把图标瞬间移到尚未收起的容器中心。 */
+.z-menu.is-animated .z-menu__item:not(.is-nested) {
+  @apply transition-[padding-inline,background-color,color];
+  transition-duration: var(--z-motion-slow), var(--z-motion-fast), var(--z-motion-fast);
+  transition-timing-function: var(--z-ease-enter), var(--z-ease-standard), var(--z-ease-standard);
+
+  & > span,
+  & > .z-sub-menu__arrow {
+    @apply transition-[opacity,translate,rotate] duration-z-base ease-z-enter;
+  }
+}
+
+.z-menu.is-collapse .z-menu__item:not(.is-nested) {
+  @apply px-3.25;
+
+  & > span,
+  & > .z-sub-menu__arrow {
+    @apply pointer-events-none -translate-x-1.5 opacity-0;
+  }
+}
+
+.z-menu__indicator {
+  @apply pointer-events-none absolute -z-1 origin-top-left overflow-hidden rounded-z bg-z-menu-item-selected-bg bg-(image:--z-menu-item-selected-bg-image) shadow-z-menu-item-selected;
+  position-anchor: --z-menu-current;
+  inset: anchor(top) anchor(right) auto anchor(left);
+  height: anchor-size(height);
+}
+
+.z-menu:not(.is-animated) .z-sub-menu__transition {
+  @apply transition-none;
+}
+
+.z-menu__signal {
+  @apply absolute inset-y-0 left-0 w-2/3;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--z-color-info) 9%, transparent), transparent);
+  animation: z-menu-signal var(--z-motion-slow) var(--z-ease-enter) both;
+}
+
+@keyframes z-menu-signal {
+  from {
+    opacity: 0.48;
+    transform: translateX(-70%);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+.z-menu__tooltip {
+  @apply block px-3 py-2 text-z-sm whitespace-nowrap;
+}
+
+.z-sub-menu {
+  anchor-scope: --z-sub-menu-title;
+}
+
+.z-sub-menu__title {
+  anchor-name: --z-sub-menu-title;
+}
+
+.z-sub-menu__title.is-current {
+  anchor-name: --z-sub-menu-title, --z-menu-current;
+}
+
+.z-sub-menu__arrow {
+  @apply ms-auto size-4 shrink-0 -rotate-90 transition-transform duration-z-base ease-z-enter;
+}
+
+.z-sub-menu__title.is-expanded > .z-sub-menu__arrow,
+.z-menu--horizontal .z-sub-menu:not(.is-nested) > .z-sub-menu__title > .z-sub-menu__arrow {
+  @apply rotate-0;
+}
+
+.z-sub-menu__transition {
+  @apply grid grid-rows-[0fr] transition-[grid-template-rows] duration-z-slow ease-z-enter;
+
+  &.is-expanded {
+    @apply grid-rows-[1fr];
+  }
+}
+
+.z-sub-menu__transition:not(.is-expanded) > .z-sub-menu__panel:not([popover]) {
+  display: none;
+}
+
+.z-menu.is-animated .z-sub-menu__panel:not([popover]) {
+  transition: display var(--z-motion-slow);
+  transition-behavior: allow-discrete;
+}
+
+.z-sub-menu__panel {
+  @apply min-h-0 overflow-hidden;
+
+  &:not([popover]) > .z-sub-menu__content {
+    @apply pt-1;
+    padding-inline-start: var(--menu-indent);
+  }
+
+  &[popover] {
+    @apply fixed m-0 w-max max-w-[calc(100vw-1rem)] overflow-visible border-0 bg-transparent p-0 text-z-text;
+    inset: auto;
+    position-anchor: --z-sub-menu-title;
+    position-area: inline-end span-block-end;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-inline flip-block;
+    margin-inline: var(--z-menu-offset);
+    transition-property: display, overlay;
+    transition-duration: var(--z-motion-fast);
+    transition-behavior: allow-discrete;
+
+    &.is-below {
+      position-area: block-end span-inline-end;
+      margin-inline: 0;
+      margin-block: var(--z-menu-offset);
+    }
+
+    & > .z-sub-menu__content {
+      @apply max-h-[min(75dvh,32rem)] min-w-40 overflow-auto rounded-z-lg bg-z-bg-elevated p-1 shadow-z-popover;
+    }
+
+    & .z-menu__item.is-active {
+      @apply bg-z-menu-item-selected-bg;
+    }
+  }
+}
+
+.z-sub-menu__content {
+  @apply grid grid-cols-[minmax(0,1fr)] gap-1;
+}
+
+@property --z-menu-slide {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 先过渡距离，方向取浏览器实际采用的浮层位置，翻转时也从按钮一侧滑入。 */
+  .z-sub-menu__panel[popover] > .z-sub-menu__content {
+    --z-menu-slide: 0.375rem;
+    opacity: 0;
+    transition:
+      opacity var(--z-motion-fast) var(--z-ease-leave),
+      --z-menu-slide var(--z-motion-fast) var(--z-ease-leave);
+  }
+
+  .z-sub-menu__panel[data-z-placement='bottom'] > .z-sub-menu__content {
+    translate: 0 calc(-1 * var(--z-menu-slide));
+  }
+
+  .z-sub-menu__panel[data-z-placement='top'] > .z-sub-menu__content {
+    translate: 0 var(--z-menu-slide);
+  }
+
+  .z-sub-menu__panel[data-z-placement='right'] > .z-sub-menu__content {
+    translate: calc(-1 * var(--z-menu-slide)) 0;
+  }
+
+  .z-sub-menu__panel[data-z-placement='left'] > .z-sub-menu__content {
+    translate: var(--z-menu-slide) 0;
+  }
+
+  .z-sub-menu__panel[popover]:popover-open > .z-sub-menu__content {
+    --z-menu-slide: 0px;
+    opacity: 1;
+    transition-timing-function: var(--z-ease-enter);
+  }
+
+  @starting-style {
+    .z-sub-menu__panel[popover]:popover-open > .z-sub-menu__content {
+      --z-menu-slide: 0.375rem;
+      opacity: 0;
+    }
+  }
+}
+
+.z-menu-item-group {
+  @apply grid gap-1;
+}
+
+.z-menu-item-group__title {
+  @apply px-4 py-1 text-z-xs font-emphasis text-z-text-tertiary;
+}

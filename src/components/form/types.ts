@@ -1,6 +1,6 @@
 import type { RuleItem, ValidateError, ValidateFieldsError } from '@rc-component/async-validator'
+import type FormItem from './components/FormItem.vue'
 import type Form from './Form.vue'
-import type FormItem from './FormItem.vue'
 
 export type FormValidationTrigger = string
 export type FormLabelPosition = 'left' | 'right' | 'top'

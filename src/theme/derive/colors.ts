@@ -110,16 +110,28 @@ export function deriveThemeTextBackgrounds(
     surfaces.colorFillQuaternary,
   ]
   const controls = [controlFills.controlBg, controlFills.controlHoverBg, controlFills.controlActiveBg]
-  const controlHosts = [...hosts, surfaces.colorFillQuaternary, surfaces.colorFillTertiary, surfaces.colorFillSecondary]
+  const controlHosts = [
+    ...hosts,
+    surfaces.colorFillQuaternary,
+    surfaces.colorFillTertiary,
+    surfaces.colorFillSecondary,
+  ]
   // 在实际表面上合成控件的各态填充，再检查文字对比度。
   const controlBackgrounds = controlHosts.flatMap(host => controls.map(fill => compositeOnBackground(fill, host)))
-  const itemBackgrounds = [...controlBackgrounds, ...hosts]
+  const itemBackgrounds = [
+    ...controlBackgrounds,
+    ...hosts,
+  ]
     .map(host => compositeOnBackground(controlFills.controlItemBg, host))
   if (!fills) {
     // 柔光深色的选项底色随主色变化，说明文字也需要在选中面上校正。
     if (preset === 'soft')
       backgrounds.push(primary.colorPrimaryContainer)
-    return [...backgrounds, ...controlBackgrounds, ...itemBackgrounds]
+    return [
+      ...backgrounds,
+      ...controlBackgrounds,
+      ...itemBackgrounds,
+    ]
   }
 
   return [
@@ -195,7 +207,9 @@ export function deriveThemePrimaryMap(
     theme,
     colorBgContainer,
     THEME_COLOR_ROLE_RECIPES[theme].primary,
-    preset === 'soft' ? [colorBgContainer, colorBgElevated] : colorBgContainer,
+    preset === 'soft'
+      ? [colorBgContainer, colorBgElevated]
+      : colorBgContainer,
   )
 
   return {
@@ -418,7 +432,7 @@ function deriveNeutralDarkSurfaceMap(
     colorFillQuaternary,
     colorBorder,
     colorBorderSecondary,
-    colorSplit: withAlpha(colorBorderSecondary, 0.5),
+    colorSplit: colorBorderSecondary,
     colorText,
     colorTextHeading: adaptiveTone(
       mixColorTone(WHITE, colorText, 0.23, {
@@ -467,7 +481,10 @@ function deriveNeutralLightSurfaceMap(
     mix(background, colorText, 0.145),
   )
   const surfaceTone = new FastColor(background).toHsl()
-  const elevated = new FastColor({ ...surfaceTone, l: Math.min(1, surfaceTone.l + 0.025) })
+  const elevated = new FastColor({
+    ...surfaceTone,
+    l: Math.min(1, surfaceTone.l + 0.025),
+  })
 
   return {
     colorBgLayout: colorFillQuaternary,
@@ -489,7 +506,7 @@ function deriveNeutralLightSurfaceMap(
     colorFillQuaternary,
     colorBorder,
     colorBorderSecondary,
-    colorSplit: withAlpha(colorBorder, 0.42),
+    colorSplit: colorBorderSecondary,
     colorText,
     colorTextHeading: adaptiveTone(
       LIGHT_SURFACE_ANCHORS.colorTextHeading,

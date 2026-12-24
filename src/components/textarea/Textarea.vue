@@ -1,17 +1,20 @@
 <script setup lang="ts">
+import type { StyleValue } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { useResizeObserver } from '@vueuse/core'
 import { nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses, inputPlaceholderClass } from '../input/styles'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { getInputClasses, inputPlaceholderClass } from '../../shared/styles/input'
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
     placeholder?: string
+    inputStyle?: StyleValue
     disabled?: boolean
     size?: ComponentSize
     validateEvent?: boolean
@@ -30,7 +33,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ input: [value: string], change: [value: string], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
+const ns = useNamespace('textarea')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -70,7 +73,9 @@ function resizeToContent() {
     element.style.height = ''
     return
   }
-  const options = typeof props.autosize === 'object' ? props.autosize : {}
+  const options = typeof props.autosize === 'object'
+    ? props.autosize
+    : {}
   const style = getComputedStyle(element)
   const lineHeight = Number.parseFloat(style.lineHeight)
   const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom)
@@ -80,7 +85,12 @@ function resizeToContent() {
   element.style.height = '0px'
   element.style.height = `${Math.max(minHeight, Math.min(maxHeight, element.scrollHeight))}px`
 }
-watch([model, () => props.autosize, () => props.rows, componentSize], () => {
+watch([
+  model,
+  () => props.autosize,
+  () => props.rows,
+  componentSize,
+], () => {
   void nextTick(resizeToContent)
 }, { immediate: true, deep: true })
 let previousWidth = 0
@@ -96,11 +106,25 @@ function clear() {
   emit('change', '')
   validate('change')
 }
-defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.value?.blur(), select: () => textareaRef.value?.select(), clear })
+defineExpose({
+  textarea: textareaRef,
+  isComposing: composing,
+  resizeTextarea: resizeToContent,
+  focus: () => textareaRef.value?.focus(),
+  blur: () => textareaRef.value?.blur(),
+  select: () => textareaRef.value?.select(),
+  clear,
+})
 </script>
 
 <template>
-  <div v-bind="rootAttrs" class="z-textarea min-w-0">
+  <div
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', attrs.readonly === '' || Boolean(attrs.readonly)),
+    ]"
+    v-bind="rootAttrs"
+  >
     <textarea
       :id="controlId"
       ref="textarea"
@@ -108,9 +132,9 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       :maxlength="maxlength"
       v-bind="controlAttrs"
       :value="model"
-      class="z-scrollbar w-full font-emphasis leading-(--field-row) placeholder:font-normal"
-      :class="[getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
-      :style="{ resize: disabled || autosize ? 'none' : resize }"
+      :class="[ns.e('field'), getInputClasses(componentSize, disabled, invalid), inputPlaceholderClass]"
+      class="z-scrollbar"
+      :style="[inputStyle, { resize: disabled || autosize ? 'none' : resize }]"
       :rows="rows"
       :placeholder="placeholder"
       :disabled="disabled"
@@ -125,7 +149,7 @@ defineExpose({ focus: () => textareaRef.value?.focus(), blur: () => textareaRef.
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event); validate('blur')"
     />
-    <span v-if="showWordLimit && maxlength != null" class="mt-1 block text-end text-z-xs tabular-nums text-z-text-secondary">
+    <span v-if="showWordLimit && maxlength != null" :class="ns.e('count')">
       {{ model.length }} / {{ maxlength }}
     </span>
   </div>

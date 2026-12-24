@@ -1,20 +1,19 @@
 <script setup lang="ts">
+import type { ButtonTarget } from '../../shared/composables/useButtonControl'
 import type { ComponentSize } from '../../shared/types'
-import type { ButtonProps } from '../button/types'
+import type { ButtonBaseProps } from '../button/types'
 import { LoaderCircle, setLucideProps, useLucideProps } from '@lucide/vue'
-import { computed, useTemplateRef } from 'vue'
-import { useComponentSize } from '../../shared/size'
-import { buttonSurface } from '../button/utils/surface'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
+import { useTemplateRef } from 'vue'
+import { useButtonControl } from '../../shared/composables/useButtonControl'
 
 const props = withDefaults(
-  defineProps<ButtonProps & { ariaLabel?: string, pressed?: boolean }>(),
+  defineProps<ButtonBaseProps & { ariaLabel?: string, pressed?: boolean }>(),
   {
-    variant: 'text',
+    tag: 'button',
     loading: false,
     disabled: undefined,
     pressed: undefined,
-    type: 'default',
+    type: '',
     nativeType: 'button',
   },
 )
@@ -25,14 +24,7 @@ defineSlots<{
   default?: () => unknown
 }>()
 
-const componentSize = useComponentSize(() => props.size)
-const disabled = useFormDisabled(props)
-
-const sizeClasses: Record<ComponentSize, string> = {
-  small: 'size-z-control-sm',
-  default: 'size-z-control',
-  large: 'size-z-control-lg',
-}
+const { ns, size: componentSize, attributes, surface, style, exposed } = useButtonControl(props, emit, useTemplateRef<ButtonTarget>('button'), true)
 
 const iconSizes: Record<ComponentSize, number> = {
   small: 14,
@@ -48,46 +40,29 @@ setLucideProps({
   },
 })
 
-const buttonRef = useTemplateRef<HTMLButtonElement>('button')
-defineExpose({ focus: () => buttonRef.value?.focus(), blur: () => buttonRef.value?.blur(), get element() {
-  return buttonRef.value
-} })
-
-const classes = computed(() => [
-  'inline-grid shrink-0 touch-manipulation place-items-center border-0 leading-none outline-none transition-[background-color,box-shadow,color,opacity,scale] duration-z-fast ease-z-standard motion-safe:enabled:active:scale-[0.96]',
-  'focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-  'disabled:cursor-not-allowed disabled:text-z-text-disabled disabled:shadow-none',
-  props.variant === 'link' ? 'disabled:bg-transparent' : 'disabled:bg-z-bg-container-disabled',
-  props.round ? 'rounded-full' : 'rounded-z',
-  sizeClasses[componentSize.value],
-  buttonSurface(props.type, props.variant, true),
-  props.pressed ? 'bg-z-bg-text-active text-z-text' : undefined,
-])
+defineExpose(exposed)
 </script>
 
 <template>
-  <button
-    ref="button"
-    :type="nativeType"
-    :class="classes"
-    :disabled="disabled || loading"
+  <component
+    :is="tag" ref="button" v-bind="attributes"
+    :class="[surface, ns.is('pressed', pressed)]"
+    :style="style"
     :aria-label="ariaLabel"
     :aria-pressed="pressed"
-    :aria-busy="loading || undefined"
-    @click="emit('click', $event)"
   >
     <span
       v-if="loading"
-      class="inline-grid place-items-center [&>svg]:block [&>svg]:origin-center [&>svg]:transform-view [&>svg]:will-change-transform"
+      :class="ns.e('loading')"
     >
       <slot name="loading">
         <component :is="loadingIcon ?? LoaderCircle" class="animate-spin motion-reduce:animate-none" aria-hidden="true" />
       </slot>
     </span>
-    <span v-else class="inline-grid place-items-center">
+    <span v-else :class="ns.e('icon')">
       <slot>
         <component :is="icon" v-if="icon" aria-hidden="true" />
       </slot>
     </span>
-  </button>
+  </component>
 </template>

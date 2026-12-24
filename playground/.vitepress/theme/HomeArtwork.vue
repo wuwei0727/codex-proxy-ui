@@ -51,10 +51,10 @@
       <path d="M749 382C800 101 1209 -19 1461 150" stroke-dasharray="2 9" opacity=".66" />
       <path d="m733 109 54-38 79 37 78-49 60 19m300 45 98-64 115 36 103-62" opacity=".44" />
     </g>
-    <g fill="var(--star)">
-      <use href="#star" x="866" y="108" />
-      <use href="#star" x="1402" y="59" />
-      <use href="#star" x="651" y="259" />
+    <g class="constellation" fill="var(--star)">
+      <use href="#star" x="866" y="108" style="animation-delay: -0.8s" />
+      <use href="#star" x="1402" y="59" style="animation-delay: -2.4s" />
+      <use href="#star" x="651" y="259" style="animation-delay: -4s" />
       <circle cx="733" cy="109" r="3" />
       <circle cx="787" cy="71" r="4" />
       <circle cx="944" cy="59" r="3" />
@@ -64,12 +64,12 @@
       <circle cx="390" cy="62" r="2" />
       <circle cx="89" cy="286" r="2" />
     </g>
-    <g fill="var(--bird)">
+    <g class="flock" fill="var(--bird)">
       <use href="#gull" transform="translate(885 245) rotate(-10) scale(1.2)" />
-      <use href="#gull" transform="translate(837 267) rotate(13) scale(.68)" />
-      <use href="#gull" transform="translate(871 290) rotate(-9) scale(.52)" />
-      <use href="#gull" transform="translate(1326 124) rotate(14) scale(.7)" />
+      <use href="#gull" transform="translate(837 267) rotate(13) scale(.68)" style="animation-delay: -0.9s" />
+      <use href="#gull" transform="translate(871 290) rotate(-9) scale(.52)" style="animation-delay: -2.1s" />
     </g>
+    <use class="distant-gull" href="#gull" transform="translate(1326 124) rotate(14) scale(.7)" fill="var(--bird)" />
 
     <g fill="var(--ridge)">
       <path d="M-900 332 28 392 93 370 198 414 336 394 433 428 580 411 644 387 671 390 799 330 851 345 917 308 942 315 980 283 1056 361 1174 341 1283 366 1381 295 1417 309 1497 275 1556 322 1702 252 1896 354 2054 296 2500 409V481H-900Z" opacity=".25" />
@@ -97,7 +97,7 @@
     <path d="M-900 465C-133 347 68 637 847 473Q1189 426 1536 489T2500 414V600H-900Z" fill="url(#ocean)" opacity=".75" />
 
     <!-- 星津夜航的主帆沿风向弯曲，斜切圆环沿用组件库的品牌标记。 -->
-    <g transform="translate(1108 415)">
+    <g class="sailboat" transform="translate(1108 415)">
       <path d="M-26-317Q-116-214-200-34Q-115-60-35-35Q-59-152-26-317Z" fill="url(#linen)" />
       <path d="M-26-317Q-114-190-200-34Q-139-81-52-60Q-64-154-26-317Z" fill="white" opacity=".52" />
       <path d="M-200-34Q-117-78-48-63L-35-35Q-122-58-200-34Z" fill="#8daffb" opacity=".64" />
@@ -116,7 +116,7 @@
       <path d="M-208-20Q-128 0 160-5L122 23-159 29Z" fill="#193678" />
       <path d="M-208-20Q-166 3 80 10L-164 25Z" fill="#4872df" />
     </g>
-    <path d="M645 493Q779 471 899 410L881 432 937 419 920 435Q985 423 1064 434T1259 423L1367 425Q1018 513 645 493Z" fill="var(--foam)" />
+    <path class="wake" d="M645 493Q779 471 899 410L881 432 937 419 920 435Q985 423 1064 434T1259 423L1367 425Q1018 513 645 493Z" fill="var(--foam)" />
     <path d="M-900 452C-268 398 370 594 953 439C1051 416 1137 484 1493 419T2500 443V600H-900Z" fill="url(#ocean)" />
     <path d="M548 545Q960 426 1158 460T1772 446L1865 515Z" fill="url(#wave)" opacity=".6" />
     <path d="M-900 570 0 517Q267 435 554 494T1118 514Q1482 453 1800 508T2500 421V600H-900Z" fill="url(#wave)" />
@@ -125,9 +125,9 @@
       <use href="#swell" x="865" y="473" />
       <use href="#swell" x="1001" y="493" />
       <use href="#swell" x="1478" y="494" />
-      <use href="#star" x="792" y="465" />
-      <use href="#star" x="1205" y="488" />
-      <use href="#star" x="1436" y="439" />
+      <use href="#star" x="792" y="465" style="animation-delay: -0.9s" />
+      <use href="#star" x="1205" y="488" style="animation-delay: -1.8s" />
+      <use href="#star" x="1436" y="439" style="animation-delay: -2.7s" />
     </g>
     <path d="M-900 531Q-183 590 191 508T861 539T1536 510T2500 495V600H-900Z" fill="var(--vp-c-bg-soft)" />
   </svg>
@@ -171,6 +171,93 @@ svg {
   --water: #234bac;
   --deep: #101f64;
   --foam: #8db5f1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flock {
+    animation: glide 8s ease-in-out -3s infinite alternate;
+  }
+
+  .flock use {
+    animation: lift 3.6s ease-in-out infinite alternate;
+  }
+
+  .distant-gull {
+    --travel: -7px;
+    animation: glide 10s ease-in-out -4s infinite alternate;
+  }
+
+  .sailboat {
+    /* 以船身水线为支点，起伏和倾斜略微错开。 */
+    transform-origin: 1108px 415px;
+    animation:
+      bob 3s ease-in-out infinite alternate,
+      rock 3s ease-in-out -1s infinite alternate;
+  }
+
+  .wake {
+    animation: drift 3s ease-in-out -0.5s infinite alternate;
+  }
+
+  .constellation {
+    --twinkle-period: 4.8s;
+  }
+
+  use[href='#star'] {
+    animation: twinkle var(--twinkle-period, 3.6s) ease-in-out infinite;
+  }
+}
+
+@keyframes glide {
+  to {
+    translate: var(--travel, 16px) -4px;
+  }
+}
+
+@keyframes lift {
+  from {
+    translate: 0 3px;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 2px;
+  }
+  to {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes rock {
+  from {
+    rotate: -0.5deg;
+  }
+  to {
+    rotate: 0.5deg;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: -8px -2px;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  36% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.7;
+  }
 }
 
 @media (max-width: 760px) {

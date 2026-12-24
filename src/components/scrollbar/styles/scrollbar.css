@@ -1,0 +1,19 @@
+.z-scrollbar--custom {
+  @apply relative min-h-0 overflow-hidden;
+}
+
+.z-scrollbar__wrap {
+  @apply min-h-0 max-h-[inherit] overflow-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-z-primary;
+}
+
+.z-scrollbar__track--vertical {
+  @apply absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-z-base ease-z-standard;
+}
+
+.z-scrollbar__thumb {
+  @apply rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg);
+}
+
+.z-scrollbar__track--horizontal {
+  @apply absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-z-base ease-z-standard;
+}

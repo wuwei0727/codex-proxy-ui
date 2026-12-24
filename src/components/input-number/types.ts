@@ -1,6 +1,11 @@
 import type InputNumber from './InputNumber.vue'
 
-export type InputNumberProps = InstanceType<typeof InputNumber>['$props']
-export type InputNumberEmits = InstanceType<typeof InputNumber>['$emit']
-export type InputNumberSlots = InstanceType<typeof InputNumber>['$slots']
-export type InputNumberInstance = InstanceType<typeof InputNumber>
+type InputNumberContext<Value extends number | null> = NonNullable<Parameters<typeof InputNumber<Value>>[1]>
+
+export type InputNumberProps<Value extends number | null = number> = Parameters<typeof InputNumber<Value>>[0]
+export type InputNumberEmits<Value extends number | null = number> = InputNumberContext<Value>['emit']
+export type InputNumberSlots = InputNumberContext<number>['slots']
+export interface InputNumberInstance {
+  focus: () => void
+  blur: () => void
+}

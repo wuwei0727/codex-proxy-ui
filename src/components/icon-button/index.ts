@@ -1,2 +1,2 @@
-export { default as ZIconButton } from './IconButton.vue'
+export { default as IconButton, default as ZIconButton } from './IconButton.vue'
 export type * from './types'

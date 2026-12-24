@@ -1,0 +1,20 @@
+.z-container {
+  @apply box-border flex min-h-0 min-w-0 flex-1;
+}
+
+.z-container.is-vertical {
+  @apply flex-col;
+}
+
+.z-header,
+.z-footer {
+  @apply box-border h-15 shrink-0 px-5;
+}
+
+.z-aside {
+  @apply box-border w-75 shrink-0 overflow-auto;
+}
+
+.z-main {
+  @apply box-border block min-h-0 min-w-0 flex-1 overflow-auto p-5;
+}

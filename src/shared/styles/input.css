@@ -1,0 +1,90 @@
+/* 输入类控件共用高度和内缩，前后有按钮、标签时按行高留出等距空隙 */
+.z-field {
+  --field-inline: 0.875rem;
+  --field-row: 1.5rem;
+  --field-height: var(--z-control-height);
+  --field-pad: max(2px, calc((var(--field-height) - var(--field-row)) / 2));
+  --field-affix-state: initial;
+  --field-affix: var(--field-affix-state, var(--z-color-text-quaternary));
+  @apply min-h-(--field-height) min-w-0 rounded-z border-0 px-(--field-inline) py-(--field-pad) text-z text-z-text outline-none;
+  @apply transition-[background-color,box-shadow,color] duration-z-fast ease-z-standard;
+}
+
+.z-field--small {
+  --field-inline: 0.75rem;
+  --field-row: 1.25rem;
+  --field-height: var(--z-control-height-sm);
+  @apply text-xs;
+}
+
+.z-field--large {
+  --field-inline: 1rem;
+  --field-height: var(--z-control-height-lg);
+  @apply text-z-lg;
+}
+
+.z-field--item {
+  @apply px-(--field-pad);
+}
+
+.z-field--trailing {
+  @apply pe-(--field-pad);
+}
+
+.z-field--disabled {
+  --field-affix-state: var(--z-color-text-disabled);
+  @apply cursor-not-allowed bg-z-bg-container-disabled text-z-text-disabled shadow-none;
+}
+
+.z-field--invalid {
+  --field-affix-state: var(--z-color-error);
+  @apply bg-z-error-container shadow-z-input hover:bg-(--z-input-error-active-bg) hover:shadow-z-input-error-active;
+}
+
+.z-field--invalid:is(.z-field--open, .z-field--focus-visible:has(:focus-visible)),
+.z-field--invalid:not(.z-field--focus-visible):focus-within {
+  @apply bg-(--z-input-error-active-bg) shadow-z-input-error-active;
+}
+
+.z-field:not(.z-field--disabled, .z-field--invalid, .z-field--open) {
+  @apply bg-(--z-input-bg) inset-ring inset-ring-(--z-input-edge-color) shadow-z-input;
+
+  &:not(.z-field--focus-visible) {
+    @apply hover:not-focus-within:inset-ring-0 hover:not-focus-within:bg-(--z-input-hover-bg) hover:not-focus-within:shadow-z-input-hover;
+    @apply focus-within:inset-ring-0 focus-within:bg-(--z-input-active-bg) focus-within:shadow-z-input-active;
+  }
+
+  &.z-field--focus-visible {
+    @apply hover:not-has-focus-visible:inset-ring-0 hover:not-has-focus-visible:bg-(--z-input-hover-bg) hover:not-has-focus-visible:shadow-z-input-hover;
+    @apply has-focus-visible:inset-ring-0 has-focus-visible:bg-(--z-input-active-bg) has-focus-visible:shadow-z-input-active;
+  }
+}
+
+.z-field--open:not(.z-field--invalid) {
+  @apply bg-(--z-input-active-bg) shadow-z-input-active;
+}
+
+.z-field__input,
+.z-field__placeholder {
+  @apply placeholder:text-z-text-quaternary disabled:placeholder:text-z-text-disabled;
+}
+
+.z-field__input {
+  @apply h-(--field-row) min-w-0 flex-1 border-0 bg-transparent font-emphasis leading-[1.15] text-z-text outline-0;
+  @apply placeholder:font-normal disabled:cursor-not-allowed disabled:text-z-text-disabled;
+}
+
+.z-field__input[type='number'],
+.z-input-number__field {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    @apply m-0 appearance-none;
+  }
+}
+
+.z-field__clear {
+  @apply inline-flex size-(--field-row) shrink-0 items-center justify-center rounded-z-sm border-0 bg-transparent p-0 text-(--field-affix) outline-none transition-colors duration-z-fast ease-z-standard;
+  @apply hover:bg-z-fill-secondary hover:text-(--field-affix-state,var(--z-color-text-secondary)) focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:text-z-text-disabled;
+}

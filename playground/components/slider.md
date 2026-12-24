@@ -5,11 +5,13 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 # Slider 滑块
 
-在指定范围内拖动选择数值。
+拖动滑块，在指定范围内调整数值。
 
 ## 基础用法
 
-使用 `v-model` 绑定数值，通过 `step` 设置步长。
+拖动滑块时观察色块的不透明度。`v-model` 和 `input` 随拖动更新，松开后 `change` 提供确认值。用方向键每次可调整 5 个百分点
+
+`unit` 为辅助技术提供带单位的读数。要在界面上显示读数，可直接展示绑定值
 
 <DemoExample>
 
@@ -27,7 +29,9 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 ## 禁用状态
 
-设置 `disabled` 禁止调整数值。
+开启自动调整时，滑块和数字输入框都被禁用。关闭后可以拖动滑块粗调，或在 [InputNumber](./input-number.md) 中输入精确值。两者共用同一份范围、步长和模型
+
+数字输入框开启了 `step-strictly`，手动输入也会对齐到 0.5 秒的倍数。外部写入绑定值时也应保证它处于范围内并符合步长
 
 <DemoExample>
 
@@ -60,13 +64,26 @@ import SliderDisabledDemo from '../examples/SliderDisabledDemo.vue'
 
 ### 事件
 
-| 事件                | 说明                       |
-| ------------------- | -------------------------- |
-| `update:modelValue` | number，绑定值变化         |
-| `input`             | number，用户调节中的数值   |
-| `change`            | number，原生控件提交的数值 |
-| `focus / blur`      | FocusEvent，焦点变化       |
+| 事件                | 参数                | 说明               |
+| ------------------- | ------------------- | ------------------ |
+| `update:modelValue` | `value: number`     | 绑定值变化         |
+| `input`             | `value: number`     | 用户调节中的数值   |
+| `change`            | `value: number`     | 原生控件提交的数值 |
+| `focus / blur`      | `event: FocusEvent` | 焦点变化           |
 
 ### 实例
 
-`focus()`、`blur()` 控制原生滑块焦点
+| 方法      | 说明     |
+| --------- | -------- |
+| `focus()` | 聚焦控件 |
+| `blur()`  | 移出焦点 |
+
+## CSS 类名
+
+轨道和滑块由浏览器绘制，可通过原生范围控件的伪元素设置样式
+
+| 选择器                                                       | 位置                                     |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| `.z-slider`                                                  | 原生 `input[type="range"]`，同时是根节点 |
+| `.z-slider--small`、`.z-slider--default`、`.z-slider--large` | 根节点的实际尺寸                         |
+| `.z-slider.is-disabled`、`.z-slider.is-invalid`              | 根节点的禁用、校验失败状态               |

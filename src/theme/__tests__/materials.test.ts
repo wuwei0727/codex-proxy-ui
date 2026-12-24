@@ -12,11 +12,20 @@ describe.each(themePresets)('$id 材质', ({ id: preset }) => {
       'input-error-active-bg': '#FFEEDD',
       'input-error-active-shadow': '0 0 0 3px #FFDDCC',
     }
-    const { tokens } = createTheme({ scheme, preset, customization: { tokenOverrides } })
+    const { tokens } = createTheme({
+      scheme,
+      preset,
+      customization: { tokenOverrides },
+    })
     expect(tokens).toMatchObject(tokenOverrides)
     expect(contrastRatio(tokens['switch-unchecked-color'], tokens['switch-unchecked-bg'])).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(tokens['brand-mark-color'], tokens['brand-mark-bg'])).toBeGreaterThanOrEqual(4.5)
-    for (const key of ['color-text-light-solid', 'input-bg', 'input-active-shadow', 'color-border'] as const)
+    for (const key of [
+      'color-text-light-solid',
+      'input-bg',
+      'input-active-shadow',
+      'color-border',
+    ] as const)
       expect(tokens[key]).toBe(base[key])
   })
 
@@ -26,7 +35,12 @@ describe.each(themePresets)('$id 材质', ({ id: preset }) => {
       colorId: 'custom',
       primaryColor: '#237466',
       customization: {
-        seed: { colorBgBase: '#F0F6F3', controlHeight: 42, borderRadius: 5, shadowStrength: 0 },
+        seed: {
+          colorBgBase: '#F0F6F3',
+          controlHeight: 42,
+          borderRadius: 5,
+          shadowStrength: 0,
+        },
         component: { cardBorderRadius: 11, tableRowHeight: 64 },
         tokenOverrides: { 'input-bg': '#2F314515' },
       },
@@ -52,19 +66,31 @@ describe.each(themePresets)('$id 材质', ({ id: preset }) => {
   it.each(['light', 'dark'] as const)('%s 模式下文字清晰，禁用输入框与常态可区分，表格各状态保持实色', (scheme) => {
     for (const { id: colorId } of themeColorPresets) {
       const { tokens } = createTheme({ scheme, preset, colorId })
+      expect(tokens['color-split']).toBe(tokens['color-border-secondary'])
       expect(contrastRatio(tokens['color-text'], tokens['card-bg'])).toBeGreaterThanOrEqual(4.5)
       const disabledBg = tokens['color-bg-container-disabled']
       for (const host of ['card-bg', 'modal-bg'] as const) {
         const inputBg = compositeOnBackground(tokens['input-bg'], tokens[host])
         const fillContrast = contrastRatio(disabledBg, inputBg)
-        expect(fillContrast).toBeGreaterThanOrEqual(scheme === 'light' ? 1.03 : 1.1)
-        expect(fillContrast).toBeLessThan(scheme === 'light' ? 1.08 : 1.25)
+        expect(fillContrast).toBeGreaterThanOrEqual(scheme === 'light'
+          ? 1.03
+          : 1.1)
+        expect(fillContrast).toBeLessThan(scheme === 'light'
+          ? 1.08
+          : 1.25)
       }
       const disabledContrast = contrastRatio(tokens['color-text-disabled'], disabledBg)
       expect(disabledContrast).toBeGreaterThanOrEqual(4.5)
       expect(disabledContrast).toBeLessThan(contrastRatio(tokens['color-text-quaternary'], disabledBg))
       expect(contrastRatio(tokens['button-primary-color'], tokens['button-primary-bg'])).toBeGreaterThanOrEqual(4.5)
-      for (const name of ['table-header-bg', 'table-row-bg', 'table-row-stripe-bg', 'table-row-hover-bg', 'table-row-selected-bg', 'table-row-selected-hover-bg'] as const)
+      for (const name of [
+        'table-header-bg',
+        'table-row-bg',
+        'table-row-stripe-bg',
+        'table-row-hover-bg',
+        'table-row-selected-bg',
+        'table-row-selected-hover-bg',
+      ] as const)
         expect(tokens[name]).toMatch(/^#[\dA-F]{6}$/i)
     }
   })
@@ -81,7 +107,14 @@ describe.each(themePresets)('$id 材质', ({ id: preset }) => {
     })
     expect(tokens['input-bg']).toBe('#285A7C44')
     expect(tokens['card-border-radius']).toBe('4px')
-    for (const key of ['segmented-track-bg', 'option-card-bg', 'option-card-hover-bg', 'modal-border-radius', 'notification-border-radius', 'layout-sider-border-radius'] as const)
+    for (const key of [
+      'segmented-track-bg',
+      'option-card-bg',
+      'option-card-hover-bg',
+      'modal-border-radius',
+      'notification-border-radius',
+      'layout-sider-border-radius',
+    ] as const)
       expect(tokens[key]).toBe(base[key])
     if (preset === 'soft')
       expect(tokens['card-bg-image']).not.toBe(base['card-bg-image'])
@@ -95,7 +128,9 @@ it('默认浅色侧栏逐级加深，覆盖选中色不改变悬停和表头', (
   const custom = createTheme({
     scheme: 'light',
     preset: 'default',
-    customization: { tokenOverrides: { 'menu-item-selected-bg': '#E8F2FF' } },
+    customization: {
+      tokenOverrides: { 'menu-item-selected-bg': '#E8F2FF' },
+    },
   })
   expect(custom.tokens['menu-item-selected-bg']).toBe('#E8F2FF')
   expect(custom.tokens['menu-item-hover-bg']).toBe(tokens['menu-item-hover-bg'])
@@ -131,7 +166,18 @@ it('控件、菜单和弹层单独覆盖并保留其他组件的默认值', () =
     'notification-border-radius': '8px',
   })
   const base = createTheme({ preset: 'soft' }).tokens
-  for (const key of ['input-bg', 'input-hover-bg', 'card-border-radius', 'option-card-selected-bg', 'menu-item-selected-bg', 'pagination-active-bg', 'pagination-active-color', 'color-text-light-solid', 'box-shadow', 'box-shadow-tertiary'] as const)
+  for (const key of [
+    'input-bg',
+    'input-hover-bg',
+    'card-border-radius',
+    'option-card-selected-bg',
+    'menu-item-selected-bg',
+    'pagination-active-bg',
+    'pagination-active-color',
+    'color-text-light-solid',
+    'box-shadow',
+    'box-shadow-tertiary',
+  ] as const)
     expect(tokens[key]).toBe(base[key])
 })
 
@@ -152,13 +198,22 @@ describe.each(['light', 'dark'] as const)('柔光 %s 环境色', (scheme) => {
       const plain = createTheme({ ...options, preset: 'default', primaryColor: theme.seed })
       expect(plain.tokens['card-bg']).toBe(base.tokens['card-bg'])
     }
-    for (const key of ['color-bg-layout', 'card-bg', 'input-bg', 'card-shadow'] as const)
+    for (const key of [
+      'color-bg-layout',
+      'card-bg',
+      'input-bg',
+      'card-shadow',
+    ] as const)
       expect(warm.tokens[key]).not.toBe(cool.tokens[key])
   })
 
   it('手动底色与组件覆盖优先，改变主色不重染指定表面', () => {
     const customization = {
-      seed: { colorBgBase: scheme === 'light' ? '#FFF7F0' : '#202729' },
+      seed: {
+        colorBgBase: scheme === 'light'
+          ? '#FFF7F0'
+          : '#202729',
+      },
       tokenOverrides: { 'modal-bg': '#25344D', 'card-shadow': 'none' },
     }
     const warm = createTheme({ ...options, customization, primaryColor: '#A23E60' }).tokens
@@ -166,12 +221,23 @@ describe.each(['light', 'dark'] as const)('柔光 %s 环境色', (scheme) => {
     expect(warm['modal-bg']).toBe('#25344D')
     expect(warm['card-bg']).toBe(customization.seed.colorBgBase)
     expect(warm['card-shadow']).toBe('none')
-    for (const key of ['color-bg-layout', 'card-bg', 'input-bg', 'layout-sider-shadow', 'modal-bg'] as const)
+    for (const key of [
+      'color-bg-layout',
+      'card-bg',
+      'input-bg',
+      'layout-sider-shadow',
+      'modal-bg',
+    ] as const)
       expect(warm[key]).toBe(cool[key])
   })
 
   it('极端主色下的选项标题、说明和弹窗文字保持对比度', () => {
-    for (const primaryColor of ['#000000', '#FFFFFF', '#FFFF00', '#FF0000']) {
+    for (const primaryColor of [
+      '#000000',
+      '#FFFFFF',
+      '#FFFF00',
+      '#FF0000',
+    ]) {
       const { tokens } = createTheme({ ...options, primaryColor })
       expect(contrastRatio(tokens['color-primary-text'], tokens['modal-bg'])).toBeGreaterThanOrEqual(4.5)
       for (const key of ['option-card-selected-bg', 'option-card-hover-bg'] as const) {
@@ -197,7 +263,13 @@ describe.each(['light', 'dark'] as const)('柔光 %s 环境色', (scheme) => {
 it.each(['light', 'dark'] as const)('柔光 %s 调节阴影强度不改变导航选中底色', (scheme) => {
   const { tokens } = createTheme({ preset: 'soft', scheme })
   for (const shadowStrength of [0, 1, 50]) {
-    const { tokens: adjusted } = createTheme({ preset: 'soft', scheme, customization: { seed: { shadowStrength } } })
+    const { tokens: adjusted } = createTheme({
+      preset: 'soft',
+      scheme,
+      customization: {
+        seed: { shadowStrength },
+      },
+    })
     expect(adjusted['menu-item-selected-bg']).toBe(tokens['menu-item-selected-bg'])
     expect(adjusted['menu-item-selected-shadow']).not.toBe(tokens['menu-item-selected-shadow'])
   }
@@ -206,17 +278,30 @@ it.each(['light', 'dark'] as const)('柔光 %s 调节阴影强度不改变导航
 it.each(['light', 'dark'] as const)('柔光 %s 保留原有底色和尺寸，侧栏无分隔，投影向下收短', (scheme) => {
   const { tokens } = createTheme({ preset: 'soft', scheme })
   const base = createTheme({ scheme }).tokens
-  for (const name of ['color-bg-layout', 'card-bg', 'card-border-radius', 'control-height', 'table-row-height'] as const)
+  for (const name of [
+    'color-bg-layout',
+    'card-bg',
+    'card-border-radius',
+    'control-height',
+    'table-row-height',
+  ] as const)
     expect(tokens[name]).toBe(base[name])
   expect(tokens['layout-sider-bg']).toBe(tokens['color-bg-container'])
   expect(tokens['layout-sider-bg']).not.toBe(tokens['color-bg-layout'])
   expect(tokens['layout-sider-border-radius']).toBe(tokens['card-border-radius'])
   expect(tokens['layout-sider-shadow']).not.toBe('none')
   expect(tokens['layout-sider-bg-image']).toBe('none')
-  expect(tokens['menu-item-selected-bg']).toBe(scheme === 'light' ? '#F9FAFC' : tokens['color-primary-container'])
+  expect(tokens['menu-item-selected-bg']).toBe(scheme === 'light'
+    ? '#F9FAFC'
+    : tokens['color-primary-container'])
   expect(tokens['menu-item-selected-shadow']).toBe(tokens['box-shadow-tertiary'])
   expect(tokens['button-active-shadow']).not.toBe(tokens['box-shadow-tertiary'])
-  for (const name of ['card-shadow', 'box-shadow-tertiary', 'button-active-shadow', 'input-shadow'] as const) {
+  for (const name of [
+    'card-shadow',
+    'box-shadow-tertiary',
+    'button-active-shadow',
+    'input-shadow',
+  ] as const) {
     for (const shadow of tokens[name].split(', '))
       expect(shadow).toMatch(/^(?:inset )?0 /)
   }

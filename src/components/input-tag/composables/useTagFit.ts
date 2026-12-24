@@ -28,7 +28,9 @@ export function useTagFit(
       if (width > available)
         break
       const left = total() - index - 1
-      const summary = left ? (badges[String(left).length - 1] ?? 0) + gap : 0
+      const summary = left
+        ? (badges[String(left).length - 1] ?? 0) + gap
+        : 0
       if (width + summary <= available)
         fit = index + 1
     }
@@ -36,7 +38,9 @@ export function useTagFit(
   }
 
   // 同时观察容器与样本，覆盖父级改宽、字体加载和标签内容更新。
-  useResizeObserver(() => samples.value ? [list.value, samples.value] : [], measure)
+  useResizeObserver(() => samples.value
+    ? [list.value, samples.value]
+    : [], measure)
   watch([samples, labels, total], measure, { flush: 'post' })
   return count
 }

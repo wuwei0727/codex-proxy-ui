@@ -1,0 +1,91 @@
+.z-cascader {
+  @apply w-47.5 min-w-0;
+}
+.z-cascader__wrapper {
+  @apply relative flex w-full items-center gap-2 text-left font-emphasis leading-none;
+}
+.z-cascader__prefix {
+  @apply inline-flex shrink-0 text-(--field-affix);
+}
+.z-cascader__selection {
+  @apply flex min-w-0 flex-1 flex-wrap items-center gap-1;
+}
+.z-cascader__input {
+  @apply w-0 min-w-[3ch] flex-[1_1_3ch] truncate p-0;
+}
+.z-cascader.is-selected .z-cascader__input::placeholder {
+  @apply font-emphasis;
+}
+.z-cascader.is-open .z-cascader__input[readonly] {
+  @apply text-z-text-quaternary;
+}
+.z-cascader__indicator {
+  @apply relative inline-grid size-(--field-row) shrink-0 place-items-center text-(--field-affix);
+}
+.z-cascader:not(.is-disabled) .z-cascader__input[readonly],
+.z-cascader:not(.is-disabled) .z-cascader__indicator {
+  @apply cursor-pointer;
+}
+.z-cascader__icon {
+  @apply transition-transform duration-z-base ease-z-enter motion-reduce:transition-none;
+}
+.z-cascader.is-open .z-cascader__icon {
+  @apply rotate-180 text-z-primary-text;
+}
+.z-cascader__clear {
+  @apply pointer-events-none absolute inset-0 opacity-0;
+}
+.z-cascader__indicator:has(.z-cascader__clear) .z-cascader__icon {
+  @apply group-focus-within/field:opacity-0 group-hover/field:opacity-0;
+}
+.z-cascader__wrapper:is(:hover, :focus-within) .z-cascader__clear {
+  @apply pointer-events-auto opacity-100;
+}
+.z-cascader__dropdown {
+  @apply w-max max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-z-lg;
+}
+.z-cascader__dropdown--dark {
+  @apply bg-z-text text-z-bg-elevated;
+}
+.z-cascader__dropdown--dark .z-option:not(.z-option--disabled, .z-option--selected, .z-option--active, :hover) {
+  @apply text-inherit;
+}
+.z-cascader__header,
+.z-cascader__footer {
+  @apply px-3 py-2;
+}
+.z-cascader-panel {
+  @apply inline-flex w-fit max-w-full items-stretch overflow-x-auto align-top rounded-z-lg focus-visible:outline-z-primary;
+}
+.z-cascader-panel.is-bordered {
+  @apply bg-z-bg-elevated shadow-z;
+}
+.z-cascader-panel__menu {
+  @apply relative box-border w-max min-w-45 flex-none overflow-y-auto overscroll-contain p-1;
+}
+.z-cascader-panel__label {
+  @apply min-w-0 flex-1 truncate;
+}
+.z-cascader-panel__checkbox,
+.z-cascader-panel__radio {
+  @apply inline-flex shrink-0;
+}
+.z-cascader-panel__loading {
+  @apply animate-spin motion-reduce:animate-none;
+}
+.z-cascader-panel__empty {
+  @apply flex min-h-18 min-w-40 flex-1 items-center justify-center p-3 text-z text-z-text-secondary;
+}
+.z-cascader__dropdown > .z-cascader-panel {
+  @apply flex;
+}
+.z-cascader__dropdown > .z-cascader-panel.is-filtering {
+  @apply w-full;
+}
+.z-cascader-panel.is-filtering > .z-cascader-panel__menu,
+.z-cascader-panel.is-filtering > .z-cascader-panel__empty {
+  @apply w-full min-w-0 flex-auto;
+}
+.z-cascader__tag-text {
+  @apply block max-w-48 truncate;
+}

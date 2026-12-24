@@ -3,6 +3,7 @@ import type { IconPickerOption } from '../types'
 import { Check } from '@lucide/vue'
 import { useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import { isComposingKey } from '../../../shared/utils/keyboard'
 import Popover from '../../popover/Popover.vue'
 import Scrollbar from '../../scrollbar/Scrollbar.vue'
@@ -10,6 +11,7 @@ import IconPickerGlyph from './IconPickerGlyph.vue'
 
 const props = defineProps<{ options: readonly IconPickerOption[], value?: string, label: string }>()
 const emit = defineEmits<{ select: [value: string] }>()
+const ns = useNamespace('icon-picker')
 const grid = useTemplateRef<HTMLElement>('grid')
 const scrollbar = useTemplateRef<InstanceType<typeof Scrollbar>>('scrollbar')
 const columns = shallowRef(1)
@@ -17,7 +19,9 @@ const pageSize = computed(() => columns.value * 7)
 const limit = shallowRef(pageSize.value)
 const active = shallowRef<string>()
 const rows = computed(() => Array.from(
-  { length: Math.ceil(Math.min(limit.value, props.options.length) / columns.value) },
+  {
+    length: Math.ceil(Math.min(limit.value, props.options.length) / columns.value),
+  },
   (_, index) => props.options.slice(index * columns.value, Math.min((index + 1) * columns.value, limit.value)),
 ))
 watch(() => props.options, () => {
@@ -40,7 +44,9 @@ async function syncColumns() {
   if (count === columns.value)
     return
   const focused = document.activeElement
-  const value = focused instanceof HTMLButtonElement && element.contains(focused) ? focused.dataset.value : undefined
+  const value = focused instanceof HTMLButtonElement && element.contains(focused)
+    ? focused.dataset.value
+    : undefined
   columns.value = count
   limit.value = Math.max(limit.value, pageSize.value)
   if (value !== undefined) {
@@ -70,7 +76,9 @@ function focusButton(button?: HTMLButtonElement) {
 
 async function focus(edge: 'first' | 'last' = 'first') {
   const enabled = props.options.filter(option => !option.disabled)
-  const option = enabled.find(option => option.value === props.value) ?? enabled.at(edge === 'last' ? -1 : 0)
+  const option = enabled.find(option => option.value === props.value) ?? enabled.at(edge === 'last'
+    ? -1
+    : 0)
   if (!option)
     return
   limit.value = Math.max(limit.value, props.options.indexOf(option) + 1)
@@ -100,13 +108,25 @@ async function keydown(event: KeyboardEvent) {
     await nextTick()
   }
   const rect = origin.getBoundingClientRect()
-  const candidates = buttons().map(button => ({ button, rect: button.getBoundingClientRect() }))
+  const candidates = buttons().map(button => ({
+    button,
+    rect: button.getBoundingClientRect(),
+  }))
   let target: HTMLButtonElement | undefined
   if (event.key === 'Home' || event.key === 'End') {
-    const row = event.ctrlKey ? candidates : candidates.filter(item => Math.abs(item.rect.top - rect.top) < 1)
-    target = row.at(event.key === 'Home' ? 0 : -1)?.button
+    const row = event.ctrlKey
+      ? candidates
+      : candidates.filter(item => Math.abs(item.rect.top - rect.top) < 1)
+    target = row.at(event.key === 'Home'
+      ? 0
+      : -1)?.button
   }
-  else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+  else if ([
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+  ].includes(event.key)) {
     const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
     const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
     const start = horizontal ? 'left' : 'top'
@@ -116,7 +136,9 @@ async function keydown(event: KeyboardEvent) {
     target = candidates.filter(item => item.button !== origin)
       .map(item => ({
         ...item,
-        gap: forward ? item.rect[start] - rect[end] : rect[start] - item.rect[end],
+        gap: forward
+          ? item.rect[start] - rect[end]
+          : rect[start] - item.rect[end],
         overlap: item.rect[crossStart] < rect[crossEnd] && item.rect[crossEnd] > rect[crossStart],
         offset: Math.abs(item.rect[crossStart] + item.rect[crossEnd] - rect[crossStart] - rect[crossEnd]) / 2,
       }))
@@ -135,23 +157,27 @@ defineExpose({ focus })
 
 <template>
   <Scrollbar ref="scrollbar" max-height="15rem" class="flex min-h-0 flex-col" @end-reached="loadMore">
-    <div ref="grid" role="grid" tabindex="-1" :aria-label="label" :aria-rowcount="Math.ceil(options.length / columns)" :aria-colcount="columns" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,3rem),1fr))] gap-1 p-1.5" @keydown="keydown">
-      <div v-for="(row, index) in rows" :key="row[0]!.value" role="row" :aria-rowindex="index + 1" class="col-span-full grid grid-cols-subgrid">
-        <div v-for="option in row" :key="option.value" role="gridcell" :aria-selected="value === option.value" class="min-w-0">
+    <div ref="grid" :class="ns.e('grid')" role="grid" tabindex="-1" :aria-label="label" :aria-rowcount="Math.ceil(options.length / columns)" :aria-colcount="columns" @keydown="keydown">
+      <div v-for="(row, index) in rows" :key="row[0]!.value" role="row" :class="ns.e('row')" :aria-rowindex="index + 1">
+        <div v-for="option in row" :key="option.value" role="gridcell" :class="ns.e('cell')" :aria-selected="value === option.value">
           <Popover trigger="hover" placement="top" role="tooltip" :disabled="option.disabled" class="w-full">
             <template #reference>
               <button
                 type="button" :aria-label="option.label" :data-value="option.value" :disabled="option.disabled"
                 :tabindex="active === option.value ? 0 : -1"
-                class="relative flex size-10 w-full items-center justify-center rounded-z-sm border-0 outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
-                :class="option.disabled ? 'cursor-not-allowed bg-transparent text-z-text-disabled' : value === option.value ? 'cursor-pointer bg-z-control-item-bg-active text-z-primary-text' : 'cursor-pointer bg-transparent text-z-text hover:bg-z-bg-text-hover'"
+                :class="[
+                  ns.e('option'),
+                  ns.is('selected', value === option.value),
+                  ns.is('disabled', option.disabled),
+                  option.disabled ? 'cursor-not-allowed bg-transparent text-z-text-disabled' : value === option.value ? 'cursor-pointer bg-z-control-item-bg-active text-z-primary-text' : 'cursor-pointer bg-transparent text-z-text hover:bg-z-bg-text-hover',
+                ]"
                 @focus="active = option.value" @click="emit('select', option.value)"
               >
                 <IconPickerGlyph :icon="option.icon" />
-                <Check v-if="value === option.value" class="absolute right-0.5 bottom-0.5 size-2.5" aria-hidden="true" />
+                <Check v-if="value === option.value" :class="ns.e('check')" aria-hidden="true" />
               </button>
             </template>
-            <span class="block max-w-48 px-2 py-1 text-z-xs">{{ option.label }}</span>
+            <span :class="ns.e('tooltip')">{{ option.label }}</span>
           </Popover>
         </div>
       </div>

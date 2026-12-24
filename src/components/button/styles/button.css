@@ -1,0 +1,56 @@
+.z-button {
+  @apply inline-flex shrink-0 items-center justify-center font-bold rounded-z-sm gap-2 text-z h-z-control px-4 transition-[background-color,box-shadow,color,opacity,scale,translate] motion-safe:enabled:active:translate-y-px motion-safe:enabled:active:scale-[0.985];
+}
+
+.z-button--small {
+  @apply h-z-control-sm gap-1.5 px-3 text-xs;
+}
+
+.z-button--large {
+  @apply h-z-control-lg gap-2.5 px-5 text-z-lg;
+}
+
+.z-button--link {
+  @apply h-auto gap-1 p-0.5;
+}
+
+.z-button:is(.is-circle, .is-square) {
+  @apply size-z-control p-0;
+
+  &.z-button--small {
+    @apply size-z-control-sm;
+  }
+
+  &.z-button--large {
+    @apply size-z-control-lg;
+  }
+}
+
+.z-button.is-icon-right {
+  @apply flex-row-reverse;
+}
+
+.z-button__loading,
+.z-button__icon {
+  @apply inline-grid shrink-0 place-items-center;
+}
+
+.z-button__text {
+  @apply inline-flex min-w-0 items-center justify-center gap-2;
+}
+
+.z-button__text.is-spaced {
+  @apply me-[-0.3em] tracking-[0.3em];
+}
+
+.z-button-group {
+  @apply inline-flex max-w-full gap-px align-middle [&>*:focus-visible]:relative [&>*:focus-visible]:z-1;
+}
+
+.z-button-group--vertical {
+  @apply flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none;
+}
+
+.z-button-group--horizontal {
+  @apply [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none;
+}

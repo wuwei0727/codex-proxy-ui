@@ -1,0 +1,55 @@
+.z-tour {
+  @apply pointer-events-none fixed inset-0;
+}
+
+.z-tour__mask {
+  @apply absolute inset-0;
+}
+
+.z-tour__panel {
+  @apply pointer-events-auto absolute w-88 max-w-[calc(100vw-1rem)] rounded-z-lg text-z shadow-z-popover outline-none;
+}
+
+.z-tour__arrow {
+  @apply pointer-events-none absolute size-2 rotate-45 bg-inherit;
+}
+
+.z-tour__content {
+  @apply relative max-h-[calc(100dvh-1rem)] overflow-auto overscroll-contain p-4 wrap-anywhere;
+}
+
+.z-tour__footer {
+  @apply mt-4 flex flex-wrap items-center justify-between gap-3;
+}
+
+.z-tour__indicators {
+  @apply flex min-w-0 flex-wrap items-center gap-1.5;
+}
+
+.z-tour__indicator {
+  @apply h-1.5 rounded-full transition-[width,opacity] duration-z-base ease-z-enter motion-reduce:transition-none;
+}
+
+.z-tour__actions {
+  @apply ms-auto flex flex-wrap items-center gap-2;
+}
+
+.z-tour__next {
+  @apply overflow-clip whitespace-nowrap;
+}
+
+.z-tour-step__header {
+  @apply flex min-h-6 items-start justify-between gap-3;
+}
+
+.z-tour-step__title {
+  @apply min-w-0 font-bold text-z-lg leading-6;
+}
+
+.z-tour-step__close {
+  @apply -me-1.5 -mt-1;
+}
+
+.z-tour-step__description {
+  @apply mt-1.5 leading-relaxed empty:hidden;
+}

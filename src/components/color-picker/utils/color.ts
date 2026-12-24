@@ -23,7 +23,9 @@ export function normalizePickerHexColor(value: string, showAlpha: boolean) {
     if (rgba)
       return rgba
     const rgb = normalizeHexColor(value)
-    return rgb ? `${rgb}FF` : null
+    return rgb
+      ? `${rgb}FF`
+      : null
   }
 
   const rgb = normalizeHexColor(value)
@@ -56,8 +58,12 @@ export function hexToHsva(value: string): HsvaColor | null {
   }
 
   return {
-    h: hue < 0 ? hue + 360 : hue,
-    s: maximum === 0 ? 0 : (delta / maximum) * 100,
+    h: hue < 0
+      ? hue + 360
+      : hue,
+    s: maximum === 0
+      ? 0
+      : (delta / maximum) * 100,
     v: maximum * 100,
     a: alpha,
   }
@@ -108,7 +114,12 @@ export function parseRgbaColor(value: string): RgbaColor | null {
 }
 
 export function rgbaToHexColor(color: RgbaColor) {
-  return `#${[color.r, color.g, color.b, color.a * 255]
+  return `#${[
+    color.r,
+    color.g,
+    color.b,
+    color.a * 255,
+  ]
     .map(channel => Math.round(channel).toString(16).padStart(2, '0'))
     .join('')}`.toUpperCase()
 }

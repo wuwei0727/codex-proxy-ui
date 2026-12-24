@@ -1,0 +1,47 @@
+.z-text {
+  @apply min-w-0 max-w-full text-z;
+
+  &:not(.is-truncated, .is-line-clamp) {
+    @apply wrap-anywhere;
+  }
+}
+
+.z-text--small {
+  @apply text-z-xs;
+}
+
+.z-text--large {
+  @apply text-z-lg;
+}
+
+.z-text.is-truncated {
+  @apply inline-block truncate align-bottom;
+}
+
+.z-text.is-line-clamp {
+  @apply line-clamp-(--text-lines);
+}
+
+.z-text--default {
+  @apply text-z-text-secondary;
+}
+
+.z-text--primary {
+  @apply text-z-primary-text;
+}
+
+.z-text--success {
+  @apply text-z-success-text;
+}
+
+.z-text--warning {
+  @apply text-z-warning-text;
+}
+
+.z-text--info {
+  @apply text-z-info-text;
+}
+
+.z-text--danger {
+  @apply text-z-error-text;
+}

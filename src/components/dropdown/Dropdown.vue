@@ -1,106 +1,86 @@
 <script setup lang="ts">
-import type { PopoverPlacement } from '../popover/types'
-import { computed, nextTick, provide, shallowRef, useId, useTemplateRef } from 'vue'
+import type { VNode } from 'vue'
+import type { DropdownCommand, DropdownProps } from './types'
+import { cloneVNode, Comment, provide, shallowRef, useTemplateRef, watch } from 'vue'
 import Popover from '../popover/Popover.vue'
+import DropdownMenu from './components/DropdownMenu.vue'
+import { useDropdownMenu } from './composables/useDropdownMenu'
 import { dropdownSelectKey } from './context'
 
-defineProps<{ placement?: PopoverPlacement, menuClass?: string }>()
-defineSlots<{ reference: (props: { trigger: typeof trigger.value }) => unknown, default: () => unknown }>()
+const props = withDefaults(defineProps<DropdownProps>(), {
+  hideOnClick: true,
+  loop: true,
+  showArrow: true,
+  showTimeout: 150,
+  hideTimeout: 150,
+  teleported: true,
+  popperClass: undefined,
+})
+const emit = defineEmits<{
+  command: [command: DropdownCommand]
+  visibleChange: [visible: boolean]
+}>()
+const slots = defineSlots<{
+  reference?: (props: { trigger: typeof trigger.value }) => unknown
+  default: () => VNode[]
+  dropdown?: () => unknown
+}>()
 
 const open = shallowRef(false)
-const menu = useTemplateRef('menu')
 const popover = useTemplateRef('popover')
-const triggerId = useId()
-const menuId = useId()
+const { ns, trigger, closeAndFocus } = useDropdownMenu(props, open, popover)
 
-function items() {
-  return Array.from(menu.value?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])
+// 默认插槽直接接收触发器属性，避免在按钮外增加第二个焦点。
+function DefaultTrigger() {
+  const child = slots.default().find(node => node.type !== Comment)
+  return child && cloneVNode(child, {
+    role: 'button',
+    tabindex: props.disabled
+      ? -1
+      : 0,
+    ...trigger.value,
+  })
 }
 
-async function focusItem(last = false) {
-  await nextTick()
-  if (!open.value)
+provide(dropdownSelectKey, (command) => {
+  if (!open.value || props.disabled)
     return
-  const target = items().at(last ? -1 : 0) ?? menu.value
-  target?.focus()
-}
-
-function closeAndFocus() {
-  if (!open.value)
-    return
-  open.value = false
-  popover.value?.focus()
-}
-
-provide(dropdownSelectKey, closeAndFocus)
-
-const trigger = computed(() => ({
-  'id': triggerId,
-  'aria-haspopup': 'menu' as const,
-  'aria-expanded': open.value,
-  'aria-controls': open.value ? menuId : undefined,
-  onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Tab')
-      open.value = false
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      open.value = true
-      void focusItem(event.key === 'ArrowUp')
-    }
-  },
-  onClick(event: MouseEvent) {
-    // 原生按钮的键盘激活会产生 detail 为零的 click，鼠标打开时保留原焦点
-    if (event.detail === 0) {
-      event.stopPropagation()
-      open.value = !open.value
-      if (open.value)
-        void focusItem()
-    }
-  },
-}))
-
-function navigate(event: KeyboardEvent) {
-  if (event.key === 'Escape' || event.key === 'Tab') {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-    }
+  if (props.hideOnClick)
     closeAndFocus()
-    return
-  }
+  if (command !== undefined)
+    emit('command', command)
+})
 
-  const choices = items()
-  if (!choices.length)
-    return
-  const current = choices.indexOf(document.activeElement as HTMLButtonElement)
-  let index: number
-  switch (event.key) {
-    case 'Home':
-      index = 0
-      break
-    case 'End':
-      index = choices.length - 1
-      break
-    case 'ArrowDown':
-      index = (current + 1) % choices.length
-      break
-    case 'ArrowUp':
-      index = current <= 0 ? choices.length - 1 : current - 1
-      break
-    default: return
-  }
-  event.preventDefault()
-  choices[index]?.focus()
-}
+watch(() => props.disabled, (disabled) => {
+  if (disabled)
+    popover.value?.close()
+})
+watch(open, visible => emit('visibleChange', visible))
+
+defineExpose({
+  handleOpen: () => popover.value?.open(),
+  handleClose: () => popover.value?.close(),
+})
 </script>
 
 <template>
-  <Popover ref="popover" v-model="open" :placement="placement">
+  <Popover
+    ref="popover" v-model="open"
+    :class="[ns.b(), ns.is('open', open), ns.is('disabled', disabled)]"
+    :popper-class="[ns.e('panel'), popperClass]"
+    :placement="placement ?? (slots.reference ? 'bottom-end' : 'bottom')"
+    :trigger="props.trigger ?? (slots.reference ? 'click' : 'hover')"
+    :disabled="disabled" :show-arrow="showArrow" :teleported="teleported"
+    :show-after="Array.isArray(props.trigger) ? 0 : showTimeout"
+    :hide-after="Array.isArray(props.trigger) ? 0 : hideTimeout"
+  >
     <template #reference>
-      <slot name="reference" :trigger="trigger" />
+      <slot v-if="slots.reference" name="reference" :trigger="trigger" />
+      <DefaultTrigger v-else />
     </template>
-    <div :id="menuId" ref="menu" role="menu" :aria-labelledby="triggerId" tabindex="-1" :class="menuClass" @keydown="navigate">
+    <slot v-if="slots.dropdown" name="dropdown" />
+    <DropdownMenu v-else :class="menuClass">
       <slot />
-    </div>
+    </DropdownMenu>
   </Popover>
 </template>

@@ -12,10 +12,46 @@ export interface UiLocale {
     empty: string
     value: string
   }
+  backtop: {
+    label: string
+  }
+  splitter: {
+    resize: string
+    start: string
+    end: string
+    restore: string
+  }
+  image: {
+    preview: string
+    error: string
+    previous: string
+    next: string
+    zoomIn: string
+    zoomOut: string
+    clockwise: string
+    anticlockwise: string
+    original: string
+    fit: string
+  }
   markdown: {
     copy: string
     copied: string
     copyFailed: string
+  }
+  tabs: {
+    add: string
+  }
+  tour: {
+    previous: string
+    next: string
+    finish: string
+  }
+  steps: {
+    wait: string
+    process: string
+    finish: string
+    error: string
+    success: string
   }
   pagination: {
     total: (count: number) => string
@@ -43,6 +79,16 @@ export interface UiLocale {
     placeholder: string
     search: string
     clear: string
+  }
+  upload: {
+    choose: string
+    drop: string
+    limit: (count: number) => string
+    success: string
+    fail: string
+    failedFile: (name: string) => string
+    cancel: (name: string) => string
+    remove: (name: string) => string
   }
   inputNumber: {
     decrease: (label: string) => string
@@ -105,15 +151,22 @@ export interface UiLocale {
     hex: string
   }
   table: {
+    selectAll: string
+    selectRow: (index: number) => string
+    resize: (label: string) => string
+    sum: string
     ascending: (label: string) => string
     descending: (label: string) => string
     clearSort: (label: string) => string
     columns: string
+    adjustWidths: string
+    finishResize: string
+    rulerHelp: string
     columnList: string
+    fixedColumn: string
     columnInstructions: string
     moveColumn: (label: string) => string
     movedColumn: (label: string, position: number) => string
     reset: string
-    resizeColumn?: string
   }
 }

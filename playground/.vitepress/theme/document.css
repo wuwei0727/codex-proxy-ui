@@ -90,33 +90,62 @@
 }
 
 .docs-site .VPSidebar .group + .group {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .docs-site .VPSidebar .group > .VPSidebarItem.level-0 {
   padding-bottom: 0;
 }
 
-.docs-site .VPSidebarItem.level-0 > .item > .text {
-  padding: 4px 12px 8px;
-  color: var(--vp-c-text-2);
-  font-size: 13px;
-  font-weight: 650;
+.docs-site .VPSidebarItem.level-0:not(.is-link) > .item {
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.docs-site .VPSidebarItem.level-0:not(.is-link) > .item > .text {
+  padding: 4px;
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.docs-site .VPSidebarItem.level-0 > .item > .caret {
+  margin-right: 0;
+  color: var(--vp-c-text-3);
 }
 
 .docs-site .VPSidebarItem.is-link > .item {
   margin-bottom: 2px;
 }
 
+.docs-site .VPSidebarItem.is-link > .item > .indicator {
+  display: none;
+}
+
 .docs-site .VPSidebarItem.is-link > .items {
-  margin-block: 6px;
+  margin-block: 2px 6px;
+  padding-inline-start: 16px;
   border-left: 0;
 }
 
 .docs-site .VPSidebarItem.is-link > .item > .link {
-  padding: 8px 12px;
-  border-radius: 10px;
-  transition: background-color var(--z-motion-fast) var(--z-ease-standard);
+  position: relative;
+  isolation: isolate;
+  padding: 7px 8px 7px 20px;
+  border-radius: var(--z-border-radius);
+}
+
+/* 悬停与路由选中共用一层底色，避免在两个实色和透明背景之间反复重启过渡。 */
+.docs-site .VPSidebarItem.is-link > .item > .link::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--z-menu-item-selected-bg);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .docs-site .VPSidebarItem.is-link > .item > .link > .text {
@@ -124,28 +153,41 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 24px;
+  transition: color var(--z-motion-fast) var(--z-ease-standard);
 }
 
-.docs-site .VPSidebarItem.is-link > .item > .link:where(:hover, :focus-visible) {
-  background: var(--z-menu-item-hover-bg);
-}
-
-.docs-site .VPSidebarItem.is-active:not(:has(.items .is-active)) > .item > .link {
-  background: var(--z-menu-item-selected-bg);
+.docs-site .VPSidebarItem.level-2 > .item > .link > .text {
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .docs-site .VPSidebarItem.is-active > .item > .link > .text {
-  color: var(--vp-c-text-1);
-  font-weight: 700;
+  font-weight: 600;
 }
 
+@media (hover: hover) {
+  .docs-site .VPSidebarItem.is-link > .item > .link:hover::before {
+    /* 快速穿过相邻项时不点亮途经的行。 */
+    transition-delay: calc(var(--z-motion-fast) / 3);
+    opacity: 0.6;
+  }
+}
+
+.docs-site .VPSidebarItem.is-link > .item > .link:focus-visible::before,
+.docs-site .VPSidebarItem.is-active:not(:has(.items .is-active)) > .item > .link::before {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+/* 文档与 Tailwind 的 container 同名，正文宽度只由两侧导航和内边距决定。 */
+.docs-site .VPDoc.has-sidebar > .container,
 .docs-site .VPDoc.has-aside > .container > .content > .content-container {
   max-width: none;
 }
 
 .docs-site .VPDocAsideOutline > .content {
   border-left: 0;
-  padding-left: 0;
+  padding-left: 14px;
 }
 
 .docs-site .VPDocAsideOutline .outline-title {
@@ -162,7 +204,7 @@
   transition: color var(--z-motion-fast) var(--z-ease-standard);
 }
 
-.docs-site .VPDocOutlineItem .outline-link:where(:hover, .active) {
+.docs-site .VPDocOutlineItem .outline-link:is(:hover, .active) {
   color: var(--vp-c-brand-1);
 }
 
@@ -172,11 +214,30 @@
 }
 
 .docs-site .VPDocAsideOutline .outline-marker {
-  display: none;
+  left: 0;
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background-color: var(--vp-c-brand-1);
+  transition:
+    top var(--z-motion-base) var(--z-ease-enter),
+    opacity var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .docs-site .VPDocOutlineItem .outline-link.active {
   font-weight: 650;
+}
+
+.docs-site .VPDoc .aside-container {
+  scroll-padding-block: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 40px) 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 点击目录时 VitePress 会先聚焦标题，翻页及普通路由切换不需要平滑滚动。 */
+  html:has(.docs-site .vp-doc :is(h2, h3):focus),
+  .docs-site .VPDoc .aside-container {
+    scroll-behavior: smooth;
+  }
 }
 
 .docs-site .VPDocFooter .prev-next {
@@ -327,7 +388,6 @@
 .docs-site .vp-doc :is(thead, tbody) tr:not(:where(.vp-raw, .vp-raw *)) {
   border-top: 0;
   background: var(--vp-c-bg);
-  transition: background-color var(--z-motion-fast) var(--z-ease-standard);
 }
 
 .docs-site .vp-doc :where(th, td):not(:where(.vp-raw, .vp-raw *)) {
@@ -344,8 +404,29 @@
   font-weight: 650;
 }
 
-.docs-site .vp-doc tbody tr:hover:not(:where(.vp-raw, .vp-raw *)) {
-  background: var(--z-table-row-hover-bg);
+/* 从原有内边距中留出悬停底色的间隙，表头和正文仍然对齐。 */
+.docs-site .vp-doc tbody td:not(:where(.vp-raw, .vp-raw *)) {
+  border-block: 3px solid var(--vp-c-bg);
+  padding-block: 10px;
+  transition: background-color var(--z-motion-fast) var(--z-ease-standard);
+}
+
+.docs-site .vp-doc tbody td:first-child:not(:where(.vp-raw, .vp-raw *)) {
+  border-inline-start: 4px solid var(--vp-c-bg);
+  padding-inline-start: 12px;
+  border-start-start-radius: var(--z-border-radius-lg);
+  border-end-start-radius: var(--z-border-radius-lg);
+}
+
+.docs-site .vp-doc tbody td:last-child:not(:where(.vp-raw, .vp-raw *)) {
+  border-inline-end: 4px solid var(--vp-c-bg);
+  padding-inline-end: 12px;
+  border-start-end-radius: var(--z-border-radius-lg);
+  border-end-end-radius: var(--z-border-radius-lg);
+}
+
+.docs-site .vp-doc tbody tr:hover:not(:where(.vp-raw, .vp-raw *)) > td {
+  background-color: var(--z-table-row-hover-bg);
 }
 
 .docs-site .vp-doc td:not(:first-child) code:not(:where(.vp-raw, .vp-raw *)) {
@@ -355,6 +436,45 @@
 .docs-site .vp-doc td code:not(:where(.vp-raw, .vp-raw *)) {
   background: transparent;
   padding: 0;
+}
+
+.component-catalog .catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.docs-site .component-catalog .vp-doc .catalog-header h1 {
+  margin: 0;
+}
+
+.component-catalog .catalog-header search {
+  width: min(100%, 320px);
+}
+
+@media (max-width: 640px) {
+  .component-catalog .catalog-header search {
+    width: 100%;
+  }
+}
+
+.docs-site:has(#component-results.is-filtered) .VPDocAsideOutline {
+  visibility: hidden;
+}
+
+.component-catalog .catalog-header input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.component-catalog .vp-doc .is-filtered ul:not(:has(li:not([hidden]))),
+.component-catalog .vp-doc .is-filtered h2:not(:has(+ ul li:not([hidden]))) {
+  display: none;
+}
+
+.component-catalog .vp-doc .is-filtered ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
 
 /* 保留 Markdown 链接，让组件名和用途同时进入站内搜索。 */
@@ -471,7 +591,6 @@
   }
 
   .docs-site .VPDoc > .container {
-    max-width: 1280px;
     gap: 40px;
   }
 

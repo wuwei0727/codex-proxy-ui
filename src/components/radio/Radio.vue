@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { ComponentSize } from '../../shared/types'
-import { computed, useAttrs, useTemplateRef } from 'vue'
-import { choiceLabelClasses, useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import type { RadioValue } from './types'
+import { computed, inject, useAttrs, useTemplateRef } from 'vue'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { radioGroupKey } from './context'
 
 defineOptions({ inheritAttrs: false })
 
@@ -11,33 +14,57 @@ const props = withDefaults(
   defineProps<{
     size?: ComponentSize
     validateEvent?: boolean
-    value: string | number
+    value?: RadioValue
     name?: string
-    label?: string
+    label?: string | number | boolean
     disabled?: boolean
   }>(),
   {
     validateEvent: true,
+    label: undefined,
+    value: undefined,
     disabled: undefined,
   },
 )
-const emit = defineEmits<{ change: [value: string | number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
+const emit = defineEmits<{ change: [value: RadioValue], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 defineSlots<{
   default?: () => unknown
 }>()
+const ns = useNamespace('radio')
+const group = inject(radioGroupKey, null)
+const componentSize = useComponentSize(() => props.size ?? group?.size.value)
+const formDisabled = useFormDisabled(props)
+const disabled = computed(() => group
+  ? props.disabled || group.disabled.value
+  : formDisabled.value)
 
-const componentSize = useComponentSize(() => props.size)
-const disabled = useFormDisabled(props)
-
-const model = defineModel<string | number>({ required: true })
+const model = defineModel<RadioValue | undefined>({ default: undefined })
 const attrs = useAttrs()
 const inputRef = useTemplateRef<HTMLInputElement>('input')
-defineExpose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur() })
-const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
-const checked = computed(() => model.value === props.value)
+defineExpose({
+  focus: () => inputRef.value?.focus(),
+  blur: () => inputRef.value?.blur(),
+})
+const { controlId, invalid: fieldInvalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
+const optionValue = computed(() => props.value ?? props.label)
+const checked = computed(() => optionValue.value !== undefined && (group ? group.model.value : model.value) === optionValue.value)
+const button = computed(() => group?.button.value)
+const invalid = computed(() => fieldInvalid.value || group?.invalid.value)
+
+function handleChange() {
+  if (disabled.value || checked.value || optionValue.value === undefined)
+    return
+  if (group) {
+    group.select(optionValue.value)
+  }
+  else {
+    model.value = optionValue.value
+    validate('change')
+  }
+  emit('change', optionValue.value)
+}
+
 const indicatorClasses = computed(() => [
-  'relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-z-fast ease-z-standard',
   { small: 'size-3.5', default: 'size-4', large: 'size-5' }[componentSize.value],
   disabled.value
     ? 'bg-z-bg-container-disabled text-z-text-disabled'
@@ -53,39 +80,44 @@ const indicatorClasses = computed(() => [
   <!-- 原生控件嵌套在标签内，整行保持同一点击目标 -->
   <!-- eslint-disable-next-line vue-a11y/label-has-for -->
   <label
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      button && ns.m('button'), ns.is('checked', checked),
+    ]"
     v-bind="rootAttrs"
-    class="group relative inline-flex min-h-4 min-w-4 items-center"
-    :class="[choiceLabelClasses[componentSize], disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer']"
+    :style="button && checked && !invalid ? group?.buttonStyle.value : undefined"
+    class="group"
   >
     <input
       v-bind="controlAttrs"
       :id="controlId"
       ref="input"
-      v-model="model"
+      :checked="checked"
       :aria-describedby="describedBy"
       :aria-invalid="invalid || undefined"
       :required="required"
       :aria-required="ariaRequired"
       type="radio"
-      class="peer sr-only"
-      :name="name"
-      :value="value"
-      :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : label"
+      :class="ns.e('input')"
+      class="peer"
+      :name="group?.name.value ?? name"
+      :value="optionValue"
+      :aria-label="typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : label !== undefined ? String(label) : undefined"
       :disabled="disabled"
-      @change="emit('change', props.value); validate('change')"
+      @change="handleChange"
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event); validate('blur')"
     >
     <span
-      :class="indicatorClasses"
-      class="peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container"
+      v-if="!button"
+      :class="[ns.e('indicator'), indicatorClasses]"
     >
-      <span class="size-[37.5%] rounded-full bg-current" />
+      <span v-if="checked" :class="ns.e('dot')" />
     </span>
-    <span v-if="$slots.default" class="min-w-0 flex-1">
+    <span v-if="$slots.default" :class="ns.e('label')" class="min-w-0 flex-1">
       <slot />
     </span>
-    <span v-else-if="label" class="leading-none font-emphasis">
+    <span v-else-if="label !== undefined" :class="ns.e('label')" class="leading-none font-emphasis">
       {{ label }}
     </span>
   </label>

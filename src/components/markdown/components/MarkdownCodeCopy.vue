@@ -2,9 +2,11 @@
 import { Check, Copy, X } from '@lucide/vue'
 import { computed, shallowRef, watchEffect } from 'vue'
 import { useLocale } from '../../../locale/context'
+import { useNamespace } from '../../../shared/composables/useNamespace'
 import IconButton from '../../icon-button/IconButton.vue'
 
 const props = defineProps<{ text: string }>()
+const ns = useNamespace('markdown')
 const locale = useLocale()
 const state = shallowRef<'copy' | 'copied' | 'copyFailed'>('copy')
 const label = computed(() => locale.value.markdown[state.value])
@@ -44,7 +46,9 @@ async function copy() {
       state.value = 'copied'
     }
     else {
-      state.value = legacyCopy(props.text) ? 'copied' : 'copyFailed'
+      state.value = legacyCopy(props.text)
+        ? 'copied'
+        : 'copyFailed'
     }
   }
   catch {
@@ -55,7 +59,9 @@ async function copy() {
 
 <template>
   <IconButton
-    size="small" class="size-6! pointer-coarse:size-8!"
+    text
+    size="small"
+    :class="[ns.e('copy'), ns.is('copied', state === 'copied'), ns.is('failed', state === 'copyFailed')]" class="size-6! pointer-coarse:size-8!"
     :aria-label="label" :type="state === 'copyFailed' ? 'danger' : 'default'" @click="copy"
   >
     <Check v-if="state === 'copied'" :size="12" />

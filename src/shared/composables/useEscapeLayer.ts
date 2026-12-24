@@ -1,0 +1,24 @@
+import { watch } from 'vue'
+import { isComposingKey } from '../utils/keyboard'
+
+const escapeLayers: Array<(event: KeyboardEvent) => void> = []
+
+export function useEscapeLayer(isOpen: () => boolean, dismiss: () => void | false) {
+  function handleEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.defaultPrevented || isComposingKey(event))
+      return
+    // 触发器和 Teleport 面板可能位于不同的事件路径，只允许最后打开的一层响应。
+    if (escapeLayers.at(-1) === handleEscape && dismiss() !== false) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
+  watch(isOpen, (visible, _, onCleanup) => {
+    if (!visible || typeof window === 'undefined')
+      return
+    escapeLayers.push(handleEscape)
+    onCleanup(() => escapeLayers.splice(escapeLayers.indexOf(handleEscape), 1))
+  }, { immediate: true, flush: 'sync' })
+  return handleEscape
+}

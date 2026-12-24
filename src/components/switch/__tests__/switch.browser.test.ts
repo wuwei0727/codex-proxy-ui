@@ -13,7 +13,14 @@ it.each([
   const field = mount(Switch, {
     attachTo: document.body,
     attrs: { style: 'zoom: 0.8' },
-    props: { modelValue: false, size, width, inlinePrompt: true, activeText: '开', inactiveText: '关' },
+    props: {
+      modelValue: false,
+      size,
+      width,
+      inlinePrompt: true,
+      activeText: '开',
+      inactiveText: '关',
+    },
   })
   const track = field.get('input + span').element
   const thumb = field.get<HTMLSpanElement>('input + span > span:last-child').element
@@ -24,7 +31,9 @@ it.each([
     await expect.poll(() => {
       const bounds = track.getBoundingClientRect()
       const knob = thumb.getBoundingClientRect()
-      return modelValue ? bounds.right - knob.right : knob.left - bounds.left
+      return modelValue
+        ? bounds.right - knob.right
+        : knob.left - bounds.left
     }).toBeCloseTo(inset, 1)
     expect(thumb.offsetLeft).toBe(anchor)
   }

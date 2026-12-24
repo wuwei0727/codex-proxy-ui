@@ -1,0 +1,19 @@
+.z-image {
+  @apply relative inline-block overflow-hidden align-middle;
+}
+
+.z-image__error {
+  @apply flex size-full items-center justify-center gap-1 rounded-z bg-z-fill-alter p-2 text-z-xs text-z-text-secondary;
+}
+
+.z-image__wrapper {
+  @apply block size-full rounded-[inherit];
+}
+
+.z-image__img {
+  @apply size-full;
+}
+
+.z-image__placeholder {
+  @apply absolute inset-0 grid place-items-center;
+}

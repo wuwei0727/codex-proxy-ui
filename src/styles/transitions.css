@@ -48,21 +48,24 @@
   opacity: 0;
 }
 
-.z-slide-fade-enter-from {
-  translate: 0 calc(-1 * var(--z-size-unit, 4px));
-}
+/* 从触发器向面板最终所在的一侧滑入。start / end 仅控制对齐。 */
+@media (prefers-reduced-motion: no-preference) {
+  .z-slide-fade-enter-from {
+    --z-slide-distance: calc(2 * var(--z-size-unit, 4px));
+    translate: 0 calc(-1 * var(--z-slide-distance));
+  }
 
-/* 翻转后从靠近锚点的一侧进入。 */
-.z-slide-fade-enter-from[data-z-placement^='top'] {
-  translate: 0 var(--z-size-unit, 4px);
-}
+  .z-slide-fade-enter-from[data-z-placement^='top'] {
+    translate: 0 var(--z-slide-distance);
+  }
 
-.z-slide-fade-enter-from[data-z-placement='left'] {
-  translate: var(--z-size-unit, 4px) 0;
-}
+  .z-slide-fade-enter-from[data-z-placement^='left'] {
+    translate: var(--z-slide-distance) 0;
+  }
 
-.z-slide-fade-enter-from[data-z-placement='right'] {
-  translate: calc(-1 * var(--z-size-unit, 4px)) 0;
+  .z-slide-fade-enter-from[data-z-placement^='right'] {
+    translate: calc(-1 * var(--z-slide-distance)) 0;
+  }
 }
 
 .z-zoom-in-top-enter-from,

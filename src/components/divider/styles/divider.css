@@ -1,0 +1,7 @@
+.z-divider__line {
+  @apply border-t-2 border-z-split;
+}
+
+.z-divider__content {
+  @apply min-w-0 wrap-anywhere;
+}

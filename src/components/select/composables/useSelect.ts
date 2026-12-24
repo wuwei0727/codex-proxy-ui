@@ -5,15 +5,19 @@ import type { SelectPositionElements } from './useSelectPosition'
 import { onClickOutside } from '@vueuse/core'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useLocale } from '../../../locale/context'
-import { useComponentSize } from '../../../shared/size'
-import { isComposingKey } from '../../../shared/utils/keyboard'
-import { useFormDisabled } from '../../form/composables/useFormDisabled'
+import { useComponentSize } from '../../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../../shared/composables/useFormDisabled'
+import { onModalClose } from '../../../shared/composables/useModal'
+import { focusableElements } from '../../../shared/utils/focusable'
+import { getListJumpIndex, isComposingKey } from '../../../shared/utils/keyboard'
+import { scrollOptionIntoView } from '../../../shared/utils/scrollOptionIntoView'
+import { useSelectOptions } from './useSelectOptions'
 import { useSelectPosition } from './useSelectPosition'
 
 interface SelectElements extends SelectPositionElements {
   rootRef: Ref<HTMLElement | null>
-  triggerRef: Ref<HTMLButtonElement | HTMLInputElement | null>
   popoverRef: Ref<HTMLElement | null>
+  triggerRef: Ref<HTMLButtonElement | HTMLInputElement | null>
   scrollbarRef: Ref<InstanceType<typeof Scrollbar> | null>
 }
 
@@ -21,7 +25,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   props: Readonly<SelectProps<Multiple, Value>>,
   model: Ref<SelectValue<Multiple, Value>>,
   elements: SelectElements,
-  callbacks: { change: (value: SelectValue<Multiple, Value>) => void, removeTag: (value: Value) => void },
+  callbacks: { change: (value: SelectValue<Multiple, Value>, created?: boolean) => void, removeTag: (value: Value) => void },
 ) {
   const { rootRef, triggerRef, popoverRef, listboxRef, scrollbarRef } = elements
   const disabled = useFormDisabled(props)
@@ -37,58 +41,34 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     updatePopoverPosition,
   } = useSelectPosition(open, selectId, elements)
 
-  const selectedValues = computed<Value[]>(() => Array.isArray(model.value) ? model.value as Value[] : (model.value === undefined || model.value === '') ? [] : [model.value as Value])
-  const selectedOptions = computed(() => selectedValues.value.map(value => props.options.find(option => option.value === value) ?? { value, label: String(value) }))
+  const { selectedValues, selectedSet, selectedOptions, selectedOption, displayed, sections, isOptionDisabled } = useSelectOptions(props, model, search)
   const locale = useLocale()
   const selectionLabel = computed(() => new Intl.ListFormat(locale.value.name).format(selectedOptions.value.map(option => option.label)))
-  const displayed = computed(() => props.loading
-    ? []
-    : props.options.filter(option =>
-        props.remote || !props.filterable || `${option.label} ${option.description ?? ''}`.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()),
-      ))
-  const selectedOption = computed(() => props.options.find(option => option.value === model.value))
 
   function optionId(index: number) {
     return `${selectId}-option-${index}`
   }
 
-  function isOptionDisabled(option: SelectOption<Value>) {
-    const limit = props.multipleLimit ?? 0
-    return Boolean(option.disabled || (props.multiple && limit > 0
-      && selectedValues.value.length >= limit && !selectedValues.value.includes(option.value)))
-  }
-
-  function enabledIndexes() {
-    return displayed.value.flatMap((option, index) => (isOptionDisabled(option) ? [] : [index]))
-  }
-
-  function selectedIndex() {
-    return displayed.value.findIndex(option => selectedValues.value.includes(option.value))
-  }
-
   function setActiveToSelected() {
-    const selected = selectedIndex()
-    if (selected >= 0 && !isOptionDisabled(displayed.value[selected]!)) {
-      activeIndex.value = selected
+    const first = props.defaultFirstOption && (props.filterable || props.remote)
+    if (!first && displayed.value[0]?.created) {
+      activeIndex.value = -1
       return
     }
-
-    activeIndex.value = enabledIndexes()[0] ?? -1
+    const selected = first
+      ? -1
+      : displayed.value.findIndex(({ option }) => selectedSet.value.has(option.value) && !isOptionDisabled(option))
+    activeIndex.value = selected >= 0
+      ? selected
+      : displayed.value.findIndex(({ option }) => !isOptionDisabled(option))
   }
 
   function scrollActiveIntoView() {
     const wrap = scrollbarRef.value?.wrapRef
-    const option = listboxRef.value?.children[activeIndex.value]
-    if (!open.value || !wrap || !option)
+    if (!open.value || !wrap)
       return
-
-    // 只滚动菜单自身，避免键盘定位选项时带动弹窗或页面滚动。
-    const wrapRect = wrap.getBoundingClientRect()
-    const optionRect = option.getBoundingClientRect()
-    if (optionRect.top < wrapRect.top)
-      wrap.scrollTop -= wrapRect.top - optionRect.top
-    else if (optionRect.bottom > wrapRect.bottom)
-      wrap.scrollTop += optionRect.bottom - wrapRect.bottom
+    const option = listboxRef.value?.querySelector(`[id="${optionId(activeIndex.value)}"]`)
+    scrollOptionIntoView(wrap, option)
   }
 
   async function openMenu() {
@@ -107,8 +87,11 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
 
   function closeMenu() {
     open.value = false
+    if (search.value && props.filterable)
+      props.filterMethod?.('')
     search.value = ''
   }
+  onModalClose(closeMenu)
 
   function toggleMenu() {
     if (open.value) {
@@ -120,19 +103,22 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function moveActive(delta: number) {
-    const indexes = enabledIndexes()
-    if (indexes.length === 0)
-      return
-
-    const current = indexes.indexOf(activeIndex.value)
-    const next = current === -1 ? (delta > 0 ? 0 : indexes.length - 1) : current + delta
-    activeIndex.value = indexes[(next + indexes.length) % indexes.length]
-    // 只有键盘导航主动定位；鼠标悬停不能把半露出的选项滚入视口。
-    scrollActiveIntoView()
+    const items = displayed.value
+    let index = activeIndex.value < 0 && delta < 0
+      ? 0
+      : activeIndex.value
+    for (let step = 0; step < items.length; step++) {
+      index = (index + delta + items.length) % items.length
+      if (!isOptionDisabled(items[index]!.option)) {
+        activeIndex.value = index
+        scrollActiveIntoView()
+        return
+      }
+    }
   }
 
   function handleOptionFocus(index: number) {
-    const option = displayed.value[index]
+    const option = displayed.value[index]?.option
     if (!option || isOptionDisabled(option))
       return
 
@@ -145,12 +131,13 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
       return
 
     const value = (props.multiple
-      ? selectedValues.value.includes(option.value)
+      ? selectedSet.value.has(option.value)
         ? selectedValues.value.filter(value => value !== option.value)
         : [...selectedValues.value, option.value]
       : option.value) as SelectValue<Multiple, Value>
+    const created = displayed.value[index]?.created
     model.value = value
-    callbacks.change(value)
+    callbacks.change(value, created)
     activeIndex.value = index
     if (!props.multiple) {
       closeMenu()
@@ -159,7 +146,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function chooseActive() {
-    const option = displayed.value[activeIndex.value]
+    const option = displayed.value[activeIndex.value]?.option
     if (!option)
       return
 
@@ -167,7 +154,8 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function removeOption(value: Value) {
-    if (disabled.value || props.options.find(option => option.value === value)?.disabled)
+    const option = selectedOptions.value.find(option => option.value === value)
+    if (disabled.value || !option || option.disabled)
       return
     const next = selectedValues.value.filter(item => item !== value) as SelectValue<Multiple, Value>
     model.value = next
@@ -176,7 +164,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   }
 
   function handleEscape(event: KeyboardEvent) {
-    if (!open.value)
+    if (!open.value || event.defaultPrevented || isComposingKey(event))
       return
 
     // 先关闭下拉层，避免同一次按键继续关闭外层弹窗。
@@ -186,9 +174,45 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     triggerRef.value?.focus()
   }
 
+  function handleTab(event: KeyboardEvent) {
+    const panel = popoverRef.value
+    if (!open.value || !panel || event.defaultPrevented)
+      return
+    // Tab 可进入面板里的重试等操作，避免跳到 Teleport 挂载点之后的页面控件。
+    const actions = focusableElements(panel).filter(el => el !== scrollbarRef.value?.wrapRef)
+    const trigger = triggerRef.value
+    const fromTrigger = event.target === trigger
+    const index = actions.indexOf(event.target as HTMLElement)
+    const next = actions[index + (event.shiftKey
+      ? -1
+      : 1)]
+    if (next) {
+      event.preventDefault()
+      next.focus()
+      return
+    }
+    if (!fromTrigger) {
+      event.preventDefault()
+      trigger?.focus()
+    }
+    if (fromTrigger || !event.shiftKey)
+      closeMenu()
+  }
+
   function handleTriggerKeydown(event: KeyboardEvent) {
     if (disabled.value || isComposingKey(event))
       return
+
+    if (open.value) {
+      const items = displayed.value
+      const index = getListJumpIndex(event.key, activeIndex.value, items.length, i => isOptionDisabled(items[i]!.option))
+      if (index !== undefined) {
+        event.preventDefault()
+        event.stopPropagation()
+        handleOptionFocus(index)
+        return
+      }
+    }
 
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -224,19 +248,24 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     if (event.key === 'Escape')
       handleEscape(event)
     if (event.key === 'Tab')
-      closeMenu()
+      handleTab(event)
   }
 
   watch(
-    [displayed, componentSize, () => props.multipleLimit],
-    async ([items, size, limit], [previous, oldSize, oldLimit]) => {
+    [
+      displayed,
+      componentSize,
+      () => props.multipleLimit,
+      () => props.defaultFirstOption,
+    ],
+    async ([items, size, limit, first], [previous, oldSize, oldLimit, oldFirst]) => {
       if (!open.value)
         return
       // 远程结果只在末尾追加时，保留当前滚动位置和键盘定位的选项。
-      const active = items[activeIndex.value]
-      const appended = props.remote && size === oldSize && limit === oldLimit
+      const active = items[activeIndex.value]?.option
+      const appended = props.remote && size === oldSize && limit === oldLimit && first === oldFirst
         && active && !isOptionDisabled(active) && previous.length < items.length
-        && previous.every((option, index) => option.value === items[index]?.value)
+        && previous.every(({ option }, index) => option.value === items[index]?.option.value)
       if (!appended)
         setActiveToSelected()
       await nextTick()
@@ -249,9 +278,11 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
   )
 
   watch(model, async () => {
-    const active = displayed.value[activeIndex.value]
-    if (open.value && active && isOptionDisabled(active))
+    const active = displayed.value[activeIndex.value]?.option
+    if (open.value && (!active || isOptionDisabled(active))) {
       setActiveToSelected()
+      scrollActiveIntoView()
+    }
     await nextTick()
     updatePopoverPosition()
   })
@@ -268,7 +299,13 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
       closeMenu()
   })
 
-  onClickOutside(rootRef, closeMenu, { ignore: [popoverRef] })
+  watch(open, (visible, _, onCleanup) => {
+    if (visible) {
+      onCleanup(onClickOutside(rootRef, closeMenu, {
+        ignore: [popoverRef],
+      }))
+    }
+  })
 
   return {
     disabled,
@@ -281,10 +318,10 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     popoverStyle,
     popoverMaxHeight,
     popoverPlacement,
-    selectedValues,
+    selectedSet,
     selectedOptions,
     selectionLabel,
-    displayed,
+    sections,
     selectedOption,
     optionId,
     toggleMenu,
@@ -293,6 +330,7 @@ export function useSelect<Multiple extends boolean, Value extends SelectOptionVa
     handleTriggerKeydown,
     removeOption,
     handleOptionFocus,
+    handleTab,
     chooseOption,
     handleEscape,
   }

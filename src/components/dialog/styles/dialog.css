@@ -1,0 +1,108 @@
+.z-dialog__overlay {
+  @apply fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-z-bg-mask p-3 backdrop-filter-(--z-modal-mask-filter) sm:p-6 [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none;
+}
+
+.z-dialog__overlay.is-fullscreen {
+  @apply p-0;
+}
+
+.z-dialog {
+  @apply relative grid grid-rows-[auto_auto] max-h-full w-full min-w-0 overflow-hidden rounded-z-modal bg-z-modal-bg shadow-z-modal;
+}
+
+.z-dialog:has(> .z-dialog__body) {
+  @apply grid-rows-[auto_minmax(0,1fr)_auto];
+}
+
+.z-dialog.is-fullscreen {
+  @apply h-full rounded-none;
+}
+
+.z-dialog__header {
+  @apply relative grid grid-cols-[minmax(0,1fr)_28px] shrink-0 items-center gap-3 p-4 sm:gap-4 sm:p-6;
+
+  &:not(:last-child) {
+    @apply pb-0;
+  }
+
+  &:has(> .z-dialog__icon) {
+    @apply grid-cols-[auto_minmax(0,1fr)_28px];
+  }
+
+  &.is-described {
+    @apply items-start;
+  }
+}
+
+.z-dialog.is-draggable > .z-dialog__header {
+  @apply cursor-move touch-none select-none;
+}
+
+.z-dialog.is-dragging > .z-dialog__header {
+  @apply cursor-grabbing;
+}
+
+.z-dialog__heading {
+  @apply min-w-0;
+}
+
+.z-dialog__icon {
+  @apply inline-flex size-11 items-center justify-center rounded-z bg-z-fill-quaternary;
+}
+
+.z-dialog__icon--info {
+  @apply bg-z-info-container text-z-info;
+}
+
+.z-dialog__icon--warning {
+  @apply bg-z-warning-container text-z-warning;
+}
+
+.z-dialog__icon--danger {
+  @apply bg-z-error-container text-z-error;
+}
+
+.z-dialog__icon--success {
+  @apply bg-z-success-container text-z-success;
+}
+
+.z-dialog__title {
+  @apply m-0 text-lg leading-6 font-heavy text-z-text;
+}
+
+.z-dialog__description {
+  @apply mt-1 mb-0 text-z leading-[1.45] font-semibold text-z-text-secondary;
+}
+
+.z-dialog__close {
+  @apply absolute top-7 right-7 translate-x-1/2 -translate-y-1/2 sm:top-9 sm:right-9;
+}
+
+.z-dialog__body {
+  @apply min-h-0 overflow-hidden px-3.25 py-3.25 sm:px-5.25 sm:py-5.25;
+}
+
+.z-dialog__body:not(.is-scrollable),
+.z-dialog__body > .z-dialog__content {
+  @apply flex min-h-0 flex-col;
+}
+
+.z-dialog__content {
+  @apply p-0.75;
+}
+
+.z-dialog__header + .z-dialog__footer {
+  @apply pt-4 sm:pt-6;
+}
+
+.z-dialog__footer {
+  @apply flex shrink-0 flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6;
+}
+
+.z-dialog__backdrop {
+  @apply absolute inset-0 cursor-default border-0 bg-transparent p-0;
+}
+
+.z-dialog__scrollbar {
+  @apply h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3;
+}

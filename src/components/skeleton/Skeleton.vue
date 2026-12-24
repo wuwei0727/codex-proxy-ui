@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 type SkeletonShape = 'text' | 'block' | 'circle'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     as?: keyof HTMLElementTagNameMap
     shape?: SkeletonShape
@@ -16,19 +16,9 @@ const props = withDefaults(
   },
 )
 
-const shapeClasses: Record<SkeletonShape, string> = {
-  text: 'h-3 rounded-full',
-  block: 'rounded-z',
-  circle: 'rounded-full',
-}
-
-const classes = computed(() => [
-  'block bg-z-fill-secondary',
-  shapeClasses[props.shape],
-  props.animated ? 'motion-safe:animate-z-skeleton motion-reduce:animate-none' : undefined,
-])
+const ns = useNamespace('skeleton')
 </script>
 
 <template>
-  <component :is="as" :class="classes" />
+  <component :is="as" :class="[ns.b(), ns.m(shape), ns.is('animated', animated)]" />
 </template>

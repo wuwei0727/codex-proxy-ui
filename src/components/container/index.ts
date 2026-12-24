@@ -1,0 +1,6 @@
+export { default as Aside, default as ZAside } from './components/Aside.vue'
+export { default as Footer, default as ZFooter } from './components/Footer.vue'
+export { default as Header, default as ZHeader } from './components/Header.vue'
+export { default as Main, default as ZMain } from './components/Main.vue'
+export { default as Container, default as ZContainer } from './Container.vue'
+export type * from './types'

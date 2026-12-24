@@ -1,10 +1,14 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { ComponentSize } from '../../shared/types'
 import type { FormInstance, FormItemContext, FormItemProp, FormLabelPosition, FormRules } from './types'
 
 export interface FormContext extends FormInstance {
   disabled: ComputedRef<boolean>
   model: ComputedRef<object | undefined>
   rules: ComputedRef<FormRules>
+  labelSuffix: ComputedRef<string>
+  hideRequiredAsterisk: ComputedRef<boolean>
+  requireAsteriskPosition: ComputedRef<'left' | 'right'>
   labelPosition: ComputedRef<FormLabelPosition>
   labelWidth: ComputedRef<string | number>
   autoLabelWidth: ComputedRef<number>
@@ -32,5 +36,6 @@ interface FormFieldContext {
   registerControl: (control: FormFieldControl) => () => void
 }
 
+export const formSizeKey: InjectionKey<Readonly<Ref<ComponentSize | undefined>>> = Symbol('form-size')
 export const formFieldKey: InjectionKey<FormFieldContext | null> = Symbol('form-field')
 export const formKey: InjectionKey<FormContext> = Symbol('form')

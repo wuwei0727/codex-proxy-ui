@@ -1,0 +1,3 @@
+.z-confirm-dialog__content {
+  @apply text-z-lg leading-[1.55] font-emphasis text-z-text-secondary;
+}

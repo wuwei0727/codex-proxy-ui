@@ -16,10 +16,13 @@ import Select from '../../select/Select.vue'
 import Slider from '../../slider/Slider.vue'
 import Switch from '../../switch/Switch.vue'
 import Textarea from '../../textarea/Textarea.vue'
+import FormItem from '../components/FormItem.vue'
 import Form from '../Form.vue'
-import FormItem from '../FormItem.vue'
 
-const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+const options = [
+  { value: 'a', label: 'A' },
+  { value: 'b', label: 'B' },
+]
 
 it('表单动态禁用全部控件，显式 true 和 false 优先，移除属性后恢复继承', async () => {
   const local = reactive<{ disabled?: boolean }>({})
@@ -50,6 +53,15 @@ it('表单动态禁用全部控件，显式 true 和 false 优先，移除属性
     expect(controls.length).toBeGreaterThanOrEqual(15)
     for (const control of controls)
       expect(control.element.hasAttribute('disabled'), control.element.outerHTML).toBe(disabled)
+    for (const selector of [
+      '.z-input',
+      '.z-input-number',
+      '.z-input-tag',
+      '.z-textarea',
+      '.z-slider',
+      '.z-select',
+    ])
+      expect(form.get(selector).classes().includes('is-disabled'), selector).toBe(disabled)
   }
 
   check(false)
@@ -78,7 +90,14 @@ it('显式启用控件仍保留加载、只读与选项自身的限制', () => {
         h(Button, { disabled: false, loading: true }),
         h(Switch, { disabled: false, loading: true }),
         h(InputNumber, { disabled: false, readonly: true, modelValue: 5 }),
-        h(Segmented, { disabled: false, options: [options[0]!, { ...options[1]!, disabled: true }], modelValue: 'a' }),
+        h(Segmented, {
+          disabled: false,
+          options: [
+            options[0]!,
+            { ...options[1]!, disabled: true },
+          ],
+          modelValue: 'a',
+        }),
       ],
     },
   })
@@ -89,12 +108,29 @@ it('显式启用控件仍保留加载、只读与选项自身的限制', () => {
 })
 
 it.each([
-  ['Select', () => h(Select, { options, modelValue: 'a' })],
-  ['DatePicker', () => h(DatePicker)],
-  ['ColorPicker', () => h(ColorPicker, { modelValue: '#2563EB' })],
-  ['IconPicker', () => h(IconPicker, { options: [] })],
+  [
+    'Select',
+    () => h(Select, { options, modelValue: 'a' }),
+  ],
+  [
+    'DatePicker',
+    () => h(DatePicker),
+  ],
+  [
+    'ColorPicker',
+    () => h(ColorPicker, { modelValue: '#2563EB' }),
+  ],
+  [
+    'IconPicker',
+    () => h(IconPicker, { options: [] }),
+  ],
 ] as const)('表单禁用时关闭 %s 的面板，恢复后可重新打开', async (_, field) => {
-  const form = mount(Form, { slots: { default: field }, global: { stubs: { teleport: true } } })
+  const form = mount(Form, {
+    slots: { default: field },
+    global: {
+      stubs: { teleport: true },
+    },
+  })
   await nextTick()
   const trigger = form.get('[aria-expanded]')
   await trigger.trigger('click')
@@ -110,8 +146,12 @@ it.each([
 it('显式启用图标选择器时，面板中的搜索框也可编辑', async () => {
   const form = mount(Form, {
     props: { disabled: true },
-    slots: { default: () => h(IconPicker, { disabled: false, options: [] }) },
-    global: { stubs: { teleport: true } },
+    slots: {
+      default: () => h(IconPicker, { disabled: false, options: [] }),
+    },
+    global: {
+      stubs: { teleport: true },
+    },
   })
   await nextTick()
   await form.get('[aria-haspopup="dialog"]').trigger('click')

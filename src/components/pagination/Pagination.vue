@@ -7,7 +7,8 @@ import { clamp } from 'es-toolkit'
 import { computed, shallowRef, TransitionGroup, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
 
-import { useComponentSize } from '../../shared/size'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import IconButton from '../icon-button/IconButton.vue'
 import Select from '../select/Select.vue'
 import {
@@ -18,7 +19,7 @@ import {
   PAGE_JUMP,
 } from './utils/pagination'
 
-const props = defineProps<PaginationProps>()
+const props = withDefaults(defineProps<PaginationProps>(), { popperClass: '' })
 const emit = defineEmits<{
   'update:currentPage': [page: number]
   'update:pageSize': [pageSize: number]
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   'sizeChange': [pageSize: number]
 }>()
 
+const ns = useNamespace('pagination')
 const componentSize = useComponentSize(() => props.size, 'small')
 
 const locale = useLocale()
@@ -36,7 +38,9 @@ const localPageSize = shallowRef(20)
 const pagination = computed(() => ({
   currentPage: props.currentPage ?? localPage.value,
   pageSize: props.pageSize ?? localPageSize.value,
-  total: Number.isFinite(props.total) ? Math.max(0, Math.trunc(props.total)) : 0,
+  total: Number.isFinite(props.total)
+    ? Math.max(0, Math.trunc(props.total))
+    : 0,
   pageSizes: props.pageSizes,
 }))
 const totalPages = computed(() => getTotalPages(pagination.value))
@@ -83,8 +87,12 @@ function updatePagerLayout() {
   const hasTotal = totalLabelRef.value && getComputedStyle(totalLabelRef.value).display !== 'none'
   const spaceWithSize = controls.clientWidth - sizeControl.getBoundingClientRect().width - gap * (hasTotal ? 2 : 1) - navigationWidth
   showPageSize.value = widths[0]! <= spaceWithSize
-  const available = showPageSize.value ? spaceWithSize : controls.clientWidth - gap * (hasTotal ? 1 : 0) - navigationWidth
-  activePagerVariant.value = widths.reduce((selected, width, index) => width <= available ? index : selected, 0)
+  const available = showPageSize.value
+    ? spaceWithSize
+    : controls.clientWidth - gap * (hasTotal ? 1 : 0) - navigationWidth
+  activePagerVariant.value = widths.reduce((selected, width, index) => width <= available
+    ? index
+    : selected, 0)
 }
 
 // 下一帧再切换布局，避免在 ResizeObserver 通知中再次改变被观察元素尺寸
@@ -92,7 +100,12 @@ const { pause: pauseLayout, resume: scheduleLayout } = useRafFn(() => {
   pauseLayout()
   updatePagerLayout()
 }, { immediate: false })
-useResizeObserver(() => [controlsRef.value, sizeControlRef.value, pagerRef.value, ...(pagerGroupRefs.value ?? [])], scheduleLayout)
+useResizeObserver(() => [
+  controlsRef.value,
+  sizeControlRef.value,
+  pagerRef.value,
+  ...(pagerGroupRefs.value ?? []),
+], scheduleLayout)
 
 function changePageSize(value: number | undefined) {
   if (props.disabled || value === undefined || value === pagination.value.pageSize)
@@ -120,43 +133,28 @@ function goToPage(target: number) {
   if (!props.disabled && next !== currentPage.value)
     setCurrentPage(next)
 }
-
-const pageSizeClasses = {
-  small: 'h-z-control-sm min-w-z-control-sm text-xs',
-  default: 'h-z-control min-w-z-control text-z',
-  large: 'h-z-control-lg min-w-z-control-lg text-z-lg',
-}
-
-function paginationPageClass(page: number) {
-  return [
-    pageSizeClasses[componentSize.value],
-    'inline-flex shrink-0 items-center justify-center rounded-z border-0 px-2 font-bold leading-none whitespace-nowrap transition-colors duration-z-fast ease-z-standard outline-none',
-    page === currentPage.value
-      ? 'cursor-default bg-(--z-pagination-active-bg) text-(--z-pagination-active-color)'
-      : 'cursor-pointer bg-z-fill-quaternary text-z-text hover:bg-z-bg-text-hover focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container',
-  ]
-}
 </script>
 
 <template>
   <footer
     v-if="!hideOnSinglePage || totalPages > 1"
-    class="@container/pagination mt-2 min-h-10 min-w-0 shrink-0 px-0 py-1"
+    :class="[ns.b(), ns.m(componentSize), ns.is('disabled', disabled)]"
   >
     <div
       ref="controls"
       class="grid min-w-0 items-center gap-2 @min-[36rem]/pagination:gap-3"
       :class="showPageSize ? 'grid-cols-[auto_minmax(0,1fr)] @min-[36rem]/pagination:grid-cols-[minmax(0,1fr)_auto_auto]' : 'grid-cols-1 @min-[36rem]/pagination:grid-cols-[minmax(0,1fr)_auto]'"
     >
-      <span ref="totalLabel" class="hidden min-w-0 truncate text-z-sm font-emphasis text-z-text-secondary @min-[36rem]/pagination:block">
+      <span ref="totalLabel" :class="ns.e('total')">
         {{ locale.pagination.total(pagination.total) }}
       </span>
-      <div ref="sizeControl" class="w-28 shrink-0" :class="showPageSize ? undefined : 'pointer-events-none invisible fixed'">
+      <div ref="sizeControl" :class="[ns.e('sizes'), showPageSize ? undefined : 'pointer-events-none invisible fixed']">
         <Select
           v-if="showPageSize"
           :model-value="pagination.pageSize"
           :aria-label="locale.pagination.sizeLabel"
           :options="pageSizeOptions"
+          :popper-class="popperClass"
           :disabled="disabled"
           :size="componentSize"
           class="w-full"
@@ -166,11 +164,11 @@ function paginationPageClass(page: number) {
 
       <nav
         ref="pager"
+        :class="ns.e('pager')"
         :aria-label="locale.pagination.label"
-        class="flex shrink-0 items-center justify-self-end gap-2"
       >
         <IconButton
-          variant="solid"
+          :class="ns.e('prev')"
           :size="componentSize"
           :disabled="disabled || currentPage <= 1"
           :aria-label="locale.pagination.previous"
@@ -182,8 +180,7 @@ function paginationPageClass(page: number) {
         <div
           v-for="(items, variant) in [[currentPage], adjacentPagerItems, compactPagerItems, pagerItems]"
           :key="variant"
-          class="shrink-0"
-          :class="variant === activePagerVariant ? undefined : 'pointer-events-none invisible fixed size-0 overflow-hidden'"
+          :class="[ns.e('pages'), variant === activePagerVariant ? undefined : 'pointer-events-none invisible fixed size-0 overflow-hidden']"
           :inert="variant !== activePagerVariant || undefined"
         >
           <!-- 隐藏方案保留实际尺寸供测量，外层隔离溢出与交互 -->
@@ -197,9 +194,10 @@ function paginationPageClass(page: number) {
               <span v-for="item in items" :key="item" class="flex">
                 <IconButton
                   v-if="typeof item !== 'number'"
+                  text
                   :size="componentSize"
                   :disabled="disabled"
-                  :class="disabled ? undefined : 'group/jump'"
+                  :class="[ns.e('jump'), disabled ? undefined : 'group/jump']"
                   :aria-label="item === 'prev' ? locale.pagination.previousPages(PAGE_JUMP) : locale.pagination.nextPages(PAGE_JUMP)"
                   @click="goToPage(currentPage + (item === 'prev' ? -PAGE_JUMP : PAGE_JUMP))"
                 >
@@ -209,7 +207,7 @@ function paginationPageClass(page: number) {
                 <button
                   v-else
                   type="button"
-                  :class="paginationPageClass(item)"
+                  :class="[ns.e('page'), ns.is('active', item === currentPage)]"
                   :disabled="disabled || item === currentPage"
                   :aria-current="item === currentPage ? 'page' : undefined"
                   @click="goToPage(item)"
@@ -222,7 +220,7 @@ function paginationPageClass(page: number) {
         </div>
 
         <IconButton
-          variant="solid"
+          :class="ns.e('next')"
           :size="componentSize"
           :disabled="disabled || currentPage >= totalPages"
           :aria-label="locale.pagination.next"

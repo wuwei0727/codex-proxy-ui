@@ -4,15 +4,15 @@ import { ChevronDown, Search, Shapes, X } from '@lucide/vue'
 import { useElementSize, useEventListener } from '@vueuse/core'
 import { computed, nextTick, provide, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { clearButtonClass, getInputClasses } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Empty from '../empty/Empty.vue'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
 import Input from '../input/Input.vue'
-import { getInputClasses } from '../input/styles'
 import Popover from '../popover/Popover.vue'
 import IconPickerGlyph from './components/IconPickerGlyph.vue'
 import IconPickerGrid from './components/IconPickerGrid.vue'
@@ -23,6 +23,7 @@ const emit = defineEmits<IconPickerEmits>()
 const model = defineModel<string>()
 const attrs = useAttrs()
 const locale = useLocale()
+const ns = useNamespace('icon-picker')
 const size = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
@@ -39,13 +40,20 @@ let openingEdge: 'first' | 'last' | undefined
 const selected = computed(() => props.options.find(option => option.value === model.value))
 const canClear = computed(() => props.clearable && model.value !== undefined && !disabled.value)
 const label = computed(() => selected.value?.label ?? model.value ?? props.placeholder ?? locale.value.iconPicker.placeholder)
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.iconPicker.label)
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.iconPicker.label)
 const results = computed(() => {
   const term = query.value.trim().toLocaleLowerCase()
   if (term)
     return props.options.filter(option => `${option.label} ${option.value}`.toLocaleLowerCase().includes(term))
   // 已选项置顶，打开时无需加载它之前的全部异步图标
-  return selected.value ? [selected.value, ...props.options.filter(option => option !== selected.value)] : props.options
+  return selected.value
+    ? [
+        selected.value,
+        ...props.options.filter(option => option !== selected.value),
+      ]
+    : props.options
 })
 const focus = () => trigger.value?.focus({ preventScroll: true })
 function close() {
@@ -95,7 +103,9 @@ function triggerKeydown(event: KeyboardEvent) {
     return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    show(event.key === 'ArrowUp' ? 'last' : 'first')
+    show(event.key === 'ArrowUp'
+      ? 'last'
+      : 'first')
   }
   else {
     dismiss(event)
@@ -106,7 +116,9 @@ function searchKeydown(event: KeyboardEvent) {
     return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    void grid.value?.focus(event.key === 'ArrowUp' ? 'last' : 'first')
+    void grid.value?.focus(event.key === 'ArrowUp'
+      ? 'last'
+      : 'first')
   }
   else if (event.key === 'Enter') {
     event.preventDefault()
@@ -133,16 +145,26 @@ watch(disabled, (value) => {
   if (value)
     close()
 })
-defineExpose({ focus, blur: () => trigger.value?.blur(), open: () => show(), close, clear })
+defineExpose({
+  focus,
+  blur: () => trigger.value?.blur(),
+  open: () => show(),
+  close,
+  clear,
+})
 </script>
 
 <template>
-  <Popover v-bind="rootAttrs" v-model="open" class="z-icon-picker w-full" placement="bottom-start" transition="z-slide-fade" :show-arrow="false" :disabled="disabled">
+  <Popover
+    v-model="open"
+    :class="[ns.b(), ns.m(size), ns.is('open', open), ns.is('disabled', disabled), ns.is('invalid', invalid)]"
+    v-bind="rootAttrs"
+    placement="bottom-start" :show-arrow="false" :disabled="disabled"
+  >
     <template #reference="{ id }">
-      <div class="group/icon-picker relative flex w-full items-center gap-2" :class="getInputClasses(size, disabled, invalid, { open })">
+      <div :class="[ns.e('wrapper'), getInputClasses(size, disabled, invalid, { open })]" class="group/icon-picker">
         <button
-          :id="controlId" ref="trigger" v-bind="controlAttrs" type="button" :disabled="disabled"
-          class="absolute inset-0 size-full cursor-pointer rounded-z border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
+          :id="controlId" ref="trigger" :class="ns.e('trigger')" v-bind="controlAttrs" type="button" :disabled="disabled"
           :aria-expanded="open" :aria-controls="open ? id : undefined" aria-haspopup="dialog"
           :aria-describedby="describedBy" :aria-invalid="invalid || undefined" :aria-required="ariaRequired"
           @click="openingEdge = undefined" @keydown="triggerKeydown" @focus="emit('focus', $event)" @blur="blur"
@@ -150,25 +172,25 @@ defineExpose({ focus, blur: () => trigger.value?.blur(), open: () => show(), clo
           <span class="sr-only">{{ label }}</span>
         </button>
         <IconPickerGlyph :icon="selected?.icon ?? Shapes" :class="disabled ? 'text-z-text-disabled' : 'text-z-text-secondary'" />
-        <span class="pointer-events-none min-w-0 flex-1 truncate text-left" :class="[selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
+        <span :class="[ns.e('label'), selected && 'font-emphasis', !selected && !disabled && 'text-z-text-quaternary']" aria-hidden="true">{{ label }}</span>
         <span class="pointer-events-none relative inline-grid size-(--field-row) shrink-0 place-items-center">
-          <ChevronDown class="size-4 text-(--field-affix) transition-transform duration-z-base ease-z-enter" :class="[open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
-          <button v-if="canClear && !open" type="button" :aria-label="clearLabel ?? locale.iconPicker.clear" :class="clearButtonClass" class="pointer-events-none absolute inset-0 opacity-0 group-hover/icon-picker:pointer-events-auto group-hover/icon-picker:opacity-100 group-focus-within/icon-picker:pointer-events-auto group-focus-within/icon-picker:opacity-100" @mousedown.prevent @click.stop="clear">
+          <ChevronDown :class="[ns.e('arrow'), open && 'rotate-180', canClear && !open && 'group-hover/icon-picker:opacity-0 group-focus-within/icon-picker:opacity-0']" aria-hidden="true" />
+          <button v-if="canClear && !open" type="button" :aria-label="clearLabel ?? locale.iconPicker.clear" :class="[ns.e('clear'), clearButtonClass]" @mousedown.prevent @click.stop="clear">
             <X :size="14" aria-hidden="true" />
           </button>
         </span>
       </div>
     </template>
-    <div ref="panel" role="dialog" :aria-label="controlLabel" :style="{ width: `${triggerWidth}px` }" class="flex max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] flex-col">
+    <div ref="panel" :class="ns.e('panel')" role="dialog" :aria-label="controlLabel" :style="{ width: `${triggerWidth}px` }">
       <div class="shrink-0 p-2 pb-1">
-        <Input ref="search" v-model="query" size="small" :disabled="disabled" :aria-label="locale.iconPicker.search" :placeholder="locale.iconPicker.search" :validate-event="false" autocomplete="off" @keydown="searchKeydown">
+        <Input ref="search" v-model="query" :class="ns.e('search')" size="small" :disabled="disabled" :aria-label="locale.iconPicker.search" :placeholder="locale.iconPicker.search" :validate-event="false" autocomplete="off" @keydown="searchKeydown">
           <template #prefix>
             <Search class="size-3.5" aria-hidden="true" />
           </template>
         </Input>
       </div>
       <IconPickerGrid v-if="results.length" ref="grid" :options="results" :value="model" :label="controlLabel" @select="select" />
-      <Empty v-else :title="query ? locale.select.noMatches : locale.select.empty" size="small" surface="none" role="status" />
+      <Empty v-else :class="ns.e('empty')" :title="query ? locale.select.noMatches : locale.select.empty" size="small" surface="none" role="status" />
     </div>
   </Popover>
 </template>

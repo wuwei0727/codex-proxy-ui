@@ -1,0 +1,11 @@
+.z-avatar {
+  @apply inline-flex shrink-0 items-center justify-center overflow-hidden bg-z-primary-container align-middle font-bold text-z-primary-on-container;
+}
+
+.z-avatar__image {
+  @apply size-full;
+}
+
+.z-avatar__icon {
+  @apply size-1/2;
+}

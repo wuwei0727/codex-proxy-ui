@@ -1,0 +1,16 @@
+.z-radio__input {
+  @apply sr-only;
+}
+
+.z-radio__indicator {
+  @apply relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-z-fast ease-z-standard;
+  @apply peer-focus-visible:ring-2 peer-focus-visible:ring-z-control-outline peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-z-bg-container;
+}
+
+.z-radio__dot {
+  @apply size-[37.5%] rounded-full bg-current;
+}
+
+.z-radio-group {
+  @apply flex min-w-0 flex-wrap items-center;
+}

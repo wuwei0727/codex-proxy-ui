@@ -1,0 +1,31 @@
+.z-drawer__overlay {
+  @apply fixed inset-x-0 top-(--z-modal-inset-top,0px) bottom-0 overflow-clip;
+}
+
+.z-drawer {
+  @apply pointer-events-auto absolute grid max-h-full max-w-full min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-z-modal-bg shadow-z-modal;
+}
+
+.z-drawer__header {
+  @apply flex min-w-0 items-start gap-3 px-4 pt-4 sm:px-6 sm:pt-6;
+}
+
+.z-drawer__body {
+  @apply row-start-2 min-h-0 min-w-0 overflow-hidden p-3.25 sm:p-5.25;
+}
+
+.z-drawer__footer {
+  @apply row-start-3 flex flex-wrap justify-end gap-2 px-4 pb-4 sm:gap-3 sm:px-6 sm:pb-6;
+}
+
+.z-drawer__title {
+  @apply m-0 text-lg leading-6 font-heavy text-z-text;
+}
+
+.z-drawer__backdrop {
+  @apply absolute inset-0 cursor-default border-0 bg-transparent p-0;
+}
+
+.z-drawer__scrollbar {
+  @apply h-full -mr-2 pr-2 sm:-mr-3 sm:pr-3;
+}

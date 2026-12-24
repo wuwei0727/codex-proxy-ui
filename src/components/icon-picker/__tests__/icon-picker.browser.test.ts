@@ -10,7 +10,12 @@ import Input from '../../input/Input.vue'
 import IconPicker from '../IconPicker.vue'
 import '../../../styles/index.css'
 
-const options = Array.from({ length: 65 }, (_, index) => ({ value: String(index), label: `图标 ${index}`, icon: Circle, disabled: index === 1 }))
+const options = Array.from({ length: 65 }, (_, index) => ({
+  value: String(index),
+  label: `图标 ${index}`,
+  icon: Circle,
+  disabled: index === 1,
+}))
 beforeEach(() => applyTheme(document.documentElement, createTheme()))
 afterEach(() => page.viewport(430, 768))
 
@@ -20,7 +25,11 @@ it.each([600, 240])('在高度 %i 的视口中面板等宽，滚动表单或选�
   const host = mount({
     setup: () => () => h('section', { style: 'height: 240px; overflow: auto; margin: 32px;' }, [
       h('div', { style: 'height: 1000px; padding-top: 120px;' }, [
-        h(IconPicker, { options, 'aria-label': '图标', 'style': { width: `${width.value}px` } }),
+        h(IconPicker, {
+          options,
+          'aria-label': '图标',
+          'style': { width: `${width.value}px` },
+        }),
       ]),
     ]),
   }, { attachTo: document.body })
@@ -50,12 +59,22 @@ it.each([600, 240])('在高度 %i 的视口中面板等宽，滚动表单或选�
 })
 
 it('异步图标到达前后行高一致，选项名称只显示一次', async () => {
-  const glyph = () => h('svg', { title: '内置名称' }, [h('title', '内置名称'), h('circle', { r: 6 })])
+  const glyph = () => h('svg', { title: '内置名称' }, [
+    h('title', '内置名称'),
+    h('circle', { r: 6 }),
+  ])
   let loadIcon!: () => void
   const icon = defineAsyncComponent(() => new Promise<typeof glyph>((resolve) => {
     loadIcon = () => resolve(glyph)
   }))
-  mount(IconPicker, { attachTo: document.body, props: { options: [{ value: 'sample', label: '示例', icon }] } })
+  mount(IconPicker, {
+    attachTo: document.body,
+    props: {
+      options: [
+        { value: 'sample', label: '示例', icon },
+      ],
+    },
+  })
   await page.getByRole('button').click()
   const row = page.getByRole('row').element()
   const height = row.getBoundingClientRect().height
@@ -70,7 +89,11 @@ it('异步图标到达前后行高一致，选项名称只显示一次', async (
 })
 
 it('网格按视觉位置跳过禁用项，跨页导航后选中并归还焦点', async () => {
-  const field = mount(IconPicker, { attachTo: document.body, props: { options }, attrs: { 'aria-label': '选择图标', 'style': 'width: 384px' } })
+  const field = mount(IconPicker, {
+    attachTo: document.body,
+    props: { options },
+    attrs: { 'aria-label': '选择图标', 'style': 'width: 384px' },
+  })
   const trigger = page.getByRole('button', { name: '选择图标', exact: true })
   await trigger.click()
   await expect.element(page.getByRole('textbox', { name: 'Search icons' })).toHaveFocus()
@@ -79,7 +102,9 @@ it('网格按视觉位置跳过禁用项，跨页导航后选中并归还焦点'
   await userEvent.keyboard('{ArrowRight}')
   await expect.element(page.getByRole('button', { name: '图标 2', exact: true })).toHaveFocus()
   await expect.element(page.getByRole('tooltip', { name: '图标 2', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '图标 2', exact: true }).wheel({ delta: { y: 160 } })
+  await page.getByRole('button', { name: '图标 2', exact: true }).wheel({
+    delta: { y: 160 },
+  })
   await expect.element(page.getByRole('tooltip', { name: '图标 2', exact: true })).not.toBeInTheDocument()
   await userEvent.keyboard('{ArrowDown}')
   await expect.element(page.getByRole('button', { name: '图标 9', exact: true })).toHaveFocus()
@@ -89,7 +114,9 @@ it('网格按视觉位置跳过禁用项，跨页导航后选中并归还焦点'
   await userEvent.keyboard('{Control>}{End}{/Control}')
   await expect.element(page.getByRole('button', { name: '图标 64', exact: true })).toHaveFocus()
   await userEvent.keyboard('{Enter}')
-  expect(field.emitted('change')).toEqual([['64']])
+  expect(field.emitted('change')).toEqual([
+    ['64'],
+  ])
   await expect.element(trigger).toHaveFocus()
   await expect.element(page.getByRole('grid')).not.toBeInTheDocument()
 })
@@ -103,7 +130,12 @@ it('嵌套弹窗内 Escape 只关闭选择器，Tab 和 Shift+Tab 按字段顺�
         h(Input, { 'aria-label': '后一项' }),
       ],
     }),
-  }, { attachTo: document.body, global: { stubs: { transition: false } } })
+  }, {
+    attachTo: document.body,
+    global: {
+      stubs: { transition: false },
+    },
+  })
   const trigger = page.getByRole('button', { name: '图标', exact: true })
   await trigger.click()
   await expect.element(page.getByRole('textbox', { name: 'Search icons' })).toHaveFocus()
@@ -126,7 +158,10 @@ it.each(['light', 'dark'] as const)('%s 下继承三种字段尺寸，并与输�
   for (const size of ['small', 'default', 'large'] as const) {
     const host = mount({
       setup: () => () => h(ConfigProvider, { size }, {
-        default: () => [h(Input, { 'aria-label': '文字' }), h(IconPicker, { options, 'aria-label': '图标' })],
+        default: () => [
+          h(Input, { 'aria-label': '文字' }),
+          h(IconPicker, { options, 'aria-label': '图标' }),
+        ],
       }),
     }, { attachTo: document.body })
     const input = page.getByRole('textbox', { name: '文字' }).element().parentElement!

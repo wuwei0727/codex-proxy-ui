@@ -1,0 +1,83 @@
+.z-splitter {
+  @apply relative flex size-full min-h-0 min-w-0 overflow-hidden;
+}
+.z-splitter--vertical {
+  @apply flex-col;
+}
+.z-splitter.is-dragging {
+  @apply select-none;
+}
+.z-splitter-panel {
+  @apply min-h-0 min-w-0 flex-auto overflow-auto;
+}
+.z-splitter-panel.is-collapsed {
+  @apply invisible flex-none overflow-hidden p-0;
+}
+.z-splitter__bar {
+  @apply absolute z-10 flex items-center justify-center gap-1;
+}
+.z-splitter--horizontal > .z-splitter__bar {
+  @apply inset-y-0 w-3 -translate-x-1/2 flex-col;
+}
+.z-splitter--vertical > .z-splitter__bar {
+  @apply inset-x-0 h-3 -translate-y-1/2;
+}
+.z-splitter__handle {
+  @apply absolute inset-0 grid touch-none place-items-center outline-none;
+  &::before {
+    content: '';
+    @apply rounded-full bg-transparent transition-colors duration-z-fast motion-reduce:transition-none;
+  }
+  &::after {
+    content: '';
+    @apply absolute rounded-full bg-z-split transition-colors duration-z-fast motion-reduce:transition-none;
+  }
+}
+.z-splitter--horizontal > .z-splitter__bar > .z-splitter__handle {
+  @apply cursor-col-resize before:h-[calc(100%-1rem)] before:w-0.5 after:h-6 after:w-1;
+}
+.z-splitter--vertical > .z-splitter__bar > .z-splitter__handle {
+  @apply cursor-row-resize before:h-0.5 before:w-[calc(100%-1rem)] after:h-1 after:w-6;
+}
+.z-splitter__bar > .z-splitter__handle.is-disabled {
+  @apply cursor-default after:hidden;
+}
+.z-splitter__handle:not(.is-disabled):is(:hover, :focus-visible)::before,
+.z-splitter__bar.is-active > .z-splitter__handle::before {
+  @apply bg-z-split;
+}
+
+.z-splitter__handle:not(.is-disabled):is(:hover, :focus-visible)::after,
+.z-splitter__bar.is-active > .z-splitter__handle::after {
+  @apply bg-z-primary;
+}
+
+.z-splitter__bar > .z-splitter__collapse {
+  @apply relative shrink-0 rounded-z-sm p-0;
+
+  /* 可点击范围向两侧延伸，细手柄也便于触控。 */
+  &::after {
+    content: '';
+    @apply absolute inset-0;
+  }
+}
+
+.z-splitter--horizontal > .z-splitter__bar > .z-splitter__collapse {
+  @apply h-9 w-3.5 after:-inset-x-1.5;
+}
+
+.z-splitter--vertical > .z-splitter__bar > .z-splitter__collapse {
+  @apply h-3.5 w-9 after:-inset-y-1.5;
+}
+
+.z-splitter__bar:not(.is-preview):has(.z-splitter__collapse) > .z-splitter__handle::after {
+  @apply hidden;
+}
+
+.z-splitter__bar.is-preview > .z-splitter__collapse {
+  @apply invisible;
+}
+
+.z-splitter__bar.is-preview > .z-splitter__handle {
+  @apply rounded-z-sm bg-z-primary/10;
+}

@@ -11,11 +11,41 @@ import SliderDemo from '../../examples/SliderDemo.vue'
 import SwitchTextDemo from '../../examples/SwitchTextDemo.vue'
 
 const demos = [
-  { value: 'input-tag', label: '标签输入', icon: Tags, name: 'ZInputTag', component: InputTagDragDemo },
-  { value: 'segmented', label: '分段选择', icon: Columns3, name: 'ZSegmented', component: SegmentedDemo },
-  { value: 'color-picker', label: '颜色选择', icon: Pipette, name: 'ZColorPicker', component: ColorPickerDemo },
-  { value: 'switch', label: '开关', icon: ToggleRight, name: 'ZSwitch', component: SwitchTextDemo },
-  { value: 'slider', label: '滑块', icon: SlidersHorizontal, name: 'ZSlider', component: SliderDemo },
+  {
+    value: 'input-tag',
+    label: '标签输入',
+    icon: Tags,
+    name: 'ZInputTag',
+    component: InputTagDragDemo,
+  },
+  {
+    value: 'segmented',
+    label: '分段选择',
+    icon: Columns3,
+    name: 'ZSegmented',
+    component: SegmentedDemo,
+  },
+  {
+    value: 'color-picker',
+    label: '颜色选择',
+    icon: Pipette,
+    name: 'ZColorPicker',
+    component: ColorPickerDemo,
+  },
+  {
+    value: 'switch',
+    label: '开关',
+    icon: ToggleRight,
+    name: 'ZSwitch',
+    component: SwitchTextDemo,
+  },
+  {
+    value: 'slider',
+    label: '滑块',
+    icon: SlidersHorizontal,
+    name: 'ZSlider',
+    component: SliderDemo,
+  },
 ]
 const compact = useMediaQuery('(max-width: 499px), (min-width: 880px) and (max-width: 1099px)')
 const revision = shallowRef(0)
@@ -64,7 +94,7 @@ const current = computed(() => demos.find(demo => demo.value === selected.value)
                 <BookOpen :size="15" aria-hidden="true" />
                 {{ current.name }}
               </a>
-              <ZIconButton size="small" aria-label="重置示例" @click="revision++">
+              <ZIconButton text size="small" aria-label="重置示例" @click="revision++">
                 <RotateCcw />
               </ZIconButton>
             </header>

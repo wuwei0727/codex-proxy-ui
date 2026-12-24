@@ -3,9 +3,11 @@ import type { CSSProperties } from 'vue'
 import type { ComponentSize } from '../../shared/types'
 import { computed, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { getThemeVarName } from '../../theme/namespace'
 
 const props = withDefaults(
   defineProps<{
@@ -27,7 +29,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ input: [value: number], change: [value: number], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
-
+const ns = useNamespace('slider')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -37,13 +39,18 @@ const model = defineModel<number>({ required: true })
 const attrs = useAttrs()
 const inputRef = useTemplateRef<HTMLInputElement>('input')
 const { controlId, describedBy, invalid, ariaRequired, validate } = useFormField(attrs, () => props.validateEvent)
-defineExpose({ focus: () => inputRef.value?.focus(), blur: () => inputRef.value?.blur() })
+defineExpose({
+  focus: () => inputRef.value?.focus(),
+  blur: () => inputRef.value?.blur(),
+})
 
 const rangeStyle = computed<CSSProperties>(() => {
   const span = props.max - props.min
-  const progress = span > 0 ? ((model.value - props.min) / span) * 100 : 0
+  const progress = span > 0
+    ? ((model.value - props.min) / span) * 100
+    : 0
   return {
-    '--z-slider-progress': `${Math.min(100, Math.max(0, progress))}%`,
+    [getThemeVarName('slider-progress')]: `${Math.min(100, Math.max(0, progress))}%`,
   }
 })
 
@@ -73,8 +80,10 @@ function updateModel(event: Event) {
     :aria-invalid="invalid || undefined"
     :aria-required="ariaRequired"
     :aria-valuetext="valueText"
-    class="z-slider w-full"
-    :class="{ small: 'h-4 [--thumb:12px]', default: 'h-5 [--thumb:14px]', large: 'h-6 [--thumb:18px]' }[componentSize]"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      { small: 'h-4 [--thumb:12px]', default: 'h-5 [--thumb:14px]', large: 'h-6 [--thumb:18px]' }[componentSize],
+    ]"
     :style="rangeStyle"
     @input="updateModel"
     @change="emit('change', ($event.target as HTMLInputElement).valueAsNumber); validate('change')"

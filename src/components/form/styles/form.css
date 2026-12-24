@@ -1,0 +1,27 @@
+.z-form {
+  @apply grid min-w-0 gap-4.5;
+}
+
+.z-form-item {
+  @apply relative min-w-0;
+}
+
+.z-form-item__label {
+  @apply flex min-w-0 items-center gap-1.5 font-medium text-z-text-secondary;
+}
+
+.z-form-item__asterisk {
+  @apply font-bold text-z-error;
+}
+
+.z-form-item__content {
+  @apply relative min-w-0;
+}
+
+.z-form-item__description {
+  @apply mt-0 mb-2 text-xs leading-[1.35] font-emphasis text-z-text-quaternary;
+}
+
+.z-form-item__error {
+  @apply mt-1.5 mb-0 w-full text-xs leading-normal wrap-anywhere font-normal text-z-error-text;
+}

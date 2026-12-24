@@ -8,7 +8,7 @@ const width = ref(240)
 
 <template>
   <div class="flex min-w-0 flex-col gap-3">
-    <ZInputTag v-model="tags" :style="{ width: `${width}px` }" aria-label="折叠标签" collapse-tags collapse-tags-tooltip />
+    <ZInputTag v-model="tags" class="max-w-full" :style="{ width: `${width}px` }" aria-label="折叠标签" collapse-tags collapse-tags-tooltip />
     <ZSlider v-model="width" aria-label="输入框宽度" :min="100" :max="420" unit="px" />
   </div>
 </template>

@@ -15,7 +15,7 @@
   --vp-c-bg: var(--z-color-bg-container, #fff);
   --vp-c-bg-soft: var(--z-color-bg-layout, #f6f8fb);
   --vp-c-bg-alt: var(--vp-c-bg-soft);
-  --vp-c-divider: var(--z-color-border-secondary, #e3e7ee);
+  --vp-c-divider: var(--z-color-split, #e2e8f0);
   --vp-c-gutter: transparent;
   --vp-sidebar-bg-color: var(--vp-c-bg);
   --vp-sidebar-width: 262px;
@@ -65,6 +65,7 @@
 
 .demo-preview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   min-width: 0;
   max-width: 420px;

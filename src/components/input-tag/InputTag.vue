@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { ComponentSize } from '../../shared/types'
 import { X } from '@lucide/vue'
-import { moveArrayElement, useSortable } from '@vueuse/integrations/useSortable'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
-import { clearButtonClass } from '../../shared/utils/clear-button'
+import TagOverflow from '../../shared/components/TagOverflow.vue'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
+import { useSortableList } from '../../shared/composables/useSortableList'
+import { clearButtonClass, getInputClasses, inputPlaceholderClass, inputTagClass } from '../../shared/styles/input'
 import { isComposingKey } from '../../shared/utils/keyboard'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
-import { getInputClasses, inputPlaceholderClass, inputTagClass } from '../input/styles'
-import TagOverflow from '../tag/components/TagOverflow.vue'
 import Tag from '../tag/Tag.vue'
 import { useTagFit } from './composables/useTagFit'
 
@@ -30,7 +30,12 @@ const props = withDefaults(defineProps<{
   draggable?: boolean
   trigger?: 'Enter' | 'Space'
   saveOnBlur?: boolean
-}>(), { validateEvent: true, disabled: undefined, saveOnBlur: true, trigger: 'Enter' })
+}>(), {
+  validateEvent: true,
+  disabled: undefined,
+  saveOnBlur: true,
+  trigger: 'Enter',
+})
 const emit = defineEmits<{
   change: [tags: string[]]
   addTag: [tag: string]
@@ -40,13 +45,14 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
 }>()
-
 defineSlots<{ prefix?: () => unknown, suffix?: () => unknown }>()
-
+const ns = useNamespace('input-tag')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
-const model = defineModel<string[]>({ default: () => [] })
+const model = defineModel<string[]>({
+  default: () => [],
+})
 const locale = useLocale()
 const { controlId, invalid, describedBy, required, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(useAttrs(), () => props.validateEvent)
 const input = useTemplateRef<HTMLInputElement>('input')
@@ -54,29 +60,40 @@ const draft = shallowRef('')
 const editable = computed(() => !disabled.value && !props.readonly)
 const full = computed(() => props.max !== undefined && model.value.length >= props.max)
 
-const tagSize = computed(() => componentSize.value === 'small' ? 'small' : 'default')
+const tagSize = computed(() => componentSize.value === 'small'
+  ? 'small'
+  : 'default')
 const list = useTemplateRef<HTMLElement>('list')
 const samples = useTemplateRef<HTMLElement>('samples')
-const candidates = computed(() => props.collapseTags ? model.value.slice(0, Math.max(1, props.maxCollapseTags ?? model.value.length)) : [])
+const candidates = computed(() => props.collapseTags
+  ? model.value.slice(0, Math.max(1, props.maxCollapseTags ?? model.value.length))
+  : [])
 const fit = useTagFit(list, samples, candidates, () => model.value.length)
-const visible = computed(() => props.collapseTags ? candidates.value.slice(0, fit.value) : model.value)
+const visible = computed(() => props.collapseTags
+  ? candidates.value.slice(0, fit.value)
+  : model.value)
+// 松手时让位动画可能还在进行。按标签和同名出现次序复用节点，避免位移动画换到其他标签上。
+const dragKeys = computed(() => {
+  const counts = new Map<string, number>()
+  return visible.value.map((label) => {
+    const count = (counts.get(label) ?? 0) + 1
+    counts.set(label, count)
+    return `${count}:${label}`
+  })
+})
 const hidden = computed(() => model.value.slice(visible.value.length).map((label, i) => ({ label, value: visible.value.length + i })))
 const canDrag = computed(() => props.draggable && editable.value && visible.value.length > 1)
-const orderedTags = computed({ get: () => model.value, set: update })
-useSortable(computed(() => canDrag.value ? list.value : null), orderedTags, {
-  watchElement: true,
+const { sortable } = useSortableList(() => canDrag.value ? list.value : null, () => model.value, {
   draggable: '[data-input-tag]',
   filter: 'button,input',
   preventOnFilter: false,
   ghostClass: 'opacity-40',
   onMove: event => event.related.hasAttribute('data-input-tag'),
-  onUpdate(event) {
-    const { oldIndex, newIndex } = event
-    if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex)
-      return
-    // 排序库先改 DOM，交回 Vue 后再通知使用方，隐藏项仍保留在数组末尾
-    moveArrayElement(orderedTags, oldIndex, newIndex, event)
-    void nextTick(() => emit('dragTag', oldIndex, newIndex, oldIndex < newIndex ? 'after' : 'before'))
+  onReorder(tags, oldIndex, newIndex) {
+    update(tags)
+    void nextTick(() => emit('dragTag', oldIndex, newIndex, oldIndex < newIndex
+      ? 'after'
+      : 'before'))
   },
 })
 
@@ -129,7 +146,9 @@ function handleKeydown(event: KeyboardEvent) {
   // 部分输入法先结束组合再派发确认键，此时 keyCode 仍为 229
   if (!editable.value || isComposingKey(event))
     return
-  if (event.key === (props.trigger === 'Space' ? ' ' : 'Enter')) {
+  if (event.key === (props.trigger === 'Space'
+    ? ' '
+    : 'Enter')) {
     event.preventDefault()
     event.stopPropagation()
     commit()
@@ -161,20 +180,24 @@ defineExpose({ focus, commit, clear })
 <template>
   <!-- eslint-disable-next-line vue-a11y/no-static-element-interactions -- 点击控件留白将焦点交给原生输入框，键盘直接访问输入框 -->
   <div
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid),
+      ns.is('readonly', readonly), ns.is('full', full),
+      getInputClasses(componentSize, disabled, invalid, { inset: model.length && !$slots.prefix ? 'item' : 'text', trailing: Boolean(clearable && editable && (model.length || draft)) }),
+    ]"
     v-bind="rootAttrs"
-    class="z-input-tag group/input relative inline-flex w-full items-center gap-2"
-    :class="getInputClasses(componentSize, disabled, invalid, { inset: model.length && !$slots.prefix ? 'item' : 'text', trailing: Boolean(clearable && editable && (model.length || draft)) })"
+    class="group/input"
     @mousedown="focusFromSurface"
     @focusin="handleFocus"
     @focusout="handleFocus"
   >
-    <span v-if="$slots.prefix" class="inline-flex shrink-0 text-(--field-affix)"><slot name="prefix" /></span>
-    <div ref="list" class="flex min-w-0 flex-1 items-center gap-1" :class="collapseTags ? 'flex-nowrap' : 'flex-wrap'">
+    <span v-if="$slots.prefix" :class="ns.e('prefix')"><slot name="prefix" /></span>
+    <div ref="list" :class="[ns.e('list'), collapseTags ? 'flex-nowrap' : 'flex-wrap']">
       <Tag
         v-for="(tag, index) in visible"
-        :key="index"
+        :key="draggable ? dragKeys[index] : index"
         data-input-tag
-        :class="[inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', canDrag && 'cursor-grab select-none active:cursor-grabbing']"
+        :class="[ns.e('tag'), inputTagClass, collapseTags && 'shrink-0 whitespace-nowrap', sortable && 'cursor-grab select-none active:cursor-grabbing']"
         :size="tagSize"
         :closable="editable"
         :disabled="disabled"
@@ -201,8 +224,7 @@ defineExpose({ focus, commit, clear })
         ref="input"
         v-model="draft"
         type="text"
-        class="h-(--field-row) min-w-0 flex-[1_1_5ch] border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed"
-        :class="inputPlaceholderClass"
+        :class="[ns.e('field'), inputPlaceholderClass]"
         :disabled="disabled"
         :readonly="readonly || full"
         :required="required && !model.length"
@@ -229,12 +251,11 @@ defineExpose({ focus, commit, clear })
         <span class="w-[5ch]" />
       </div>
     </div>
-    <span v-if="$slots.suffix" class="inline-flex shrink-0 text-(--field-affix)"><slot name="suffix" /></span>
+    <span v-if="$slots.suffix" :class="ns.e('suffix')"><slot name="suffix" /></span>
     <button
       v-if="clearable && editable && (model.length || draft)"
       type="button"
-      :class="clearButtonClass"
-      class="pointer-events-none opacity-0 group-focus-within/input:pointer-events-auto group-focus-within/input:opacity-100 group-hover/input:pointer-events-auto group-hover/input:opacity-100"
+      :class="[ns.e('clear'), clearButtonClass]"
       :aria-label="locale.input.clear"
       @mousedown.prevent
       @click="clear"

@@ -1,0 +1,25 @@
+.z-menu-item {
+  @apply flex min-h-9 w-full touch-manipulation items-center gap-2 rounded-z-sm border-0 bg-transparent px-3 text-left text-z leading-none font-emphasis outline-none;
+  @apply transition-[background-color,color] duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-z-control-outline;
+  @apply disabled:cursor-not-allowed disabled:text-z-text-disabled;
+}
+
+.z-menu-item--default:enabled {
+  @apply text-z-text hover:bg-z-bg-text-hover;
+}
+
+.z-menu-item--danger:enabled {
+  @apply text-z-error-text hover:bg-z-error-container-hover hover:text-z-error-on-container;
+}
+
+.z-menu-item__loading {
+  @apply inline-grid size-3.5 shrink-0 place-items-center;
+}
+
+.z-menu-item__icon {
+  @apply inline-grid shrink-0 place-items-center;
+}
+
+.z-menu-item__label {
+  @apply min-w-0 flex-1 truncate;
+}

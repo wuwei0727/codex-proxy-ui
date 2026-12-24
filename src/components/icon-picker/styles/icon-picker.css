@@ -1,0 +1,51 @@
+.z-icon-picker__wrapper {
+  @apply relative flex w-full items-center gap-2;
+}
+
+.z-icon-picker__trigger {
+  @apply absolute inset-0 size-full cursor-pointer rounded-z border-0 bg-transparent p-0 text-inherit outline-none disabled:cursor-not-allowed;
+}
+
+.z-icon-picker__label {
+  @apply pointer-events-none min-w-0 flex-1 truncate text-left;
+}
+
+.z-icon-picker__arrow {
+  @apply size-4 text-(--field-affix) transition-transform duration-z-base ease-z-enter;
+}
+
+.z-icon-picker__clear {
+  @apply pointer-events-none absolute inset-0 opacity-0 group-hover/icon-picker:pointer-events-auto group-hover/icon-picker:opacity-100 group-focus-within/icon-picker:pointer-events-auto group-focus-within/icon-picker:opacity-100;
+}
+
+.z-icon-picker__panel {
+  @apply flex max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] flex-col;
+}
+
+.z-icon-picker__icon {
+  @apply pointer-events-none grid size-4 shrink-0 place-items-center;
+}
+
+.z-icon-picker__grid {
+  @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,3rem),1fr))] gap-1 p-1.5;
+}
+
+.z-icon-picker__row {
+  @apply col-span-full grid grid-cols-subgrid;
+}
+
+.z-icon-picker__cell {
+  @apply min-w-0;
+}
+
+.z-icon-picker__option {
+  @apply relative flex size-10 w-full items-center justify-center rounded-z-sm border-0 outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-icon-picker__check {
+  @apply absolute right-0.5 bottom-0.5 size-2.5;
+}
+
+.z-icon-picker__tooltip {
+  @apply block max-w-48 px-2 py-1 text-z-xs;
+}

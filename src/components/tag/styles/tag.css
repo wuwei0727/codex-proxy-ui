@@ -1,0 +1,23 @@
+.z-tag {
+  @apply inline-flex w-fit max-w-full min-w-0 items-center align-middle font-emphasis leading-snug min-h-6 gap-1.5 rounded-z px-2 py-0.5 text-z-xs;
+}
+
+.z-tag__content {
+  @apply min-w-0 wrap-anywhere;
+}
+
+.z-tag__close {
+  @apply inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-inherit outline-none transition-colors duration-z-fast ease-z-standard hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-z-control-outline active:bg-current/20 disabled:cursor-not-allowed disabled:hover:bg-transparent;
+}
+
+.z-tag--small {
+  @apply min-h-5 gap-1 px-1.5;
+}
+
+.z-tag--large {
+  @apply min-h-7 gap-2 px-2.5 py-1 text-z-sm;
+}
+
+.z-tag.is-round {
+  @apply rounded-full;
+}

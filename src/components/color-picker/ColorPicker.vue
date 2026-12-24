@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import type { ComponentSize } from '../../shared/types'
+import type { ComponentClass, ComponentSize } from '../../shared/types'
 import { Check, ChevronDown } from '@lucide/vue'
 import { clamp } from 'es-toolkit'
 import { computed, provide, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
 import { useLocale } from '../../locale/context'
-import { useComponentSize } from '../../shared/size'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
 
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { normalizeHexColor } from '../../shared/utils/color'
 import { isComposingKey } from '../../shared/utils/keyboard'
 import Button from '../button/Button.vue'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
 import { formFieldKey } from '../form/context'
 import Input from '../input/Input.vue'
 import Popover from '../popover/Popover.vue'
@@ -21,6 +22,7 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     size?: ComponentSize
+    popperClass?: ComponentClass
     validateEvent?: boolean
     predefine?: readonly string[]
     showAlpha?: boolean
@@ -28,6 +30,7 @@ const props = withDefaults(
   }>(),
   {
     validateEvent: true,
+    popperClass: undefined,
     predefine: () => [],
     showAlpha: false,
     disabled: undefined,
@@ -35,18 +38,24 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ change: [value: string], focus: [event: FocusEvent], blur: [event: FocusEvent] }>()
 
+const ns = useNamespace('color-picker')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
 const locale = useLocale()
 
 const attrs = useAttrs()
-const controlLabel = computed(() => typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : locale.value.colorPicker.label)
+const controlLabel = computed(() => typeof attrs['aria-label'] === 'string'
+  ? attrs['aria-label']
+  : locale.value.colorPicker.label)
 const { controlId, invalid, describedBy, ariaRequired, rootAttrs, controlAttrs, validate } = useFormField(attrs, () => props.validateEvent)
 const inputErrorId = computed(() => `${controlId.value}-input-error`)
 provide(formFieldKey, null)
 const triggerRef = useTemplateRef<HTMLButtonElement>('trigger')
-defineExpose({ focus: () => triggerRef.value?.focus(), blur: () => triggerRef.value?.blur() })
+defineExpose({
+  focus: () => triggerRef.value?.focus(),
+  blur: () => triggerRef.value?.blur(),
+})
 
 const model = defineModel<string>({ required: true })
 const open = shallowRef(false)
@@ -99,7 +108,9 @@ const alphaTrackStyle = computed(() => {
   }
 })
 const inputValid = computed(() =>
-  props.showAlpha ? Boolean(parseRgbaColor(customInput.value)) : Boolean(normalizeHexColor(customInput.value)),
+  props.showAlpha
+    ? Boolean(parseRgbaColor(customInput.value))
+    : Boolean(normalizeHexColor(customInput.value)),
 )
 const inputError = computed(() =>
   customInput.value && !inputValid.value
@@ -242,7 +253,9 @@ function handleAlphaKeydown(event: KeyboardEvent) {
 
 function updateFromInput() {
   const inputColor = normalizedInputColor()
-  const color = inputColor ? hexToHsva(inputColor) : null
+  const color = inputColor
+    ? hexToHsva(inputColor)
+    : null
   if (!color)
     return
 
@@ -274,7 +287,9 @@ function presetCheckClass(value: string) {
   const blue = Number.parseInt(normalized.slice(5, 7), 16)
   const brightness = red * 0.299 + green * 0.587 + blue * 0.114
 
-  return brightness > 160 ? 'text-[#0f172a]' : 'text-white'
+  return brightness > 160
+    ? 'text-[#0f172a]'
+    : 'text-white'
 }
 
 function onInputEnter(event: KeyboardEvent) {
@@ -303,20 +318,27 @@ function normalizedInputColor() {
     return normalizeHexColor(customInput.value)
 
   const rgba = parseRgbaColor(customInput.value)
-  return rgba ? rgbaToHexColor(rgba) : null
+  return rgba
+    ? rgbaToHexColor(rgba)
+    : null
 }
 </script>
 
 <template>
-  <Popover v-bind="rootAttrs" v-model="open" class="p-0.75" placement="bottom-start" :disabled="disabled">
+  <Popover
+    v-model="open"
+    :class="[ns.b(), ns.m(componentSize), ns.is('open', open), ns.is('disabled', disabled), ns.is('invalid', invalid)]"
+    v-bind="rootAttrs"
+    placement="bottom-start" :disabled="disabled" :popper-class="popperClass"
+  >
     <template #reference>
       <button
         v-bind="controlAttrs"
         :id="controlId"
         ref="trigger"
         type="button"
-        :class="[{ small: 'size-7', default: 'size-8', large: 'size-10' }[componentSize], invalid && !disabled && 'ring-2 ring-z-error ring-offset-1']"
-        class="group inline-flex items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-opacity duration-z-fast ease-z-standard hover:opacity-90 focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:opacity-60"
+        :class="[ns.e('trigger'), { small: 'size-7', default: 'size-8', large: 'size-10' }[componentSize], invalid && !disabled && 'ring-2 ring-z-error ring-offset-1']"
+        class="group"
         :disabled="disabled"
         :aria-label="controlLabel"
         :aria-describedby="describedBy"
@@ -328,19 +350,19 @@ function normalizedInputColor() {
         @blur="emit('blur', $event); !open && validate('blur')"
       >
         <span
-          class="relative flex size-full items-center justify-center overflow-hidden rounded-sm"
           :style="triggerSwatchStyle"
+          :class="ns.e('swatch')"
         >
-          <ChevronDown class="relative size-3.5 text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.65)]" />
+          <ChevronDown :class="ns.e('arrow')" />
         </span>
       </button>
     </template>
 
-    <div class="grid w-76 max-w-full grid-cols-[minmax(0,1fr)] gap-3 p-3" role="dialog" :aria-label="controlLabel">
+    <div role="dialog" :class="ns.e('panel')" :aria-label="controlLabel">
       <div class="grid h-43 grid-cols-[1fr_14px] gap-2">
         <div
           ref="svPanel"
-          class="base-color-picker__sv relative touch-none overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+          :class="ns.e('sv')"
           :style="{ backgroundColor: hueColor }"
           role="slider"
           tabindex="0"
@@ -354,14 +376,14 @@ function normalizedInputColor() {
           @keydown="handleSaturationBrightnessKeydown"
         >
           <span
-            class="absolute z-1 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080]"
             :style="svCursorStyle"
+            :class="ns.e('sv-cursor')"
           />
         </div>
 
         <div
           ref="hueSlider"
-          class="base-color-picker__hue relative touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+          :class="ns.e('hue')"
           role="slider"
           tabindex="0"
           :aria-label="locale.colorPicker.hue"
@@ -374,8 +396,8 @@ function normalizedInputColor() {
           @keydown="handleHueKeydown"
         >
           <span
-            class="absolute left-1/2 h-1.5 w-4.5 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-white shadow-[0_0_0_1px_#64748b,0_1px_2px_#0000004d]"
             :style="hueThumbStyle"
+            :class="ns.e('hue-thumb')"
           />
         </div>
       </div>
@@ -383,7 +405,7 @@ function normalizedInputColor() {
       <div v-if="showAlpha" class="grid grid-cols-[1fr_36px] items-center gap-2">
         <div
           ref="alphaSlider"
-          class="base-color-picker__alpha relative h-3 touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline"
+          :class="ns.e('alpha')"
           :style="alphaTrackStyle"
           role="slider"
           tabindex="0"
@@ -398,24 +420,24 @@ function normalizedInputColor() {
           @keydown="handleAlphaKeydown"
         >
           <span
-            class="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080]"
             :style="alphaThumbStyle"
+            :class="ns.e('alpha-thumb')"
           />
         </div>
-        <span class="text-right font-mono text-z-xs tabular-nums text-z-text-secondary">
+        <span :class="ns.e('alpha-value')">
           {{ Math.round(alpha * 100) }}%
         </span>
       </div>
 
-      <div v-if="predefine.length > 0" class="flex flex-wrap gap-2" role="radiogroup" :aria-label="locale.colorPicker.presets">
+      <div v-if="predefine.length > 0" role="radiogroup" :class="ns.e('presets')" :aria-label="locale.colorPicker.presets">
         <button
           v-for="color in predefine"
           :key="color"
           type="button"
-          class="relative flex size-6.5 items-center justify-center rounded-sm border-0 outline-none transition-[scale] duration-z-fast ease-z-standard motion-safe:hover:scale-105 focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container"
           :style="{ backgroundColor: color }"
           role="radio"
           :aria-label="color"
+          :class="[ns.e('preset'), ns.is('selected', isPresetSelected(color))]"
           :aria-checked="isPresetSelected(color)"
           @click="choosePreset(color)"
         >
@@ -427,11 +449,12 @@ function normalizedInputColor() {
         </button>
       </div>
 
-      <div class="flex items-start gap-2">
+      <div :class="ns.e('footer')">
         <div class="min-w-0 flex-1">
           <Input
             v-model="customInput"
-            class="rounded-z bg-z-fill-tertiary!"
+            :class="ns.e('input')"
+            class="bg-z-fill-tertiary!"
             :aria-label="showAlpha ? locale.colorPicker.rgba : locale.colorPicker.hex"
             :placeholder="showAlpha ? 'rgba(96, 165, 250, 1)' : '#2563EB'"
             autocomplete="off"
@@ -444,13 +467,13 @@ function normalizedInputColor() {
           <p
             v-if="inputError"
             :id="inputErrorId"
-            class="mt-1.5 mb-0 text-xs font-emphasis text-z-error-text"
+            :class="ns.e('error')"
             aria-live="polite"
           >
             {{ inputError }}
           </p>
         </div>
-        <Button type="primary" :disabled="disabled || !inputValid" @click="confirm">
+        <Button type="primary" :class="ns.e('confirm')" :disabled="disabled || !inputValid" @click="confirm">
           {{ locale.common.confirm }}
         </Button>
       </div>
@@ -459,22 +482,22 @@ function normalizedInputColor() {
 </template>
 
 <style scoped>
-.base-color-picker__sv::before,
-.base-color-picker__sv::after {
+.z-color-picker__sv::before,
+.z-color-picker__sv::after {
   position: absolute;
   inset: 0;
   content: '';
 }
 
-.base-color-picker__sv::before {
+.z-color-picker__sv::before {
   background: linear-gradient(to right, #fff, transparent);
 }
 
-.base-color-picker__sv::after {
+.z-color-picker__sv::after {
   background: linear-gradient(to top, #000, transparent);
 }
 
-.base-color-picker__hue {
+.z-color-picker__hue {
   background: linear-gradient(
     to bottom,
     #f00 0%,

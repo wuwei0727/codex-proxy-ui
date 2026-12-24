@@ -5,12 +5,16 @@ export function normalizeHexColor(value: unknown) {
   if (typeof value !== 'string')
     return null
   const normalized = value.trim().toUpperCase()
-  return HEX_COLOR_PATTERN.test(normalized) ? normalized : null
+  return HEX_COLOR_PATTERN.test(normalized)
+    ? normalized
+    : null
 }
 
 export function normalizeRgbaHexColor(value: unknown) {
   if (typeof value !== 'string')
     return null
   const normalized = value.trim().toUpperCase()
-  return RGBA_HEX_COLOR_PATTERN.test(normalized) ? normalized : null
+  return RGBA_HEX_COLOR_PATTERN.test(normalized)
+    ? normalized
+    : null
 }

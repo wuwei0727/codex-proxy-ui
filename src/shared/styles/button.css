@@ -1,0 +1,249 @@
+.z-button,
+.z-icon-button {
+  @apply touch-manipulation cursor-pointer border-0 leading-none no-underline outline-none duration-z-fast ease-z-standard;
+  @apply focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container;
+
+  &.is-dashed {
+    @apply border border-dashed border-current;
+  }
+
+  &.is-circle,
+  &.is-round {
+    @apply rounded-full;
+  }
+}
+
+/* 文字按钮（含常显底色）和链接按钮共用语义前景色 */
+:where(.z-button--text, .z-icon-button--text, .z-button--link, .z-icon-button--link):not(
+  .is-disabled,
+  .is-loading,
+  .is-custom
+) {
+  &.z-button--default,
+  &.z-icon-button--default {
+    @apply text-z-text-secondary;
+  }
+
+  &.z-button--primary,
+  &.z-icon-button--primary {
+    @apply text-z-primary-text;
+  }
+
+  &.z-button--success,
+  &.z-icon-button--success {
+    @apply text-z-success-text;
+  }
+
+  &.z-button--info,
+  &.z-icon-button--info {
+    @apply text-z-info-text;
+  }
+
+  &.z-button--warning,
+  &.z-icon-button--warning {
+    @apply text-z-warning-text;
+  }
+
+  &.z-button--danger,
+  &.z-icon-button--danger {
+    @apply text-z-error-text;
+  }
+}
+
+/* 自定义颜色和常显底色各自处理交互反馈 */
+:where(.z-button, .z-icon-button):not(.is-disabled, .is-loading, .is-custom, .is-bg) {
+  &.z-button--default {
+    --btn-secondary-bg: var(--z-button-secondary-bg);
+    --btn-secondary-hover: var(--z-button-secondary-hover-bg);
+    --btn-secondary-active: var(--z-button-secondary-active-bg);
+  }
+
+  &.z-icon-button--default {
+    --btn-secondary-bg: var(--z-icon-button-secondary-bg);
+    --btn-secondary-hover: var(--z-icon-button-secondary-hover-bg);
+    --btn-secondary-active: var(--z-icon-button-secondary-active-bg);
+  }
+
+  &.z-button--default.z-button--solid {
+    @apply text-z-text;
+  }
+
+  &.z-icon-button--default.z-icon-button--solid {
+    @apply text-z-text-secondary hover:text-z-text;
+  }
+
+  &.z-button--default.z-button--solid,
+  &.z-icon-button--default.z-icon-button--solid {
+    @apply bg-(--btn-secondary-bg) hover:bg-(--btn-secondary-hover) active:bg-(--btn-secondary-active);
+  }
+
+  &.z-button--default.z-button--plain,
+  &.z-icon-button--default.z-icon-button--plain {
+    @apply bg-(--btn-secondary-bg) text-z-text-secondary shadow-none hover:text-z-text hover:bg-(--btn-secondary-hover) active:bg-(--btn-secondary-active) aria-pressed:bg-z-bg-text-active;
+  }
+
+  &.z-button--default.z-button--text,
+  &.z-icon-button--default.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:text-z-text hover:bg-(--btn-secondary-hover) active:bg-(--btn-secondary-active);
+  }
+
+  &.z-button--default.z-button--link,
+  &.z-icon-button--default.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-text active:text-z-text-secondary;
+  }
+
+  &.z-button--primary.z-button--solid,
+  &.z-icon-button--primary.z-icon-button--solid {
+    @apply bg-(--z-button-primary-bg) text-(--z-button-primary-color) hover:bg-(--z-button-primary-hover-bg) active:bg-(--z-button-primary-active-bg);
+  }
+
+  &.z-button--primary.z-button--plain,
+  &.z-icon-button--primary.z-icon-button--plain {
+    @apply bg-z-primary-container text-z-primary-on-container shadow-none hover:bg-z-primary-container-hover active:bg-z-primary-container-hover;
+  }
+
+  &.z-button--primary.z-button--text,
+  &.z-icon-button--primary.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:bg-z-primary-container-hover active:bg-z-primary-container-hover;
+  }
+
+  &.z-button--primary.z-button--link,
+  &.z-icon-button--primary.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-primary-text-hover active:text-z-primary-text-active;
+  }
+
+  &.z-button--success.z-button--solid,
+  &.z-icon-button--success.z-icon-button--solid {
+    @apply bg-z-success text-z-white hover:bg-z-success-hover active:bg-z-success-active;
+  }
+
+  &.z-button--success.z-button--plain,
+  &.z-icon-button--success.z-icon-button--plain {
+    @apply bg-z-success-container text-z-success-on-container shadow-none hover:bg-z-success-container-hover active:bg-z-success-container-active;
+  }
+
+  &.z-button--success.z-button--text,
+  &.z-icon-button--success.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:bg-z-success-container-hover active:bg-z-success-container-active;
+  }
+
+  &.z-button--success.z-button--link,
+  &.z-icon-button--success.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-success-text-hover active:text-z-success-text-active;
+  }
+
+  &.z-button--info.z-button--solid,
+  &.z-icon-button--info.z-icon-button--solid {
+    @apply bg-z-info text-z-white hover:bg-z-info-hover active:bg-z-info-active;
+  }
+
+  &.z-button--info.z-button--plain,
+  &.z-icon-button--info.z-icon-button--plain {
+    @apply bg-z-info-container text-z-info-on-container shadow-none hover:bg-z-info-container-hover active:bg-z-info-container-active;
+  }
+
+  &.z-button--info.z-button--text,
+  &.z-icon-button--info.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:bg-z-info-container-hover active:bg-z-info-container-active;
+  }
+
+  &.z-button--info.z-button--link,
+  &.z-icon-button--info.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-info-text-hover active:text-z-info-text-active;
+  }
+
+  &.z-button--warning.z-button--solid,
+  &.z-icon-button--warning.z-icon-button--solid {
+    @apply bg-z-warning text-z-white hover:bg-z-warning-hover active:bg-z-warning-active;
+  }
+
+  &.z-button--warning.z-button--plain,
+  &.z-icon-button--warning.z-icon-button--plain {
+    @apply bg-z-warning-container text-z-warning-on-container shadow-none hover:bg-z-warning-container-hover active:bg-z-warning-container-active;
+  }
+
+  &.z-button--warning.z-button--text,
+  &.z-icon-button--warning.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:bg-z-warning-container-hover active:bg-z-warning-container-active;
+  }
+
+  &.z-button--warning.z-button--link,
+  &.z-icon-button--warning.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-warning-text-hover active:text-z-warning-text-active;
+  }
+
+  &.z-button--danger.z-button--solid,
+  &.z-icon-button--danger.z-icon-button--solid {
+    @apply bg-z-error text-z-white hover:bg-z-error-hover active:bg-z-error-active;
+  }
+
+  &.z-button--danger.z-button--plain,
+  &.z-icon-button--danger.z-icon-button--plain {
+    @apply bg-z-error-container text-z-error-on-container shadow-none hover:bg-z-error-container-hover active:bg-z-error-container-active;
+  }
+
+  &.z-button--danger.z-button--text,
+  &.z-icon-button--danger.z-icon-button--text {
+    @apply bg-transparent shadow-none hover:bg-z-error-container-hover hover:text-z-error-on-container active:bg-z-error-container-active active:text-z-error-on-container;
+  }
+
+  &.z-button--danger.z-button--link,
+  &.z-icon-button--danger.z-icon-button--link {
+    @apply bg-transparent shadow-none hover:text-z-error-text-hover active:text-z-error-text-active;
+  }
+}
+
+:where(.z-button, .z-icon-button):not(.is-disabled, .is-loading) {
+  &.z-button--solid,
+  &.z-icon-button--solid {
+    @apply shadow-z-button enabled:active:shadow-z-button-active;
+  }
+
+  &.z-button--text.is-bg,
+  &.z-icon-button--text.is-bg {
+    @apply bg-z-fill-tertiary hover:bg-z-fill-secondary active:bg-z-bg-text-active;
+  }
+
+  &.z-button--solid.is-custom,
+  &.z-icon-button--solid.is-custom {
+    @apply bg-(--btn-color) text-white hover:bg-(--btn-hover) active:bg-(--btn-active) supports-[color:contrast-color(black)]:text-[contrast-color(var(--btn-color))];
+  }
+
+  &.z-button--plain.is-custom,
+  &.z-icon-button--plain.is-custom {
+    @apply bg-(--btn-subtle) text-(--btn-color) shadow-none hover:bg-(--btn-color) hover:text-white active:bg-(--btn-active) active:text-white;
+  }
+
+  &.z-button--text.is-custom,
+  &.z-icon-button--text.is-custom,
+  &.z-button--link.is-custom,
+  &.z-icon-button--link.is-custom {
+    @apply text-(--btn-color) hover:text-(--btn-hover) active:text-(--btn-active);
+  }
+
+  &.z-button--link.is-custom,
+  &.z-icon-button--link.is-custom {
+    @apply bg-transparent shadow-none;
+  }
+
+  &.z-button--text.is-custom:not(.is-bg),
+  &.z-icon-button--text.is-custom:not(.is-bg) {
+    @apply bg-transparent hover:bg-z-bg-text-hover active:bg-z-bg-text-active;
+  }
+
+  &.z-icon-button.is-pressed {
+    @apply bg-z-bg-text-active text-z-text;
+  }
+}
+
+:is(.z-button, .z-icon-button):is(.is-disabled, .is-loading) {
+  @apply cursor-not-allowed bg-z-bg-container-disabled text-z-text-disabled shadow-none;
+
+  &:is(.z-button--link, .z-icon-button--link, .z-button--text, .z-icon-button--text):not(.is-bg) {
+    @apply bg-transparent;
+  }
+
+  &.is-custom {
+    @apply text-(--btn-muted);
+  }
+}

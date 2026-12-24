@@ -1,0 +1,67 @@
+.z-color-picker {
+  @apply p-0.75;
+}
+
+.z-color-picker__trigger {
+  @apply inline-flex items-center justify-center rounded-sm border-0 bg-transparent p-0 outline-none transition-opacity duration-z-fast ease-z-standard hover:opacity-90 focus-visible:ring-2 focus-visible:ring-z-control-outline disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.z-color-picker__swatch {
+  @apply relative flex size-full items-center justify-center overflow-hidden rounded-sm;
+}
+
+.z-color-picker__arrow {
+  @apply relative size-3.5 text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.65)];
+}
+
+.z-color-picker__panel {
+  @apply grid w-76 max-w-full grid-cols-[minmax(0,1fr)] gap-3 p-3;
+}
+
+.z-color-picker__sv {
+  @apply relative touch-none overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-color-picker__sv-cursor {
+  @apply absolute z-1 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080];
+}
+
+.z-color-picker__hue {
+  @apply relative touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-color-picker__hue-thumb {
+  @apply absolute left-1/2 h-1.5 w-4.5 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-white shadow-[0_0_0_1px_#64748b,0_1px_2px_#0000004d];
+}
+
+.z-color-picker__alpha {
+  @apply relative h-3 touch-none rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-color-picker__alpha-thumb {
+  @apply absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_3px_#00000080];
+}
+
+.z-color-picker__alpha-value {
+  @apply text-right font-mono text-z-xs tabular-nums text-z-text-secondary;
+}
+
+.z-color-picker__presets {
+  @apply flex flex-wrap gap-2;
+}
+
+.z-color-picker__preset {
+  @apply relative flex size-6.5 items-center justify-center rounded-sm border-0 outline-none transition-[scale] duration-z-fast ease-z-standard motion-safe:hover:scale-105 focus-visible:ring-2 focus-visible:ring-z-control-outline focus-visible:ring-offset-2 focus-visible:ring-offset-z-bg-container;
+}
+
+.z-color-picker__footer {
+  @apply flex items-start gap-2;
+}
+
+.z-color-picker__input {
+  @apply rounded-z;
+}
+
+.z-color-picker__error {
+  @apply mt-1.5 mb-0 text-xs font-emphasis text-z-error-text;
+}

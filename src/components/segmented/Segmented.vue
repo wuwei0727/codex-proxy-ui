@@ -5,9 +5,10 @@ import { useResizeObserver } from '@vueuse/core'
 
 import { clamp } from 'es-toolkit'
 import { computed, nextTick, shallowRef, useAttrs, useTemplateRef, watch } from 'vue'
-import { useComponentSize } from '../../shared/size'
-import { useFormDisabled } from '../form/composables/useFormDisabled'
-import { useFormField } from '../form/composables/useFormField'
+import { useComponentSize } from '../../shared/composables/useComponentSize'
+import { useFormDisabled } from '../../shared/composables/useFormDisabled'
+import { useFormField } from '../../shared/composables/useFormField'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 export interface SegmentedOption {
   label: string
@@ -32,7 +33,7 @@ const props = withDefaults(
   },
 )
 const emit = defineEmits<{ change: [value: string] }>()
-
+const ns = useNamespace('segmented')
 const componentSize = useComponentSize(() => props.size)
 const disabled = useFormDisabled(props)
 
@@ -40,7 +41,9 @@ const attrs = useAttrs()
 const rootRef = useTemplateRef<HTMLElement>('root')
 const optionRefs = useTemplateRef<HTMLButtonElement[]>('option')
 const { controlId, labelledBy, describedBy, invalid, ariaRequired, validate } = useFormField(attrs, () => props.validateEvent, { labelable: false })
-defineExpose({ focus: () => rootRef.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus() })
+defineExpose({
+  focus: () => rootRef.value?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus(),
+})
 const model = defineModel<string>({ required: true })
 
 const activeIndex = computed(() => props.options.findIndex(option => option.value === model.value))
@@ -83,17 +86,27 @@ function updateIndicator(animate = false) {
   indicatorStyle.value = {
     width,
     transform,
-    transitionProperty: animate && previous ? undefined : 'none',
+    transitionProperty: animate && previous
+      ? undefined
+      : 'none',
   }
 }
 
-watch([model, activeIndex, () => props.options, rootRef], ([value], [previous]) => {
+watch([
+  model,
+  activeIndex,
+  () => props.options,
+  rootRef,
+], ([value], [previous]) => {
   const changed = value !== previous
   updateIndicator(changed && value === interactionTarget)
   if (changed)
     interactionTarget = undefined
 }, { flush: 'post' })
-useResizeObserver(() => [rootRef.value, ...(optionRefs.value ?? [])], () => updateIndicator())
+useResizeObserver(() => [
+  rootRef.value,
+  ...(optionRefs.value ?? []),
+], () => updateIndicator())
 
 const rootClasses: Record<ComponentSize, string> = {
   small: 'h-z-control-sm min-h-z-control-sm',
@@ -107,7 +120,9 @@ const optionClasses: Record<ComponentSize, string> = {
 }
 
 function enabledIndexes() {
-  return props.options.flatMap((option, index) => (option.disabled ? [] : [index]))
+  return props.options.flatMap((option, index) => (option.disabled
+    ? []
+    : [index]))
 }
 
 function selectOption(index: number) {
@@ -155,8 +170,11 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
     :id="controlId"
     ref="root"
     tabindex="-1"
-    class="relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0"
-    :class="[rootClasses[componentSize], invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)']"
+    :class="[
+      ns.b(), ns.m(componentSize), ns.is('disabled', disabled), ns.is('invalid', invalid), ns.m(display),
+      rootClasses[componentSize],
+      invalid && !disabled ? 'bg-z-error-container' : 'bg-(--z-segmented-track-bg)',
+    ]"
     :style="gridStyle"
     role="radiogroup"
     :aria-label="ariaLabel"
@@ -168,15 +186,17 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
   >
     <span
       v-if="indicatorStyle && activeIndex >= 0"
-      class="pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-segmented-selected shadow-z-segmented-selected transition-[transform,width] duration-z-base ease-z-enter"
+      :class="ns.e('indicator')"
       :style="indicatorStyle"
     />
     <button
       v-for="(option, index) in options"
       :key="option.value"
       ref="option"
-      class="relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline"
       :class="[
+        ns.e('option'),
+        ns.is('checked', model === option.value),
+        ns.is('disabled', disabled || option.disabled),
         optionClasses[componentSize],
         model === option.value ? 'text-z-text' : 'text-z-text-secondary hover:text-z-text',
         disabled || option.disabled ? 'cursor-not-allowed opacity-60 hover:text-z-text-secondary' : undefined,
@@ -191,8 +211,8 @@ async function handleKeydown(event: KeyboardEvent, index: number) {
       @click="selectOption(index)"
       @keydown="handleKeydown($event, index)"
     >
-      <component :is="option.icon" v-if="option.icon" class="size-3.5 shrink-0" />
-      <span v-if="display === 'label'" class="whitespace-nowrap">{{ option.label }}</span>
+      <component :is="option.icon" v-if="option.icon" :class="ns.e('icon')" />
+      <span v-if="display === 'label'" :class="ns.e('label')">{{ option.label }}</span>
     </button>
   </div>
 </template>

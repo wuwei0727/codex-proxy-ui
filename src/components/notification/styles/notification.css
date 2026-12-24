@@ -1,0 +1,27 @@
+.z-notification {
+  @apply fixed flex w-90 max-w-[calc(100vw-2rem)] flex-wrap items-start gap-x-3 gap-y-2.5 rounded-z-notification bg-z-bg-elevated px-3.5 py-3 shadow-z;
+}
+
+.z-notification__body {
+  @apply flex min-w-0 flex-1 items-start gap-3;
+}
+
+.z-notification__icon {
+  @apply relative grid size-8.5 shrink-0 place-items-center rounded-z;
+}
+
+.z-notification__countdown {
+  @apply pointer-events-none absolute inset-0 size-full overflow-visible;
+}
+
+.z-notification__title {
+  @apply m-0 text-z leading-[1.15] font-bold text-z-text;
+}
+
+.z-notification__content {
+  @apply text-xs leading-tight font-semibold whitespace-pre-line text-z-text-secondary;
+}
+
+.z-notification__progress {
+  @apply min-w-0 basis-full [--z-motion-fast:0ms];
+}

@@ -16,19 +16,32 @@ interface ValidationProps {
 
 export function useFormItemValidation(props: ValidationProps, form: FormContext | null) {
   const locale = useLocale()
-  const propString = computed(() => Array.isArray(props.prop) ? props.prop.join('.') : props.prop ?? '')
-  const fieldValue = computed(() => form?.model.value && props.prop ? get(form.model.value, props.prop) : undefined)
+  const propString = computed(() => Array.isArray(props.prop)
+    ? props.prop.join('.')
+    : props.prop ?? '')
+  const fieldValue = computed(() => form?.model.value && props.prop
+    ? get(form.model.value, props.prop)
+    : undefined)
   const state = shallowRef<FormItemValidateState>('')
   const message = shallowRef('')
   const isResetting = shallowRef(false)
   const validateState = computed(() => props.validateStatus || (props.error ? 'error' : state.value))
   const validateMessage = computed(() => props.error || message.value)
   const rules = computed(() => {
-    const formRules = propString.value ? get(form?.rules.value, propString.value) as FormRule | FormRule[] | undefined : undefined
-    const normalized = [props.rules, formRules].flatMap(value => value ? Array.isArray(value) ? value : [value] : [])
+    const formRules = propString.value
+      ? get(form?.rules.value, propString.value) as FormRule | FormRule[] | undefined
+      : undefined
+    const normalized = [props.rules, formRules].flatMap(value => value
+      ? Array.isArray(value)
+        ? value
+        : [value]
+      : [])
     if (props.required !== undefined) {
-      if (normalized.some(rule => 'required' in rule))
-        return normalized.map(rule => 'required' in rule ? { ...rule, required: props.required } : rule)
+      if (normalized.some(rule => 'required' in rule)) {
+        return normalized.map(rule => 'required' in rule
+          ? { ...rule, required: props.required }
+          : rule)
+      }
       normalized.push({ required: props.required })
     }
     return normalized
@@ -40,7 +53,9 @@ export function useFormItemValidation(props: ValidationProps, form: FormContext 
     if (isResetting.value || !props.prop)
       return false
     const selectedRules = rules.value
-      .filter(rule => !trigger || !rule.trigger || (Array.isArray(rule.trigger) ? rule.trigger : [rule.trigger]).includes(trigger))
+      .filter(rule => !trigger || !rule.trigger || (Array.isArray(rule.trigger)
+        ? rule.trigger
+        : [rule.trigger]).includes(trigger))
       .map(({ trigger: _trigger, ...rule }) => rule)
     if (!selectedRules.length && !props.error) {
       if (!rules.value.length)
@@ -69,7 +84,12 @@ export function useFormItemValidation(props: ValidationProps, form: FormContext 
       return false
     if (props.error) {
       const error = { message: props.error, field: propString.value }
-      failure = { errors: [error], fields: { [propString.value]: [error] } }
+      failure = {
+        errors: [error],
+        fields: {
+          [propString.value]: [error],
+        },
+      }
     }
     if (failure) {
       state.value = 'error'
@@ -109,5 +129,17 @@ export function useFormItemValidation(props: ValidationProps, form: FormContext 
     isResetting.value = false
   }
   onBeforeUnmount(clearValidate)
-  return { propString, fieldValue, validateState, validateMessage, isRequired, isResetting, validate, clearValidate, resetField, getInitialValue, setInitialValue }
+  return {
+    propString,
+    fieldValue,
+    validateState,
+    validateMessage,
+    isRequired,
+    isResetting,
+    validate,
+    clearValidate,
+    resetField,
+    getInitialValue,
+    setInitialValue,
+  }
 }

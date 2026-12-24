@@ -6,6 +6,8 @@ import ThemeMaterialDemo from '../examples/ThemeMaterialDemo.vue'
 
 使用预设配色，或按需调整主色、圆角、控件尺寸和阴影
 
+[打开主题编辑器](../theme-editor/index.md)，选择预设，在组件或示例页面中预览效果。在全局或组件面板中按中文名称、Token 名或 CSS 变量名搜索，例如 `--z-card-border-radius`。修改仅保留在当前页面，离开前请复制或下载 `theme.ts`
+
 ## 设置主题 {#独立应用}
 
 在客户端入口调用 `applyTheme`，将主题应用到整个页面
@@ -126,7 +128,9 @@ import CodexProxyUI from '@codex-proxy/ui/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [CodexProxyUI({ themePrefix: 'acme' })],
+  plugins: [
+    CodexProxyUI({ themePrefix: 'acme' })
+  ],
 })
 ```
 
@@ -134,7 +138,87 @@ export default defineConfig({
 
 插件会转换 CSS 变量的声明和引用。组件名和类名保持不变，仍可使用 `ZButton`、`z-input` 和 `bg-z-primary`
 
+使用上面的配置后，滚动条悬停样式会读取 `var(--acme-scrollbar-thumb-hover-bg)`。Tailwind 工具类在源码中保留完整拼写，便于静态扫描。要单独调整某个滚动条，可以用 [`.z-scrollbar__thumb`](../components/scrollbar.md#css-类名) 定位滑块，参见[覆盖组件样式](./installation.md#component-styles)
+
 JavaScript 中使用 `getThemeVarName('color-primary')` 获取当前前缀下的变量名，使用 `createThemeVars(theme.tokens)` 生成可绑定到元素的 CSS 变量对象。主题配置的存储和传递始终使用语义 Token 名，不包含前缀
+
+## 嵌入主题编辑器
+
+从 `@codex-proxy/ui/theme-editor` 按需导入 `ZThemeEditor`。给编辑器设置可用高度，通过 `v-model` 读取草稿。下面的示例把应用状态保留在当前页面，刷新后恢复默认值
+
+```vue
+<script setup lang="ts">
+import type { ThemeOptions } from '@codex-proxy/ui/theme'
+import { ZButton, ZCard } from '@codex-proxy/ui'
+import { applyTheme, createTheme } from '@codex-proxy/ui/theme'
+import { createThemeEditorDraft, ZThemeEditor } from '@codex-proxy/ui/theme-editor'
+import { shallowRef } from 'vue'
+import '@codex-proxy/ui/styles.css'
+
+const saved = shallowRef(createThemeEditorDraft())
+const draft = shallowRef(saved.value)
+
+function applyDraft(options: ThemeOptions) {
+  applyTheme(document.documentElement, createTheme(options))
+  saved.value = draft.value
+}
+</script>
+
+<template>
+  <ZThemeEditor v-model="draft" :baseline="saved" style="height: 100dvh">
+    <template #status="{ count }">
+      {{ count }} 处修改
+    </template>
+    <template #actions="{ dirty, options }">
+      <ZButton :disabled="!dirty" @click="applyDraft(options)">
+        应用
+      </ZButton>
+    </template>
+    <template #preview="{ scene }">
+      <ZCard v-if="scene === 'page'" header="工作空间">
+        本周共有 12 个活跃项目
+      </ZCard>
+      <ZButton v-else type="primary">
+        新建项目
+      </ZButton>
+    </template>
+  </ZThemeEditor>
+</template>
+```
+
+- `baseline` 决定修改计数和撤销目标。替换基线时，编辑器会同步未修改的草稿，保留未保存的编辑
+- `actions` 插槽提供 `dirty` 和当前预览的 `ThemeOptions`。需要持久化时保存完整的 `ThemeEditorDraft`，这样能保留跟随系统的模式
+- `preview` 插槽提供 `scene`、`theme`、`variables` 和 `options`。`scene` 的类型为 `ThemeEditorPreview`，取值为 `page` 或 `components`。预览内容使用隔离的样式，异步引入样式后可递增 `stylesRevision` 重新同步
+- 默认画板尺寸为 1600 × 1808，可用 `boardWidth` 和 `boardHeight` 调整。拖动画板任意位置即可平移，滚轮缩放。画板内的控件仅用于展示，不接收点击或键盘焦点
+
+### CSS 类名
+
+`.z-theme-editor__preview-host` 是预览区的 Shadow DOM 宿主。预览主题和画板在其影子根内，页面上的祖先选择器无法跨越这层边界
+
+| 选择器                                                                                            | 作用位置                                              |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `.z-theme-editor`、`.z-theme-editor.is-dirty`                                                     | 编辑器根节点、草稿与基线不同时的根节点                |
+| `.z-theme-editor__header`、`.z-theme-editor__status`、`.z-theme-editor__actions`                  | 页头、状态插槽容器、操作区                            |
+| `.z-theme-editor__body`、`.z-theme-editor__panel`                                                 | 编辑与预览的公共容器、编辑面板                        |
+| `.z-theme-editor__scope`、`.z-theme-editor__search`                                               | 编辑层级切换器、搜索输入组件根节点                    |
+| `.z-theme-editor__global-panel`、`.z-theme-editor__component-panel`                               | 全局、组件 Token 面板                                 |
+| `.z-theme-editor__mode`、`.z-theme-editor__material`、`.z-theme-editor__category`                 | 模式、材质、全局 Token 分类切换器                     |
+| `.z-theme-editor__presets`、`.z-theme-editor__preset`、`.z-theme-editor__scene`                   | 配色预设组、预设按钮、预设示意图                      |
+| `.z-theme-editor__preset.is-selected`                                                             | 当前选中的预设按钮                                    |
+| `.z-theme-editor__derived`                                                                        | 派生变量折叠区                                        |
+| `.z-theme-editor__components`、`.z-theme-editor__component`                                       | 组件分类列表、单个分类按钮                            |
+| `.z-theme-editor__component.is-selected`、`.z-theme-editor__group`                                | 已选的分类按钮、组件 Token 分组                       |
+| `.z-theme-editor__empty`                                                                          | 搜索无结果时的提示                                    |
+| `.z-theme-editor__field`、`.z-theme-editor__field.is-overridden`                                  | 单个 Token 字段、已覆盖默认值的字段                   |
+| `.z-theme-editor__field--color`、`.z-theme-editor__field--number`、`.z-theme-editor__field--text` | 颜色、数值、文本字段                                  |
+| `.z-theme-editor__label`、`.z-theme-editor__token`、`.z-theme-editor__value`                      | 字段标签区、Token 名、颜色值                          |
+| `.z-theme-editor__reset`                                                                          | 单项恢复按钮                                          |
+| `.z-theme-editor__field.is-invalid`、`.z-theme-editor__error`                                     | 格式无效的文本字段、错误提示                          |
+| `.z-theme-editor__preview`、`.z-theme-editor__toolbar`                                            | 实时预览区、预览工具栏                                |
+| `.z-theme-editor__preview-type`、`.z-theme-editor__controls`                                      | 预览类型切换器、缩放操作区                            |
+| `.z-theme-editor__viewport`、`.z-theme-editor__viewport.is-dragging`                              | 画板视口、拖动中的视口                                |
+| `.z-theme-editor__stage`、`.z-theme-editor__preview-host`                                         | 画板定位容器、Shadow DOM 宿主                         |
+| `.z-theme-editor__preview-scope`、`.z-theme-editor__board`                                        | 影子根内应用预览主题的容器、承载 `preview` 插槽的画板 |
 
 ## API 参考 {#公开-api}
 

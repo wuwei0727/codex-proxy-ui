@@ -5,11 +5,13 @@ import FormDemo from '../examples/FormDemo.vue'
 
 # Form 表单
 
-收集、校验和提交表单数据
+收集、校验和提交表单数据。
 
 ## 基础用法
 
-将表单数据传给 `ZForm` 的 `model` 属性，在 `ZFormItem` 中使用 `v-model` 将输入控件绑定到对应字段
+在 `ZForm` 上提供可写的 `model`，每个 `ZFormItem` 的 `prop` 对应模型中的字段路径，内部控件用 `v-model` 编辑同一字段
+
+先点“校验并保存”，焦点会移到尚未选择的执行方式。选定后再次保存，示例通过 `setInitialValues(model)` 在本地更新重置基准。修改名称后点“重置”，可恢复刚才保存的内容。点击“清空校验”只移除校验反馈，保留输入
 
 <DemoExample wide>
 
@@ -27,7 +29,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ## 尺寸与提交校验 {#sizes}
 
-在表单上设置 `size`，可以同时调整输入框、选择器和按钮的尺寸。要让某个控件保持默认大小，为它设置 `size="default"`
+切换上方尺寸，观察输入框、选择器和按钮随 `ZConfigProvider` 一起变化。也可以在 `ZForm` 上单独指定 `size`。示例中“接收摘要”通过 `ZFormItem` 固定小尺寸，重置按钮显式指定默认尺寸
 
 以下示例使用 `:validate-event="false"` 关闭控件的事件校验，提交时调用 `validate()`。配合 `:show-message="false"`，无效字段只显示错误态
 
@@ -47,7 +49,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ## 统一禁用
 
-在 `ZForm` 上设置 `disabled`，表单内的输入、选择、开关和按钮都会跟随表单切换。控件显式设置的 `disabled` 优先。例如，给取消按钮设置 `:disabled="false"` 可以在表单禁用时保留取消操作。加载中、只读和选项自身的限制仍然生效。
+在 `ZForm` 上设置 `disabled`，表单内的输入、选择、开关和按钮都会跟随表单切换。控件显式设置的 `disabled` 优先。示例中“禁用表单”开关设置了 `:disabled="false"`，锁定其他控件后仍可用它解除禁用。加载中、只读和选项自身的限制仍然生效
 
 ## 标签对齐
 
@@ -57,43 +59,46 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ## 校验规则
 
-通过 `rules` 设置[校验规则](https://github.com/react-component/async-validator#rules)，使用 `trigger` 指定 `blur` 或 `change`。调用 `validate()` 可检查整个表单。
+通过 `rules` 设置[校验规则](https://github.com/react-component/async-validator#rules)，使用 `trigger` 指定 `blur` 或 `change`。调用 `validate()` 可检查整个表单。只校验一个字段时使用 `validateField('name')`。如果只需要清除该字段的错误，使用 `clearValidate('name')`
 
 ## Form API {#api}
 
 ### 属性 {#zform}
 
-| 属性                       | 说明                             | 类型                               | 默认值                 |
-| -------------------------- | -------------------------------- | ---------------------------------- | ---------------------- |
-| `size`                     | 组件尺寸，未指定时继承           | `ComponentSize`                    | 继承                   |
-| `disabled`                 | 统一禁用，控件显式设置优先       | `boolean`                          | `false`                |
-| `model`                    | 校验与重置操作的业务模型         | `object`                           | —                      |
-| `rules`                    | 按字段路径配置的规则             | `FormRules<T>`                     | —                      |
-| `label-position`           | 标签位置                         | `'left' \| 'right' \| 'top'`       | `'top'`                |
-| `label-width`              | 横向标签列宽度                   | `string \| number`                 | `'auto'`               |
-| `show-message`             | 显示字段错误信息                 | `boolean`                          | `true`                 |
-| `validate-on-rule-change`  | 规则变化时重新校验               | `boolean`                          | `true`                 |
-| `scroll-to-error`          | 提交校验失败时滚动到首个错误字段 | `boolean`                          | `false`                |
-| `scroll-into-view-options` | 滚动选项                         | `boolean \| ScrollIntoViewOptions` | `{ block: 'nearest' }` |
-| `focus-on-error`           | 提交校验失败时聚焦首个错误字段   | `boolean`                          | `false`                |
+| 属性                        | 说明                             | 类型                               | 默认值                 |
+| --------------------------- | -------------------------------- | ---------------------------------- | ---------------------- |
+| `size`                      | 组件尺寸，未指定时继承           | `ComponentSize`                    | 继承                   |
+| `disabled`                  | 统一禁用，控件显式设置优先       | `boolean`                          | `false`                |
+| `model`                     | 校验与重置操作的业务模型         | `object`                           | —                      |
+| `rules`                     | 按字段路径配置的规则             | `FormRules<T>`                     | —                      |
+| `label-position`            | 标签位置                         | `'left' \| 'right' \| 'top'`       | `'top'`                |
+| `label-width`               | 横向标签列宽度                   | `string \| number`                 | `'auto'`               |
+| `show-message`              | 显示字段错误信息                 | `boolean`                          | `true`                 |
+| `validate-on-rule-change`   | 规则变化时重新校验               | `boolean`                          | `true`                 |
+| `scroll-to-error`           | 提交校验失败时滚动到首个错误字段 | `boolean`                          | `false`                |
+| `scroll-into-view-options`  | 滚动选项                         | `boolean \| ScrollIntoViewOptions` | `{ block: 'nearest' }` |
+| `focus-on-error`            | 提交校验失败时聚焦首个错误字段   | `boolean`                          | `false`                |
+| `label-suffix`              | 默认字段标签的后缀               | `string`                           | `''`                   |
+| `hide-required-asterisk`    | 隐藏星号，保留必填语义           | `boolean`                          | `false`                |
+| `require-asterisk-position` | 必填星号位置                     | `'left' \| 'right'`                | `'right'`              |
 
 `ZForm` 支持原生 `<form>` 属性，并阻止浏览器默认提交。要使用组件的校验规则，请添加 `novalidate`，再在 `submit` 事件中校验和保存数据
 
 ### 事件
 
-| 事件       | 说明               | 参数                     |
-| ---------- | ------------------ | ------------------------ |
-| `validate` | 字段完成校验后触发 | `prop, isValid, message` |
+| 事件       | 参数                     | 说明               |
+| ---------- | ------------------------ | ------------------ |
+| `validate` | `prop, isValid, message` | 字段完成校验后触发 |
 
 ### 插槽
 
-| 插槽      | 说明             |
-| --------- | ---------------- |
-| `default` | 表单字段与操作区 |
+| 名称 | 说明             |
+| ---- | ---------------- |
+| 默认 | 表单字段与操作区 |
 
 ### 实例
 
-| 方法或属性                         | 合同                                     |
+| 方法                               | 说明                                     |
 | ---------------------------------- | ---------------------------------------- |
 | `validate(callback?)`              | 校验全部字段，返回 `Promise<boolean>`    |
 | `validateField(props?, callback?)` | 校验全部或指定字段                       |
@@ -101,8 +106,12 @@ import FormDemo from '../examples/FormDemo.vue'
 | `clearValidate(props?)`            | 清空全部或指定字段的组件错误，不修改模型 |
 | `scrollToField(prop)`              | 滚动到字段                               |
 | `focusField(prop)`                 | 聚焦实际控件                             |
-| `fields / getField(prop)`          | 已登记字段列表 / 指定字段上下文          |
+| `getField(prop)`                   | 返回指定字段的上下文                     |
 | `setInitialValues(model)`          | 更新重置基准，不修改当前模型             |
+
+| 属性     | 说明           |
+| -------- | -------------- |
+| `fields` | 已登记字段列表 |
 
 未传 callback 时，校验通过 resolve `true`，失败 reject 按字段组织的错误对象；传入 callback 时调用 `(isValid, invalidFields?)`，失败 resolve `false`。后一次校验、清空或卸载使旧的异步结果失效，被取代的校验返回 `false`
 
@@ -112,7 +121,7 @@ import FormDemo from '../examples/FormDemo.vue'
 
 `clearValidate` 不修改调用方提供的 `error / validate-status`
 
-## FormItem API
+## FormItem API {#formitem-api}
 
 ### 属性 {#zformitem}
 
@@ -131,16 +140,16 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ### 插槽
 
-| 插槽          | 说明             |
+| 名称          | 说明             |
 | ------------- | ---------------- |
-| `default`     | 字段控件         |
+| 默认          | 字段控件         |
 | `label`       | 自定义标签       |
 | `label-extra` | 标签旁的辅助内容 |
 | `extra`       | 字段辅助内容     |
 
 ### 实例
 
-| 方法或属性                                     | 说明                       |
+| 方法                                           | 说明                       |
 | ---------------------------------------------- | -------------------------- |
 | `validate(trigger?, callback?)`                | 校验当前字段               |
 | `resetField()`                                 | 恢复字段初值并清空校验状态 |
@@ -148,5 +157,26 @@ import FormDemo from '../examples/FormDemo.vue'
 | `setInitialValue(value)` / `getInitialValue()` | 设置或读取重置基准         |
 | `focus()`                                      | 聚焦字段控件               |
 | `scrollIntoView(options?)`                     | 滚动到当前字段             |
-| `validateState` / `validateMessage`            | 当前校验状态与提示         |
-| `fieldValue`                                   | 当前字段值                 |
+
+| 属性                                | 说明               |
+| ----------------------------------- | ------------------ |
+| `validateState` / `validateMessage` | 当前校验状态与提示 |
+| `fieldValue`                        | 当前字段值         |
+
+## CSS 类名
+
+| 选择器                                                                             | 位置                               |
+| ---------------------------------------------------------------------------------- | ---------------------------------- |
+| `.z-form`                                                                          | 原生 `form`                        |
+| `.z-form--small`、`.z-form--default`、`.z-form--large`                             | 根节点的实际尺寸                   |
+| `.z-form--label-top`、`.z-form--label-left`、`.z-form--label-right`                | 表单设置的标签位置                 |
+| `.z-form.is-disabled`                                                              | 表单统一禁用时的根节点             |
+| `.z-form-item`                                                                     | 表单项根节点                       |
+| `.z-form-item--small`、`.z-form-item--default`、`.z-form-item--large`              | 根节点的实际尺寸                   |
+| `.z-form-item--label-top`、`.z-form-item--label-left`、`.z-form-item--label-right` | 表单项实际使用的标签位置           |
+| `.z-form-item.is-required`                                                         | 必填的表单项                       |
+| `.z-form-item.is-validating`、`.z-form-item.is-success`、`.z-form-item.is-error`   | 校验中、校验成功、校验失败的表单项 |
+| `.z-form-item__label`、`.z-form-item__asterisk`                                    | 标签、必填星号                     |
+| `.z-form-item__extra`                                                              | `extra` 插槽的容器                 |
+| `.z-form-item__content`                                                            | 包含说明、控件和错误提示的内容区   |
+| `.z-form-item__description`、`.z-form-item__error`                                 | 字段说明、错误提示                 |

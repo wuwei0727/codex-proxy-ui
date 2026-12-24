@@ -1,0 +1,11 @@
+.z-popover[data-z-popover-trigger] {
+  @apply relative inline-flex max-w-full overflow-visible;
+}
+
+.z-popover__panel {
+  @apply fixed overflow-visible rounded-z-lg border-0 bg-z-bg-elevated font-sans text-left text-z leading-relaxed text-z-text shadow-z-popover;
+}
+
+.z-popover__arrow {
+  @apply pointer-events-none absolute size-2 rotate-45;
+}

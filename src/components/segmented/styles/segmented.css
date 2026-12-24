@@ -1,0 +1,19 @@
+.z-segmented {
+  @apply relative inline-grid min-w-0 max-w-full items-stretch overflow-x-auto rounded-z p-0.75 scrollbar-none [&::-webkit-scrollbar]:hidden [&::-webkit-scrollbar]:size-0;
+}
+
+.z-segmented__indicator {
+  @apply pointer-events-none absolute inset-y-0.75 left-0 rounded-z bg-z-segmented-selected shadow-z-segmented-selected transition-[transform,width] duration-z-base ease-z-enter;
+}
+
+.z-segmented__option {
+  @apply relative z-10 inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-z border-0 bg-transparent leading-none font-emphasis outline-none transition-colors duration-z-fast ease-z-standard focus-visible:ring-2 focus-visible:ring-z-control-outline;
+}
+
+.z-segmented__icon {
+  @apply size-3.5 shrink-0;
+}
+
+.z-segmented__label {
+  @apply whitespace-nowrap;
+}

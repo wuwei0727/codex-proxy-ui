@@ -21,14 +21,21 @@ export function generateColorPalette(
   containerBg?: string,
 ): string[] {
   return generate(seed, theme === 'dark'
-    ? { theme: 'dark', ...(containerBg ? { backgroundColor: containerBg } : {}) }
+    ? {
+        theme: 'dark',
+        ...(containerBg
+          ? { backgroundColor: containerBg }
+          : {}),
+      }
     : undefined)
     .map(color => normalizeHexColor(color) ?? seed)
 }
 
 /** 同一个文字角色可能出现在多个表面或交互状态，按最弱的一组对比度校正。 */
 export function ensureContrast(color: string, background: string | readonly string[], target: number): string {
-  const backgrounds = typeof background === 'string' ? [background] : background
+  const backgrounds = typeof background === 'string'
+    ? [background]
+    : background
   const minimumContrast = (candidate: string): number =>
     Math.min(...backgrounds.map(value => contrastRatio(candidate, value)))
   if (minimumContrast(color) >= target)
@@ -161,7 +168,9 @@ export function contrastRatio(first: string, second: string): number {
 function relativeLuminance(color: RgbColor): number {
   const channels = [color.red, color.green, color.blue].map((channel) => {
     const value = channel / 255
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    return value <= 0.04045
+      ? value / 12.92
+      : ((value + 0.055) / 1.055) ** 2.4
   })
   return channels[0]! * 0.2126 + channels[1]! * 0.7152 + channels[2]! * 0.0722
 }

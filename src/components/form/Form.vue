@@ -6,7 +6,8 @@ import type { FormItemContext, FormItemProp, FormLabelPosition, FormRules, FormV
 import { cloneDeep } from 'es-toolkit'
 import { get, set } from 'es-toolkit/compat'
 import { computed, nextTick, provide, shallowReactive, watch } from 'vue'
-import { provideComponentSize } from '../../shared/size'
+import { provideComponentSize, useComponentSize } from '../../shared/composables/useComponentSize'
+import { useNamespace } from '../../shared/composables/useNamespace'
 import { formKey } from './context'
 
 const props = withDefaults(defineProps<{
@@ -14,6 +15,9 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   model?: object
   rules?: FormRules
+  labelSuffix?: string
+  hideRequiredAsterisk?: boolean
+  requireAsteriskPosition?: 'left' | 'right'
   labelPosition?: FormLabelPosition
   labelWidth?: string | number
   showMessage?: boolean
@@ -22,6 +26,8 @@ const props = withDefaults(defineProps<{
   scrollIntoViewOptions?: boolean | ScrollIntoViewOptions
   focusOnError?: boolean
 }>(), {
+  labelSuffix: '',
+  requireAsteriskPosition: 'right',
   labelPosition: 'top',
   labelWidth: 'auto',
   showMessage: true,
@@ -30,21 +36,35 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{ validate: [prop: FormItemProp, isValid: boolean, message: string] }>()
 defineSlots<{ default: () => unknown }>()
+const ns = useNamespace('form')
+const componentSize = useComponentSize(() => props.size)
 provideComponentSize(() => props.size, 'form')
 const fields = shallowReactive<FormItemContext[]>([])
 const initialValues = new Map<string, unknown>()
 const labelWidths = shallowReactive(new Set<Readonly<Ref<number>>>())
 const autoLabelWidth = computed(() => Math.max(0, ...[...labelWidths].map(width => width.value)))
 const scrollOptions = computed<boolean | ScrollIntoViewOptions>(() => props.scrollIntoViewOptions ?? { block: 'nearest' })
-const pathString = (path: FormItemProp) => Array.isArray(path) ? path.join('.') : path
+function pathString(path: FormItemProp) {
+  return Array.isArray(path)
+    ? path.join('.')
+    : path
+}
 
 function selectedFields(paths?: FormItemProp | FormItemProp[]) {
-  const keys = paths === undefined || paths.length === 0 ? undefined : (Array.isArray(paths) ? paths : [paths]).map(pathString)
+  const keys = paths === undefined || paths.length === 0
+    ? undefined
+    : (Array.isArray(paths)
+        ? paths
+        : [paths]).map(pathString)
   return fields.filter(field => keys === undefined || keys.includes(field.propString)).sort((a, b) => {
     if (!a.$el || !b.$el)
       return 0
     const position = a.$el.compareDocumentPosition(b.$el)
-    return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0
+    return position & Node.DOCUMENT_POSITION_FOLLOWING
+      ? -1
+      : position & Node.DOCUMENT_POSITION_PRECEDING
+        ? 1
+        : 0
   })
 }
 
@@ -90,7 +110,13 @@ function resetFields(paths?: FormItemProp | FormItemProp[]) {
     return
   const selected = selectedFields(paths)
   selected.forEach(field => void field.resetField())
-  const keys = paths === undefined || paths.length === 0 ? [...initialValues.keys()] : (Array.isArray(paths) ? paths : [paths]).map(pathString)
+  const keys = paths === undefined || paths.length === 0
+    ? [
+        ...initialValues.keys(),
+      ]
+    : (Array.isArray(paths)
+        ? paths
+        : [paths]).map(pathString)
   // 临时卸载的字段仍使用首次登记的初值，避免重新挂载后把草稿当作已保存值
   for (const key of keys) {
     if (initialValues.has(key) && !selected.some(field => field.propString === key))
@@ -110,13 +136,26 @@ function setInitialValues(model: object) {
   for (const path of initialValues.keys())
     initialValues.set(path, cloneDeep(get(model, path)))
 }
-const instance = { validate, validateField, resetFields, clearValidate, scrollToField, focusField, fields, getField, setInitialValues }
+const instance = {
+  validate,
+  validateField,
+  resetFields,
+  clearValidate,
+  scrollToField,
+  focusField,
+  fields,
+  getField,
+  setInitialValues,
+}
 
 provide(formKey, {
   ...instance,
   disabled: computed(() => props.disabled),
   model: computed(() => props.model),
   rules: computed(() => props.rules ?? {}),
+  labelSuffix: computed(() => props.labelSuffix),
+  hideRequiredAsterisk: computed(() => props.hideRequiredAsterisk),
+  requireAsteriskPosition: computed(() => props.requireAsteriskPosition),
   labelPosition: computed(() => props.labelPosition),
   labelWidth: computed(() => props.labelWidth),
   autoLabelWidth,
@@ -147,7 +186,10 @@ defineExpose(instance)
 </script>
 
 <template>
-  <form class="grid min-w-0 gap-4.5" @submit.prevent>
+  <form
+    :class="[ns.b(), ns.m(componentSize), ns.m(`label-${labelPosition}`), ns.is('disabled', disabled)]"
+    @submit.prevent
+  >
     <slot />
   </form>
 </template>

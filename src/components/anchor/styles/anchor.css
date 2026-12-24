@@ -1,0 +1,71 @@
+.z-anchor {
+  @apply relative flex flex-col text-z;
+  scroll-initial-target: auto;
+  anchor-scope: --z-anchor-current;
+}
+
+.z-anchor--vertical.z-anchor--default.is-marker {
+  @apply ps-3.5;
+}
+
+.z-anchor--horizontal {
+  @apply flex-row flex-wrap gap-x-6 gap-y-1;
+}
+
+.z-anchor__list {
+  @apply flex flex-col ps-3;
+}
+
+.z-anchor__link {
+  @apply flex min-h-7 items-center gap-1.5 rounded-z-sm leading-5 font-normal text-z-text-secondary no-underline;
+  @apply transition-[color,text-shadow] duration-z-fast ease-z-standard hover:text-z-primary-text;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current;
+}
+
+.z-anchor__link.is-active {
+  @apply text-z-primary-text;
+  /* 加深字形时保持字宽不变，切换中英文目录时避免相邻链接位移。 */
+  text-shadow:
+    0.02em 0,
+    -0.02em 0;
+  anchor-name: --z-anchor-current;
+}
+
+.z-anchor.is-marker:has(.z-anchor__link.is-active)::after {
+  content: '';
+  position-anchor: --z-anchor-current;
+  @apply pointer-events-none absolute rounded-full bg-z-primary-text motion-safe:transition-[inset] duration-z-base ease-z-enter;
+
+  @media (forced-colors: active) {
+    background-color: CanvasText;
+  }
+}
+
+.z-anchor--vertical.z-anchor--default::after {
+  @apply inset-s-0 h-3.5 w-1 -translate-y-1/2;
+  inset-block-start: anchor(center);
+}
+
+.z-anchor--underline .z-anchor__link {
+  @apply w-fit;
+}
+
+.z-anchor--horizontal::after,
+.z-anchor--underline::after {
+  @apply h-0.75;
+  inset-block-end: anchor(self-end);
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+}
+
+.z-anchor--horizontal.z-anchor--default::after {
+  @apply mx-auto h-1 w-3.5;
+}
+
+.z-anchor--horizontal.z-anchor--underline.is-marker .z-anchor__link {
+  @apply pt-1 pb-2;
+}
+
+.z-anchor--horizontal.z-anchor--underline::after {
+  @apply mx-0.75;
+}

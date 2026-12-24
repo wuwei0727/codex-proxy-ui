@@ -3,6 +3,7 @@ import type { ScrollbarDirection, ScrollbarPosition } from './types'
 import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 import { clamp } from 'es-toolkit'
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useNamespace } from '../../shared/composables/useNamespace'
 
 const props = withDefaults(
   defineProps<{
@@ -22,23 +23,27 @@ const props = withDefaults(
     target: undefined,
   },
 )
-
 const emit = defineEmits<{
   scroll: [payload: ScrollbarPosition]
   endReached: [direction: ScrollbarDirection]
 }>()
-
+const ns = useNamespace('scrollbar')
 const overflowTolerance = 1
 
 function cssLength(value?: string | number) {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 const rootRef = useTemplateRef<HTMLDivElement>('root')
 const internalWrapRef = useTemplateRef<HTMLDivElement>('wrap')
 const wrapRef = computed(() => {
-  if (props.target === 'document')
-    return typeof document === 'undefined' ? null : document.scrollingElement as HTMLElement | null
+  if (props.target === 'document') {
+    return typeof document === 'undefined'
+      ? null
+      : document.scrollingElement as HTMLElement | null
+  }
   return props.target ?? internalWrapRef.value
 })
 const viewRef = useTemplateRef<HTMLElement>('view')
@@ -53,7 +58,9 @@ const verticalTrackHovering = shallowRef(false)
 const horizontalTrackHovering = shallowRef(false)
 const dragging = shallowRef(false)
 const horizontalDragging = shallowRef(false)
-const dragDocument = computed(() => (dragging.value || horizontalDragging.value ? document : null))
+const dragDocument = computed(() => (dragging.value || horizontalDragging.value
+  ? document
+  : null))
 
 interface AxisMetrics {
   scrollRange: number
@@ -94,15 +101,25 @@ const horizontalThumbStyle = computed(() => ({
   transform: `translateX(${horizontalThumbLeft.value}px)`,
 }))
 const rootClasses = computed(() => [
-  'relative min-h-0 overflow-hidden',
-  props.maxHeight != null || props.height != null ? undefined : 'h-full',
+  ns.b(),
+  ns.m('custom'),
+  props.maxHeight != null || props.height != null
+    ? undefined
+    : 'h-full',
 ])
 const wrapClasses = computed(() => [
-  'min-h-0 max-h-[inherit] overflow-auto outline-none z-scrollbar-hidden',
-  props.maxHeight != null ? undefined : 'h-full',
+  ns.e('wrap'),
+  'z-scrollbar-hidden',
+  props.maxHeight != null
+    ? undefined
+    : 'h-full',
 ])
-const verticalTrackClass = computed(() => (props.horizontal && canScrollX.value ? 'bottom-1.5' : 'bottom-0'))
-const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value ? 'right-1.5' : 'right-0'))
+const verticalTrackClass = computed(() => (props.horizontal && canScrollX.value
+  ? 'bottom-[var(--z-scrollbar-track-inset-block-end,0.375rem)]'
+  : 'bottom-[var(--z-scrollbar-track-inset-block-end,0px)]'))
+const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value
+  ? 'right-1.5'
+  : 'right-0'))
 
 function showScrollbar() {
   visible.value = true
@@ -236,20 +253,32 @@ function trackLength(
   const style = getComputedStyle(track)
   const start = Number.parseFloat(style[startProperty])
   const end = Number.parseFloat(style[endProperty])
-  const inset = (Number.isFinite(start) ? start : 4) + (Number.isFinite(end) ? end : 4)
+  const inset = (Number.isFinite(start)
+    ? start
+    : 4) + (Number.isFinite(end)
+    ? end
+    : 4)
   const root = rootRef.value
-  const containerLength = root ? (startProperty === 'top' ? root.clientHeight : root.clientWidth) : viewportLength
+  const containerLength = root
+    ? (startProperty === 'top'
+        ? root.clientHeight
+        : root.clientWidth)
+    : viewportLength
   return clamp(containerLength - inset, 0, Number.POSITIVE_INFINITY)
 }
 
 function updateVerticalThumbPosition(scrollTop: number) {
   const { scrollRange, thumbRange } = verticalMetrics
-  thumbTop.value = scrollRange > 0 ? (clamp(scrollTop, 0, scrollRange) / scrollRange) * thumbRange : 0
+  thumbTop.value = scrollRange > 0
+    ? (clamp(scrollTop, 0, scrollRange) / scrollRange) * thumbRange
+    : 0
 }
 
 function updateHorizontalThumbPosition(scrollLeft: number) {
   const { scrollRange, thumbRange } = horizontalMetrics
-  horizontalThumbLeft.value = scrollRange > 0 ? (clamp(scrollLeft, 0, scrollRange) / scrollRange) * thumbRange : 0
+  horizontalThumbLeft.value = scrollRange > 0
+    ? (clamp(scrollLeft, 0, scrollRange) / scrollRange) * thumbRange
+    : 0
 }
 
 function syncScrollbarPosition(wrap: HTMLElement, force = false) {
@@ -341,7 +370,9 @@ function handleTrackPointerDown(event: PointerEvent) {
   activateScrollbar()
   const nextThumbTop = event.clientY - rect.top - thumbHeight.value / 2
   const { scrollRange, thumbRange } = verticalMetrics
-  wrap.scrollTop = thumbRange > 0 ? (clamp(nextThumbTop, 0, thumbRange) / thumbRange) * scrollRange : 0
+  wrap.scrollTop = thumbRange > 0
+    ? (clamp(nextThumbTop, 0, thumbRange) / thumbRange) * scrollRange
+    : 0
 }
 
 function handleHorizontalTrackPointerDown(event: PointerEvent) {
@@ -359,7 +390,9 @@ function handleHorizontalTrackPointerDown(event: PointerEvent) {
   activateScrollbar()
   const nextThumbLeft = event.clientX - rect.left - horizontalThumbWidth.value / 2
   const { scrollRange, thumbRange } = horizontalMetrics
-  wrap.scrollLeft = thumbRange > 0 ? (clamp(nextThumbLeft, 0, thumbRange) / thumbRange) * scrollRange : 0
+  wrap.scrollLeft = thumbRange > 0
+    ? (clamp(nextThumbLeft, 0, thumbRange) / thumbRange) * scrollRange
+    : 0
 }
 
 function handleThumbPointerDown(event: PointerEvent) {
@@ -470,13 +503,19 @@ onBeforeUnmount(() => {
 useResizeObserver(
   computed(() => [
     wrapRef.value,
-    props.target === 'document' && typeof document !== 'undefined' ? document.body : viewRef.value,
+    props.target === 'document' && typeof document !== 'undefined'
+      ? document.body
+      : viewRef.value,
   ]),
   update,
 )
 // 文档滚动监听 window，避免用嵌套容器破坏锚点、目录高亮和浏览器位置恢复。
 useEventListener(
-  () => props.target === 'document' ? (typeof window === 'undefined' ? null : window) : wrapRef.value,
+  () => props.target === 'document'
+    ? (typeof window === 'undefined'
+        ? null
+        : window)
+    : wrapRef.value,
   'scroll',
   handleScroll,
   { passive: true },
@@ -523,7 +562,7 @@ defineExpose({
 <template>
   <div ref="root" :class="rootClasses" :style="{ maxHeight: cssLength(maxHeight), height: cssLength(height) }">
     <div v-if="!target" ref="wrap" :class="wrapClasses" tabindex="0">
-      <div ref="view">
+      <div ref="view" :class="ns.e('view')">
         <slot />
       </div>
     </div>
@@ -531,12 +570,11 @@ defineExpose({
     <div
       v-show="canScrollY"
       ref="verticalTrack"
-      class="absolute right-0 bottom-0 top-(--z-scrollbar-track-inset-block-start,0.25rem) z-40 flex w-3 justify-end transition-opacity duration-z-base ease-z-standard"
-      :class="[verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      :class="[ns.e('track'), ns.em('track', 'vertical'), verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="w-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
-        :class="dragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
+        :class="[ns.e('thumb'), ns.is('dragging', dragging), dragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
+        class="w-1.5"
         :style="thumbStyle"
         @pointerdown="handleThumbPointerDown"
       />
@@ -545,12 +583,11 @@ defineExpose({
     <div
       v-show="canScrollX"
       ref="horizontalTrack"
-      class="absolute bottom-0 left-0 z-40 flex h-3 items-end transition-opacity duration-z-base ease-z-standard"
-      :class="[horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      :class="[ns.e('track'), ns.em('track', 'horizontal'), horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
     >
       <div
-        class="h-1.5 rounded-full bg-(--z-scrollbar-thumb-bg) transition-colors duration-z-fast ease-z-standard hover:bg-(--z-scrollbar-thumb-hover-bg)"
-        :class="horizontalDragging ? 'bg-(--z-scrollbar-thumb-hover-bg)' : ''"
+        :class="[ns.e('thumb'), ns.is('dragging', horizontalDragging), horizontalDragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
+        class="h-1.5"
         :style="horizontalThumbStyle"
         @pointerdown="handleHorizontalThumbPointerDown"
       />

@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { ZIconButton, ZPageHeader } from '@codex-proxy/ui'
-import { RefreshCw } from '@lucide/vue'
+import { ZButton, ZPageHeader } from '@codex-proxy/ui'
 import { shallowRef } from 'vue'
 
-const refreshed = shallowRef(0)
+const onlyFailed = shallowRef(false)
 </script>
 
 <template>
-  <ZPageHeader title="配置管理" :description="`已刷新 ${refreshed} 次`">
+  <ZPageHeader title="请求记录" :description="onlyFailed ? '失败 4 次' : '共 100 次，失败 4 次'">
     <template #actions>
-      <ZIconButton aria-label="刷新配置" @click="refreshed++">
-        <RefreshCw :size="16" />
-      </ZIconButton>
+      <ZButton size="small" :type="onlyFailed ? 'primary' : 'default'" :aria-pressed="onlyFailed" @click="onlyFailed = !onlyFailed">
+        只看失败
+      </ZButton>
     </template>
   </ZPageHeader>
 </template>

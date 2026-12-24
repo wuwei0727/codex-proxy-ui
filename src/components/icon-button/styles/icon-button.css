@@ -1,0 +1,19 @@
+.z-icon-button {
+  @apply inline-grid shrink-0 place-items-center rounded-z size-z-control transition-[background-color,box-shadow,color,opacity,scale] motion-safe:enabled:active:scale-[0.96];
+}
+
+.z-icon-button--small {
+  @apply size-z-control-sm;
+}
+
+.z-icon-button--large {
+  @apply size-z-control-lg;
+}
+
+.z-icon-button__loading {
+  @apply inline-grid place-items-center [&>svg]:block [&>svg]:origin-center [&>svg]:transform-view [&>svg]:will-change-transform;
+}
+
+.z-icon-button__icon {
+  @apply inline-grid place-items-center;
+}

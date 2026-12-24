@@ -1,0 +1,7 @@
+.z-badge {
+  @apply relative inline-flex max-w-full align-middle;
+}
+
+.z-badge__content {
+  @apply pointer-events-none inline-flex items-center justify-center rounded-full text-z-xs leading-none font-bold whitespace-nowrap text-z-text-light-solid;
+}
