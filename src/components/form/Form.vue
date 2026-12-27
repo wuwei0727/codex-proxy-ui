@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<FormConfigContext & {
   labelPosition: 'top',
   labelWidth: 'auto',
   showMessage: true,
-  showDescriptionOverflowTooltip: undefined,
+  showOverflowTooltip: undefined,
   validateOnRuleChange: true,
   scrollIntoViewOptions: undefined,
 })
@@ -161,7 +161,7 @@ provide(formKey, {
   labelWidth: computed(() => props.labelWidth),
   autoLabelWidth,
   showMessage: computed(() => props.showMessage),
-  showDescriptionOverflowTooltip: computed(() => props.showDescriptionOverflowTooltip),
+  showOverflowTooltip: computed(() => props.showOverflowTooltip),
   register(field) {
     fields.push(field)
     if (!initialValues.has(field.propString))

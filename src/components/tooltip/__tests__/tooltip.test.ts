@@ -197,6 +197,34 @@ it('轻点不重复触发悬停，取消手势不展开，Esc 清除描述并保
   }
 })
 
+it('触屏点按原生标签时，焦点转移到关联控件后仍能阅读提示', async () => {
+  vi.useFakeTimers()
+  try {
+    const host = mount({
+      template: '<label for="timeout"><span tabindex="0">Timeout</span></label><input id="timeout">',
+    }, { attachTo: document.body })
+    const text = host.get('span')
+    const tip = mount(Tooltip, {
+      attachTo: document.body,
+      props: {
+        virtualTriggering: true,
+        virtualRef: text.element,
+        content: 'Timeout',
+        teleported: false,
+      },
+    })
+    await text.trigger('pointerdown', { pointerType: 'touch' })
+    text.element.focus()
+    await text.trigger('click')
+    host.get('input').element.focus()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(tip.get('[role=tooltip]').text()).toBe('Timeout')
+  }
+  finally {
+    vi.useRealTimers()
+  }
+})
+
 it('焦点触发与延时关闭，禁用时取消未完成的提示', async () => {
   vi.useFakeTimers()
   try {
