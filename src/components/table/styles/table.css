@@ -182,6 +182,11 @@
   }
 }
 
+/* 滚动和展开时整行一起移动，按行合成以免各单元格独立绘制时出现像素缝隙。 */
+.z-table__body.is-expandable > .z-table__row {
+  @apply will-change-transform;
+}
+
 /* 展开行也使用 tr，按数据行索引设置条纹 */
 .z-table__row--striped > .z-table__cell {
   @apply bg-(--table-stripe-bg);

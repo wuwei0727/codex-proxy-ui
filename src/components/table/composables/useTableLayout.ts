@@ -156,7 +156,8 @@ export function useTableLayout<Row extends object>(
   }, { flush: 'post' })
 
   useEventListener(table, 'focusin', () => nextTick(revealFocus))
-  useResizeObserver(() => [scrollbar.value?.wrapRef, table.value].filter(Boolean), updateLayout)
+  // 表头与表格等宽。行展开只改变表体高度，交给滚动条的内容监听器处理。
+  useResizeObserver(() => [scrollbar.value?.wrapRef, table.value?.tHead].filter(Boolean), updateLayout)
   watch([
     table,
     columns,

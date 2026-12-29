@@ -118,9 +118,9 @@ import DatePickerDisabledDemo from '../examples/DatePickerDisabledDemo.vue'
 | `popper-class / popper-style`         | 面板正文类名 / 样式                                                                                                                                       | `string / CSSProperties`                                                        | 无                   |
 | `prefix-icon / clear-icon`            | 自定义图标                                                                                                                                                | `Component \| string`                                                           | 日历或时钟 / X       |
 | `value-on-clear`                      | 清空时输出的值                                                                                                                                            | `DatePickerValue \| (() => DatePickerValue)`                                    | `null`               |
-| `locale`                              | 组件语言包，支持 `en`、`zhHans`、`zhHant`，不接受 Day.js locale 字符串                                                                                    | `UiLocale`                                                                      | 继承 Provider 或英文 |
+| `locale`                              | 组件语言包，支持 `en`、`ja`、`zhHans`、`zhHant`，不接受 Day.js locale 字符串                                                                              | `UiLocale`                                                                      | 继承 Provider 或英文 |
 
-默认展示格式：日期 `YYYY-MM-DD`、月份 `YYYY-MM`、年份 `YYYY`、季度 `YYYY-[Q]Q`、日期时间 `YYYY-MM-DD HH:mm:ss`。周格式随语言包变化，英文为 `gggg [Week] ww`，简体和繁体中文为 `gggg [第] ww [周]`
+默认展示格式：日期 `YYYY-MM-DD`、月份 `YYYY-MM`、年份 `YYYY`、季度 `YYYY-[Q]Q`、日期时间 `YYYY-MM-DD HH:mm:ss`。周格式随语言包变化，英文为 `gggg [Week] ww`，日文为 `gggg[年 第]ww[週]`，简体和繁体中文为 `gggg [第] ww [周]`
 
 原生 `id / name` 接收字符串，范围结束输入框 ID 自动追加 `-end`
 

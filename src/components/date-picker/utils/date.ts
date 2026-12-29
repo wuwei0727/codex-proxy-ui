@@ -7,6 +7,7 @@ import localeData from 'dayjs/plugin/localeData.js'
 import quarterOfYear from 'dayjs/plugin/quarterOfYear.js'
 import weekOfYear from 'dayjs/plugin/weekOfYear.js'
 import weekYear from 'dayjs/plugin/weekYear.js'
+import 'dayjs/locale/ja.js'
 import 'dayjs/locale/zh-cn.js'
 import 'dayjs/locale/zh-tw.js'
 
@@ -19,7 +20,12 @@ dayjs.extend(weekYear)
 
 export { dayjs }
 
-export const calendarLocales = { 'en': 'en', 'zh-Hans': 'zh-cn', 'zh-Hant': 'zh-tw' } as const
+export const calendarLocales = {
+  'en': 'en',
+  'ja': 'ja',
+  'zh-Hans': 'zh-cn',
+  'zh-Hant': 'zh-tw',
+} as const
 
 export function pickerView(type: DatePickerType): DatePickerView {
   if (type.startsWith('year'))

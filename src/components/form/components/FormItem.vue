@@ -7,6 +7,8 @@ import { computed, inject, onBeforeUnmount, onMounted, provide, reactive, shallo
 import { useLocale } from '../../../locale/context'
 import { provideComponentSize, useComponentSize } from '../../../shared/composables/useComponentSize'
 import { useNamespace } from '../../../shared/composables/useNamespace'
+import { configProviderKey } from '../../config-provider/context'
+import Tooltip from '../../tooltip/Tooltip.vue'
 import { useFormItemValidation } from '../composables/useFormItemValidation'
 import { formFieldKey, formKey } from '../context'
 
@@ -29,6 +31,7 @@ const ns = useNamespace('form-item')
 provideComponentSize(() => props.size, 'form')
 const componentSize = useComponentSize(() => props.size)
 const locale = useLocale()
+const config = inject(configProviderKey, null)
 const form = inject(formKey, null)
 const validation = useFormItemValidation(props, form)
 const { propString, validateState, validateMessage, isRequired, isResetting, validate } = validation
@@ -72,6 +75,20 @@ const showError = computed(() => Boolean(validateMessage.value && (props.showMes
 const descriptionId = computed(() => props.description
   ? `${fieldId}-description`
   : undefined)
+const descriptionRef = useTemplateRef<HTMLParagraphElement>('descriptionText')
+const truncateDescription = computed(() => form?.showDescriptionOverflowTooltip.value ?? config?.value.form?.showDescriptionOverflowTooltip ?? false)
+const descriptionTarget = computed(() => truncateDescription.value ? descriptionRef.value : null)
+const descriptionClipped = shallowRef(false)
+function measureDescription() {
+  const el = descriptionTarget.value
+  descriptionClipped.value = !!el && el.clientWidth > 0 && el.scrollWidth > el.clientWidth
+}
+useResizeObserver(descriptionTarget, measureDescription)
+// 切换语言或说明内容时，单行容器的尺寸可能保持不变。
+watch([
+  truncateDescription,
+  () => props.description,
+], measureDescription, { flush: 'post' })
 const errorId = computed(() => showError.value
   ? `${fieldId}-error`
   : undefined)
@@ -179,9 +196,28 @@ provide(formFieldKey, {
       <div v-if="$slots.extra && isHorizontal" :class="ns.e('extra')" class="mb-2 flex justify-end">
         <slot name="extra" />
       </div>
-      <p v-if="description" :id="descriptionId" :class="ns.e('description')">
+      <p
+        v-if="description"
+        :id="descriptionId"
+        ref="descriptionText"
+        :class="[
+          ns.e('description'),
+          truncateDescription && 'w-fit max-w-full truncate',
+          descriptionClipped && 'cursor-help rounded-z-sm focus-visible:outline-2 focus-visible:outline-z-control-outline',
+        ]"
+        :tabindex="descriptionClipped ? 0 : undefined"
+      >
         {{ description }}
       </p>
+      <Tooltip
+        v-if="descriptionClipped"
+        virtual-triggering
+        :virtual-ref="descriptionRef"
+        :content="description"
+        :show-after="500"
+        placement="top"
+        :offset="6"
+      />
       <slot />
       <Transition name="z-zoom-in-top">
         <p v-if="showError" :id="errorId" :class="ns.e('error')" aria-live="polite">

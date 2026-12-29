@@ -1,7 +1,7 @@
 import { DOMWrapper, mount } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h, nextTick } from 'vue'
+import { h, nextTick, shallowReactive } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import ConfigProvider from '../../config-provider/ConfigProvider.vue'
 import Tooltip from '../../tooltip/Tooltip.vue'
@@ -9,6 +9,43 @@ import TableColumnSettings from '../components/TableColumnSettings.vue'
 import { useTableColumns } from '../composables/useTableColumns'
 import Table from '../Table.vue'
 import '../../../styles/index.css'
+
+it('原地切换展开行时只渲染新增的详情，保留其他行的内容', async () => {
+  const expandedRowKeys = shallowReactive<number[]>([])
+  const name = vi.fn(({ row }) => row.name)
+  const expanded = vi.fn(({ row }) => h('div', row.name))
+  const table = mount(Table, {
+    attachTo: document.body,
+    global: {
+      stubs: { transition: false },
+    },
+    props: {
+      columns: [
+        { key: 'name' },
+      ],
+      data: [
+        { id: 1, name: 'First' },
+        { id: 2, name: 'Second' },
+      ],
+      expandedRowKeys,
+    },
+    slots: { name, expanded },
+  })
+  await nextTick()
+  expect(expanded).not.toHaveBeenCalled()
+  name.mockClear()
+  expandedRowKeys.push(1)
+  await nextTick()
+  const first = table.get('[data-expanded-content]').element
+  expandedRowKeys.push(2)
+  await nextTick()
+  expect(table.findAll('[data-expanded-content]').map(panel => panel.text())).toEqual(['First', 'Second'])
+  expandedRowKeys.pop()
+  await expect.poll(() => table.findAll('[data-expanded-content]')).toHaveLength(1)
+  expect(table.get('[data-expanded-content]').element).toBe(first)
+  expect(expanded).toHaveBeenCalledTimes(2)
+  expect(name).not.toHaveBeenCalled()
+})
 
 it('换列动画完成后解除引用，卸载只取消仍在运行的动画', async () => {
   const columns = [

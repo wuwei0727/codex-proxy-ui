@@ -13,6 +13,7 @@ export interface FormContext extends FormInstance {
   labelWidth: ComputedRef<string | number>
   autoLabelWidth: ComputedRef<number>
   showMessage: ComputedRef<boolean>
+  showDescriptionOverflowTooltip: ComputedRef<boolean | undefined>
   register: (field: FormItemContext) => () => void
   registerLabelWidth: (width: Readonly<Ref<number>>) => () => void
   getInitialValue: (path: string) => unknown

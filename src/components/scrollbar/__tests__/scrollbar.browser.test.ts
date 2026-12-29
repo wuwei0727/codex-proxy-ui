@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { nextTick } from 'vue'
+import { h, nextTick, shallowRef } from 'vue'
 import Scrollbar from '../Scrollbar.vue'
 import '../../../styles/index.css'
 
@@ -30,6 +30,109 @@ it('scrolls real content in both directions, reports edges, and exposes top and 
     { scrollTop: 0, scrollLeft: 0 },
   ])
   await expect.poll(() => bar.emitted('endReached')).toContainEqual(['top'])
+})
+
+it('内容尺寸和滚动位置改变时只更新滑块，插槽自身的数据仍能刷新', async () => {
+  const label = shallowRef('First')
+  const content = vi.fn(() => h('div', { style: 'width:300px;height:300px' }, label.value))
+  const bar = mount(Scrollbar, {
+    attachTo: document.body,
+    props: { height: 180, horizontal: true, always: true },
+    attrs: { style: 'width:180px' },
+    slots: { default: content },
+  })
+  const view = bar.get<HTMLElement>('.z-scrollbar__view').element
+  const vertical = bar.get<HTMLElement>('.z-scrollbar__track--vertical .z-scrollbar__thumb').element
+  const horizontal = bar.get<HTMLElement>('.z-scrollbar__track--horizontal .z-scrollbar__thumb').element
+  await expect.poll(() => vertical.offsetHeight).toBeGreaterThan(0)
+  const height = vertical.offsetHeight
+  const width = horizontal.offsetWidth
+  content.mockClear()
+
+  view.style.height = '600px'
+  view.style.width = '600px'
+  await expect.poll(() => vertical.offsetHeight).toBeLessThan(height)
+  expect(horizontal.offsetWidth).toBeLessThan(width)
+
+  const start = vertical.getBoundingClientRect().top
+  const left = horizontal.getBoundingClientRect().left
+  bar.vm.wrapRef!.scrollTo(120, 120)
+  await expect.poll(() => vertical.getBoundingClientRect().top).toBeGreaterThan(start)
+  expect(horizontal.getBoundingClientRect().left).toBeGreaterThan(left)
+  expect(content).not.toHaveBeenCalled()
+
+  label.value = 'Second'
+  await nextTick()
+  expect(view.textContent).toBe('Second')
+})
+
+it('容器缩放后点击轨道、拖动滑块仍按可见行程定位', async () => {
+  const bar = mount(Scrollbar, {
+    attachTo: document.body,
+    props: { height: 200, horizontal: true, always: true },
+    attrs: { style: 'width:240px; transform:scale(1.25, 0.8)' },
+    slots: { default: '<div style="width:1200px;height:2000px"></div>' },
+  })
+  const wrap = bar.vm.wrapRef!
+  for (const axis of ['vertical', 'horizontal']) {
+    const vertical = axis === 'vertical'
+    const track = bar.get<HTMLElement>(`.z-scrollbar__track--${axis}`)
+    const thumb = track.get<HTMLElement>('.z-scrollbar__thumb')
+    await expect.poll(() => track.isVisible()).toBe(true)
+    const rect = track.element.getBoundingClientRect()
+    const size = thumb.element.getBoundingClientRect()
+    const center = { bubbles: true, clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }
+    const range = vertical
+      ? wrap.scrollHeight - wrap.clientHeight
+      : wrap.scrollWidth - wrap.clientWidth
+    const position = () => vertical ? wrap.scrollTop : wrap.scrollLeft
+
+    track.element.dispatchEvent(new PointerEvent('pointerdown', center))
+    await expect.poll(() => Math.abs(position() - range / 2)).toBeLessThanOrEqual(1)
+    thumb.element.dispatchEvent(new PointerEvent('pointerdown', center))
+    await nextTick()
+    document.dispatchEvent(new PointerEvent('pointermove', {
+      clientX: center.clientX + (rect.width - size.width) / 4,
+      clientY: center.clientY + (rect.height - size.height) / 4,
+    }))
+    document.dispatchEvent(new PointerEvent('pointerup'))
+    await expect.poll(() => Math.abs(position() - range * 0.75)).toBeLessThanOrEqual(1)
+    await nextTick()
+    expect(thumb.classes()).not.toContain('is-dragging')
+  }
+})
+
+it('持续移动时从最后一次活动开始计时，悬停轨道期间保持可见', async () => {
+  const bar = mount(Scrollbar, {
+    attachTo: document.body,
+    props: { height: 80 },
+    slots: { default: '<div style="height:400px"></div>' },
+  })
+  const track = bar.get('.z-scrollbar__track--vertical')
+  await bar.trigger('mouseleave')
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'performance'],
+  })
+  try {
+    await bar.trigger('mousemove')
+    await vi.advanceTimersByTimeAsync(1200)
+    await bar.trigger('mousemove')
+    await vi.advanceTimersByTimeAsync(1599)
+    expect(track.classes()).toContain('opacity-100')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(track.classes()).toContain('opacity-0')
+
+    await bar.trigger('mousemove')
+    await track.trigger('mouseenter')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(track.classes()).toContain('opacity-100')
+    await track.trigger('mouseleave')
+    await vi.advanceTimersByTimeAsync(1600)
+    expect(track.classes()).toContain('opacity-0')
+  }
+  finally {
+    vi.useRealTimers()
+  }
 })
 
 it('原生滚动条工具类不会改变同名组件的样式', () => {

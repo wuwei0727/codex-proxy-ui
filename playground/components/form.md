@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormDescriptionDemo from '../examples/FormDescriptionDemo.vue'
 import FormSizeDemo from '../examples/FormSizeDemo.vue'
 import FormDemo from '../examples/FormDemo.vue'
 </script>
@@ -47,6 +48,26 @@ import FormDemo from '../examples/FormDemo.vue'
 
 </DemoExample>
 
+## 字段说明溢出提示 {#description-overflow}
+
+字段说明默认换行。开启单行显示后，只有放不下的说明会显示省略号。悬停或用 Tab 聚焦约 500 毫秒可查看全文，触屏可直接点按。按 Esc 关闭提示。字段标签和校验错误保留原来的排版
+
+切换「区域内单行显示说明」查看 [ZConfigProvider](./config-provider.md#api) 的作用范围。开启「此表单始终换行」后，当前表单会覆盖上层配置
+
+<DemoExample>
+
+<ClientOnly>
+  <FormDescriptionDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/FormDescriptionDemo.vue
+
+</template>
+
+</DemoExample>
+
 ## 统一禁用
 
 在 `ZForm` 上设置 `disabled`，表单内的输入、选择、开关和按钮都会跟随表单切换。控件显式设置的 `disabled` 优先。示例中“禁用表单”开关设置了 `:disabled="false"`，锁定其他控件后仍可用它解除禁用。加载中、只读和选项自身的限制仍然生效
@@ -65,22 +86,23 @@ import FormDemo from '../examples/FormDemo.vue'
 
 ### 属性 {#zform}
 
-| 属性                        | 说明                             | 类型                               | 默认值                 |
-| --------------------------- | -------------------------------- | ---------------------------------- | ---------------------- |
-| `size`                      | 组件尺寸，未指定时继承           | `ComponentSize`                    | 继承                   |
-| `disabled`                  | 统一禁用，控件显式设置优先       | `boolean`                          | `false`                |
-| `model`                     | 校验与重置操作的业务模型         | `object`                           | —                      |
-| `rules`                     | 按字段路径配置的规则             | `FormRules<T>`                     | —                      |
-| `label-position`            | 标签位置                         | `'left' \| 'right' \| 'top'`       | `'top'`                |
-| `label-width`               | 横向标签列宽度                   | `string \| number`                 | `'auto'`               |
-| `show-message`              | 显示字段错误信息                 | `boolean`                          | `true`                 |
-| `validate-on-rule-change`   | 规则变化时重新校验               | `boolean`                          | `true`                 |
-| `scroll-to-error`           | 提交校验失败时滚动到首个错误字段 | `boolean`                          | `false`                |
-| `scroll-into-view-options`  | 滚动选项                         | `boolean \| ScrollIntoViewOptions` | `{ block: 'nearest' }` |
-| `focus-on-error`            | 提交校验失败时聚焦首个错误字段   | `boolean`                          | `false`                |
-| `label-suffix`              | 默认字段标签的后缀               | `string`                           | `''`                   |
-| `hide-required-asterisk`    | 隐藏星号，保留必填语义           | `boolean`                          | `false`                |
-| `require-asterisk-position` | 必填星号位置                     | `'left' \| 'right'`                | `'right'`              |
+| 属性                                | 说明                             | 类型                               | 默认值                 |
+| ----------------------------------- | -------------------------------- | ---------------------------------- | ---------------------- |
+| `size`                              | 组件尺寸，未指定时继承           | `ComponentSize`                    | 继承                   |
+| `disabled`                          | 统一禁用，控件显式设置优先       | `boolean`                          | `false`                |
+| `model`                             | 校验与重置操作的业务模型         | `object`                           | —                      |
+| `rules`                             | 按字段路径配置的规则             | `FormRules<T>`                     | —                      |
+| `label-position`                    | 标签位置                         | `'left' \| 'right' \| 'top'`       | `'top'`                |
+| `label-width`                       | 横向标签列宽度                   | `string \| number`                 | `'auto'`               |
+| `show-message`                      | 显示字段错误信息                 | `boolean`                          | `true`                 |
+| `show-description-overflow-tooltip` | 单行显示说明，溢出时提示全文     | `boolean`                          | 继承，默认 `false`     |
+| `validate-on-rule-change`           | 规则变化时重新校验               | `boolean`                          | `true`                 |
+| `scroll-to-error`                   | 提交校验失败时滚动到首个错误字段 | `boolean`                          | `false`                |
+| `scroll-into-view-options`          | 滚动选项                         | `boolean \| ScrollIntoViewOptions` | `{ block: 'nearest' }` |
+| `focus-on-error`                    | 提交校验失败时聚焦首个错误字段   | `boolean`                          | `false`                |
+| `label-suffix`                      | 默认字段标签的后缀               | `string`                           | `''`                   |
+| `hide-required-asterisk`            | 隐藏星号，保留必填语义           | `boolean`                          | `false`                |
+| `require-asterisk-position`         | 必填星号位置                     | `'left' \| 'right'`                | `'right'`              |
 
 `ZForm` 支持原生 `<form>` 属性，并阻止浏览器默认提交。要使用组件的校验规则，请添加 `novalidate`，再在 `submit` 事件中校验和保存数据
 

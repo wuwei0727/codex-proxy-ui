@@ -2,7 +2,7 @@
 import type { ScrollbarDirection, ScrollbarPosition } from './types'
 import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 import { clamp } from 'es-toolkit'
-import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch, watchPostEffect } from 'vue'
 import { useNamespace } from '../../shared/composables/useNamespace'
 
 const props = withDefaults(
@@ -49,6 +49,8 @@ const wrapRef = computed(() => {
 const viewRef = useTemplateRef<HTMLElement>('view')
 const verticalTrackRef = useTemplateRef<HTMLDivElement>('verticalTrack')
 const horizontalTrackRef = useTemplateRef<HTMLDivElement>('horizontalTrack')
+const verticalThumbRef = useTemplateRef<HTMLDivElement>('verticalThumb')
+const horizontalThumbRef = useTemplateRef<HTMLDivElement>('horizontalThumb')
 const thumbHeight = shallowRef(0)
 const thumbTop = shallowRef(0)
 const horizontalThumbWidth = shallowRef(0)
@@ -56,11 +58,16 @@ const horizontalThumbLeft = shallowRef(0)
 const visible = shallowRef(false)
 const verticalTrackHovering = shallowRef(false)
 const horizontalTrackHovering = shallowRef(false)
-const dragging = shallowRef(false)
-const horizontalDragging = shallowRef(false)
-const dragDocument = computed(() => (dragging.value || horizontalDragging.value
-  ? document
-  : null))
+type ScrollbarAxis = 'vertical' | 'horizontal'
+const drag = shallowRef<{
+  axis: ScrollbarAxis
+  startPointer: number
+  startScroll: number
+  scale: number
+}>()
+const verticalDragging = computed(() => drag.value?.axis === 'vertical')
+const horizontalDragging = computed(() => drag.value?.axis === 'horizontal')
+const dragDocument = computed(() => drag.value ? document : null)
 
 interface AxisMetrics {
   scrollRange: number
@@ -70,36 +77,49 @@ interface AxisMetrics {
 const verticalMetrics: AxisMetrics = { scrollRange: 0, thumbRange: 0 }
 const horizontalMetrics: AxisMetrics = { scrollRange: 0, thumbRange: 0 }
 
-let dragStartY = 0
-let dragStartScrollTop = 0
-let horizontalDragStartX = 0
-let horizontalDragStartScrollLeft = 0
 let scrollTopPosition = 0
 let scrollLeftPosition = 0
 let lastEmittedTop = 0
 let lastEmittedLeft = 0
 let scrollFrameId: number | undefined
-const { start: startHideTimer, stop: stopHideTimer } = useTimeoutFn(hideScrollbar, 1600, {
-  immediate: false,
-})
+const hideDelay = 1600
+let hideAt = 0
+const { start: startHideTimer, stop: clearHideTimer, isPending: hidePending } = useTimeoutFn(
+  () => {
+    if (performance.now() < hideAt)
+      startHideTimer()
+    else
+      visible.value = false
+  },
+  () => Math.ceil(hideAt - performance.now()),
+  { immediate: false },
+)
 
 const canScrollY = computed(() => thumbHeight.value > 0)
 const canScrollX = computed(() => horizontalThumbWidth.value > 0)
 const showTracks = computed(() => props.always || visible.value)
 const verticalScrollbarVisible = computed(
-  () => showTracks.value || dragging.value || verticalTrackHovering.value,
+  () => showTracks.value || verticalDragging.value || verticalTrackHovering.value,
 )
 const horizontalScrollbarVisible = computed(
   () => showTracks.value || horizontalDragging.value || horizontalTrackHovering.value,
 )
-const thumbStyle = computed(() => ({
-  height: `${thumbHeight.value}px`,
-  transform: `translateY(${thumbTop.value}px)`,
-}))
-const horizontalThumbStyle = computed(() => ({
-  width: `${horizontalThumbWidth.value}px`,
-  transform: `translateX(${horizontalThumbLeft.value}px)`,
-}))
+// 行展开和滚动时滑块会逐帧变化，单独更新样式，避免带着整个内容插槽重新渲染。
+watchPostEffect(() => {
+  const thumb = verticalThumbRef.value
+  if (thumb) {
+    thumb.style.height = `${thumbHeight.value}px`
+    thumb.style.transform = `translateY(${thumbTop.value}px)`
+  }
+})
+watchPostEffect(() => {
+  const thumb = horizontalThumbRef.value
+  if (thumb) {
+    thumb.style.width = `${horizontalThumbWidth.value}px`
+    thumb.style.transform = `translateX(${horizontalThumbLeft.value}px)`
+  }
+})
+
 const rootClasses = computed(() => [
   ns.b(),
   ns.m('custom'),
@@ -121,40 +141,25 @@ const horizontalTrackClass = computed(() => (props.vertical && canScrollY.value
   ? 'right-1.5'
   : 'right-0'))
 
-function showScrollbar() {
-  visible.value = true
-}
-
-function clearHideTimer() {
-  stopHideTimer()
-}
-
 function scheduleHideScrollbar() {
-  clearHideTimer()
-  if (!dragging.value && !horizontalDragging.value && !verticalTrackHovering.value && !horizontalTrackHovering.value) {
+  if (drag.value || verticalTrackHovering.value || horizontalTrackHovering.value)
+    return
+
+  // 连续滚动只推迟截止时间，已有的定时器到期后再补足剩余时间。
+  hideAt = performance.now() + hideDelay
+  if (!hidePending.value)
     startHideTimer()
-  }
+}
+
+function activateScrollbar() {
+  visible.value = true
+  scheduleHideScrollbar()
 }
 
 function hideScrollbar() {
   clearHideTimer()
   visible.value = false
 }
-
-function activateScrollbar() {
-  showScrollbar()
-  scheduleHideScrollbar()
-}
-
-function handleRootMouseEnter() {
-  activateScrollbar()
-}
-
-function handleRootMouseLeave() {
-  hideScrollbar()
-}
-
-type ScrollbarAxis = 'vertical' | 'horizontal'
 
 function setTrackHovering(axis: ScrollbarAxis, hovering: boolean) {
   if (axis === 'vertical') {
@@ -167,7 +172,7 @@ function setTrackHovering(axis: ScrollbarAxis, hovering: boolean) {
 
 function handleTrackMouseEnter(axis: ScrollbarAxis) {
   setTrackHovering(axis, true)
-  showScrollbar()
+  visible.value = true
   clearHideTimer()
 }
 
@@ -302,10 +307,8 @@ async function scrollToTop() {
     wrap.scrollTop = 0
     wrap.scrollLeft = 0
   }
-  dragging.value = false
-  horizontalDragging.value = false
-  visible.value = false
-  clearHideTimer()
+  drag.value = undefined
+  hideScrollbar()
   await nextTick()
   update()
 }
@@ -355,144 +358,69 @@ function handleScroll() {
   scrollFrameId = requestAnimationFrame(flushScrollFrame)
 }
 
-function handleTrackPointerDown(event: PointerEvent) {
-  if (event.target !== event.currentTarget) {
-    return
-  }
-
+function handlePointerDown(axis: ScrollbarAxis, event: PointerEvent) {
   const wrap = wrapRef.value
-  if (!wrap) {
+  if (!wrap)
     return
-  }
 
   update()
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const vertical = axis === 'vertical'
+  const { scrollRange, thumbRange } = vertical ? verticalMetrics : horizontalMetrics
+  const track = event.currentTarget as HTMLElement
+  const rect = track.getBoundingClientRect()
+  const length = vertical ? rect.height : rect.width
+  if (thumbRange <= 0 || length <= 0)
+    return
+
+  // 指针坐标包含祖先的 CSS 缩放，滑块行程按布局尺寸计算。按下时统一换算，拖动中无需重新测量。
+  const size = vertical ? thumbHeight.value : horizontalThumbWidth.value
+  const scale = length / (thumbRange + size)
+  const pointer = vertical ? event.clientY : event.clientX
+  if (event.target !== track) {
+    event.preventDefault()
+    drag.value = {
+      axis,
+      startPointer: pointer,
+      startScroll: vertical ? wrap.scrollTop : wrap.scrollLeft,
+      scale,
+    }
+    visible.value = true
+    clearHideTimer()
+    return
+  }
+
   activateScrollbar()
-  const nextThumbTop = event.clientY - rect.top - thumbHeight.value / 2
-  const { scrollRange, thumbRange } = verticalMetrics
-  wrap.scrollTop = thumbRange > 0
-    ? (clamp(nextThumbTop, 0, thumbRange) / thumbRange) * scrollRange
-    : 0
-}
-
-function handleHorizontalTrackPointerDown(event: PointerEvent) {
-  if (event.target !== event.currentTarget) {
-    return
-  }
-
-  const wrap = wrapRef.value
-  if (!wrap) {
-    return
-  }
-
-  update()
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  activateScrollbar()
-  const nextThumbLeft = event.clientX - rect.left - horizontalThumbWidth.value / 2
-  const { scrollRange, thumbRange } = horizontalMetrics
-  wrap.scrollLeft = thumbRange > 0
-    ? (clamp(nextThumbLeft, 0, thumbRange) / thumbRange) * scrollRange
-    : 0
-}
-
-function handleThumbPointerDown(event: PointerEvent) {
-  const wrap = wrapRef.value
-  if (!wrap) {
-    return
-  }
-
-  event.preventDefault()
-  update()
-  dragging.value = true
-  visible.value = true
-  clearHideTimer()
-  dragStartY = event.clientY
-  dragStartScrollTop = wrap.scrollTop
-}
-
-function handleHorizontalThumbPointerDown(event: PointerEvent) {
-  const wrap = wrapRef.value
-  if (!wrap) {
-    return
-  }
-
-  event.preventDefault()
-  update()
-  horizontalDragging.value = true
-  visible.value = true
-  clearHideTimer()
-  horizontalDragStartX = event.clientX
-  horizontalDragStartScrollLeft = wrap.scrollLeft
-}
-
-function handleThumbPointerMove(event: PointerEvent) {
-  if (!dragging.value) {
-    return
-  }
-
-  const wrap = wrapRef.value
-  if (!wrap) {
-    return
-  }
-
-  const { scrollRange, thumbRange } = verticalMetrics
-  if (thumbRange <= 0) {
-    return
-  }
-
-  wrap.scrollTop = dragStartScrollTop + ((event.clientY - dragStartY) / thumbRange) * scrollRange
-}
-
-function handleHorizontalThumbPointerMove(event: PointerEvent) {
-  if (!horizontalDragging.value) {
-    return
-  }
-
-  const wrap = wrapRef.value
-  if (!wrap) {
-    return
-  }
-
-  const { scrollRange, thumbRange } = horizontalMetrics
-  if (thumbRange <= 0) {
-    return
-  }
-
-  wrap.scrollLeft = horizontalDragStartScrollLeft + ((event.clientX - horizontalDragStartX) / thumbRange) * scrollRange
-}
-
-function handleThumbPointerUp() {
-  if (!dragging.value) {
-    return
-  }
-
-  dragging.value = false
-  activateScrollbar()
-}
-
-function handleHorizontalThumbPointerUp() {
-  if (!horizontalDragging.value) {
-    return
-  }
-
-  horizontalDragging.value = false
-  activateScrollbar()
+  const offset = (pointer - (vertical ? rect.top : rect.left)) / scale - size / 2
+  const scroll = (clamp(offset, 0, thumbRange) / thumbRange) * scrollRange
+  if (vertical)
+    wrap.scrollTop = scroll
+  else
+    wrap.scrollLeft = scroll
 }
 
 function handleDocumentPointerMove(event: PointerEvent) {
-  handleThumbPointerMove(event)
-  handleHorizontalThumbPointerMove(event)
+  const wrap = wrapRef.value
+  if (!drag.value || !wrap)
+    return
+
+  const { axis, startPointer, startScroll, scale } = drag.value
+  const vertical = axis === 'vertical'
+  const { scrollRange, thumbRange } = vertical ? verticalMetrics : horizontalMetrics
+  if (thumbRange <= 0)
+    return
+
+  const delta = (vertical ? event.clientY : event.clientX) - startPointer
+  const scroll = startScroll + (delta / scale / thumbRange) * scrollRange
+  if (vertical)
+    wrap.scrollTop = scroll
+  else
+    wrap.scrollLeft = scroll
 }
 
 function handleDocumentPointerUp() {
-  handleThumbPointerUp()
-  handleHorizontalThumbPointerUp()
+  drag.value = undefined
+  activateScrollbar()
 }
-
-onMounted(async () => {
-  await nextTick()
-  update()
-})
 
 onBeforeUnmount(() => {
   if (scrollFrameId !== undefined) {
@@ -523,7 +451,8 @@ useEventListener(
 watch(wrapRef, (wrap) => {
   lastEmittedTop = wrap?.scrollTop ?? 0
   lastEmittedLeft = wrap?.scrollLeft ?? 0
-  void nextTick(update)
+  if (wrap)
+    void nextTick(update)
 }, { flush: 'post', immediate: true })
 watch(
   () => props.target ? wrapRef.value : null,
@@ -541,15 +470,13 @@ watch(
 )
 useEventListener(dragDocument, 'pointermove', handleDocumentPointerMove)
 useEventListener(dragDocument, ['pointerup', 'pointercancel'], handleDocumentPointerUp)
-useEventListener(rootRef, 'mouseenter', handleRootMouseEnter)
+useEventListener(rootRef, 'mouseenter', activateScrollbar)
 useEventListener(rootRef, 'mousemove', activateScrollbar, { passive: true })
-useEventListener(rootRef, 'mouseleave', handleRootMouseLeave)
+useEventListener(rootRef, 'mouseleave', hideScrollbar)
 useEventListener(verticalTrackRef, 'mouseenter', () => handleTrackMouseEnter('vertical'))
 useEventListener(verticalTrackRef, 'mouseleave', () => handleTrackMouseLeave('vertical'))
-useEventListener(verticalTrackRef, 'pointerdown', handleTrackPointerDown)
 useEventListener(horizontalTrackRef, 'mouseenter', () => handleTrackMouseEnter('horizontal'))
 useEventListener(horizontalTrackRef, 'mouseleave', () => handleTrackMouseLeave('horizontal'))
-useEventListener(horizontalTrackRef, 'pointerdown', handleHorizontalTrackPointerDown)
 
 defineExpose({
   update,
@@ -571,12 +498,12 @@ defineExpose({
       v-show="canScrollY"
       ref="verticalTrack"
       :class="[ns.e('track'), ns.em('track', 'vertical'), verticalTrackClass, verticalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      @pointerdown="handlePointerDown('vertical', $event)"
     >
       <div
-        :class="[ns.e('thumb'), ns.is('dragging', dragging), dragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
+        ref="verticalThumb"
+        :class="[ns.e('thumb'), ns.is('dragging', verticalDragging), verticalDragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
         class="w-1.5"
-        :style="thumbStyle"
-        @pointerdown="handleThumbPointerDown"
       />
     </div>
 
@@ -584,12 +511,12 @@ defineExpose({
       v-show="canScrollX"
       ref="horizontalTrack"
       :class="[ns.e('track'), ns.em('track', 'horizontal'), horizontalTrackClass, horizontalScrollbarVisible ? 'opacity-100' : 'pointer-events-none opacity-0']"
+      @pointerdown="handlePointerDown('horizontal', $event)"
     >
       <div
+        ref="horizontalThumb"
         :class="[ns.e('thumb'), ns.is('dragging', horizontalDragging), horizontalDragging && 'bg-(--z-scrollbar-thumb-hover-bg)']"
         class="h-1.5"
-        :style="horizontalThumbStyle"
-        @pointerdown="handleHorizontalThumbPointerDown"
       />
     </div>
   </div>

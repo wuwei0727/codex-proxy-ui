@@ -2,6 +2,10 @@ import type { RuleItem, ValidateError, ValidateFieldsError } from '@rc-component
 import type FormItem from './components/FormItem.vue'
 import type Form from './Form.vue'
 
+export interface FormConfigContext {
+  showDescriptionOverflowTooltip?: boolean
+}
+
 export type FormValidationTrigger = string
 export type FormLabelPosition = 'left' | 'right' | 'top'
 export type FormItemProp = string | string[]

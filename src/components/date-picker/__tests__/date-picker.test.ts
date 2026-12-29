@@ -2,6 +2,7 @@ import type { DatePickerType } from '../types'
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { nextTick } from 'vue'
+import ja from '../../../locale/lang/ja'
 import DatePicker from '../DatePicker.vue'
 
 const anchor = new Date(2024, 0, 15, 12)
@@ -40,6 +41,23 @@ it.each(modes)('selects a calendar cell in %s mode and serializes its value', as
     await field.get(`button[aria-label="${label}"]`).trigger('click')
     expect(field.emitted('update:modelValue')?.at(-1)).toEqual([[]])
   }
+})
+
+it('切换到日语时同步日历和操作文案，保持已选日期与序列化格式', async () => {
+  const field = mount(DatePicker, {
+    props: { modelValue: '2024-01-15', valueFormat: 'YYYY-MM-DD', teleported: false },
+  })
+  field.vm.handleOpen()
+  await nextTick()
+  await field.setProps({ locale: ja })
+  expect(field.get('[aria-label="月を選択"]').text()).toBe('1月')
+  expect(field.findAll('[role="columnheader"]').map(day => day.text())).toEqual(['日', '月', '火', '水', '木', '金', '土'])
+  expect(field.get('.is-selected button').attributes('aria-label')).toBe('2024-01-15')
+  expect(field.emitted('update:modelValue')).toBeUndefined()
+  await field.get('button[aria-label="2024-01-16"]').trigger('click')
+  expect(field.emitted('update:modelValue')).toEqual([
+    ['2024-01-16'],
+  ])
 })
 
 const ranges: Array<[DatePickerType, string, string]> = [

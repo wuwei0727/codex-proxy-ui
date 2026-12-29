@@ -26,6 +26,7 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             '@rc-component/async-validator',
+            'dayjs/locale/ja.js',
             'dayjs/locale/zh-cn.js',
             'dayjs/locale/zh-tw.js',
             'dayjs/plugin/advancedFormat.js',

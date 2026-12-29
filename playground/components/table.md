@@ -213,6 +213,7 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 | `.z-table.is-bordered`、`.z-table.is-striped`                                             | 开启底色分格、斑马纹的根容器                               |
 | `.z-table.is-loading`、`.z-table.is-empty`                                                | 加载中的表格、加载结束且没有数据的表格                     |
 | `.z-table__table`、`.z-table__header`、`.z-table__body`                                   | 原生 `table`、表头 `thead`、表体 `tbody`                   |
+| `.z-table__body.is-expandable`                                                            | 提供 `expanded` 插槽时的表体                               |
 | `.z-table__header-cell`                                                                   | 表头单元格 `th`                                            |
 | `.z-table__header-cell.is-sortable`、`.z-table__header-cell.is-sorted`                    | 可排序的表头、当前排序列的表头                             |
 | `.z-table__sort`、`.z-table__resize-handle`                                               | 排序按钮、列宽调节手柄                                     |

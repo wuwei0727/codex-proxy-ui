@@ -2,7 +2,7 @@ import type { ThemeColorPresetId } from '../theme/types'
 
 export interface UiLocale {
   theme: Record<ThemeColorPresetId, { label: string, description: string }>
-  name: 'en' | 'zh-Hans' | 'zh-Hant'
+  name: 'en' | 'ja' | 'zh-Hans' | 'zh-Hant'
   common: {
     confirm: string
     cancel: string

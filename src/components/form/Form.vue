@@ -2,7 +2,7 @@
 import type { ValidateFieldsError } from '@rc-component/async-validator'
 import type { Ref } from 'vue'
 import type { ComponentSize } from '../../shared/types'
-import type { FormItemContext, FormItemProp, FormLabelPosition, FormRules, FormValidateCallback } from './types'
+import type { FormConfigContext, FormItemContext, FormItemProp, FormLabelPosition, FormRules, FormValidateCallback } from './types'
 import { cloneDeep } from 'es-toolkit'
 import { get, set } from 'es-toolkit/compat'
 import { computed, nextTick, provide, shallowReactive, watch } from 'vue'
@@ -10,7 +10,7 @@ import { provideComponentSize, useComponentSize } from '../../shared/composables
 import { useNamespace } from '../../shared/composables/useNamespace'
 import { formKey } from './context'
 
-const props = withDefaults(defineProps<{
+const props = withDefaults(defineProps<FormConfigContext & {
   size?: ComponentSize
   disabled?: boolean
   model?: object
@@ -31,6 +31,7 @@ const props = withDefaults(defineProps<{
   labelPosition: 'top',
   labelWidth: 'auto',
   showMessage: true,
+  showDescriptionOverflowTooltip: undefined,
   validateOnRuleChange: true,
   scrollIntoViewOptions: undefined,
 })
@@ -160,6 +161,7 @@ provide(formKey, {
   labelWidth: computed(() => props.labelWidth),
   autoLabelWidth,
   showMessage: computed(() => props.showMessage),
+  showDescriptionOverflowTooltip: computed(() => props.showDescriptionOverflowTooltip),
   register(field) {
     fields.push(field)
     if (!initialValues.has(field.propString))

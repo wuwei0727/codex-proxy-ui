@@ -1,10 +1,11 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { h, reactive } from 'vue'
+import { h, reactive, shallowRef } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import { compositeOnBackground, contrastRatio } from '../../../theme/core/color'
 import Button from '../../button/Button.vue'
+import ConfigProvider from '../../config-provider/ConfigProvider.vue'
 import Input from '../../input/Input.vue'
 import Select from '../../select/Select.vue'
 import FormItem from '../components/FormItem.vue'
@@ -114,6 +115,81 @@ it.each(palettes.flatMap(palette => [320, 768].map(width => ({ ...palette, width
     expect(contrastRatio(compositeOnBackground(style.color, surface), surface)).toBeGreaterThanOrEqual(4.5)
   },
 )
+
+it('表单可以继承、开启或关闭上层配置的字段说明提示', async () => {
+  const field = () => h(FormItem, { label: 'Name', description: 'Public name' }, () => h(Input))
+  const host = mount(ConfigProvider, {
+    attachTo: document.body,
+    slots: {
+      default: () => [
+        h(Form, {}, field),
+        h(Form, { showDescriptionOverflowTooltip: true }, field),
+        h(Form, { showDescriptionOverflowTooltip: false }, field),
+      ],
+    },
+  })
+  const wrapping = () => host.findAll('.z-form-item__description').map(el => getComputedStyle(el.element).whiteSpace)
+  expect(wrapping()).toEqual(['normal', 'nowrap', 'normal'])
+  await host.setProps({
+    form: { showDescriptionOverflowTooltip: true },
+  })
+  expect(wrapping()).toEqual(['nowrap', 'nowrap', 'normal'])
+})
+
+it('字段说明默认换行，启用后仅溢出的说明可聚焦并提示全文', async () => {
+  const full = 'Queue timeout starts when the request first enters the queue'
+  const description = shallowRef(full)
+  const width = shallowRef(180)
+  const host = mount(ConfigProvider, {
+    attachTo: document.body,
+    slots: {
+      default: () => h(ConfigProvider, {}, () => h(FormItem, {
+        label: 'Timeout',
+        description: description.value,
+        style: { width: `${width.value}px` },
+      }, () => h(Input, { modelValue: '30' }))),
+    },
+  })
+  const text = host.get<HTMLParagraphElement>('.z-form-item__description').element
+  const panel = page.getByRole('tooltip')
+  expect(getComputedStyle(text).whiteSpace).toBe('normal')
+  expect(text.hasAttribute('tabindex')).toBe(false)
+  await host.setProps({
+    form: { showDescriptionOverflowTooltip: true },
+  })
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  expect(getComputedStyle(text).textOverflow).toBe('ellipsis')
+  expect(host.get('input').attributes('aria-describedby')).toBe(text.id)
+  await userEvent.tab()
+  await expect.element(text).toHaveFocus()
+  await expect.element(panel).toHaveTextContent(full)
+  await userEvent.keyboard('{Escape}')
+  await expect.element(panel).not.toBeInTheDocument()
+  await expect.element(text).toHaveFocus()
+
+  await userEvent.hover(page.getByRole('textbox', { name: 'Timeout' }))
+  description.value = 'Short'
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  description.value = full
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  // 模拟字体加载后文字占用变窄，容器宽度不变。
+  text.style.fontSize = '4px'
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  text.style.removeProperty('font-size')
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  await userEvent.hover(text)
+  await expect.element(panel).toHaveTextContent(full)
+  width.value = 800
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  await expect.element(panel).not.toBeInTheDocument()
+  width.value = 180
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  await host.setProps({
+    form: { showDescriptionOverflowTooltip: false },
+  })
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  expect(getComputedStyle(text).whiteSpace).toBe('normal')
+})
 
 it('窄屏下用键盘纠正必填错误、跳过禁用项、取消或提交选择并聚焦主操作', async () => {
   await page.viewport(320, 560)

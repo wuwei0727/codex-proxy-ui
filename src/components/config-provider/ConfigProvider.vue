@@ -29,6 +29,7 @@ const config = computed<ConfigProviderProps>(() => ({
   zIndex: props.zIndex ?? parent?.value.zIndex,
   button: props.button ?? parent?.value.button,
   card: props.card ?? parent?.value.card,
+  form: props.form ?? parent?.value.form,
   link: props.link ?? parent?.value.link,
   table: table.value,
 }))

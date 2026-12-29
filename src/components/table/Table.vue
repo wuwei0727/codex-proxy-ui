@@ -141,6 +141,8 @@ function getRowKey(row: Row, index: number) {
 
 const rowKeys = computed(() => displayRows.value.map(getRowKey))
 const expandedKeys = computed(() => new Set(props.expandedRowKeys))
+// 每行的过渡只订阅自己的展开状态，切换其他行时不重复渲染已打开的详情。
+const rowExpanded = computed(() => rowKeys.value.map(key => computed(() => expandedKeys.value.has(key))))
 const { selectedKeys, isRowDisabled, changeRow, allSelected, allDisabled, indeterminate, methods } = useTableSelection(
   props,
   displayRows,
@@ -318,7 +320,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
               </th>
             </tr>
           </thead>
-          <tbody :class="ns.e('body')">
+          <tbody :class="[ns.e('body'), ns.is('expandable', !!slots.expanded)]">
             <template v-for="(row, index) in displayRows" :key="rowKeys[index]">
               <tr :class="rowClass(row, index)" :aria-selected="selectedKeys.has(rowKeys[index]!) || undefined">
                 <template v-for="(column, columnIndex) in computedColumns" :key="column.key">
@@ -371,7 +373,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                 </template>
               </tr>
               <Transition v-if="slots.expanded" :css="false" @enter="expandMotion.enter" @leave="expandMotion.leave">
-                <tr v-if="expandedKeys.has(rowKeys[index]!)" :class="ns.e('expanded-row')">
+                <tr v-if="rowExpanded[index]!.value" :class="ns.e('expanded-row')">
                   <td :colspan="computedColumns.length" class="p-0">
                     <div data-expanded-content :class="ns.e('expanded-content')">
                       <div :class="ns.e('expanded-panel')">

@@ -55,20 +55,22 @@ import ConfigProviderSizeDemo from '../examples/ConfigProviderSizeDemo.vue'
 
 ### 属性
 
-| 属性      | 说明                                                                                      | 类型                        | 默认值 |
-| --------- | ----------------------------------------------------------------------------------------- | --------------------------- | ------ |
-| `locale`  | [组件语言](../guide/i18n.md)，默认英文                                                    | `UiLocale`                  | 英文   |
-| `size`    | [组件尺寸](../guide/api.md#组件尺寸)，省略时保留各组件的默认尺寸                          | `small`、`default`、`large` | 继承   |
-| `z-index` | 浮层的起始层级，默认 `2000`                                                               | `number`                    | `2000` |
-| `button`  | [按钮](./button.md#api)的 `type`、`plain`、`text`、`round`、`dashed` 和 `autoInsertSpace` | `ButtonConfigContext`       | 继承   |
-| `card`    | [卡片](./card.md#api)的 `shadow`                                                          | `CardConfigContext`         | 继承   |
-| `link`    | [链接](./link.md)的 `type` 和 `underline`                                                 | `LinkConfigContext`         | 继承   |
-| `table`   | [表格溢出提示](./table.md#overflow)的 `showOverflowTooltip` 和 `tooltipOptions`           | `TableTooltipConfig`        | 继承   |
+| 属性      | 说明                                                                                            | 类型                        | 默认值 |
+| --------- | ----------------------------------------------------------------------------------------------- | --------------------------- | ------ |
+| `locale`  | [组件语言](../guide/i18n.md)，默认英文                                                          | `UiLocale`                  | 英文   |
+| `size`    | [组件尺寸](../guide/api.md#组件尺寸)，省略时保留各组件的默认尺寸                                | `small`、`default`、`large` | 继承   |
+| `z-index` | 浮层的起始层级，默认 `2000`                                                                     | `number`                    | `2000` |
+| `button`  | [按钮](./button.md#api)的 `type`、`plain`、`text`、`round`、`dashed` 和 `autoInsertSpace`       | `ButtonConfigContext`       | 继承   |
+| `card`    | [卡片](./card.md#api)的 `shadow`                                                                | `CardConfigContext`         | 继承   |
+| `form`    | [字段说明溢出提示](./form.md#description-overflow)的 `showDescriptionOverflowTooltip`，默认关闭 | `FormConfigContext`         | 继承   |
+| `link`    | [链接](./link.md)的 `type` 和 `underline`                                                       | `LinkConfigContext`         | 继承   |
+| `table`   | [表格溢出提示](./table.md#overflow)的 `showOverflowTooltip` 和 `tooltipOptions`                 | `TableTooltipConfig`        | 继承   |
 
 ### 覆盖顺序
 
 - 组件显式属性优先，包括 `:round="false"`。按钮的 `type` 依次读取按钮、按钮组、全局配置
-- 内层未指定的配置继承外层。传入 `button`、`card` 或 `link` 时整组替换。只想修改一项时，可以通过外层默认插槽读取 `config` 并展开对应配置
+- 内层未指定的配置继承外层。传入 `button`、`card`、`form` 或 `link` 时整组替换。只想修改一项时，可以通过外层默认插槽读取 `config` 并展开对应配置
+- `ZForm` 的 `show-description-overflow-tooltip` 优先于 `form.showDescriptionOverflowTooltip`。独立使用的 `ZFormItem` 直接读取区域配置
 - `table` 和 `table.tooltipOptions` 分别按字段合并。表格和列可以单独覆盖
 - [Popover](./popover.md#api)、Select 的下拉面板和 Dialog 在起始层级上按打开顺序递增。单个 Popover 或 Dialog 可通过 `z-index` 固定层级
 
