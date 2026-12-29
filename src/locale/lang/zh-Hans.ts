@@ -175,6 +175,9 @@ const locale: UiLocale = {
     ascending: label => `${label}：升序排列`,
     descending: label => `${label}：降序排列`,
     clearSort: label => `${label}：取消排序`,
+    sortPriority: (priority, order) => `第 ${priority} 排序条件，${order === 'asc'
+      ? '升序'
+      : '降序'}`,
     columns: '显示列',
     adjustWidths: '调整列宽',
     finishResize: '完成列宽调整',

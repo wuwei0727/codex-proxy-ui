@@ -8,12 +8,12 @@ const timeout = shallowRef('30')
 </script>
 
 <template>
-  <div class="grid w-full max-w-80 gap-4">
-    <ZSwitch v-model="enabled" label="区域内单行显示说明" />
+  <div class="grid w-full max-w-60 gap-4">
+    <ZSwitch v-model="enabled" label="标签和说明单行显示" />
     <ZSwitch v-model="wrap" label="此表单始终换行" />
-    <ZConfigProvider :form="{ showDescriptionOverflowTooltip: enabled }">
-      <ZForm :show-description-overflow-tooltip="wrap ? false : undefined">
-        <ZFormItem label="等待超时" description="从请求第一次进入队列时开始计时，重试时不会重置已等待的时间">
+    <ZConfigProvider :form="{ showOverflowTooltip: enabled }">
+      <ZForm :show-overflow-tooltip="wrap ? false : undefined">
+        <ZFormItem label="单次请求在账号队列中累计等待的最长时间" description="从请求第一次进入队列时开始计时，重试时不会重置已等待的时间">
           <ZInput v-model="timeout" type="number">
             <template #suffix>
               秒

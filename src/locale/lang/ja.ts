@@ -175,6 +175,9 @@ const locale: UiLocale = {
     ascending: label => `${label}を昇順で並べ替え`,
     descending: label => `${label}を降順で並べ替え`,
     clearSort: label => `${label}の並べ替えを解除`,
+    sortPriority: (priority, order) => `並べ替えの優先順位 ${priority}、${order === 'asc'
+      ? '昇順'
+      : '降順'}`,
     columns: '表示列',
     adjustWidths: '列幅を調整',
     finishResize: '列幅の調整を完了',

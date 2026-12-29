@@ -103,6 +103,86 @@ it('emits sort intent without reordering rows and distinguishes loading from emp
   expect(table.get('.z-table.is-empty .z-table__empty').text()).toContain('No accounts')
 })
 
+it('按表头点击顺序组合排序，切换方向和取消时只更新当前列', async () => {
+  const table = mount(Table, {
+    props: {
+      columns: [
+        columns[0]!,
+        { key: 'count', label: 'Count', sortable: 'calls' },
+      ],
+      data,
+      sort: { key: 'name', direction: 'desc' },
+      sortState: {},
+    },
+  })
+  const name = table.get('th:first-child')
+  const count = table.get('th:last-child')
+  expect(table.find('.is-sorted').exists()).toBe(false)
+  await count.get('button').trigger('click')
+  expect(table.emitted('columnSort')).toEqual([
+    [
+      {
+        column: expect.objectContaining({ key: 'count' }),
+        key: 'calls',
+        order: 'asc',
+      },
+    ],
+  ])
+  expect(table.emitted('update:sortState')).toEqual([
+    [
+      { calls: 'asc' },
+    ],
+  ])
+  expect(table.find('.is-sorted').exists()).toBe(false)
+
+  await table.setProps({
+    sortState: { calls: 'asc' },
+  })
+  expect(table.find('th button[aria-description]').exists()).toBe(false)
+  await name.get('button').trigger('click')
+  expect(table.emitted('update:sortState')?.at(-1)).toEqual([
+    { calls: 'asc', name: 'asc' },
+  ])
+  await table.setProps({
+    sortState: { calls: 'asc', name: 'asc' },
+  })
+  expect(count.get('button').text()).toBe('Count')
+  expect(name.get('button').text()).toBe('Name')
+  expect(count.attributes('aria-sort')).toBe('ascending')
+  expect(name.attributes('aria-sort')).toBeUndefined()
+  expect(name.get('button').attributes('aria-description')).toBe('Sort priority 2, ascending')
+
+  await count.get('button').trigger('click')
+  expect(table.emitted('update:sortState')?.at(-1)).toEqual([
+    { calls: 'desc', name: 'asc' },
+  ])
+  await table.setProps({
+    sortState: { calls: 'desc', name: 'asc' },
+  })
+  expect(count.attributes('aria-sort')).toBe('descending')
+  expect(count.get('button').attributes('aria-description')).toBe('Sort priority 1, descending')
+  await count.get('button').trigger('click')
+  expect(table.emitted('update:sortState')?.at(-1)).toEqual([
+    { name: 'asc' },
+  ])
+  expect(table.emitted('columnSort')?.at(-1)).toEqual([
+    {
+      column: expect.objectContaining({ key: 'count' }),
+      key: 'calls',
+      order: undefined,
+    },
+  ])
+  await table.setProps({
+    sortState: { name: 'asc' },
+  })
+  expect(name.attributes('aria-sort')).toBe('ascending')
+  expect(table.find('th button[aria-description]').exists()).toBe(false)
+  expect(table.emitted('columnSort')).toHaveLength(4)
+  expect(table.emitted('update:sortState')).toHaveLength(4)
+  expect(table.emitted('sortChange')).toBeUndefined()
+  expect(table.get('tbody tr').text()).toContain('Zoe')
+})
+
 it('keeps fixed columns in place, protects the last visible column and resets overrides', () => {
   const key = 'test-table-columns'
   const preferences = useTableColumns([

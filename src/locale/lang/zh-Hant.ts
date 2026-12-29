@@ -175,6 +175,9 @@ const locale: UiLocale = {
     ascending: label => `${label}：升序排列`,
     descending: label => `${label}：降序排列`,
     clearSort: label => `${label}：取消排序`,
+    sortPriority: (priority, order) => `第 ${priority} 排序條件，${order === 'asc'
+      ? '升冪'
+      : '降冪'}`,
     columns: '顯示列',
     adjustWidths: '調整欄寬',
     finishResize: '完成欄寬調整',

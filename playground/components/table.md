@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TableDemo from '../examples/TableDemo.vue'
 import TableSelectionDemo from '../examples/TableSelectionDemo.vue'
+import TableSortDemo from '../examples/TableSortDemo.vue'
 import TableToolsDemo from '../examples/TableToolsDemo.vue'
 </script>
 
@@ -57,6 +58,26 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 加载期间若暂时清空 `data`，表格保留上一页的数据、勾选状态和合计，暂停交互。加载结束后如果没有数据，只显示空状态和可选的表头
 
 自定义合计时，`summary-method` 接收可见列和当前页数据，按列顺序返回文字、数字或 Vue 节点。返回 `null` 或 `undefined` 可留空
+
+## 多列排序 {#multi-sort}
+
+点击一次“组号”，再点击两次“调用次数”，任务顺序变为 C、B、A。组号相同时，调用次数多的排在前面。再次点击“调用次数”只取消该列排序，任务顺序变为 B、C、A
+
+<DemoExample wide>
+
+<ClientOnly>
+  <TableSortDemo />
+</ClientOnly>
+
+<template #source>
+
+<<< @/examples/TableSortDemo.vue
+
+</template>
+
+</DemoExample>
+
+用 `v-model:sort-state` 绑定排序状态，初始值为空对象。每列按升序、降序、取消循环。新列追加到已有条件之后，改变方向保留顺序。调用方按 `Object.entries(sortState)` 的顺序处理数据，排序键请使用非整数形式的字符串以保留插入顺序
 
 ## 分页与列设置 {#configuration}
 
@@ -126,6 +147,7 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 | `empty-text`                                   | 空状态文字                                                               | `string`                                       | `'暂无数据'` |
 | `show-header-when-empty / scrollbar-always-on` | 空数据表头与滚动条可见性                                                 | `boolean`                                      | `false`      |
 | `sort`                                         | 排序状态，包含 key 与 direction                                          | `TableSort`                                    | —            |
+| `sort-state` / `v-model:sort-state`            | 多列排序，键为排序字段，值为 `'asc'` 或 `'desc'`。传入时优先于 `sort`    | `TableSortState`                               | —            |
 | `show-overflow-tooltip`                        | 为截断文本显示完整内容                                                   | `boolean \| TableTooltipOptions`               | 按列预设     |
 | `tooltip-options`                              | 通用溢出提示选项                                                         | `TableTooltipOptions`                          | —            |
 
@@ -143,6 +165,7 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 通过 `TableColumn` 设置每一列的宽度、位置和内容
 
+- `sortable` 默认为 `false`。传入 `true` 时用列的 `key` 排序，传入字符串时用该字符串作为排序字段
 - `type` 支持 `default`、`index` 和 `selection`。选择列的 `label` 与 `formatter` 可设置表头与每行复选框的无障碍名称
 - `selectable(row, index)` 返回 `false` 时禁选该行。选择列的 `reserveSelection` 默认关闭
 - `resizable` 默认跟随表格的 `border`。设为 `true` 可单独开启该列调宽，设为 `false` 可禁用该列调宽。`allow-drag-last-column` 为 `false` 时，最后一列始终不可调宽
@@ -158,7 +181,9 @@ import TableToolsDemo from '../examples/TableToolsDemo.vue'
 
 | 事件                              | 参数                                | 说明                                           |
 | --------------------------------- | ----------------------------------- | ---------------------------------------------- |
-| `sort-change`                     | `sort: TableSort \| undefined`      | 排序状态发生变化，由调用方处理排序             |
+| `sort-change`                     | `sort: TableSort \| undefined`      | 单列模式下点击表头排序按钮时触发               |
+| `update:sortState`                | `state: TableSortState`             | 多列模式下点击排序按钮时传出新的完整状态       |
+| `column-sort`                     | `{ column, key, order }`            | 多列更新后触发，取消时 `order` 为 `undefined`  |
 | `update:selectedRowKeys`          | `keys`                              | 请求更新选中行键数组                           |
 | `select`                          | `selection, row`                    | 用户切换单行选中状态                           |
 | `select-all` / `selection-change` | `selection`                         | 表头切换全选或所选集合变化                     |

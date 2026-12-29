@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import type { Ref } from 'vue'
 import type { ComponentSize } from '../../../shared/types'
+import type { TooltipOptions } from '../../tooltip/types'
 import type { FormFieldControl } from '../context'
 import type { FormItemContext, FormItemProp, FormItemValidateState, FormLabelPosition, FormRule } from '../types'
 import { useResizeObserver } from '@vueuse/core'
@@ -75,20 +77,36 @@ const showError = computed(() => Boolean(validateMessage.value && (props.showMes
 const descriptionId = computed(() => props.description
   ? `${fieldId}-description`
   : undefined)
-const descriptionRef = useTemplateRef<HTMLParagraphElement>('descriptionText')
-const truncateDescription = computed(() => form?.showDescriptionOverflowTooltip.value ?? config?.value.form?.showDescriptionOverflowTooltip ?? false)
-const descriptionTarget = computed(() => truncateDescription.value ? descriptionRef.value : null)
-const descriptionClipped = shallowRef(false)
-function measureDescription() {
-  const el = descriptionTarget.value
-  descriptionClipped.value = !!el && el.clientWidth > 0 && el.scrollWidth > el.clientWidth
+const showOverflowTooltip = computed(() => form?.showOverflowTooltip.value ?? config?.value.form?.showOverflowTooltip ?? false)
+const labelText = computed(() => (props.label ?? '') + (form?.labelSuffix.value ?? ''))
+const labelTooltip = useOverflowTooltip(useTemplateRef<HTMLSpanElement>('labelTextElement'), () => labelText.value)
+const descriptionTooltip = useOverflowTooltip(useTemplateRef<HTMLParagraphElement>('descriptionText'), () => props.description)
+const tooltipTriggerClass = 'cursor-help rounded-z-sm focus-visible:outline-2 focus-visible:outline-z-control-outline'
+
+function useOverflowTooltip(element: Readonly<Ref<HTMLElement | null>>, content: () => string | undefined) {
+  const target = computed(() => showOverflowTooltip.value ? element.value : null)
+  const clipped = shallowRef(false)
+  function measure() {
+    const el = target.value
+    clipped.value = !!el && el.clientWidth > 0 && el.scrollWidth > el.clientWidth
+  }
+  useResizeObserver(target, measure)
+  // 切换语言或修改文字时，单行容器的尺寸可能保持不变。
+  watch([target, content], measure, { flush: 'post' })
+  return computed<TooltipOptions | undefined>(() => {
+    if (!clipped.value || !target.value)
+      return
+    return {
+      virtualTriggering: true,
+      virtualRef: target.value,
+      content: content(),
+      showAfter: 500,
+      placement: 'top',
+      offset: 6,
+    }
+  })
 }
-useResizeObserver(descriptionTarget, measureDescription)
-// 切换语言或说明内容时，单行容器的尺寸可能保持不变。
-watch([
-  truncateDescription,
-  () => props.description,
-], measureDescription, { flush: 'post' })
+
 const errorId = computed(() => showError.value
   ? `${fieldId}-error`
   : undefined)
@@ -175,7 +193,18 @@ provide(formFieldKey, {
           :class="[ns.e('label'), { small: 'text-z-sm', default: 'text-z', large: 'text-z-lg' }[componentSize], isHorizontal ? 'leading-snug' : 'leading-none']"
         >
           <slot name="label">
-            {{ label }}{{ form?.labelSuffix.value }}
+            <span
+              v-if="showOverflowTooltip && labelText"
+              ref="labelTextElement"
+              class="truncate"
+              :class="labelTooltip && tooltipTriggerClass"
+              :tabindex="labelTooltip ? 0 : undefined"
+            >
+              {{ labelText }}
+            </span>
+            <template v-else>
+              {{ labelText }}
+            </template>
           </slot>
           <span
             v-if="isRequired && !form?.hideRequiredAsterisk.value"
@@ -186,6 +215,7 @@ provide(formFieldKey, {
           </span>
           <span v-if="isRequired" class="sr-only">{{ locale.form.required }}</span>
         </component>
+        <Tooltip v-if="labelTooltip" v-bind="labelTooltip" />
         <slot name="label-extra" />
       </div>
       <div v-if="$slots.extra && !isHorizontal" :class="ns.e('extra')" class="inline-flex shrink-0 items-center">
@@ -202,22 +232,14 @@ provide(formFieldKey, {
         ref="descriptionText"
         :class="[
           ns.e('description'),
-          truncateDescription && 'w-fit max-w-full truncate',
-          descriptionClipped && 'cursor-help rounded-z-sm focus-visible:outline-2 focus-visible:outline-z-control-outline',
+          showOverflowTooltip && 'w-fit max-w-full truncate',
+          descriptionTooltip && tooltipTriggerClass,
         ]"
-        :tabindex="descriptionClipped ? 0 : undefined"
+        :tabindex="descriptionTooltip ? 0 : undefined"
       >
         {{ description }}
       </p>
-      <Tooltip
-        v-if="descriptionClipped"
-        virtual-triggering
-        :virtual-ref="descriptionRef"
-        :content="description"
-        :show-after="500"
-        placement="top"
-        :offset="6"
-      />
+      <Tooltip v-if="descriptionTooltip" v-bind="descriptionTooltip" />
       <slot />
       <Transition name="z-zoom-in-top">
         <p v-if="showError" :id="errorId" :class="ns.e('error')" aria-live="polite">

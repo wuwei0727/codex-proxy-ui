@@ -158,6 +158,7 @@ export interface UiLocale {
     ascending: (label: string) => string
     descending: (label: string) => string
     clearSort: (label: string) => string
+    sortPriority?: (priority: number, order: 'asc' | 'desc') => string
     columns: string
     adjustWidths: string
     finishResize: string

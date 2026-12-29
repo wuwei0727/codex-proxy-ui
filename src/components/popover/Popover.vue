@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PopoverPanelOptions } from './context'
 import type { PopoverExpose, PopoverReference, PopoverTrigger } from './types'
-import { onClickOutside, useEventListener } from '@vueuse/core'
+import { onClickOutside, useEventListener, useTimeoutFn } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 import { useEscapeLayer } from '../../shared/composables/useEscapeLayer'
 import { onModalClose } from '../../shared/composables/useModal'
@@ -121,8 +121,10 @@ async function openPopover() {
 
 let touch = false
 let pendingTap = false
+const { start: openAfterLabelClick, stop: cancelLabelOpen } = useTimeoutFn(openPopover, 0, { immediate: false })
 function closePopover() {
   pendingTap = false
+  cancelLabelOpen()
   clearHoverOpenTimer()
   clearHoverCloseTimer()
   open.value = false
@@ -216,6 +218,11 @@ function handleClick(event: MouseEvent) {
     event.stopPropagation()
   const tap = pendingTap && props.role === 'tooltip' && triggers.value.includes('hover')
   pendingTap = false
+  // 原生标签会把焦点和点击转给关联控件，等转发完成再打开，避免被当成外部点击关闭。
+  if (tap && !open.value && triggerElement.value?.closest('label')?.control) {
+    openAfterLabelClick()
+    return
+  }
   if (tap || triggers.value.includes('click'))
     togglePopover()
 }
@@ -260,6 +267,7 @@ watch([
   () => props.disabled,
   triggers,
 ], () => {
+  cancelLabelOpen()
   clearHoverOpenTimer()
   clearHoverCloseTimer()
   touch = pendingTap = false

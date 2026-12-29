@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { h, reactive, shallowRef } from 'vue'
+import { h, nextTick, reactive, shallowRef } from 'vue'
 import { applyTheme, createTheme } from '../../../theme'
 import { compositeOnBackground, contrastRatio } from '../../../theme/core/color'
 import Button from '../../button/Button.vue'
@@ -116,24 +116,93 @@ it.each(palettes.flatMap(palette => [320, 768].map(width => ({ ...palette, width
   },
 )
 
-it('表单可以继承、开启或关闭上层配置的字段说明提示', async () => {
-  const field = () => h(FormItem, { label: 'Name', description: 'Public name' }, () => h(Input))
+it('表单可以继承、开启或关闭上层配置的标签和说明溢出提示', async () => {
+  const field = () => h(FormItem, {
+    label: 'Public display name',
+    description: 'Shown to other users',
+    style: 'width: 90px',
+  }, () => h(Input))
   const host = mount(ConfigProvider, {
     attachTo: document.body,
     slots: {
       default: () => [
         h(Form, {}, field),
-        h(Form, { showDescriptionOverflowTooltip: true }, field),
-        h(Form, { showDescriptionOverflowTooltip: false }, field),
+        h(Form, { showOverflowTooltip: true }, field),
+        h(Form, { showOverflowTooltip: false }, field),
       ],
     },
   })
-  const wrapping = () => host.findAll('.z-form-item__description').map(el => getComputedStyle(el.element).whiteSpace)
-  expect(wrapping()).toEqual(['normal', 'nowrap', 'normal'])
+  const triggers = () => host.findAll('form').map(form => form.findAll('[tabindex="0"]').length)
+  await expect.poll(triggers).toEqual([0, 2, 0])
   await host.setProps({
-    form: { showDescriptionOverflowTooltip: true },
+    form: { showOverflowTooltip: true },
   })
-  expect(wrapping()).toEqual(['nowrap', 'nowrap', 'normal'])
+  await expect.poll(triggers).toEqual([2, 2, 0])
+})
+
+it('只截断默认标签文字，保留后缀、必填标记、帮助入口和控件关联', async () => {
+  const full = 'Reserved auto review slots'
+  const label = shallowRef(full)
+  const host = mount(Form, {
+    attachTo: document.body,
+    props: {
+      showOverflowTooltip: true,
+      labelSuffix: '：',
+      labelPosition: 'right',
+      labelWidth: 140,
+    },
+    slots: {
+      default: () => h(FormItem, { label: label.value, required: true, description: 'Slots' }, {
+        'default': () => h(Input),
+        'label-extra': () => h('button', { type: 'button' }, 'Help'),
+      }),
+    },
+  })
+  await nextTick()
+  const text = page.getByText(`${full}：`).element() as HTMLElement
+  const panel = page.getByRole('tooltip')
+  const input = page.getByRole('textbox', { name: /Reserved auto review slots/ })
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  expect(getComputedStyle(text).textOverflow).toBe('ellipsis')
+  expect(host.get('.z-form-item__description').attributes('tabindex')).toBeUndefined()
+  const star = host.get('.z-form-item__asterisk').element.getBoundingClientRect()
+  expect(star.left).toBeGreaterThanOrEqual(text.getBoundingClientRect().right)
+  expect(star.right).toBeLessThanOrEqual(host.get('button').element.getBoundingClientRect().left)
+  await userEvent.tab()
+  await expect.element(text).toHaveFocus()
+  await expect.element(panel).toHaveTextContent(`${full}：`)
+  await userEvent.keyboard('{Escape}')
+  await expect.element(panel).not.toBeInTheDocument()
+  await userEvent.click(text)
+  await expect.element(input).toHaveFocus()
+  await userEvent.hover(input)
+  label.value = 'Slots'
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  label.value = full
+  await expect.element(text).toHaveAttribute('tabindex', '0')
+  await userEvent.hover(text)
+  await expect.element(panel).toHaveTextContent(`${full}：`)
+  await host.setProps({ labelWidth: 'auto' })
+  await expect.element(text).not.toHaveAttribute('tabindex')
+  await expect.element(panel).not.toBeInTheDocument()
+})
+
+it('自定义标签插槽自行排版，溢出提示不使用被覆盖的标签文字', async () => {
+  const host = mount(Form, {
+    attachTo: document.body,
+    props: { showOverflowTooltip: true },
+    slots: {
+      default: () => h(FormItem, { label: 'Original label', style: 'width: 80px' }, {
+        default: () => h(Input),
+        label: () => h('span', 'Custom field label'),
+      }),
+    },
+  })
+  await nextTick()
+  const label = host.get('label')
+  expect(label.text()).toBe('Custom field label')
+  expect(getComputedStyle(label.get('span').element).whiteSpace).toBe('normal')
+  expect(label.find('[tabindex]').exists()).toBe(false)
 })
 
 it('字段说明默认换行，启用后仅溢出的说明可聚焦并提示全文', async () => {
@@ -155,7 +224,7 @@ it('字段说明默认换行，启用后仅溢出的说明可聚焦并提示全�
   expect(getComputedStyle(text).whiteSpace).toBe('normal')
   expect(text.hasAttribute('tabindex')).toBe(false)
   await host.setProps({
-    form: { showDescriptionOverflowTooltip: true },
+    form: { showOverflowTooltip: true },
   })
   await expect.element(text).toHaveAttribute('tabindex', '0')
   expect(getComputedStyle(text).textOverflow).toBe('ellipsis')
@@ -185,7 +254,7 @@ it('字段说明默认换行，启用后仅溢出的说明可聚焦并提示全�
   width.value = 180
   await expect.element(text).toHaveAttribute('tabindex', '0')
   await host.setProps({
-    form: { showDescriptionOverflowTooltip: false },
+    form: { showOverflowTooltip: false },
   })
   await expect.element(text).not.toHaveAttribute('tabindex')
   expect(getComputedStyle(text).whiteSpace).toBe('normal')

@@ -183,6 +183,9 @@ const locale: UiLocale = {
     ascending: label => `${label}: sort ascending`,
     descending: label => `${label}: sort descending`,
     clearSort: label => `${label}: clear sorting`,
+    sortPriority: (priority, order) => `Sort priority ${priority}, ${order === 'asc'
+      ? 'ascending'
+      : 'descending'}`,
     columns: 'Visible columns',
     adjustWidths: 'Adjust widths',
     finishResize: 'Finish adjusting column widths',

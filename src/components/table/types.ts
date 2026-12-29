@@ -72,6 +72,14 @@ export interface TableSort {
   direction: 'asc' | 'desc'
 }
 
+export type TableSortState = Record<string, TableSort['direction']>
+
+export interface TableColumnSort<Row extends TableRow = TableRow> {
+  column: TableColumn<Row>
+  key: string
+  order: TableSort['direction'] | undefined
+}
+
 export interface TableColumnOption {
   key: string
   label: string
@@ -107,6 +115,8 @@ export interface TableEmits<Row extends TableRow = TableRow> {
   'cellDblclick': [row: Row, column: TableColumn<Row>, cell: HTMLTableCellElement, event: MouseEvent]
   'headerDragend': [width: number, oldWidth: number, column: TableColumn<Row>, event: PointerEvent | KeyboardEvent]
   'sortChange': [sort: TableSort | undefined]
+  'update:sortState': [state: TableSortState]
+  'columnSort': [sort: TableColumnSort<Row>]
 }
 
 export type TableSlots<Row extends TableRow = TableRow> = NonNullable<Parameters<typeof Table<Row>>[1]>['slots']
@@ -136,6 +146,7 @@ export interface TableProps<Row extends TableRow> extends TableTooltipConfig {
   showHeaderWhenEmpty?: boolean
   scrollbarAlwaysOn?: boolean
   sort?: TableSort
+  sortState?: TableSortState
 }
 
 export interface ResolvedTableColumn<Row extends TableRow = TableRow>

@@ -3,7 +3,7 @@ import type FormItem from './components/FormItem.vue'
 import type Form from './Form.vue'
 
 export interface FormConfigContext {
-  showDescriptionOverflowTooltip?: boolean
+  showOverflowTooltip?: boolean
 }
 
 export type FormValidationTrigger = string

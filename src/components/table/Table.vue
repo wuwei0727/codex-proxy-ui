@@ -172,20 +172,60 @@ function rowClass(row: Row, index: number) {
   ]
 }
 
+const sortRanks = computed(() => {
+  if (!props.sortState)
+    return
+  return new Map(Object.keys(props.sortState).map((key, index) => [key, index + 1]))
+})
+
 function columnSortDirection(column: ResolvedTableColumn<Row>) {
-  return column.sortable && props.sort?.key === columnSortKey(column)
+  if (!column.sortable)
+    return
+  const key = columnSortKey(column)
+  if (props.sortState) {
+    return sortRanks.value?.has(key)
+      ? props.sortState[key]
+      : undefined
+  }
+  return props.sort?.key === key
     ? props.sort.direction
     : undefined
+}
+
+function sortPriority(column: ResolvedTableColumn<Row>) {
+  const ranks = sortRanks.value
+  return ranks && ranks.size > 1
+    ? ranks.get(columnSortKey(column))
+    : undefined
+}
+
+function sortDescription(column: ResolvedTableColumn<Row>) {
+  const priority = sortPriority(column)
+  const direction = columnSortDirection(column)
+  if (priority && direction)
+    return locale.value.table.sortPriority?.(priority, direction)
 }
 
 function toggleColumnSort(column: ResolvedTableColumn<Row>) {
   const key = columnSortKey(column)
   const direction = columnSortDirection(column)
-  if (!direction)
-    emit('sortChange', { key, direction: 'asc' })
-  else if (direction === 'asc')
-    emit('sortChange', { key, direction: 'desc' })
-  else emit('sortChange', undefined)
+  const order = !direction
+    ? 'asc'
+    : direction === 'asc'
+      ? 'desc'
+      : undefined
+  if (props.sortState) {
+    const next = { ...props.sortState }
+    if (order)
+      next[key] = order
+    else delete next[key]
+    emit('update:sortState', next)
+    emit('columnSort', { column, key, order })
+    return
+  }
+  emit('sortChange', order
+    ? { key, direction: order }
+    : undefined)
 }
 
 function handleHeaderDoubleClick(event: MouseEvent, column: TableColumn<Row>, index: number) {
@@ -198,6 +238,9 @@ function handleHeaderDoubleClick(event: MouseEvent, column: TableColumn<Row>, in
 }
 
 function columnAriaSort(column: ResolvedTableColumn<Row>) {
+  // aria-sort 只标记首列，其他已排序列通过按钮描述提供方向和优先级
+  if ((sortPriority(column) ?? 0) > 1)
+    return
   const direction = columnSortDirection(column)
   if (direction === 'asc')
     return 'ascending'
@@ -270,6 +313,7 @@ function sortButtonLabel(column: ResolvedTableColumn<Row>) {
                     type="button"
                     :class="ns.e('sort')"
                     :aria-label="sortButtonLabel(column)"
+                    :aria-description="sortDescription(column)"
                     @click="toggleColumnSort(column)"
                   >
                     <span class="truncate">
